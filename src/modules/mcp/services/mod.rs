@@ -1,0 +1,3 @@
+mod mcp_actor_resolution_service;
+
+pub use mcp_actor_resolution_service::McpActorResolutionService;

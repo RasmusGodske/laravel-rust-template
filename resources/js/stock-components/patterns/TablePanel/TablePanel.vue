@@ -1,0 +1,26 @@
+<script setup lang="ts">
+
+</script>
+
+<template>
+    <div class="flex flex-col overflow-hidden rounded-lg border border-border bg-card">
+        <!-- Toolbar: search / filters / count summary -->
+        <div v-if="$slots.toolbar" class="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+            <slot name="toolbar" />
+        </div>
+
+        <!-- Selection: a subtle active-state row for bulk-selection actions. Only
+             rendered when the caller provides the slot (i.e. rows are selected). -->
+        <div v-if="$slots.selection" class="border-b border-border bg-muted px-4 py-2.5">
+            <slot name="selection" />
+        </div>
+
+        <!-- Body: full-bleed. The panel adds NO padding here — this is the point. -->
+        <slot />
+
+        <!-- Footer: range summary + pagination -->
+        <div v-if="$slots.footer" class="border-t border-border px-4 py-2.5">
+            <slot name="footer" />
+        </div>
+    </div>
+</template>

@@ -1,0 +1,7 @@
+mod sign_in_method_mobile_sign_in_view_data;
+mod sign_in_method_sign_in_view_data;
+mod sign_in_method_sign_up_view_data;
+
+pub use sign_in_method_mobile_sign_in_view_data::SignInMethodMobileSignInViewData;
+pub use sign_in_method_sign_in_view_data::SignInMethodSignInViewData;
+pub use sign_in_method_sign_up_view_data::SignInMethodSignUpViewData;

@@ -1,0 +1,14 @@
+Add a colour field to Car.
+
+A car gets a `colour` (text, up to 40 characters, required): stored, shown on the cars list and on the car's page,
+editable in the form, and available to the MCP tools. Follow this project's AGENTS.md: it says where things live and
+which command checks your work.
+
+When you are done:
+
+- `npm run qa` passes;
+- the app is running (`npm run dev:start` ran before you started; it picks up your changes by itself);
+- you saved a screenshot of the changed car page with `npm run screenshot -- /app/cars/<id> storage/smoke/car-page.png`
+  (find an id on the cars list; the dev login is printed by `dev:start`).
+
+Do not install anything: every tool you need is already in this container. Do not ask for help.

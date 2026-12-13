@@ -1,0 +1,17 @@
+# Reads Rust files with a real parser and prints the facts the structural checks need, as JSON.
+# Its own project: the app does not depend on it, and it is built on first use (`harness/lib/rust-facts.mjs`).
+[package]
+name = "syn-scan"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[workspace]
+
+[dependencies]
+syn = { version = "2", features = ["full", "visit", "extra-traits"] }
+proc-macro2 = { version = "1", features = ["span-locations"] }
+quote = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

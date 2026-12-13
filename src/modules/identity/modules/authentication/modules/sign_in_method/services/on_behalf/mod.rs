@@ -1,0 +1,3 @@
+mod registration_creation_on_behalf_service;
+
+pub use registration_creation_on_behalf_service::RegistrationCreationOnBehalfService;

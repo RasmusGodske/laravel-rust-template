@@ -1,0 +1,65 @@
+name: Review
+
+# The AI review of a pull request: one small reviewer per lens whose triggers match, reading only the changed files and
+# what they point at. See REVIEW.md.
+#
+# - Only for pull requests opened by the owner or by the workspace agents' GitHub App, and only from a branch of this
+#   repository. The author is checked by numeric user id, never by name, so a renamed or look-alike account does not
+#   pass; for anyone else the job is skipped and the secret is never read.
+# - `pull_request` only, never `pull_request_target`, so a pull request from a fork never gets the secret.
+# - It runs through Claude Code (`claude -p`) with the repository secret CLAUDE_CODE_OAUTH_TOKEN, a subscription token
+#   from `claude setup-token`. The reviewer has Read, Grep and Glob inside the checkout: no shell, no network, no edit
+#   (harness/review/run.mjs). The token is in the environment of the Review step only, the checkout keeps no git
+#   credential, and a later step with no secret scrubs the comment of anything token-shaped before posting it.
+# - With no secret saved the job fails with a clear message; it never passes silently.
+on:
+    pull_request:
+        types: [opened, reopened, ready_for_review]
+
+permissions:
+    contents: read
+    pull-requests: write
+
+jobs:
+    review:
+        name: review
+        if: >-
+            !github.event.pull_request.draft &&
+            github.event.pull_request.head.repo.full_name == github.repository &&
+            (github.event.pull_request.user.id == 8774823 || github.event.pull_request.user.id == 343437892)
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+              with:
+                  fetch-depth: 0
+                  # No token left in .git/config, where the reviewer could read it.
+                  persist-credentials: false
+            - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+              with:
+                  node-version: 22
+            # No install scripts: nothing from a dependency runs in a job that holds the secret.
+            - run: npm ci --ignore-scripts --no-audit --no-fund
+            - name: Install Claude Code
+              run: npm i -g @anthropic-ai/claude-code
+            - name: Review
+              env:
+                  CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+              run: |
+                  if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+                      echo "::error::The repository secret CLAUDE_CODE_OAUTH_TOKEN is not saved, so the review did not run. Save it under Settings > Secrets and variables > Actions."
+                      exit 1
+                  fi
+                  status=0
+                  npm run --silent review:run -- --base "origin/${{ github.base_ref }}" > review.raw.md || status=$?
+                  echo "$status" > review.status
+                  exit 0
+            - name: Scrub the comment of anything token-shaped
+              run: sed -E 's/sk-ant-[A-Za-z0-9_-]+/[redacted]/g' review.raw.md > review.md
+            - name: Comment the review on the pull request
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  PR: ${{ github.event.pull_request.number }}
+              run: gh pr comment "$PR" --body-file review.md
+            - name: The verdict
+              run: |
+                  [ "$(cat review.status)" = "0" ] || { echo "::error::The review found something to fix: see the comment."; exit 1; }

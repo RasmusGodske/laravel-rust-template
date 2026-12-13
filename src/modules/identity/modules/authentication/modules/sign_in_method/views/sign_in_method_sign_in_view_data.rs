@@ -1,0 +1,16 @@
+use laravel_rust_wayfinder::Page;
+
+use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
+use crate::modules::web_shell::modules::breadcrumb::Breadcrumb;
+
+/// The sign-in page: only the methods that are switched on.
+#[derive(Page)]
+#[page("identity/authentication/sign_in_method/SignIn")]
+pub struct SignInMethodSignInViewData {
+    pub breadcrumbs: Vec<Breadcrumb>,
+    pub password: bool,
+    pub magic_link: bool,
+    pub oidc_providers: Vec<String>,
+    /// Whether the project lets anyone create their own account (any).
+    pub sign_up_check: ActionCheck,
+}

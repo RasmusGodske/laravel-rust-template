@@ -1,0 +1,29 @@
+/*
+ * How every Sortable list looks while an item is dragged: the item lifts and follows the pointer, a dashed spot shows
+ * where it will land, the others slide aside (Sortable's `animation`), and no text is selected anywhere meanwhile.
+ * A page may pass its own `ghostClass`, `chosenClass` or `fallbackClass` to change one part.
+ */
+.stock-sortable-dragging,
+.stock-sortable-dragging * {
+    user-select: none;
+    cursor: grabbing !important;
+}
+.stock-sortable-chosen {
+    user-select: none;
+}
+.stock-sortable-lifted {
+    opacity: 0.97 !important;
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+    border-radius: 12px;
+    pointer-events: none;
+    overflow: hidden;
+}
+.stock-sortable-drop {
+    opacity: 0.35;
+    outline: 2px dashed color-mix(in srgb, var(--color-primary) 60%, transparent);
+    outline-offset: 2px;
+    border-radius: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .stock-sortable-lifted { box-shadow: none; }
+}

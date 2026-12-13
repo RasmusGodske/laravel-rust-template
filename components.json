@@ -1,0 +1,14 @@
+{
+    "$schema": "https://shadcn-vue.com/schema.json",
+    "style": "new-york",
+    "typescript": true,
+    "tailwind": { "config": "", "css": "resources/css/app.css", "baseColor": "neutral", "cssVariables": true },
+    "aliases": {
+        "components": "@/stock-components",
+        "composables": "@/stock-components/lib",
+        "utils": "@/stock-components/lib/cn",
+        "ui": "@/stock-components/ui",
+        "lib": "@/stock-components/lib"
+    },
+    "registries": { "@stock": "${STOCK_REGISTRY}/r/{name}.json" }
+}

@@ -1,0 +1,9 @@
+node_modules
+target
+public
+storage
+**/generated/**
+resources/views/**
+**/*.md
+harness/fixtures/**
+resources/js/stock-components

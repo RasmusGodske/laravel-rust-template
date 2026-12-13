@@ -1,0 +1,5 @@
+mod user_session_query_on_behalf_service;
+mod user_session_update_on_behalf_service;
+
+pub(in crate::modules::identity::modules::authentication) use user_session_query_on_behalf_service::UserSessionQueryOnBehalfService;
+pub use user_session_update_on_behalf_service::UserSessionUpdateOnBehalfService;

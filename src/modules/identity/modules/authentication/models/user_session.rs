@@ -1,0 +1,17 @@
+use laravel::model::model;
+use laravel::str::Uuid;
+use laravel::time::Timestamp;
+
+/// One row per signed-in device. Private to the module: others see sessions only through the door and the revoking service.
+#[model(table = "user_sessions")]
+pub struct UserSession {
+    pub id: Uuid,
+    pub user_id: Uuid,
+    pub method: String,
+    pub ip_address: Option<String>,
+    pub user_agent: Option<String>,
+    pub last_seen_at: Timestamp,
+    pub revoked_at: Option<Timestamp>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}

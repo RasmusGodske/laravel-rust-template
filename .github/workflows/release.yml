@@ -1,0 +1,66 @@
+name: Release
+
+# A release is a decision by a person: run this workflow on main. It gives the commit the next calendar version
+# (YYYY.MM.DD.N, counted from today's tags), tags it, builds the image with that version compiled into the binary and
+# pushes it to the registry set by a CI variable. One release at a time, so two runs never take the same number.
+on:
+    workflow_dispatch:
+
+permissions:
+    contents: write
+    packages: write
+    actions: read
+
+concurrency:
+    group: release
+    cancel-in-progress: false
+
+jobs:
+    release:
+        name: tag and build
+        runs-on: ubuntu-latest
+        if: ${{ github.ref == 'refs/heads/main' }}
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+              with:
+                  fetch-depth: 0
+            - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+              with:
+                  node-version: 22
+            - name: Only a commit whose CI was green is released
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  conclusion=$(gh run list --workflow CI --commit "$GITHUB_SHA" --json conclusion,event --jq '[.[] | select(.event == "push")][0].conclusion')
+                  test "$conclusion" = "success" || { echo "CI on $GITHUB_SHA is '$conclusion', not success"; exit 1; }
+            - name: Work out the version and the store build number
+              id: version
+              run: |
+                  git fetch --tags --force
+                  version=$(node harness/release/version.mjs next)
+                  echo "version=$version" >> "$GITHUB_OUTPUT"
+                  echo "build_number=$(node harness/release/version.mjs build-number "$version")" >> "$GITHUB_OUTPUT"
+            - name: Tag the commit
+              run: |
+                  git config user.name "release workflow"
+                  git config user.email "release-workflow@users.noreply.github.com"
+                  git tag -a "${{ steps.version.outputs.version }}" -m "Release ${{ steps.version.outputs.version }}"
+                  git push origin "${{ steps.version.outputs.version }}"
+            - name: Build the image with the version in it, and push it
+              if: ${{ vars.IMAGE_REGISTRY != '' }}
+              env:
+                  USERNAME: ${{ secrets.IMAGE_REGISTRY_USER || github.actor }}
+                  PASSWORD: ${{ secrets.IMAGE_REGISTRY_TOKEN || secrets.GITHUB_TOKEN }}
+              run: |
+                  echo "$PASSWORD" | docker login "${{ vars.IMAGE_REGISTRY }}" -u "$USERNAME" --password-stdin
+                  image="${{ vars.IMAGE_REGISTRY }}/${{ vars.IMAGE_NAME || github.event.repository.name }}"
+                  docker build --build-arg APP_VERSION="${{ steps.version.outputs.version }}" --build-arg APP_COMMIT="$GITHUB_SHA" \
+                      -t "$image:${{ steps.version.outputs.version }}" .
+                  docker push "$image:${{ steps.version.outputs.version }}"
+            - name: Publish the release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  gh release create "${{ steps.version.outputs.version }}" --verify-tag --generate-notes \
+                      --title "${{ steps.version.outputs.version }}" \
+                      --notes "Store build number: ${{ steps.version.outputs.build_number }}"

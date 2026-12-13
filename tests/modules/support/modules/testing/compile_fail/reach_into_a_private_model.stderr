@@ -1,0 +1,5 @@
+error[E0432]: unresolved import `app::modules::car::model`
+ --> tests/modules/support/modules/testing/compile_fail/reach_into_a_private_model.rs:2:24
+  |
+2 | use app::modules::car::model::Car;
+  |                        ^^^^^ could not find `model` in `car`

@@ -1,0 +1,39 @@
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": ["config:best-practices", ":dependencyDashboard"],
+    "schedule": ["before 6am on monday"],
+    "timezone": "UTC",
+    "minimumReleaseAge": "14 days",
+    "internalChecksFilter": "strict",
+    "rangeStrategy": "pin",
+    "prConcurrentLimit": 5,
+    "labels": ["dependencies"],
+    "vulnerabilityAlerts": {
+        "minimumReleaseAge": null,
+        "schedule": ["at any time"],
+        "automerge": true,
+        "labels": ["dependencies", "security"]
+    },
+    "enabledManagers": ["cargo", "npm", "dockerfile", "github-actions"],
+    "packageRules": [
+        {
+            "description": "Patch and minor updates arrive together, one pull request a language, and merge on their own once CI is green.",
+            "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+            "groupName": "{{manager}} patch and minor updates",
+            "automerge": true,
+            "automergeType": "pr"
+        },
+        {
+            "description": "A major update is never merged by the bot: the pull request waits, ready, for the maintainer.",
+            "matchUpdateTypes": ["major"],
+            "automerge": false,
+            "groupName": null,
+            "dependencyDashboardApproval": false
+        },
+        {
+            "description": "The framework is pinned to an exact beta and bumped on purpose, with a person reading its notes.",
+            "matchPackageNames": ["laravel-rust", "laravel-rust-wayfinder", "laravel-mcp"],
+            "automerge": false
+        }
+    ]
+}

@@ -1,0 +1,3 @@
+mod magic_link_confirm_data_view;
+
+pub use magic_link_confirm_data_view::MagicLinkConfirmDataView;

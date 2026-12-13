@@ -1,0 +1,31 @@
+name: Image
+
+# On every merge to main, build the one image and push it to the registry set by a CI variable.
+# Where it runs is up to each project.
+on:
+    push:
+        branches: [main]
+
+permissions:
+    contents: read
+    packages: write
+
+jobs:
+    push:
+        name: build and push
+        # Without a registry set, there is nowhere to push: the job is skipped, not failed.
+        if: ${{ vars.IMAGE_REGISTRY != '' }}
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+            - name: Log in to the registry
+              run: echo "$PASSWORD" | docker login "${{ vars.IMAGE_REGISTRY }}" -u "$USERNAME" --password-stdin
+              env:
+                  USERNAME: ${{ secrets.IMAGE_REGISTRY_USER || github.actor }}
+                  PASSWORD: ${{ secrets.IMAGE_REGISTRY_TOKEN || secrets.GITHUB_TOKEN }}
+            - name: Build and push
+              run: |
+                  image="${{ vars.IMAGE_REGISTRY }}/${{ vars.IMAGE_NAME || github.event.repository.name }}"
+                  docker build -t "$image:${{ github.sha }}" -t "$image:latest" .
+                  docker push "$image:${{ github.sha }}"
+                  docker push "$image:latest"

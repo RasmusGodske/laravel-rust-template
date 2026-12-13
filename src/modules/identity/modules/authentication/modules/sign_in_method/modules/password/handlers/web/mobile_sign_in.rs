@@ -1,0 +1,25 @@
+use laravel::prelude::*;
+
+use super::sign_in::SIGN_IN_REFUSED;
+use crate::modules::identity::modules::actor::Actor;
+use crate::modules::identity::modules::authentication::Visitor;
+use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::password::data::PasswordSignInInput;
+use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::password::services::on_behalf::PasswordVerifyQueryOnBehalfService;
+use crate::modules::identity::modules::authentication::modules::sign_in_method::public::handlers::web::mobile_sign_in_page;
+use crate::modules::support::modules::runtime::modules::web_areas::WebArea;
+
+/// Signing in with a password from the phone's page: the same check, and the phone's front door afterwards.
+pub async fn mobile_sign_in(
+    session: Session,
+    visitor: Visitor,
+    Valid(input): Valid<PasswordSignInInput>,
+) -> laravel::Result<Redirect> {
+    let guest = Actor::anonymous();
+    if PasswordVerifyQueryOnBehalfService::new(&guest)
+        .sign_in(&session, &visitor, &input.email, &input.password)
+        .await?
+    {
+        return Ok(Redirect::to(WebArea::MobileApp.path()));
+    }
+    Ok(Redirect::route(mobile_sign_in_page, ()).with("status", SIGN_IN_REFUSED))
+}

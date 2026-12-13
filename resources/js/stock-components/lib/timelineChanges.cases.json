@@ -1,0 +1,841 @@
+{
+    "about": "Shared cases for applying period changes. Each case starts from a history of periods, applies its changes in order, and must give the expected history. Days are inclusive YYYY-MM-DD; a null first_day is since forever, a null last_day is open forward, and a change with a null value clears its span. Any implementation of period changes can run the same cases.",
+    "cases": [
+        {
+            "name": "a bounded change over an open history, after which the original resumes",
+            "before": [
+                {
+                    "first_day": null,
+                    "last_day": null,
+                    "value": "1"
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": "2026-07-31",
+                    "value": "8"
+                }
+            ],
+            "after": [
+                {
+                    "first_day": null,
+                    "last_day": "2026-06-30",
+                    "value": "1"
+                },
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": "2026-07-31",
+                    "value": "8"
+                },
+                {
+                    "first_day": "2026-08-01",
+                    "last_day": null,
+                    "value": "1"
+                }
+            ]
+        },
+        {
+            "name": "a change that fills a gap exactly up to the next period leaves that period untouched",
+            "before": [
+                {
+                    "first_day": "2026-02-03",
+                    "last_day": "2026-05-17",
+                    "value": 25
+                },
+                {
+                    "first_day": "2026-09-24",
+                    "last_day": null,
+                    "value": 500
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": "2026-05-18",
+                    "last_day": "2026-09-23",
+                    "value": 200
+                }
+            ],
+            "after": [
+                {
+                    "first_day": "2026-02-03",
+                    "last_day": "2026-05-17",
+                    "value": 25
+                },
+                {
+                    "first_day": "2026-05-18",
+                    "last_day": "2026-09-23",
+                    "value": 200
+                },
+                {
+                    "first_day": "2026-09-24",
+                    "last_day": null,
+                    "value": 500
+                }
+            ]
+        },
+        {
+            "name": "a change starting on an existing boundary leaves no slivers",
+            "before": [
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": "2026-06-30",
+                    "value": "3"
+                },
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": null,
+                    "value": "7"
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": "2026-09-30",
+                    "value": "5"
+                }
+            ],
+            "after": [
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": "2026-06-30",
+                    "value": "3"
+                },
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": "2026-09-30",
+                    "value": "5"
+                },
+                {
+                    "first_day": "2026-10-01",
+                    "last_day": null,
+                    "value": "7"
+                }
+            ]
+        },
+        {
+            "name": "a change spanning a value change resumes the value in effect after it",
+            "before": [
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": "2026-06-30",
+                    "value": "5"
+                },
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": null,
+                    "value": "10"
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": "2026-04-01",
+                    "last_day": "2026-09-30",
+                    "value": "8"
+                }
+            ],
+            "after": [
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": "2026-03-31",
+                    "value": "5"
+                },
+                {
+                    "first_day": "2026-04-01",
+                    "last_day": "2026-09-30",
+                    "value": "8"
+                },
+                {
+                    "first_day": "2026-10-01",
+                    "last_day": null,
+                    "value": "10"
+                }
+            ]
+        },
+        {
+            "name": "an open-ended change runs forward and keeps what came before",
+            "before": [
+                {
+                    "first_day": null,
+                    "last_day": null,
+                    "value": "1"
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": null,
+                    "value": "8"
+                }
+            ],
+            "after": [
+                {
+                    "first_day": null,
+                    "last_day": "2026-06-30",
+                    "value": "1"
+                },
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": null,
+                    "value": "8"
+                }
+            ]
+        },
+        {
+            "name": "an open-ended change replaces every later period",
+            "before": [
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": "2026-03-31",
+                    "value": 1
+                },
+                {
+                    "first_day": "2026-04-01",
+                    "last_day": "2026-06-30",
+                    "value": 2
+                },
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": null,
+                    "value": 3
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": "2026-02-01",
+                    "last_day": null,
+                    "value": 9
+                }
+            ],
+            "after": [
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": "2026-01-31",
+                    "value": 1
+                },
+                {
+                    "first_day": "2026-02-01",
+                    "last_day": null,
+                    "value": 9
+                }
+            ]
+        },
+        {
+            "name": "a change over an empty history gives a value inside it and nothing outside",
+            "before": [],
+            "changes": [
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": "2026-07-31",
+                    "value": "8"
+                }
+            ],
+            "after": [
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": "2026-07-31",
+                    "value": "8"
+                }
+            ]
+        },
+        {
+            "name": "two separate changes each replace only their own span",
+            "before": [
+                {
+                    "first_day": null,
+                    "last_day": null,
+                    "value": "1"
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": "2026-02-01",
+                    "last_day": "2026-02-28",
+                    "value": "5"
+                },
+                {
+                    "first_day": "2026-06-01",
+                    "last_day": "2026-06-30",
+                    "value": "9"
+                }
+            ],
+            "after": [
+                {
+                    "first_day": null,
+                    "last_day": "2026-01-31",
+                    "value": "1"
+                },
+                {
+                    "first_day": "2026-02-01",
+                    "last_day": "2026-02-28",
+                    "value": "5"
+                },
+                {
+                    "first_day": "2026-03-01",
+                    "last_day": "2026-05-31",
+                    "value": "1"
+                },
+                {
+                    "first_day": "2026-06-01",
+                    "last_day": "2026-06-30",
+                    "value": "9"
+                },
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": null,
+                    "value": "1"
+                }
+            ]
+        },
+        {
+            "name": "where two changes overlap, the later one wins",
+            "before": [
+                {
+                    "first_day": null,
+                    "last_day": null,
+                    "value": 1
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": "2026-06-30",
+                    "value": 5
+                },
+                {
+                    "first_day": "2026-04-01",
+                    "last_day": "2026-09-30",
+                    "value": 9
+                }
+            ],
+            "after": [
+                {
+                    "first_day": null,
+                    "last_day": "2025-12-31",
+                    "value": 1
+                },
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": "2026-03-31",
+                    "value": 5
+                },
+                {
+                    "first_day": "2026-04-01",
+                    "last_day": "2026-09-30",
+                    "value": 9
+                },
+                {
+                    "first_day": "2026-10-01",
+                    "last_day": null,
+                    "value": 1
+                }
+            ]
+        },
+        {
+            "name": "a change matching both neighbours merges all three into one period",
+            "before": [
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": "2026-03-31",
+                    "value": 12
+                },
+                {
+                    "first_day": "2026-04-01",
+                    "last_day": "2026-06-30",
+                    "value": 24
+                },
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": null,
+                    "value": 12
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": "2026-04-01",
+                    "last_day": "2026-06-30",
+                    "value": 12
+                }
+            ],
+            "after": [
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": null,
+                    "value": 12
+                }
+            ]
+        },
+        {
+            "name": "a change matching only the earlier neighbour merges with it",
+            "before": [
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": "2026-03-31",
+                    "value": "5"
+                },
+                {
+                    "first_day": "2026-04-01",
+                    "last_day": null,
+                    "value": "7"
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": "2026-04-01",
+                    "last_day": "2026-06-30",
+                    "value": "5"
+                }
+            ],
+            "after": [
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": "2026-06-30",
+                    "value": "5"
+                },
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": null,
+                    "value": "7"
+                }
+            ]
+        },
+        {
+            "name": "touching equal periods merge even away from the change",
+            "before": [
+                {
+                    "first_day": null,
+                    "last_day": "2025-12-31",
+                    "value": "4"
+                },
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": "2026-06-30",
+                    "value": "4"
+                },
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": null,
+                    "value": "6"
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": "2027-01-01",
+                    "last_day": "2027-12-31",
+                    "value": "6"
+                }
+            ],
+            "after": [
+                {
+                    "first_day": null,
+                    "last_day": "2026-06-30",
+                    "value": "4"
+                },
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": null,
+                    "value": "6"
+                }
+            ]
+        },
+        {
+            "name": "clearing a span of an open history leaves a gap, and the value resumes after it",
+            "before": [
+                {
+                    "first_day": "2025-01-01",
+                    "last_day": null,
+                    "value": "8"
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": "2026-09-30",
+                    "value": null
+                }
+            ],
+            "after": [
+                {
+                    "first_day": "2025-01-01",
+                    "last_day": "2026-06-30",
+                    "value": "8"
+                },
+                {
+                    "first_day": "2026-10-01",
+                    "last_day": null,
+                    "value": "8"
+                }
+            ]
+        },
+        {
+            "name": "clearing a span leaves the future periods in place",
+            "before": [
+                {
+                    "first_day": "2025-01-01",
+                    "last_day": "2026-12-31",
+                    "value": "8"
+                },
+                {
+                    "first_day": "2027-01-01",
+                    "last_day": null,
+                    "value": "5"
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": "2026-09-30",
+                    "value": null
+                }
+            ],
+            "after": [
+                {
+                    "first_day": "2025-01-01",
+                    "last_day": "2026-06-30",
+                    "value": "8"
+                },
+                {
+                    "first_day": "2026-10-01",
+                    "last_day": "2026-12-31",
+                    "value": "8"
+                },
+                {
+                    "first_day": "2027-01-01",
+                    "last_day": null,
+                    "value": "5"
+                }
+            ]
+        },
+        {
+            "name": "clearing forward ends the history the day before",
+            "before": [
+                {
+                    "first_day": "2025-01-01",
+                    "last_day": null,
+                    "value": "8"
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": null,
+                    "value": null
+                }
+            ],
+            "after": [
+                {
+                    "first_day": "2025-01-01",
+                    "last_day": "2026-06-30",
+                    "value": "8"
+                }
+            ]
+        },
+        {
+            "name": "clearing an empty history changes nothing",
+            "before": [],
+            "changes": [
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": "2026-07-31",
+                    "value": null
+                }
+            ],
+            "after": []
+        },
+        {
+            "name": "a change since forever replaces everything up to its last day",
+            "before": [
+                {
+                    "first_day": "2025-06-01",
+                    "last_day": "2025-12-31",
+                    "value": 2
+                },
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": null,
+                    "value": 5
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": null,
+                    "last_day": "2026-03-31",
+                    "value": 3
+                }
+            ],
+            "after": [
+                {
+                    "first_day": null,
+                    "last_day": "2026-03-31",
+                    "value": 3
+                },
+                {
+                    "first_day": "2026-04-01",
+                    "last_day": null,
+                    "value": 5
+                }
+            ]
+        },
+        {
+            "name": "a change with both ends open replaces the whole history",
+            "before": [
+                {
+                    "first_day": null,
+                    "last_day": "2025-12-31",
+                    "value": "Sales"
+                },
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": null,
+                    "value": "Support"
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": null,
+                    "last_day": null,
+                    "value": "Marketing"
+                }
+            ],
+            "after": [
+                {
+                    "first_day": null,
+                    "last_day": null,
+                    "value": "Marketing"
+                }
+            ]
+        },
+        {
+            "name": "clearing everything and then setting a span leaves only that span",
+            "before": [
+                {
+                    "first_day": null,
+                    "last_day": null,
+                    "value": "Sales"
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": null,
+                    "last_day": null,
+                    "value": null
+                },
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": "2026-01-31",
+                    "value": "Support"
+                }
+            ],
+            "after": [
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": "2026-01-31",
+                    "value": "Support"
+                }
+            ]
+        },
+        {
+            "name": "text values: a temporary move to another department",
+            "before": [
+                {
+                    "first_day": "2024-03-01",
+                    "last_day": null,
+                    "value": "Sales"
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": "2026-03-01",
+                    "last_day": "2026-05-31",
+                    "value": "Marketing"
+                }
+            ],
+            "after": [
+                {
+                    "first_day": "2024-03-01",
+                    "last_day": "2026-02-28",
+                    "value": "Sales"
+                },
+                {
+                    "first_day": "2026-03-01",
+                    "last_day": "2026-05-31",
+                    "value": "Marketing"
+                },
+                {
+                    "first_day": "2026-06-01",
+                    "last_day": null,
+                    "value": "Sales"
+                }
+            ]
+        },
+        {
+            "name": "decimal values: a raised rate for one quarter",
+            "before": [
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": null,
+                    "value": 1.5
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": "2026-04-01",
+                    "last_day": "2026-06-30",
+                    "value": 2.25
+                }
+            ],
+            "after": [
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": "2026-03-31",
+                    "value": 1.5
+                },
+                {
+                    "first_day": "2026-04-01",
+                    "last_day": "2026-06-30",
+                    "value": 2.25
+                },
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": null,
+                    "value": 1.5
+                }
+            ]
+        },
+        {
+            "name": "a single-day change on a leap day",
+            "before": [
+                {
+                    "first_day": null,
+                    "last_day": null,
+                    "value": 1
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": "2028-02-29",
+                    "last_day": "2028-02-29",
+                    "value": 2
+                }
+            ],
+            "after": [
+                {
+                    "first_day": null,
+                    "last_day": "2028-02-28",
+                    "value": 1
+                },
+                {
+                    "first_day": "2028-02-29",
+                    "last_day": "2028-02-29",
+                    "value": 2
+                },
+                {
+                    "first_day": "2028-03-01",
+                    "last_day": null,
+                    "value": 1
+                }
+            ]
+        },
+        {
+            "name": "no changes still merges touching equal periods",
+            "before": [
+                {
+                    "first_day": null,
+                    "last_day": "2025-12-31",
+                    "value": "4"
+                },
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": "2026-06-30",
+                    "value": "4"
+                },
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": null,
+                    "value": "6"
+                }
+            ],
+            "changes": [],
+            "after": [
+                {
+                    "first_day": null,
+                    "last_day": "2026-06-30",
+                    "value": "4"
+                },
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": null,
+                    "value": "6"
+                }
+            ]
+        },
+        {
+            "name": "a change whose first day is after its last day changes nothing",
+            "before": [
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": "2026-06-30",
+                    "value": 3
+                },
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": null,
+                    "value": 4
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": "2026-08-10",
+                    "last_day": "2026-08-01",
+                    "value": 9
+                }
+            ],
+            "after": [
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": "2026-06-30",
+                    "value": 3
+                },
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": null,
+                    "value": 4
+                }
+            ]
+        },
+        {
+            "name": "a change to the value already stored changes nothing",
+            "before": [
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": "2026-06-30",
+                    "value": "3"
+                },
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": null,
+                    "value": "4"
+                }
+            ],
+            "changes": [
+                {
+                    "first_day": "2026-02-01",
+                    "last_day": "2026-03-31",
+                    "value": "3"
+                }
+            ],
+            "after": [
+                {
+                    "first_day": "2026-01-01",
+                    "last_day": "2026-06-30",
+                    "value": "3"
+                },
+                {
+                    "first_day": "2026-07-01",
+                    "last_day": null,
+                    "value": "4"
+                }
+            ]
+        }
+    ]
+}

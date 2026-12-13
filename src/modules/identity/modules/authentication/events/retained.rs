@@ -1,0 +1,24 @@
+use super::{AUTHENTICATION_SUBJECT, RetainedPayload};
+use crate::modules::activity::{ActivityEvent, SubjectRef};
+use crate::modules::identity::modules::authentication::jobs::RETENTION_JOB;
+
+pub(in crate::modules::identity::modules::authentication) struct Retained {
+    pub blanked: u64,
+}
+
+impl ActivityEvent for Retained {
+    const KEY: &'static str = "authentication.retention_ran";
+    type Payload = RetainedPayload;
+
+    fn subject(&self) -> SubjectRef {
+        SubjectRef::new(AUTHENTICATION_SUBJECT, RETENTION_JOB)
+    }
+
+    fn payload(&self) -> Self::Payload {
+        RetainedPayload { blanked: self.blanked }
+    }
+
+    fn description(&self) -> String {
+        "Old IP addresses and browser info were blanked".to_owned()
+    }
+}

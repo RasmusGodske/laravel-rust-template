@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Shared by dev:start, dev:stop and dev:status.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+RUN_DIR="$ROOT/target/dev"
+LOG_DIR="$ROOT/storage/logs/dev"
+PG_DATA="${APP_PG_DATA:-$HOME/.local/share/app-template-postgres}"
+PG_PORT="${APP_PG_PORT:-5433}"
+APP_PORT="${APP_PORT:-8000}"
+VITE_PORT="${VITE_PORT:-5173}"
+
+mkdir -p "$RUN_DIR" "$LOG_DIR"
+
+pg_bin() {
+    local name="$1"
+    if command -v "$name" >/dev/null 2>&1; then command -v "$name"; return; fi
+    ls /usr/lib/postgresql/*/bin/"$name" 2>/dev/null | sort -V | tail -1
+}
+
+pid_alive() {
+    local file="$RUN_DIR/$1.pid"
+    [[ -f "$file" ]] && kill -0 "$(cat "$file")" 2>/dev/null
+}
+
+port_open() {
+    (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null
+}
+
+wait_for_port() {
+    local port="$1" name="$2" tries=${3:-300}
+    for _ in $(seq 1 "$tries"); do
+        if port_open "$port"; then return 0; fi
+        sleep 1
+    done
+    echo "$name did not open port $port; see $LOG_DIR" >&2
+    return 1
+}
+
+start_process() {
+    local name="$1"; shift
+    if pid_alive "$name"; then return; fi
+    # The process leads its own session, so stopping it stops everything it started.
+    cd "$ROOT"
+    setsid -f bash -c 'echo $$ >"$0"; exec "$@"' "$RUN_DIR/$name.pid" "$@" </dev/null >"$LOG_DIR/$name.log" 2>&1
+    for _ in 1 2 3 4 5 6 7 8 9 10; do [[ -s "$RUN_DIR/$name.pid" ]] && break; sleep 0.2; done
+}

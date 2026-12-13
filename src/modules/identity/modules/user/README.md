@@ -1,0 +1,43 @@
+---
+description: Who someone is, and the admin pages that manage users. A user has an id, a name, an email and an admin flag, and can be disabled or erased. It holds no password and knows nothing of how anyone signs in.
+level: platform
+depends_on:
+  - module: support/runtime/action_check
+    reason: Every may and can question answers with an action check.
+  - module: activity
+    reason: Each change writes an entry in the same transaction, and the actor-activity page reads what an actor did.
+  - crate: inventory
+    reason: The module registers who may see entries about its subjects.
+  - module: identity/actor
+    reason: Every action receives an Actor, defined there.
+  - module: support/runtime/outbound_mail
+    reason: Erasing a user removes what the fake mailer kept for their address.
+  - module: web_shell/breadcrumb
+    reason: Its pages carry the breadcrumb trail type.
+---
+
+# User
+
+A user is who someone is: id, name, email and a plain admin flag. There is no password, hash or
+token here: sign-in methods are built on top of the user in the
+[authentication](../authentication/README.md) module, each in its own table pointing at the user.
+
+- Users are **disabled, never deleted**. A disabled user cannot sign in, and can be enabled again.
+  Disabling revokes every session and token at once.
+- **Erasure** (GDPR) disables the user and replaces name and email with a placeholder that holds
+  only the id, so logs and activity still resolve to "erased user". It also deletes every sign-in
+  method row, revokes everything and removes what the fake mailer kept for the address. It cannot
+  be undone and keeps no backup of the old values.
+- `services/user_authorization_service` is the only place that reads the admin flag. `may_*_any_user`
+  asks about the actor alone, `may_*_this_user` about the actor and one user; both answer an
+  `ActionCheck` with a `UserRefusalReason`. The last active admin cannot lose the flag, be disabled
+  or be erased (`can_set_admin`, `can_disable`, `can_erase` of the action's own service).
+- `UserIdentityService` is what sign-in uses before any actor exists: look up by email or id.
+  `UserCreationOnBehalfService::register` creates a user for someone signing up or invited.
+- The `UserQuery/Creation/Update/DeletionOnBehalfService` are what the admin pages and the personal
+  settings page call; `UserQueryOnBehalfService::manage_actors_check` is the admin question other
+  modules ask.
+- `require_admin` is the admin check of the admin space: the authorization service's say.
+- `handlers/web/` holds the admin pages for users (list, invite, make admin, disable, enable, erase,
+  an actor's activity) and the personal settings page; `src/routes/web/adm/users.rs` and
+  `src/routes/web/app/profile.rs` mount them.

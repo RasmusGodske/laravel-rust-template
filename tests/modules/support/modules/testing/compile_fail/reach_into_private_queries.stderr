@@ -1,0 +1,5 @@
+error[E0433]: cannot find `queries` in `car`
+ --> tests/modules/support/modules/testing/compile_fail/reach_into_private_queries.rs:3:32
+  |
+3 |     let _ = app::modules::car::queries::all();
+  |                                ^^^^^^^ could not find `queries` in `car`

@@ -1,0 +1,11 @@
+# Tests and app code read the clock, randomness and sleeping through the framework only,
+# so tests can control them (`laravel::now()`, `app.travel(..)`).
+disallowed-methods = [
+    { path = "std::time::SystemTime::now", reason = "read the time with `laravel::now()` so tests can travel" },
+    { path = "chrono::Utc::now", reason = "read the time with `laravel::now()` so tests can travel" },
+    { path = "chrono::Local::now", reason = "read the time with `laravel::now()` so tests can travel" },
+    { path = "std::time::Instant::now", reason = "measure time through the framework so tests control it" },
+    { path = "std::thread::sleep", reason = "tests never really sleep: use `app.travel(..)`" },
+    { path = "rand::thread_rng", reason = "unseeded randomness makes tests unrepeatable: take a seeded generator" },
+    { path = "rand::rng", reason = "unseeded randomness makes tests unrepeatable: take a seeded generator" },
+]

@@ -1,0 +1,44 @@
+use laravel::mail::{self, Message};
+
+use super::{InboxMessageCreationService, InboxMessageDeletionService, InboxMessageQueryService};
+use crate::modules::support::modules::runtime::modules::outbound_mail::config::MailDriverConfig;
+use crate::modules::support::modules::runtime::modules::outbound_mail::data::SentMail;
+
+/// Sends mail through the real mailer, or keeps it in the local inbox when the fake is the driver.
+pub struct OutboundMailService;
+
+impl OutboundMailService {
+    pub async fn send(recipient: &str, subject: &str, body: &str) -> laravel::Result<()> {
+        if Self::uses_fake() {
+            InboxMessageCreationService::keep(recipient, subject, body).await
+        } else {
+            mail::to(recipient)
+                .send(Message::new().subject(subject).text(body))
+                .await?;
+            Ok(())
+        }
+    }
+
+    /// Everything the fake kept for an address, newest first. Empty with the real driver.
+    pub async fn sent_to(recipient: &str) -> laravel::Result<Vec<SentMail>> {
+        InboxMessageQueryService::sent_to(recipient).await
+    }
+
+    pub async fn all_sent() -> laravel::Result<Vec<SentMail>> {
+        InboxMessageQueryService::all().await
+    }
+
+    /// Removes what the fake kept for an address. A real mailer keeps nothing here.
+    pub async fn forget(recipient: &str) -> laravel::Result<()> {
+        InboxMessageDeletionService::forget(recipient).await
+    }
+
+    fn uses_fake() -> bool {
+        let config = laravel::config();
+        match config.section::<MailDriverConfig>().driver.as_str() {
+            "fake" => true,
+            "real" => false,
+            _ => !config.app.env.is_production(),
+        }
+    }
+}

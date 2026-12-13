@@ -1,0 +1,67 @@
+error[E0277]: the trait bound `ContextlessJob: ContextJob` is not satisfied
+  --> tests/modules/support/modules/testing/compile_fail/a_job_without_a_context.rs:15:70
+   |
+15 |     app::modules::support::modules::runtime::modules::jobs::dispatch(ContextlessJob).await
+   |     ---------------------------------------------------------------- ^^^^^^^^^^^^^^ unsatisfied trait bound
+   |     |
+   |     required by a bound introduced by this call
+   |
+help: the trait `ContextJob` is not implemented for `ContextlessJob`
+  --> tests/modules/support/modules/testing/compile_fail/a_job_without_a_context.rs:5:1
+   |
+ 5 | struct ContextlessJob;
+   | ^^^^^^^^^^^^^^^^^^^^^
+help: the trait `ContextJob` is implemented for `RetentionJob`
+  --> src/modules/identity/modules/authentication/jobs/retention_job.rs
+   |
+   | impl ContextJob for RetentionJob {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `app::modules::support::modules::runtime::modules::jobs::dispatch`
+  --> src/modules/support/modules/runtime/modules/jobs/jobs/dispatch.rs
+   |
+   | pub async fn dispatch<J: ContextJob>(job: J) -> laravel::Result<()> {
+   |                          ^^^^^^^^^^ required by this bound in `dispatch`
+
+error[E0277]: the trait bound `ContextlessJob: ContextJob` is not satisfied
+  --> tests/modules/support/modules/testing/compile_fail/a_job_without_a_context.rs:15:5
+   |
+15 |     app::modules::support::modules::runtime::modules::jobs::dispatch(ContextlessJob).await
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `ContextJob` is not implemented for `ContextlessJob`
+  --> tests/modules/support/modules/testing/compile_fail/a_job_without_a_context.rs:5:1
+   |
+ 5 | struct ContextlessJob;
+   | ^^^^^^^^^^^^^^^^^^^^^
+help: the trait `ContextJob` is implemented for `RetentionJob`
+  --> src/modules/identity/modules/authentication/jobs/retention_job.rs
+   |
+   | impl ContextJob for RetentionJob {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `app::modules::support::modules::runtime::modules::jobs::dispatch`
+  --> src/modules/support/modules/runtime/modules/jobs/jobs/dispatch.rs
+   |
+   | pub async fn dispatch<J: ContextJob>(job: J) -> laravel::Result<()> {
+   |                          ^^^^^^^^^^ required by this bound in `dispatch`
+
+error[E0277]: the trait bound `ContextlessJob: ContextJob` is not satisfied
+  --> tests/modules/support/modules/testing/compile_fail/a_job_without_a_context.rs:15:86
+   |
+15 |     app::modules::support::modules::runtime::modules::jobs::dispatch(ContextlessJob).await
+   |                                                                                      ^^^^^ unsatisfied trait bound
+   |
+help: the trait `ContextJob` is not implemented for `ContextlessJob`
+  --> tests/modules/support/modules/testing/compile_fail/a_job_without_a_context.rs:5:1
+   |
+ 5 | struct ContextlessJob;
+   | ^^^^^^^^^^^^^^^^^^^^^
+help: the trait `ContextJob` is implemented for `RetentionJob`
+  --> src/modules/identity/modules/authentication/jobs/retention_job.rs
+   |
+   | impl ContextJob for RetentionJob {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `app::modules::support::modules::runtime::modules::jobs::dispatch`
+  --> src/modules/support/modules/runtime/modules/jobs/jobs/dispatch.rs
+   |
+   | pub async fn dispatch<J: ContextJob>(job: J) -> laravel::Result<()> {
+   |                          ^^^^^^^^^^ required by this bound in `dispatch`

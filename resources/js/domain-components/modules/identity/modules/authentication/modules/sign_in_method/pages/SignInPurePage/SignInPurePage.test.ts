@@ -1,0 +1,42 @@
+import userEvent from '@testing-library/user-event';
+import { render, screen } from '@testing-library/vue';
+import { desktopEnvironment } from '@/domain-components/modules/support/modules/testing/componentEnvironment';
+import { describe, expect, it } from 'vitest';
+import { SignInPurePage } from '.';
+import { signInFixture, signInPasswordOnlyFixture } from './SignInPurePage.fixtures';
+
+describe('SignInPurePage', () => {
+    it('offers only the methods that are on', () => {
+        render(SignInPurePage, { props: { ...signInPasswordOnlyFixture, componentEnvironment: desktopEnvironment() } });
+        expect(screen.getByText('Forgot password')).toBeTruthy();
+        expect(screen.queryByText('Email me a sign-in link')).toBeNull();
+        expect(screen.queryByText('Continue with google')).toBeNull();
+    });
+
+    it('offers every method that is on', () => {
+        render(SignInPurePage, { props: { ...signInFixture, componentEnvironment: desktopEnvironment() } });
+        expect(screen.getByText('Email me a sign-in link')).toBeTruthy();
+        expect(screen.getByText('Continue with google')).toBeTruthy();
+    });
+
+    it('sends the email and password', async () => {
+        const { emitted } = render(SignInPurePage, {
+            props: { ...signInFixture, componentEnvironment: desktopEnvironment() },
+        });
+        await userEvent.type(screen.getByLabelText(/Email/), 'ada@example.com');
+        await userEvent.type(screen.getByLabelText(/Password/), 'a secret');
+        await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+        expect(emitted().password).toEqual([['ada@example.com', 'a secret']]);
+    });
+
+    it('asks for a magic link and a provider', async () => {
+        const { emitted } = render(SignInPurePage, {
+            props: { ...signInFixture, componentEnvironment: desktopEnvironment() },
+        });
+        await userEvent.type(screen.getByLabelText(/Email/), 'ada@example.com');
+        await userEvent.click(screen.getByText('Email me a sign-in link'));
+        await userEvent.click(screen.getByText('Continue with google'));
+        expect(emitted().magicLink).toEqual([['ada@example.com']]);
+        expect(emitted().oidc).toEqual([['google']]);
+    });
+});

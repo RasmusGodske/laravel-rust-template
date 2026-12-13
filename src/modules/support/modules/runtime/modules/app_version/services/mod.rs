@@ -1,0 +1,3 @@
+mod app_version_provider_service;
+
+pub use app_version_provider_service::AppVersionProviderService;

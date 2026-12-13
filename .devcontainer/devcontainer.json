@@ -1,0 +1,22 @@
+{
+    "name": "app-template",
+    "build": { "dockerfile": "Dockerfile", "context": ".." },
+    "remoteUser": "dev",
+    "forwardPorts": [8000, 5173],
+    "portsAttributes": {
+        "8000": { "label": "app" },
+        "5173": { "label": "vite" }
+    },
+    "mounts": [
+        "source=app-template-cargo,target=/home/dev/.cargo/registry,type=volume",
+        "source=app-template-sccache,target=/home/dev/.cache/sccache,type=volume"
+    ],
+    "containerEnv": {
+        "CARGO_INCREMENTAL": "0"
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": ["rust-lang.rust-analyzer", "Vue.volar", "dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]
+        }
+    }
+}

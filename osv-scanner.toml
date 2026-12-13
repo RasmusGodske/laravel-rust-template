@@ -1,0 +1,30 @@
+# Known findings the build accepts for now. Every entry states a reason and an end date (`ignoreUntil`);
+# once the date has passed the entry no longer hides the finding and the build fails again.
+# The `exceptions` structural check refuses an entry without a reason or a date.
+
+# glob and minimatch are pulled in by the linting and build tooling only (dev dependencies): nothing of them is in
+# the shipped image, and they only read patterns written in this repository's own config.
+[[IgnoredVulns]]
+id = "GHSA-3g3m-2fjr-6pw4"
+ignoreUntil = 2027-01-13
+reason = "glob 10 in dev tooling only, never shipped, patterns come from our own config; waiting for the tooling to take a fixed major"
+
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+ignoreUntil = 2027-01-13
+reason = "glob 10 in dev tooling only, never shipped, patterns come from our own config; waiting for the tooling to take a fixed major"
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+ignoreUntil = 2027-01-13
+reason = "minimatch in dev tooling only, never shipped, patterns come from our own config; waiting for the tooling to take a fixed major"
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+ignoreUntil = 2027-01-13
+reason = "minimatch in dev tooling only, never shipped, patterns come from our own config; waiting for the tooling to take a fixed major"
+
+[[IgnoredVulns]]
+id = "GHSA-3924-r96c-gp9w"
+ignoreUntil = 2027-01-13
+reason = "minimatch in dev tooling only, never shipped, patterns come from our own config; waiting for the tooling to take a fixed major"

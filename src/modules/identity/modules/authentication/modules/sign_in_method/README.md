@@ -1,0 +1,38 @@
+---
+description: The family of ways to prove who you are - password, magic link and OIDC. Each keeps its own table pointing at the user, and every one ends at the authentication module's single door. It also owns the sign-in and sign-up pages and how users come to exist.
+level: platform
+depends_on:
+  - module: identity/authentication/sign_in_method/password
+    reason: Erasing a user forgets the password, and creating one with a password sets it.
+  - module: identity/authentication/sign_in_method/magic_link
+    reason: A new user is enrolled for magic links, and erasing a user forgets the enrolment.
+  - module: identity/authentication/sign_in_method/oidc
+    reason: Erasing a user forgets their provider links.
+  - module: identity/actor
+    reason: Creating a user is done for an Actor.
+  - module: identity/user
+    reason: Methods point at a user and look users up by email or id through the user module's identity service.
+  - module: web_shell/breadcrumb
+    reason: Its pages carry the breadcrumb trail type.
+  - module: support/runtime/action_check
+    reason: Its authorization answers and rules about the thing itself are action checks.
+  - module: support/runtime/web_areas
+    reason: A redirect, a link or a mail address is the path of a route found from its handler, or an area's front door, so no path is written out.
+---
+
+# Sign-in methods
+
+A user knows nothing of how they sign in. Each method here is built on top of the user and keeps
+its own table:
+
+| Method | Table | Proves who someone is by |
+| --- | --- | --- |
+| [password](modules/password/README.md) | `password_sign_ins` | a password, stored as a hash |
+| [magic link](modules/magic_link/README.md) | `magic_link_sign_ins`, `link_tokens` | a single-use link sent to their email |
+| [OIDC](modules/oidc/README.md) | `oidc_sign_ins` | the provider's user id, never the email alone |
+
+A user can have several. A project switches methods on in config (`AUTH_METHODS`).
+Erasing a user deletes their rows in all of these tables (`SignInMethodDeletionService::forget_user`).
+
+The family also owns the guest pages (sign in, sign up) and how users come to exist: `RegistrationCreationService` (the first
+admin) and `RegistrationCreationOnBehalfService` (sign-up and invitation, each only where `AUTH_SIGN_UP` allows).
