@@ -1,10 +1,10 @@
 ---
-description: "The repository-settings check (R28): every check the repository requires on its default branch is a job that a workflow has, by that name."
+description: "The repository-settings check (R28): every check the repository requires on its default branch (.github/repository-settings.json) is a job that a workflow has, by that name."
 ---
 
 # repository-settings (R28)
 
-**The build fails when:** a check named in `.github/repository-settings.json` is not the name of any workflow job.
+**The build fails when:** every check the repository requires on its default branch (.github/repository-settings.json) is a job that a workflow has, by that name.
 
 ## Why
 
@@ -12,7 +12,7 @@ The checks a repository requires before a change reaches its default branch are 
 
 ## How to fix
 
-Rename the required check in `.github/repository-settings.json` to the job `name:` it means, or give the workflow the job; then run `scripts/setup-repository.sh` again, so the ruleset follows.
+rename the required check in .github/repository-settings.json to the job `name:` it means, or give the workflow the job; then run scripts/setup-repository.sh again.
 
 ## Where it lives
 

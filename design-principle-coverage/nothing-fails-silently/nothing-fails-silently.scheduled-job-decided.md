@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: checked
+check: scheduled-jobs
 version: 1.0.0
 ---
 
-Not looked at yet. Replace this with why it is not yet, and what would close it.
+Every job in `src/schedule.rs` and every workflow with a schedule is in `scheduled-jobs.json` as watched or not worth watching with a reason; the `scheduled-jobs` check fails on a job missing from the file and on an entry for a job that no longer exists.

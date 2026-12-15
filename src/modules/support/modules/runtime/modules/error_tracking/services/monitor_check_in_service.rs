@@ -1,0 +1,19 @@
+use crate::modules::support::modules::runtime::modules::error_tracking::config::ErrorTrackingConfig;
+
+/// A watched scheduled job's check-in: at the end of a run it asks `<MONITOR_CHECK_IN_URL>/<job key>`. The monitor alerts when a
+/// check-in does not arrive within a window a little longer than the job's period. Without the setting nothing is sent; a monitor
+/// that cannot be reached is logged and never fails the job.
+pub struct MonitorCheckInService;
+
+impl MonitorCheckInService {
+    pub async fn check_in(job_key: &str) {
+        let settings = laravel::config();
+        let Some(base) = settings.section::<ErrorTrackingConfig>().check_in_url.clone() else {
+            return;
+        };
+        let url = format!("{}/{job_key}", base.trim_end_matches('/'));
+        if let Err(error) = laravel::http::client::get(url).await {
+            tracing::warn!(%error, job = job_key, "the monitor could not be reached");
+        }
+    }
+}

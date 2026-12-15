@@ -19,6 +19,11 @@ pub fn configure() -> ApplicationBuilder {
         .with_routing(|routing, _| {
             routing.web(routes::web).api(routes::api).health("/health");
         })
+        .with_errors(|errors, _| {
+            errors.report_all(
+                crate::modules::support::modules::runtime::modules::error_tracking::ErrorTrackingService::report,
+            );
+        })
         .with_middleware(routes::middleware)
 }
 

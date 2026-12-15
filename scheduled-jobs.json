@@ -1,0 +1,26 @@
+{
+    "about": "Every scheduled job of the project, decided: watched (it checks in with the monitor on every run) or not worth watching, with the reason. A check keeps this list and src/schedule.rs and .github/workflows in step. Re-read a reason when the job changes. See docs/errors.md.",
+    "jobs": {
+        "retention": {
+            "kind": "rust",
+            "source": "RetentionJob",
+            "period": "daily",
+            "watched": true,
+            "why": "It blanks IP addresses and browser info past the retention period: a job that silently stops keeps personal data past its promise. It checks in at the end of every run (MonitorCheckInService); the monitor alerts when a day passes with none."
+        },
+        "scheduled-scan": {
+            "kind": "workflow",
+            "source": "scheduled-scan.yml",
+            "period": "daily",
+            "watched": false,
+            "why": "A failing scan is a red run in Actions and its findings are the alert; a scan that never runs is caught by the next pull request, which runs the same scans. Worth watching only if the repository stops getting pull requests."
+        },
+        "uptime": {
+            "kind": "workflow",
+            "source": "uptime.yml",
+            "period": "every 5 minutes",
+            "watched": false,
+            "why": "It is the outside check itself. Who watches the watcher: GitHub's own status and the person reading the alert issue; a project with real traffic puts the outside check with a separate provider (see docs/errors.md)."
+        }
+    }
+}

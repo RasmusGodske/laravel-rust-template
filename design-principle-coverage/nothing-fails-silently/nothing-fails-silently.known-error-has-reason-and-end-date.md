@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: checked
+check: known-errors
 version: 1.0.0
 ---
 
-Not looked at yet. Replace this with why it is not yet, and what would close it.
+`known-errors.json` entries must have `contains`, `why`, `who` and `until`; the `known-errors` check fails the build otherwise. The tracker's own ignore rules are not covered: the project does not mute in the tracker, it adds an entry here.

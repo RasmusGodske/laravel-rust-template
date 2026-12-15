@@ -1,0 +1,29 @@
+name: Uptime
+
+# The outside check: asks the production app every five minutes and alerts (an issue, and a red run) when it does not answer.
+# It does nothing until the repository variable PRODUCTION_URL is set. See docs/errors.md.
+on:
+    schedule:
+        - cron: '*/5 * * * *'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+    issues: write
+
+concurrency:
+    group: uptime
+    cancel-in-progress: false
+
+jobs:
+    health:
+        name: the app answers
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+            - run: bash harness/ci/uptime.sh
+              env:
+                  PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+                  GH_TOKEN: ${{ github.token }}
+                  GH_REPO: ${{ github.repository }}

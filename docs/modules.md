@@ -76,6 +76,7 @@ support
   runtime
     action_check
     jobs
+    error_tracking
     outbound_mail
     secure_defaults
     web_areas
@@ -98,6 +99,7 @@ Every module README names its `level`; dependencies point down the levels, never
 | [support](../src/modules/support/README.md) | Technical support no one would name as part of the product and that knows no domain - type generation, the network guard, test helpers, secure defaults, outbound mail and action checks - kept together, apart from the domains. | nothing |
 | [support/runtime](../src/modules/support/modules/runtime/README.md) | What the running app needs from support: delete one of these and the app breaks | nothing |
 | [support/runtime/action_check](../src/modules/support/modules/runtime/modules/action_check/README.md) | The one answer shape of every "may they" and "can it" question, allowed or a refusal with a stable reason key and a readable message, generated to TypeScript so the interface can hide or disable a control with the reason. | nothing |
+| [support/runtime/error_tracking](../src/modules/support/modules/runtime/modules/error_tracking/README.md) | Sends every real error to an error tracker with the version, the actor id and where it was raised and nothing personal, off until a key is set; known errors with an end date; the check-in of a watched scheduled job | support/runtime/app_version |
 | [support/runtime/jobs](../src/modules/support/modules/runtime/modules/jobs/README.md) | Background jobs that carry a job context: who started them, when someone did. The machinery knows no identity | nothing |
 | [support/runtime/outbound_mail](../src/modules/support/modules/runtime/modules/outbound_mail/README.md) | Sending email behind a small interface with a real and a fake implementation | nothing |
 | [support/runtime/web_areas](../src/modules/support/modules/runtime/modules/web_areas/README.md) | The areas of the web app and their one URL prefix each, and the path of a route found from its handler | nothing |

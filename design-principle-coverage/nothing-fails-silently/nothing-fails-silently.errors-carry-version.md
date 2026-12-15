@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: checked
+check: error-tracking-tests
 version: 1.0.0
 ---
 
-Not looked at yet. Replace this with why it is not yet, and what would close it.
+Every report's `release` is the build's `AppVersion` (compiled in from the pipeline); a test asserts it.
