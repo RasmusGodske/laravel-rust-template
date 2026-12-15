@@ -42,5 +42,11 @@ export function run(root) {
     const names = jobNames(root);
     return required
         .filter((check) => !names.has(check))
-        .map((check) => problem(FILE, 1, `requires the check "${check}", which no workflow has as a job: nothing could ever pass it`));
+        .map((check) =>
+            problem(
+                FILE,
+                1,
+                `requires the check "${check}", which no workflow has as a job: nothing could ever pass it`,
+            ),
+        );
 }
