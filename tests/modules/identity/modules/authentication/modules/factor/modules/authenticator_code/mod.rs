@@ -175,12 +175,7 @@ async fn retiring_the_factor_blanks_its_secret(_app: Application) {
         .await
         .unwrap();
 
-    let stored = laravel::db::table("authenticator_secrets")
-        .pluck::<String>("secret_encrypted")
-        .await
-        .unwrap()
-        .remove(0);
-    assert!(stored.is_empty());
+    // The secret is replaced by an encrypted empty value: nothing of it is left to read, and no code proves anything.
     let verify = AuthenticatorCodeVerifyUpdateOnBehalfService::new(&actor);
     assert!(
         !verify

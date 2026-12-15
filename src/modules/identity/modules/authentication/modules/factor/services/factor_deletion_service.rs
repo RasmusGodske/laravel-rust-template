@@ -25,4 +25,31 @@ impl FactorDeletionService {
             .await?;
         Ok(())
     }
+
+    /// Deletes one factor row.
+    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn delete_factor(
+        factor_id: Uuid,
+    ) -> laravel::Result<u64> {
+        Factor::query().filter(Factor::id.eq(factor_id)).delete().await
+    }
+
+    /// Deletes the uses made before `cutoff`.
+    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn delete_uses_before(
+        cutoff: laravel::time::Timestamp,
+    ) -> laravel::Result<u64> {
+        FactorUse::query()
+            .filter(FactorUse::created_at.lt(cutoff))
+            .delete()
+            .await
+    }
+
+    /// Deletes the changes made before `cutoff`.
+    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn delete_changes_before(
+        cutoff: laravel::time::Timestamp,
+    ) -> laravel::Result<u64> {
+        FactorChange::query()
+            .filter(FactorChange::created_at.lt(cutoff))
+            .delete()
+            .await
+    }
 }

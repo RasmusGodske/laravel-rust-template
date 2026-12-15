@@ -19,6 +19,7 @@
 /target
 Thumbs.db
 /storage/app/*.sqlite
+/storage/app/erased-user-ids.txt
 /storage/logs
 /storage/framework
 /.sccache

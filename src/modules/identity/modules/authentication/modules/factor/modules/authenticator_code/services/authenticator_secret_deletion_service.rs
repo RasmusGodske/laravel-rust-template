@@ -24,4 +24,13 @@ impl AuthenticatorSecretDeletionService {
             .await?;
         Ok(())
     }
+
+    /// Forgets the secret of one factor (it was retired long ago).
+    pub async fn forget_factor(factor_id: Uuid) -> laravel::Result<()> {
+        AuthenticatorSecret::query()
+            .filter(AuthenticatorSecret::factor_id.eq(factor_id))
+            .delete()
+            .await?;
+        Ok(())
+    }
 }

@@ -31,6 +31,8 @@ links its page here. Every check has a fixture in its test that breaks the rule.
 - [secret-scanner](../harness/docs/checks/secret-scanner.md)
 - [known-errors](../harness/docs/checks/known-errors.md)
 - [scheduled-jobs](../harness/docs/checks/scheduled-jobs.md)
+- [personal-data-register](../harness/docs/checks/personal-data-register.md)
+- [protected-data](../harness/docs/checks/protected-data.md)
 - [handlers-delegate](../harness/docs/checks/handlers-delegate.md)
 - [one-writer](../harness/docs/checks/one-writer.md)
 - [ambient-actor](../harness/docs/checks/ambient-actor.md)

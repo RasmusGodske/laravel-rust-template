@@ -41,3 +41,7 @@ token here: sign-in methods are built on top of the user in the
 - `handlers/web/` holds the admin pages for users (list, invite, make admin, disable, enable, erase,
   an actor's activity) and the personal settings page; `src/routes/web/adm/users.rs` and
   `src/routes/web/app/profile.rs` mount them.
+- **The list of erased people.** Each erasure appends the id and the date (never a name) to `ERASED_USER_IDS_FILE`. The file must live
+  outside the database and its backups, on a volume of its own or copied away by the operator. After any restore run
+  `users:reapply-erasures`: everyone on the list whom the restored database has back is erased again. See
+  [the deletion plan](../../../../../docs/deletion-plan.md).

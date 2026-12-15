@@ -1,3 +1,4 @@
+mod erased_ids;
 mod erasure;
 mod pages;
 mod policy;

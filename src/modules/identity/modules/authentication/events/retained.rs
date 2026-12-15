@@ -19,6 +19,6 @@ impl ActivityEvent for Retained {
     }
 
     fn description(&self) -> String {
-        "Old IP addresses and browser info were blanked".to_owned()
+        "Old IP addresses and browser info were blanked, and old records deleted".to_owned()
     }
 }

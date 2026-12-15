@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: checked
+check: key-rotation-test
 version: 1.0.0
 ---
 
-Not looked at yet. Replace this with why it is not yet, and what would close it.
+`APP_PREVIOUS_KEYS` keeps old values readable; the rotation test writes values with an old key, rotates and reads everything with the new key alone.

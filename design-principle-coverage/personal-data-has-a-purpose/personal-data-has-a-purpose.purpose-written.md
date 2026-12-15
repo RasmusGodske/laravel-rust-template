@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: checked
+check: personal-data-register
 version: 1.0.0
 ---
 
-Not looked at yet. Replace this with why it is not yet, and what would close it.
+Every place in the register has a purpose; the check fails on an entry without one.

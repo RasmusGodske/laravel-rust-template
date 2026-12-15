@@ -2,6 +2,8 @@
 description: An authenticator app (time-based codes, RFC 6238) as a factor - setting it up with a secret the person adds to their app, and checking the six digits it shows.
 level: platform
 depends_on:
+  - module: support/runtime/protected_data
+    reason: The encrypted secret registers itself so a key rotation re-encrypts it and counts what still uses a previous key.
   - module: identity/actor
     reason: Its on-behalf services act for an Actor.
   - module: identity/user

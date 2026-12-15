@@ -3,9 +3,12 @@ use crate::modules::activity::ActivityCreationService;
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::config::AuthenticationConfig;
 use crate::modules::identity::modules::authentication::events::Retained;
-use crate::modules::identity::modules::authentication::modules::factor::FactorUseUpdateService;
+use crate::modules::identity::modules::authentication::modules::factor::{
+    FactorRetentionService, FactorUseUpdateService,
+};
 use crate::modules::identity::modules::authentication::services::{
-    SignInAttemptUpdateService, SignInLogUpdateService, UserSessionUpdateService,
+    LinkTokenDeletionService, SignInAttemptDeletionService, SignInAttemptUpdateService, SignInLogDeletionService,
+    SignInLogUpdateService, UserSessionUpdateService,
 };
 
 /// What a run blanked.
@@ -13,6 +16,8 @@ use crate::modules::identity::modules::authentication::services::{
 pub struct RetentionRun {
     pub sessions: u64,
     pub log_rows: u64,
+    /// Rows that went because they are older than `AUTH_RECORD_DAYS`.
+    pub deleted: u64,
 }
 
 impl RetentionRun {
@@ -30,15 +35,24 @@ impl RetentionRun {
         let log_rows = SignInLogUpdateService::blank_older_than(days).await?
             + SignInAttemptUpdateService::blank_older_than(days).await?
             + FactorUseUpdateService::blank_older_than(days).await?;
-        if sessions + log_rows > 0 {
+        let record_days = laravel::config().section::<AuthenticationConfig>().record_days;
+        let deleted = SignInLogDeletionService::delete_older_than(record_days).await?
+            + SignInAttemptDeletionService::delete_older_than(record_days).await?
+            + LinkTokenDeletionService::delete_finished_older_than(record_days).await?
+            + FactorRetentionService::delete_older_than(record_days).await?;
+        if sessions + log_rows + deleted > 0 {
             let event = Retained {
-                blanked: sessions + log_rows,
+                blanked: sessions + log_rows + deleted,
             };
             match started_by {
                 Some(actor) => ActivityCreationService::record(actor, &event).await?,
                 None => ActivityCreationService::record_by_schedule(RETENTION_JOB, &event).await?,
             }
         }
-        Ok(Self { sessions, log_rows })
+        Ok(Self {
+            sessions,
+            log_rows,
+            deleted,
+        })
     }
 }

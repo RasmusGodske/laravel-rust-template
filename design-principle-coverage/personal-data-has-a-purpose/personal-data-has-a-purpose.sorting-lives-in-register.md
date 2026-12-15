@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: checked
+check: personal-data-column-test
 version: 1.0.0
 ---
 
-Not looked at yet. Replace this with why it is not yet, and what would close it.
+The column test also fails on a column that carries a database comment, so the sorting cannot hide there.

@@ -19,6 +19,10 @@ pub struct AuthenticationConfig {
     #[env("AUTH_RETENTION_DAYS", default = 90)]
     pub retention_days: i64,
 
+    /// How long the rows of the sign-in log, sign-in attempts, factor uses and changes, and spent links are kept, in days.
+    #[env("AUTH_RECORD_DAYS", default = 365)]
+    pub record_days: i64,
+
     /// The OIDC providers offered on the sign-in page, by the names the framework knows them by.
     #[env("OIDC_PROVIDERS", default = "")]
     oidc_providers: String,

@@ -18,6 +18,7 @@ the app, and prints the URL and the dev login.
 - [Secrets](docs/secrets.md): the list of every secret and setup value, and what keeps it true.
 - [Errors](docs/errors.md): where errors go, who is told, the outside check and the scheduled jobs, decided.
 - [Observability](docs/observability.md), [deploy](docs/deploy.md) and [versioning](docs/versioning.md): how a build gets its version and where the running app reports it.
+- [Personal data](docs/personal-data.md) (with the [deletion plan](docs/deletion-plan.md) and the [export plan](docs/export-plan.md)) and [protected data](docs/protected-data.md): what is kept about people and why, and how hashed and encrypted values and their key are handled.
 - [Dev environment](docs/dev-environment.md): the container, `dev:start`, hot reload, the agent's browser and the smoke test.
 - [Browser tests](tests/browser/docs/README.md): page objects, the smoke test every page has, and user flows.
 - [Framework gaps](docs/framework-gaps.md): what Laravel for Rust could not do, and the workarounds.

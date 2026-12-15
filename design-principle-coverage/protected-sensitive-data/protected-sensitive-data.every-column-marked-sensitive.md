@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: checked
+check: personal-data-column-test
 version: 1.0.0
 ---
 
-Not looked at yet. Replace this with why it is not yet, and what would close it.
+Every column says `sensitive` true or false in the register; the column test fails on one that does not.

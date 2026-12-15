@@ -1783,5 +1783,53 @@ test('scheduled-jobs: a job nobody decided, an undecided workflow and an entry f
                 scan: { kind: 'workflow', source: 'scan.yml', watched: false, why: 'red run is the alert' },
             },
         }),
+test('personal-data-register: a place without a step, a step without a place, and a missing field fail', () => {
+    const register = {
+        places: {
+            'db.users': { section: 'database', what: 'x', purpose: 'y', retention: 'z', end: 'deleted' },
+            'db.logs': { section: 'database', what: 'x', purpose: '', retention: 'z', end: 'deleted' },
+        },
+    };
+    catches(
+        'personal-data-register',
+        {
+            'personal-data-register.json': JSON.stringify(register),
+            'docs/deletion-plan.md': '## `db.users`\n\nx\n\n## `db.gone`\n\nx\n',
+            'docs/export-plan.md': '## `db.users`\n\nx\n',
+        },
+        [
+            'place `db.logs` has no `purpose`',
+            'no entry for backups',
+            'no step for the register entry `db.logs`',
+            'step for `db.gone`, which is not in the register',
+        ],
+    );
+});
+test('personal-data-register: a complete register with both plans passes', () => {
+    const place = { section: 'database', what: 'x', purpose: 'y', retention: 'z', end: 'deleted' };
+    passes('personal-data-register', {
+        'personal-data-register.json': JSON.stringify({
+            places: { 'db.users': place, 'backups.db': { ...place, section: 'backups' } },
+        }),
+        'docs/deletion-plan.md': '## `db.users`\n\nx\n\n## `backups.db`\n\nx\n',
+        'docs/export-plan.md': '## `db.users`\n\nx\n\n## `backups.db`\n\nx\n',
+    });
+});
+test('protected-data: a key in the image, an unignored .env and a key in the example all fail', () => {
+    catches(
+        'protected-data',
+        {
+            Dockerfile: 'FROM x\nENV APP_KEY=base64:abc\n',
+            '.dockerignore': 'target\n',
+            '.env.example': 'APP_KEY=base64:abc\n',
+        },
+        ['sets the application key in the image', 'does not list `.env`', 'has a value for APP_KEY'],
+    );
+});
+test('protected-data: a key read at start from the environment passes', () => {
+    passes('protected-data', {
+        Dockerfile: 'FROM x\nENV APP_ENV=production\n',
+        '.dockerignore': '.env\ntarget\n',
+        '.env.example': 'APP_KEY=\n',
     });
 });

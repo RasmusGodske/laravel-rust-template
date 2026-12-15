@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: checked
+check: personal-data-register
 version: 1.0.0
 ---
 
-Not looked at yet. Replace this with why it is not yet, and what would close it.
+`personal-data-register.json` holds one keyed entry per place; the check fails when it is missing or an entry lacks a field.

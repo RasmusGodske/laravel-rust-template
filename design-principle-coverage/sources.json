@@ -220,6 +220,41 @@
                 "check": "harness/checks/scheduled-jobs.mjs",
                 "list": "scheduled-jobs.json"
             }
+        },
+        "personal-data-register": {
+            "files": {
+                "check": "harness/checks/personal-data-register.mjs",
+                "register": "personal-data-register.json"
+            }
+        },
+        "personal-data-column-test": {
+            "files": {
+                "test": "tests/modules/support/personal_data.rs",
+                "register": "personal-data-register.json"
+            },
+            "note": "migrates an empty database, lists every table and column, and fails on a column the register does not sort or a register entry that names none"
+        },
+        "retention-test": {
+            "files": {
+                "test": "tests/modules/identity/modules/authentication/retention.rs"
+            },
+            "note": "sets the clock past each period and sees the rows gone"
+        },
+        "erased-ids-test": {
+            "files": {
+                "test": "tests/modules/identity/modules/user/erased_ids.rs"
+            }
+        },
+        "key-rotation-test": {
+            "files": {
+                "test": "tests/modules/support/modules/runtime/modules/protected_data/mod.rs"
+            },
+            "note": "values written with an old key, a rotation stopped and resumed, the status that says when the old key may go, and the app refusing to boot without a key"
+        },
+        "protected-data": {
+            "files": {
+                "check": "harness/checks/protected-data.mjs"
+            }
         }
     },
     "lenses": {
