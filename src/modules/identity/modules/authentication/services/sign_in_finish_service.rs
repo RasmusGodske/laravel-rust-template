@@ -43,6 +43,7 @@ impl SignInFinishService {
             attempt.user_id,
             &attempt.method,
             proven,
+            attempt.factors_proven,
             visitor.ip.clone(),
             visitor.user_agent.clone(),
         )

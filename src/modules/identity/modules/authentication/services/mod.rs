@@ -1,6 +1,7 @@
 mod authentication_authorization_service;
 mod bearer_actor_resolution_service;
 mod current_actor_query_service;
+mod current_session_query_service;
 mod link_token_consume_update_service;
 mod link_token_creation_service;
 mod link_token_query_service;
@@ -26,6 +27,7 @@ pub(in crate::modules::identity::modules::authentication) use authentication_aut
 pub use bearer_actor_resolution_service::BearerActorResolutionService;
 pub(in crate::modules::identity::modules::authentication) use current_actor_query_service::CONTEXT_KEY;
 pub use current_actor_query_service::CurrentActorQueryService;
+pub use current_session_query_service::CurrentSessionQueryService;
 pub use link_token_consume_update_service::LinkTokenConsumeUpdateService;
 pub use link_token_creation_service::LinkTokenCreationService;
 pub(in crate::modules::identity::modules::authentication) use link_token_query_service::LinkTokenQueryService;

@@ -11,6 +11,7 @@ impl UserSessionCreationService {
         user_id: Uuid,
         method: &str,
         proven: &str,
+        factors_proven: i32,
         ip: Option<String>,
         user_agent: Option<String>,
     ) -> laravel::Result<UserSession> {
@@ -18,6 +19,7 @@ impl UserSessionCreationService {
             user_id,
             method,
             proven,
+            factors_proven,
             ip_address: ip,
             user_agent,
             last_seen_at: laravel::now(),

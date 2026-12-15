@@ -4,7 +4,7 @@
 pub use crate::modules::identity::modules::authentication::config::{AuthenticationConfig, SignInRules};
 pub use crate::modules::identity::modules::authentication::data::{
     AuthenticationError, AuthenticationRefusalReason, AuthenticationSessionRow, AuthenticationSignInMethodKind,
-    AuthenticationTokenInput, LinkPurpose, RevocationError, SignInAttemptInfo, SignInNext, SignInStepFuture,
+    AuthenticationTokenInput, CurrentSession, LinkPurpose, RevocationError, SignInAttemptInfo, SignInNext, SignInStepFuture,
     SignInStepRegistration, StepUpAction, Visitor,
 };
 pub use crate::modules::identity::modules::authentication::data_views::AuthenticationSecurityDataView;
@@ -15,7 +15,7 @@ pub use crate::modules::identity::modules::authentication::middleware::{
 };
 pub use crate::modules::identity::modules::authentication::services::on_behalf::UserSessionUpdateOnBehalfService;
 pub use crate::modules::identity::modules::authentication::services::{
-    BearerActorResolutionService, CurrentActorQueryService, LinkTokenConsumeUpdateService, LinkTokenCreationService,
+    BearerActorResolutionService, CurrentActorQueryService, CurrentSessionQueryService, LinkTokenConsumeUpdateService, LinkTokenCreationService,
     LinkTokenUsabilityQueryService, SignInAttemptQueryService, SignInDoorService, SignInStepCompletionService,
 };
 pub use crate::modules::identity::modules::authentication::views::AuthenticationSecurityViewData;

@@ -7,6 +7,7 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .alter("user_sessions", |table| {
             table.string("proven").default("");
+            table.integer("factors_proven").default(1);
         })
         .await?;
 
