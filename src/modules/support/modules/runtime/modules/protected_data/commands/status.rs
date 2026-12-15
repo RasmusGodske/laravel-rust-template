@@ -13,7 +13,7 @@ pub(in crate::modules::support::modules::runtime::modules::protected_data) async
         remaining += column.on_previous_key;
     }
     if remaining > 0 {
-        return Err(laravel::abort_with(500, "values still use a previous key: keep it").into());
+        return Err(laravel::abort_with(500, "values still use a previous key: keep it"));
     }
     console.success("No value uses a previous key: it can be retired.");
     Ok(())

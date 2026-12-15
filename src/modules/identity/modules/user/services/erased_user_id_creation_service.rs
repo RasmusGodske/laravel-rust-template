@@ -19,7 +19,7 @@ impl ErasedUserIdCreationService {
             .append(true)
             .open(&path)
             .map_err(laravel::Error::from)?;
-        writeln!(file, "{user_id} {}", laravel::now().to_string()).map_err(laravel::Error::from)?;
+        writeln!(file, "{user_id} {}", laravel::now()).map_err(laravel::Error::from)?;
         Ok(())
     }
 }

@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: review
+lens: security
 version: 1.0.0
 ---
 
-Not looked at yet. Replace this with why it is not yet, and what would close it.
+The only value the app reads back is the authenticator secret, stored encrypted (`Encrypted<String>`) and registered for rotation. A reviewer asks it of any new column that holds a key for something else.

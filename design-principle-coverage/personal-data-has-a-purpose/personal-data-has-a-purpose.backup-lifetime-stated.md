@@ -3,4 +3,4 @@ status: not-yet
 version: 1.0.0
 ---
 
-Not looked at yet. Replace this with why it is not yet, and what would close it.
+The `backups.database` entry says there are no backups yet. A project writes the lifetime there (30 days at most is the aim) when it adds them; closing this needs a real deployment.

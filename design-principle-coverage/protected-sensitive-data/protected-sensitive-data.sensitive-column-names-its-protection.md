@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: checked
+check: personal-data-column-test
 version: 1.0.0
 ---
 
-Not looked at yet. Replace this with why it is not yet, and what would close it.
+A sensitive column must say hashed, encrypted or neither, and neither needs a reason; the column test fails otherwise.

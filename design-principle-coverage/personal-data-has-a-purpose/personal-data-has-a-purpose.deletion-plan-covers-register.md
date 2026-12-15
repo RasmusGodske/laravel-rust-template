@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: checked
+check: personal-data-register
 version: 1.0.0
 ---
 
-Not looked at yet. Replace this with why it is not yet, and what would close it.
+`docs/deletion-plan.md` has a step for each register key, compared both ways.

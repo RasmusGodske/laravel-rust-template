@@ -18,7 +18,13 @@ export function run(root) {
             .split('\n')
             .forEach((line, index) => {
                 if (/^\s*(ENV|ARG)\s+.*\bAPP_(PREVIOUS_)?KEYS?\b\s*=?\s*\S/.test(line) && !line.trim().startsWith('#'))
-                    problems.push(problem('Dockerfile', index + 1, 'sets the application key in the image: the key is read at start from the environment'));
+                    problems.push(
+                        problem(
+                            'Dockerfile',
+                            index + 1,
+                            'sets the application key in the image: the key is read at start from the environment',
+                        ),
+                    );
             });
     }
     const ignore = join(root, '.dockerignore');
@@ -27,7 +33,8 @@ export function run(root) {
     const example = join(root, '.env.example');
     if (existsSync(example)) {
         const key = readFileSync(example, 'utf8').match(/^APP_KEY=(.*)$/m);
-        if (key && key[1].trim() !== '') problems.push(problem('.env.example', 1, 'has a value for APP_KEY: leave it empty'));
+        if (key && key[1].trim() !== '')
+            problems.push(problem('.env.example', 1, 'has a value for APP_KEY: leave it empty'));
     }
     return problems;
 }

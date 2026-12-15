@@ -3,4 +3,4 @@ status: not-yet
 version: 1.0.0
 ---
 
-Not looked at yet. Replace this with why it is not yet, and what would close it.
+Needs backups to exist: a retired key is kept until the last backup made with it expires. The docs say it; a project with backups records the date. Closed by a real deployment.

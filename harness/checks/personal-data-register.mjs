@@ -31,9 +31,12 @@ export function run(root) {
     const places = register.places ?? {};
     for (const [key, place] of Object.entries(places))
         for (const field of ['section', 'what', 'purpose', 'retention', 'end'])
-            if (!String(place?.[field] ?? '').trim()) problems.push(problem(REGISTER, 1, `place \`${key}\` has no \`${field}\``));
+            if (!String(place?.[field] ?? '').trim())
+                problems.push(problem(REGISTER, 1, `place \`${key}\` has no \`${field}\``));
     if (!Object.values(places).some((place) => place?.section === 'backups'))
-        problems.push(problem(REGISTER, 1, 'there is no entry for backups: write their lifetime, or that there are none yet'));
+        problems.push(
+            problem(REGISTER, 1, 'there is no entry for backups: write their lifetime, or that there are none yet'),
+        );
     for (const plan of PLANS) {
         if (!existsSync(join(root, plan))) {
             problems.push(problem(plan, 1, 'the plan is missing'));
@@ -43,7 +46,8 @@ export function run(root) {
         for (const key of Object.keys(places))
             if (!keys.has(key)) problems.push(problem(plan, 1, `has no step for the register entry \`${key}\``));
         for (const key of keys)
-            if (!(key in places)) problems.push(problem(plan, 1, `has a step for \`${key}\`, which is not in the register`));
+            if (!(key in places))
+                problems.push(problem(plan, 1, `has a step for \`${key}\`, which is not in the register`));
     }
     return problems;
 }

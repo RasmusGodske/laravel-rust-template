@@ -28,7 +28,7 @@ async fn an_erasure_goes_on_the_list_and_a_restore_that_brings_the_person_back_i
     let person = user_with_password("ada@example.com", false).await;
     let session = sign_in(&app, "root@example.com").await;
 
-    app.post(&format!("/adm/users/{person}/erase"))
+    app.post(format!("/adm/users/{person}/erase"))
         .with_cookies_from(&session)
         .await;
     let listed = std::fs::read_to_string(list_path()).unwrap();

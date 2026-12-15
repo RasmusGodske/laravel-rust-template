@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: review
+lens: security
 version: 1.0.0
 ---
 
-Not looked at yet. Replace this with why it is not yet, and what would close it.
+An API token is shown once, when it is made (the security page test checks the secret appears then and not again); a reviewer asks it of any new token people create.

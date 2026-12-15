@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: checked
+check: personal-data-column-test
 version: 1.0.0
 ---
 
-Not looked at yet. Replace this with why it is not yet, and what would close it.
+A column sorted `may_contain` must say how it is likely used (`use`); the column test fails without it. Which columns are free text is a person's call when sorting.
