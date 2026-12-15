@@ -1,4 +1,5 @@
 mod authentication_error;
+mod authentication_link_query;
 mod authentication_refusal_reason;
 mod authentication_session_row;
 mod authentication_sign_in_method_kind;
@@ -13,6 +14,7 @@ mod step_up_action;
 mod visitor;
 
 pub use authentication_error::AuthenticationError;
+pub use authentication_link_query::AuthenticationLinkQuery;
 pub use authentication_refusal_reason::AuthenticationRefusalReason;
 pub use authentication_session_row::AuthenticationSessionRow;
 pub use authentication_sign_in_method_kind::AuthenticationSignInMethodKind;

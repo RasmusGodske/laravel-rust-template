@@ -2,15 +2,13 @@ use laravel::prelude::Session;
 
 use super::super::SecondFactorQueryService;
 use crate::modules::identity::modules::authentication::modules::sign_in_step::modules::second_factor::config::SECOND_FACTOR_STEP;
-use crate::modules::identity::modules::authentication::modules::sign_in_step::modules::second_factor::data::{AuthenticatorSetupShown, SecondFactorOutcome};
+use crate::modules::identity::modules::authentication::modules::sign_in_step::modules::second_factor::data::{AuthenticatorSetupShown, SecondFactorOutcome, SecondFactorPasskeyInput};
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::{SignInAttemptInfo, SignInStepCompletionService, Visitor};
-use crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code::{
-    AuthenticatorCodeSetupCreationOnBehalfService, AuthenticatorCodeVerifyUpdateOnBehalfService,
-};
-use crate::modules::identity::modules::authentication::modules::factor::modules::email_code::{EmailCodeSetupCreationOnBehalfService, EmailCodeVerifyUpdateOnBehalfService};
-use crate::modules::identity::modules::authentication::modules::factor::modules::email_link::{EmailLinkRequestCreationOnBehalfService, EmailLinkVerifyUpdateOnBehalfService};
-use crate::modules::identity::modules::authentication::modules::factor::{FactorContext, FactorError, FactorKind};
+use crate::modules::identity::modules::authentication::modules::factor::modules::email_code::EmailCodeSetupCreationOnBehalfService;
+use crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code::AuthenticatorCodeSetupCreationOnBehalfService;
+use crate::modules::identity::modules::authentication::modules::factor::modules::passkey::PasskeySetupCreationOnBehalfService;
+use crate::modules::identity::modules::authentication::modules::factor::{FactorVerifyUpdateOnBehalfService, FactorContext, FactorError, FactorKind};
 
 /// What a person in the middle of a sign-in does at the step: ask for a code or link, prove one, or set a factor up when they
 /// have none they can use. They act as themselves, for factor services only; nothing else is reachable without a session.
@@ -36,21 +34,19 @@ impl<'a> SecondFactorUpdateOnBehalfService<'a> {
     }
 
     /// Sends the code or the link of a factor the person has set up. It answers the same whether or not one exists.
-    pub async fn challenge(&self, kind: &str, visitor: &Visitor, link_path: &(dyn Fn(&str) -> laravel::Result<String> + Sync)) -> Result<SecondFactorOutcome, FactorError> {
-        match FactorKind::parse(kind) {
-            Some(FactorKind::EmailCode) => {
-                EmailCodeVerifyUpdateOnBehalfService::new(&self.actor)
-                    .challenge(&self.ctx(visitor))
-                    .await?;
-            }
-            Some(FactorKind::EmailLink) => {
-                EmailLinkRequestCreationOnBehalfService::new(&self.actor)
-                    .send_second_factor_link(link_path)
-                    .await?;
-            }
-            _ => return Ok(SecondFactorOutcome::Refused),
-        }
-        Ok(SecondFactorOutcome::Sent)
+    pub async fn challenge(
+        &self,
+        kind: &str,
+        visitor: &Visitor,
+        link_path: &(dyn Fn(&str) -> laravel::Result<String> + Sync),
+    ) -> Result<SecondFactorOutcome, FactorError> {
+        let Some(kind) = FactorKind::parse(kind) else {
+            return Ok(SecondFactorOutcome::Refused);
+        };
+        let sent = FactorVerifyUpdateOnBehalfService::new(&self.actor)
+            .challenge(kind, &self.ctx(visitor), link_path)
+            .await?;
+        Ok(if sent { SecondFactorOutcome::Sent } else { SecondFactorOutcome::Refused })
     }
 
     /// Proves a factor with what the person typed (or, for a link, the secret in it). When it holds the step is done.
@@ -61,25 +57,14 @@ impl<'a> SecondFactorUpdateOnBehalfService<'a> {
         kind: &str,
         code: &str,
     ) -> Result<SecondFactorOutcome, FactorError> {
-        let ctx = self.ctx(visitor);
         let proven = match FactorKind::parse(kind) {
             Some(kind) if kind.as_sign_in_method() == Some(self.attempt.method.as_str()) => false,
-            Some(FactorKind::AuthenticatorCode) => {
-                AuthenticatorCodeVerifyUpdateOnBehalfService::new(&self.actor)
-                    .verify(&ctx, code)
+            Some(kind) => {
+                FactorVerifyUpdateOnBehalfService::new(&self.actor)
+                    .verify(kind, &self.ctx(visitor), code)
                     .await?
             }
-            Some(FactorKind::EmailCode) => {
-                EmailCodeVerifyUpdateOnBehalfService::new(&self.actor)
-                    .verify(&ctx, code)
-                    .await?
-            }
-            Some(FactorKind::EmailLink) => {
-                EmailLinkVerifyUpdateOnBehalfService::new(&self.actor)
-                    .verify(&ctx, code)
-                    .await?
-            }
-            _ => false,
+            None => false,
         };
         self.passed_if(proven, session, visitor).await
     }
@@ -161,5 +146,56 @@ impl<'a> SecondFactorUpdateOnBehalfService<'a> {
         }
         let next = SignInStepCompletionService::complete(session, visitor, SECOND_FACTOR_STEP, 1).await?;
         Ok(SecondFactorOutcome::Passed(next))
+    }
+
+    /// The options the browser's passkey ceremony starts from: to prove a passkey, or (when the person has none they can use)
+    /// to make one.
+    pub async fn passkey_options(&self, purpose: &str) -> Result<serde_json::Value, FactorError> {
+        if purpose == "setup" {
+            if self.settable("passkey").await?.is_none() {
+                return Err(FactorError::Invalid);
+            }
+            PasskeySetupCreationOnBehalfService::new(&self.actor).begin().await
+        } else {
+            FactorVerifyUpdateOnBehalfService::new(&self.actor).passkey_options().await
+        }
+    }
+
+    /// The browser finished the ceremony: the assertion proves a passkey, the registration makes one. Either ends the step.
+    pub async fn passkey_complete(
+        &self,
+        session: &Session,
+        visitor: &Visitor,
+        input: &SecondFactorPasskeyInput,
+    ) -> Result<SecondFactorOutcome, FactorError> {
+        let ctx = self.ctx(visitor);
+        let proven = match (input.purpose.as_str(), &input.assertion, &input.registration) {
+            ("verify", Some(assertion), _) => {
+                FactorVerifyUpdateOnBehalfService::new(&self.actor)
+                    .passkey_verify(&ctx, assertion)
+                    .await?
+            }
+            ("setup", _, Some(registration)) => {
+                if self.settable("passkey").await?.is_none() {
+                    return Ok(SecondFactorOutcome::Refused);
+                }
+                let name = input.name.clone().unwrap_or_else(|| "Passkey".to_owned());
+                let factor_id = PasskeySetupCreationOnBehalfService::new(&self.actor)
+                    .confirm(None, &ctx, &name, registration)
+                    .await?;
+                crate::modules::identity::modules::authentication::modules::factor::FactorUseCreationService::succeeded(
+                    self.attempt.user_id,
+                    factor_id,
+                    FactorKind::Passkey,
+                    Some(self.attempt.id),
+                    None,
+                    visitor.ip.clone(),
+                )
+                .await?;
+                true
+            }
+            _ => false,
+        };
+        self.passed_if(proven, session, visitor).await
     }
 }

@@ -21,7 +21,7 @@ pub async fn create_token(
         .await
         .map_err(AuthenticationError::from)?;
     Ok(AuthenticationSecurityDataView::new(&actor)
-        .view(&session, Some(created.secret))
+        .view(&session, Some(created.secret), None)
         .await?
         .render())
 }
