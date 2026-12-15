@@ -14,6 +14,7 @@ const emit = defineEmits<{
     magicLink: [email: string];
     forgotPassword: [email: string];
     oidc: [provider: string];
+    passkey: [];
     signUp: [];
 }>();
 
@@ -38,6 +39,9 @@ const form = reactive({ email: '', password: '' });
         <div v-if="magic_link" class="flex flex-col gap-2">
             <p class="text-sm text-muted-foreground">Or get a link by email.</p>
             <Button variant="outline" @click="emit('magicLink', form.email)">Email me a sign-in link</Button>
+        </div>
+        <div v-if="passkey" class="flex flex-col gap-2">
+            <Button variant="outline" @click="emit('passkey')">Sign in with a passkey</Button>
         </div>
         <div v-if="oidc_providers.length > 0" class="flex flex-col gap-2">
             <Button

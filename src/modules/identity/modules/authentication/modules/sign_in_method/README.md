@@ -8,6 +8,8 @@ depends_on:
     reason: A new user is enrolled for magic links, and erasing a user forgets the enrolment.
   - module: identity/authentication/sign_in_method/oidc
     reason: Erasing a user forgets their provider links.
+  - module: identity/authentication/factor
+    reason: Erasing a user forgets their factors, the magic link and the passkey being factors that live there.
   - module: identity/actor
     reason: Creating a user is done for an Actor.
   - module: identity/user

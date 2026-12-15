@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test';
 import { PageObject } from '../../../../../../../browser/support/PageObject';
 
-/** authentication/Security: where someone is signed in, their connected apps and their API tokens. */
+/** authentication/Security (Sign-in and security): how someone signs in, their factors, where they are signed in, their connected apps and their API tokens. */
 export class SecurityPage extends PageObject {
-    readonly landmark = 'Security';
+    readonly landmark = 'Sign-in and security';
     readonly path = '/app/settings/security';
 
     async makeToken(name: string, days = 30): Promise<void> {

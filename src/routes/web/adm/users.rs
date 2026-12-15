@@ -2,6 +2,7 @@
 
 use laravel::prelude::*;
 
+use crate::modules::identity::modules::authentication::modules::factor::public::handlers::web as factor;
 use crate::modules::identity::modules::user::public::handlers::web as users;
 
 pub fn routes(route: &mut Router) {
@@ -11,5 +12,7 @@ pub fn routes(route: &mut Router) {
     route.post("/users/{id}/disable", users::disable);
     route.post("/users/{id}/enable", users::enable);
     route.post("/users/{id}/erase", users::erase);
+    route.get("/users/{id}/factors", factor::person_factors_page);
+    route.post("/users/{id}/factors/reset", factor::reset_person_factors);
     route.get("/actors/{id}/activity", users::activity);
 }

@@ -6,7 +6,6 @@ use crate::modules::identity::modules::authentication::Visitor;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::data::OidcCallbackOutcome;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::on_behalf::OidcSignInCreationOnBehalfService;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::public::handlers::web::sign_in_page;
-use crate::modules::support::modules::runtime::modules::web_areas::WebArea;
 
 const OIDC_REFUSED: &str =
     "That account is not linked to a user here. Sign in another way, then link it from your settings.";
@@ -23,7 +22,7 @@ pub async fn callback(
             .callback(&session, &visitor, provider)
             .await?
         {
-            OidcCallbackOutcome::SignedIn => Redirect::to(WebArea::App.path()),
+            OidcCallbackOutcome::SignedIn { to } => Redirect::to(&to),
             OidcCallbackOutcome::Denied => Redirect::route(sign_in_page, ()),
             OidcCallbackOutcome::Refused => Redirect::route(sign_in_page, ()).with("status", OIDC_REFUSED),
         },

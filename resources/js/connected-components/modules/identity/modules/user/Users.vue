@@ -11,6 +11,7 @@ import {
     invite,
     setAdmin,
 } from '@/domain-components/modules/identity/modules/user/generated/actions/handlers/web';
+import { personFactorsPage } from '@/domain-components/modules/identity/modules/authentication/modules/factor/generated/actions/handlers/web';
 import type { IdentityUserUsers } from '@/domain-components/modules/identity/modules/user/generated/pages';
 
 const environment = useComponentEnvironment();
@@ -29,6 +30,7 @@ defineOptions({
         @disable="(id) => router.visit(disableUser(id))"
         @enable="(id) => router.visit(enableUser(id))"
         @erase="(id) => router.visit(eraseUser(id))"
+        @two-factor="(id) => router.visit(personFactorsPage(id))"
         @activity="(id) => router.visit(activity(id))"
     />
 </template>

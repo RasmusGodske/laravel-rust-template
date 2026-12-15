@@ -1,6 +1,6 @@
 ---
 description: Store apps for iPhone and Android that load the live site in a thin Capacitor shell, with push notifications, biometric sign-in as a faster way in, app links, offline handling, CI that builds and uploads to TestFlight and Google Play's testing track, and every secret kept in Bitwarden Secrets Manager.
-version: 1.0.0
+version: 1.0.1
 needs: {}
 conflicts-with: {}
 tools:

@@ -1,0 +1,48 @@
+use laravel::model::update;
+use laravel::str::Uuid;
+
+use crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code::models::AuthenticatorSecret;
+
+/// Every change to a secret: confirmed, a code used, cleared when its factor is retired.
+pub(in crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code) struct AuthenticatorSecretUpdateService;
+
+impl AuthenticatorSecretUpdateService {
+    pub(in crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code) async fn confirm(
+        mut secret: AuthenticatorSecret,
+        factor_id: Uuid,
+        step: i64,
+    ) -> laravel::Result<()> {
+        update!(secret {
+            factor_id: Some(factor_id) as Option<Uuid>,
+            confirmed: true,
+            last_used_step: Some(step) as Option<i64>,
+        })
+        .await?;
+        Ok(())
+    }
+
+    pub(in crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code) async fn used(
+        mut secret: AuthenticatorSecret,
+        step: i64,
+    ) -> laravel::Result<()> {
+        update!(secret {
+            last_used_step: Some(step) as Option<i64>
+        })
+        .await?;
+        Ok(())
+    }
+
+    /// The factor was retired: the secret is useless, so it is blanked.
+    pub(in crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code) async fn clear_of_factor(
+        factor_id: Uuid,
+    ) -> laravel::Result<()> {
+        if let Some(mut secret) = AuthenticatorSecret::query()
+            .filter(AuthenticatorSecret::factor_id.eq(factor_id))
+            .first()
+            .await?
+        {
+            update!(secret { secret_encrypted: "" }).await?;
+        }
+        Ok(())
+    }
+}

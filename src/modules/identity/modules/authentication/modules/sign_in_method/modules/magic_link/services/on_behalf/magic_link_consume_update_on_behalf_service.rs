@@ -4,7 +4,9 @@ use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::magic_link::services::{
     MagicLinkAuthorizationService, MagicLinkConsumeUpdateService,
 };
-use crate::modules::identity::modules::authentication::{AuthenticationSignInMethodKind, SignInDoorService, Visitor};
+use crate::modules::identity::modules::authentication::{
+    AuthenticationSignInMethodKind, SignInDoorService, SignInNext, Visitor,
+};
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
 
 /// Using a sign-in link for an actor: it asks the authorization service and the method's own rule, consumes the link, and goes through the sign-in door.
@@ -27,22 +29,25 @@ impl<'a> MagicLinkConsumeUpdateOnBehalfService<'a> {
         session: &Session,
         visitor: &Visitor,
         token: &str,
-    ) -> laravel::Result<bool> {
+    ) -> laravel::Result<SignInNext> {
         if !ActionCheck::first_refusal([
             MagicLinkAuthorizationService::may_sign_in_any_magic_link(self.actor),
             MagicLinkConsumeUpdateService::can_sign_in(),
         ])
         .is_allowed()
         {
-            return Ok(false);
+            return Ok(SignInNext::Refused);
         }
         let proven = MagicLinkConsumeUpdateService::consume(token).await?;
-        if let Some(user_id) = proven
-            && SignInDoorService::complete(session, user_id, AuthenticationSignInMethodKind::MagicLink, visitor).await?
-        {
-            return Ok(true);
+        if let Some(user_id) = proven {
+            let next =
+                SignInDoorService::complete(session, user_id, AuthenticationSignInMethodKind::MagicLink, visitor)
+                    .await?;
+            if next != SignInNext::Refused {
+                return Ok(next);
+            }
         }
         SignInDoorService::record_failure(AuthenticationSignInMethodKind::MagicLink, proven, visitor).await?;
-        Ok(false)
+        Ok(SignInNext::Refused)
     }
 }

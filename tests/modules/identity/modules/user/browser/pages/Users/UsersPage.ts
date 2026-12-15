@@ -15,6 +15,15 @@ export class UsersPage extends PageObject {
             .click();
     }
 
+    /** Opens the two-factor page of the user with this email. */
+    async openTwoFactorOf(email: string): Promise<void> {
+        await this.page
+            .getByRole('listitem')
+            .filter({ hasText: email })
+            .getByRole('button', { name: 'Two-factor' })
+            .click();
+    }
+
     async assertListed(email: string): Promise<void> {
         await expect(this.page.getByText(email).first()).toBeVisible();
     }

@@ -6,7 +6,7 @@ import type { Breadcrumb } from '../../../../../../web_shell/modules/breadcrumb/
 /**
  * The ways someone proves who they are. Stored with the session and in the sign-in log.
  */
-export type AuthenticationSignInMethodKind = "password" | "magic_link" | "oidc";
+export type AuthenticationSignInMethodKind = "password" | "magic_link" | "oidc" | "passkey";
 
 /** The phone's sign-in page. */
 export type IdentityAuthenticationSignInMethodMobileSignIn = {
@@ -19,6 +19,7 @@ export type IdentityAuthenticationSignInMethodSignIn = {
     breadcrumbs: Array<Breadcrumb>;
     password: boolean;
     magic_link: boolean;
+    passkey: boolean;
     oidc_providers: Array<string>;
     /** Whether the project lets anyone create their own account (any). */
     sign_up_check: ActionCheck;

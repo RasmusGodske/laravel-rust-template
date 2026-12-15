@@ -15,6 +15,7 @@ impl SignInMethodSignInDataView {
             breadcrumbs: vec![Breadcrumb::current("Sign in")],
             password: config.method_enabled("password"),
             magic_link: config.method_enabled("magic_link"),
+            passkey: config.method_enabled("passkey"),
             oidc_providers: if config.method_enabled("oidc") {
                 Self::providers_offered(&config.oidc_providers())
             } else {

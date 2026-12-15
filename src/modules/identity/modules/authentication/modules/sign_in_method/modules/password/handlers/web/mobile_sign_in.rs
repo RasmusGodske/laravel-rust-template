@@ -2,7 +2,7 @@ use laravel::prelude::*;
 
 use super::sign_in::SIGN_IN_REFUSED;
 use crate::modules::identity::modules::actor::Actor;
-use crate::modules::identity::modules::authentication::Visitor;
+use crate::modules::identity::modules::authentication::{SignInNext, Visitor};
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::password::data::PasswordSignInInput;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::password::services::on_behalf::PasswordVerifyQueryOnBehalfService;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::public::handlers::web::mobile_sign_in_page;
@@ -15,11 +15,13 @@ pub async fn mobile_sign_in(
     Valid(input): Valid<PasswordSignInInput>,
 ) -> laravel::Result<Redirect> {
     let guest = Actor::anonymous();
-    if PasswordVerifyQueryOnBehalfService::new(&guest)
+    let next = PasswordVerifyQueryOnBehalfService::new(&guest)
         .sign_in(&session, &visitor, &input.email, &input.password)
-        .await?
-    {
-        return Ok(Redirect::to(WebArea::MobileApp.path()));
+        .await?;
+    match next {
+        SignInNext::SignedIn => return Ok(Redirect::to(WebArea::MobileApp.path())),
+        SignInNext::StepRequired { path } => return Ok(Redirect::to(&path)),
+        SignInNext::Refused => {}
     }
     Ok(Redirect::route(mobile_sign_in_page, ()).with("status", SIGN_IN_REFUSED))
 }

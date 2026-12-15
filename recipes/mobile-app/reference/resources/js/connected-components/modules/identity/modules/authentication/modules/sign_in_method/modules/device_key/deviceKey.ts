@@ -24,11 +24,11 @@ export function rememberBiometricChoice(choice: Exclude<BiometricChoice, null>):
 }
 
 /** The server's answer to a key being issued or used: the next key, and the phone record. */
-function issued(body: unknown): { key: string; device: DeviceKeyRow } | null {
+function issued(body: unknown): { key: string; device: DeviceKeyRow; next: string | null } | null {
     if (typeof body !== 'object' || body === null) return null;
-    const { key, device } = body as { key?: unknown; device?: unknown };
+    const { key, device, next } = body as { key?: unknown; device?: unknown; next?: unknown };
     if (typeof key !== 'string' || typeof device !== 'object' || device === null) return null;
-    return { key, device: device as DeviceKeyRow };
+    return { key, device: device as DeviceKeyRow, next: typeof next === 'string' ? next : null };
 }
 
 /** The CSRF token Laravel keeps in a cookie, for the browsers that do not send where a request came from. */
@@ -88,6 +88,8 @@ export async function signInWithBiometrics(shell: NativeShell): Promise<Biometri
     }
     await shell.saveSignInKey({ key: answer.key });
     window.localStorage.setItem(DEVICE_ID, answer.device.id);
+    // The project asks for a second factor: finish it on its page.
+    if (answer.next) window.location.assign(answer.next);
     return 'signed-in';
 }
 

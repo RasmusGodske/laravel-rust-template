@@ -3,9 +3,11 @@
 
 use laravel::prelude::Session;
 use laravel::str::Uuid;
+use laravel::time::ToSpan;
 
 use super::{UserSessionQueryService, UserSessionUpdateService};
 use crate::modules::identity::modules::actor::Actor;
+use crate::modules::identity::modules::authentication::config::SignInRules;
 use crate::modules::identity::modules::user::UserIdentityService;
 
 /// How stale `last_seen_at` may get before a request refreshes it.
@@ -29,6 +31,11 @@ impl SessionActorResolutionService {
             return Ok(None);
         };
         if row.revoked_at.is_some() {
+            return Ok(None);
+        }
+        // The project's rule for how long a session lasts, counted from signing in.
+        let days = SignInRules::session_days();
+        if days > 0 && row.created_at < (laravel::now() - ToSpan::days(days)).into() {
             return Ok(None);
         }
         match UserIdentityService::find(row.user_id).await? {

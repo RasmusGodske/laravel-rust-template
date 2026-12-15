@@ -4,7 +4,9 @@ use laravel::prelude::*;
 
 mod magic_link;
 mod oidc;
+mod passkey;
 mod password;
+mod second_factor;
 mod sign_in;
 
 pub fn routes(route: &mut Router) {
@@ -12,4 +14,6 @@ pub fn routes(route: &mut Router) {
     route.group(password::routes);
     route.group(magic_link::routes);
     route.group(oidc::routes);
+    route.group(second_factor::routes);
+    route.group(passkey::routes);
 }

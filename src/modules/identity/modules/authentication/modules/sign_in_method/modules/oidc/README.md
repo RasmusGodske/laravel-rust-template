@@ -8,8 +8,6 @@ depends_on:
     reason: The method points at a user and may register one when sign-up is open.
   - module: support/runtime/action_check
     reason: Its authorization answers and rules about the thing itself are action checks.
-  - module: support/runtime/web_areas
-    reason: A redirect, a link or a mail address is the path of a route found from its handler, or an area's front door, so no path is written out.
 ---
 
 # OIDC

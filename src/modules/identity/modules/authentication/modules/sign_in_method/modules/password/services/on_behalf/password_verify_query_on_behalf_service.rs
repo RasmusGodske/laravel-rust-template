@@ -4,7 +4,9 @@ use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::password::services::{
     PasswordAuthorizationService, PasswordVerifyQueryService,
 };
-use crate::modules::identity::modules::authentication::{AuthenticationSignInMethodKind, SignInDoorService, Visitor};
+use crate::modules::identity::modules::authentication::{
+    AuthenticationSignInMethodKind, SignInDoorService, SignInNext, Visitor,
+};
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
 
 /// Signing in with a password, for an actor: it asks the authorization service and the method's own rule, verifies, and goes through the sign-in door.
@@ -28,22 +30,24 @@ impl<'a> PasswordVerifyQueryOnBehalfService<'a> {
         visitor: &Visitor,
         email: &str,
         password: &str,
-    ) -> laravel::Result<bool> {
+    ) -> laravel::Result<SignInNext> {
         if !ActionCheck::first_refusal([
             PasswordAuthorizationService::may_sign_in_any_password(self.actor),
             PasswordVerifyQueryService::can_sign_in(),
         ])
         .is_allowed()
         {
-            return Ok(false);
+            return Ok(SignInNext::Refused);
         }
         let proven = PasswordVerifyQueryService::verify(email, password).await?;
-        if let Some(user_id) = proven
-            && SignInDoorService::complete(session, user_id, AuthenticationSignInMethodKind::Password, visitor).await?
-        {
-            return Ok(true);
+        if let Some(user_id) = proven {
+            let next = SignInDoorService::complete(session, user_id, AuthenticationSignInMethodKind::Password, visitor)
+                .await?;
+            if next != SignInNext::Refused {
+                return Ok(next);
+            }
         }
         SignInDoorService::record_failure(AuthenticationSignInMethodKind::Password, proven, visitor).await?;
-        Ok(false)
+        Ok(SignInNext::Refused)
     }
 }
