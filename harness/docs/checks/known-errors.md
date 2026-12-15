@@ -1,8 +1,8 @@
 ---
-description: "The known-errors check (R29): every known error (known-errors.json) says what it matches, why it is left, who acts and until when, and once the date has passed the build fails and the error alerts again."
+description: "The known-errors check (R31): every known error (known-errors.json) says what it matches, why it is left, who acts and until when, and once the date has passed the build fails and the error alerts again."
 ---
 
-# known-errors (R29)
+# known-errors (R31)
 
 **The build fails when:** every known error (known-errors.json) says what it matches, why it is left, who acts and until when, and once the date has passed the build fails and the error alerts again.
 

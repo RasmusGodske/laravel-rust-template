@@ -1,8 +1,8 @@
 ---
-description: "The scheduled-jobs check (R30): every scheduled job (src/schedule.rs, a workflow with a schedule) is in scheduled-jobs.json as watched or not worth watching with a reason, and nothing there runs nowhere."
+description: "The scheduled-jobs check (R32): every scheduled job (src/schedule.rs, a workflow with a schedule) is in scheduled-jobs.json as watched or not worth watching with a reason, and nothing there runs nowhere."
 ---
 
-# scheduled-jobs (R30)
+# scheduled-jobs (R32)
 
 **The build fails when:** every scheduled job (src/schedule.rs, a workflow with a schedule) is in scheduled-jobs.json as watched or not worth watching with a reason, and nothing there runs nowhere.
 
