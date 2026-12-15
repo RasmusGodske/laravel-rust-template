@@ -9,4 +9,6 @@ use crate::modules::support::modules::runtime::modules::jobs::ScheduleContextJob
 #[schedule::tasks]
 fn schedule(schedule: &mut Schedule) {
     schedule.scheduled_job(RetentionJob::scheduled()).daily();
+    // Walks the encrypted columns to the current key a batch at a time; with nothing on a previous key it does nothing.
+    schedule.command("protected-data:reencrypt").daily();
 }

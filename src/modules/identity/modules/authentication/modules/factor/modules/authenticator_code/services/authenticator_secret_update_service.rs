@@ -45,4 +45,14 @@ impl AuthenticatorSecretUpdateService {
         }
         Ok(())
     }
+
+    /// Writes the secret again, which encrypts it with the current key. Does nothing for one already on it.
+    pub(in crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code) async fn reencrypt(mut secret: AuthenticatorSecret) -> laravel::Result<bool> {
+        if !secret.secret_encrypted.uses_previous_key() {
+            return Ok(false);
+        }
+        let plain = secret.secret_encrypted.to_string();
+        update!(secret { secret_encrypted: plain }).await?;
+        Ok(true)
+    }
 }
