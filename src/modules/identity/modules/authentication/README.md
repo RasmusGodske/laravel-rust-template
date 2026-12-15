@@ -32,6 +32,8 @@ depends_on:
     reason: Where a finished sign-in goes next is an area's front door, found without writing a path out.
   - module: identity/authentication/sign_in_method
     reason: The sign-in page a person is sent to when they are not signed in belongs to the sign-in methods.
+  - module: support/runtime/translation
+    reason: Its messages, labels and refusals are translated into the language of the request.
 ---
 
 # Authentication

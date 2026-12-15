@@ -7,3 +7,5 @@ identity-service-account-service-accounts-disable = Disable
 identity-service-account-service-accounts-new-service-account = New service account
 identity-service-account-service-accounts-create = Create
 identity-service-account-service-accounts-name-disabled = { $name } (disabled)
+identity-service-account-service-account-refusal-reason-only-an-admin-can-manage = Only an admin can manage service accounts.
+identity-service-account-service-account-index-data-view-service-accounts = Service accounts

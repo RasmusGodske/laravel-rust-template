@@ -123,7 +123,7 @@ import { usePeriodGridHoverCard } from './usePeriodGridHoverCard';
 import { periodGridViewKey, usePeriodGridScroll } from './usePeriodGridScroll';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
-import { useTranslate } from '@/stock-components/lib/translations.generated';
+import { useTranslate } from '@/stock-components/lib/generated';
 
 const props = defineProps({
     /** The environment this component is shown in (viewport, input, clock, locale): everything it would otherwise ask the browser. */

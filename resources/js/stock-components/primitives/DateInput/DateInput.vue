@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { directionalIcon } from '@/stock-components/lib/directionalIcon';
 /**
  * The stock date input.
  */
@@ -27,7 +28,7 @@ import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvir
 import { overlayContainer } from '@/stock-components/lib/overlayContainer';
 import { cloneSdkTrigger } from '@/stock-components/lib/cloneSdkTrigger';
 
-import { useTranslate } from '@/stock-components/lib/translations.generated';
+import { useTranslate } from '@/stock-components/lib/generated';
 
 /** What a page's change handler looks like; a prop holds a list of them when a parent merges its own listener in. */
 
@@ -231,7 +232,7 @@ const dayClass =
             <div class="p-3">
                 <div class="flex items-center justify-between mb-4 relative pt-1">
                     <CalendarPrevious :class="navButtonClass" :aria-label="t('stock-date-input-go-to-previous-month')">
-                        <ChevronLeft aria-hidden="true" class="size-4" />
+                        <ChevronLeft :class="directionalIcon" aria-hidden="true" class="size-4" />
                     </CalendarPrevious>
 
                     <div class="flex items-center gap-1">
@@ -240,7 +241,7 @@ const dayClass =
                     </div>
 
                     <CalendarNext :class="navButtonClass" :aria-label="t('stock-date-input-go-to-next-month')">
-                        <ChevronRight aria-hidden="true" class="size-4" />
+                        <ChevronRight :class="directionalIcon" aria-hidden="true" class="size-4" />
                     </CalendarNext>
                 </div>
 

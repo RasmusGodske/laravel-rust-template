@@ -40,7 +40,7 @@ import {
 } from './multi-select-filter.styles';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
-import { useTranslate } from '@/stock-components/lib/translations.generated';
+import { useTranslate } from '@/stock-components/lib/generated';
 
 export interface FilterOption<V extends string | number = string | number> {
     value: V;

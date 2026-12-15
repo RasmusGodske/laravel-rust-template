@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { SidebarProps } from '.';
 import { cn } from '@/stock-components/lib/cn';
-import { useTranslate } from '@/stock-components/lib/translations.generated';
+import { useTranslate } from '@/stock-components/lib/generated';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import { Sheet, SheetContent } from '@/stock-components/ui/sheet';
 import { SheetDescription } from '@/stock-components/ui/sheet';

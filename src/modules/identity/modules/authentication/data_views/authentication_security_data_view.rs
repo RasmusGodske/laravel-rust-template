@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use laravel::prelude::Session;
 
 use crate::modules::identity::modules::actor::Actor;
@@ -64,7 +65,10 @@ impl<'a> AuthenticationSecurityDataView<'a> {
             factor_activity,
             change_factors_check,
             link_token,
-            breadcrumbs: vec![Breadcrumb::current("Security")],
+            breadcrumbs: vec![Breadcrumb::current(&TranslationQueryService::text_now(
+                "identity-authentication-authentication-security-data-view-security",
+                &[],
+            ))],
             sessions,
             tokens,
             mcp_apps,

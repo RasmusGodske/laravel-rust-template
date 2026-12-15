@@ -124,7 +124,7 @@ import {
 import type { DrawingRange, EdgeKind } from './timelineTable';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 // ── Public types ──────────────────────────────────────────────────────────────
 

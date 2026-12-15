@@ -5,7 +5,7 @@ import { Combobox } from '@/stock-components/primitives/Combobox';
 import type { QueryBuilderField } from './queryBuilderTypes';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
-import { useTranslate } from '@/stock-components/lib/translations.generated';
+import { useTranslate } from '@/stock-components/lib/generated';
 
 const props = defineProps<{
     componentEnvironment: ComponentEnvironment;

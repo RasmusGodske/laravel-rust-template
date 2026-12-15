@@ -31,7 +31,7 @@ import {
     filterTriggerClear,
 } from './filter-trigger.styles';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
-import { useTranslate } from '@/stock-components/lib/translations.generated';
+import { useTranslate } from '@/stock-components/lib/generated';
 
 const props = defineProps({
     componentEnvironment: { type: Object as PropType<ComponentEnvironment>, required: true },

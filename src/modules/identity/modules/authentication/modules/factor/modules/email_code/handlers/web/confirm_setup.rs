@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use laravel::prelude::*;
 
 use crate::modules::identity::modules::actor::Actor;
@@ -24,8 +25,20 @@ pub async fn confirm_setup(
         .confirm(current.as_ref(), &ctx, &input.code)
         .await
     {
-        Ok(_) => Ok(Redirect::route(security, ()).with("status", "Email codes are set up.")),
-        Err(FactorError::Invalid) => Ok(Redirect::route(security, ()).with("status", "That code did not work.")),
+        Ok(_) => Ok(Redirect::route(security, ()).with(
+            "status",
+            TranslationQueryService::text_now(
+                "identity-authentication-factor-email-code-confirm-setup-email-codes-are-set-up",
+                &[],
+            ),
+        )),
+        Err(FactorError::Invalid) => Ok(Redirect::route(security, ()).with(
+            "status",
+            TranslationQueryService::text_now(
+                "identity-authentication-factor-email-code-confirm-setup-that-code-did-not-work",
+                &[],
+            ),
+        )),
         Err(error) => Err(error.into()),
     }
 }

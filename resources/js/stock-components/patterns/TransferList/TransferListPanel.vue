@@ -11,7 +11,7 @@ import { Pagination } from '@/stock-components/patterns/Pagination';
 import { TablePanel, TablePanelSelectionBar } from '@/stock-components/patterns/TablePanel';
 import { MOVE_KEY, type TransferListNoun, type TransferListSide } from './transferListLogic';
 
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 interface TransferListPanelModel<TRow> {
     side: TransferListSide;

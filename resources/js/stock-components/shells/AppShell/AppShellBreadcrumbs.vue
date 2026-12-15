@@ -10,7 +10,7 @@ import { computed } from 'vue';
 import type { PropType } from 'vue';
 import { ShellLink } from '@/stock-components/shells/ShellLink';
 
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 export interface Breadcrumb {
     /** The crumb label. */

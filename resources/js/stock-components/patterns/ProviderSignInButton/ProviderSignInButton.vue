@@ -3,7 +3,7 @@ import type { PropType } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';
 import GoogleMark from './_components/GoogleMark.vue';
 import MicrosoftMark from './_components/MicrosoftMark.vue';
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 const t = useInjectedTranslate();
 

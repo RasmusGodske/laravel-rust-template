@@ -19,14 +19,18 @@ impl inertia::Middleware for HandleInertiaRequests {
             .session()
             .ok()
             .and_then(|session| session.get::<String>("status"));
-        Ok(WebShellSharedDataView::view(status, TranslationLanguageQueryService::current()).into_props().with(
-            "shell",
-            inertia::try_lazy(|| async {
-                // The junction resolved the actor, once, before the page rendered.
-                let actor = CurrentActorQueryService::get();
-                WebShellLayoutDataView::new(actor.as_ref()).view().await
-            }),
-        ))
+        Ok(
+            WebShellSharedDataView::view(status, TranslationLanguageQueryService::current())
+                .into_props()
+                .with(
+                    "shell",
+                    inertia::try_lazy(|| async {
+                        // The junction resolved the actor, once, before the page rendered.
+                        let actor = CurrentActorQueryService::get();
+                        WebShellLayoutDataView::new(actor.as_ref()).view().await
+                    }),
+                ),
+        )
     }
 
     /// The root view preloads the page's own file, found from its component.

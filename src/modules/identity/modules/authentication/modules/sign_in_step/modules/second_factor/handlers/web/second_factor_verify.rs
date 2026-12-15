@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use laravel::prelude::*;
 
 use super::second_factor_page;
@@ -6,7 +7,7 @@ use crate::modules::identity::modules::authentication::modules::sign_in_step::mo
 use crate::modules::identity::modules::authentication::{SignInAttemptQueryService, Visitor};
 use crate::modules::identity::modules::authentication::modules::sign_in_method::public::handlers::web::sign_in_page;
 
-const REFUSED: &str = "That did not work. Try again.";
+const REFUSED: &str = "identity-authentication-sign-in-step-second-factor-second-factor-verify-that-did-not-work-try";
 
 /// Proves a factor: a code, or the secret of a link. When it holds, the sign-in goes on.
 pub async fn second_factor_verify(
@@ -31,6 +32,6 @@ pub async fn second_factor_verify(
             Some(to) => Redirect::to(&to),
             None => Redirect::route(sign_in_page, ()),
         },
-        _ => Redirect::route(second_factor_page, ()).with("status", REFUSED),
+        _ => Redirect::route(second_factor_page, ()).with("status", TranslationQueryService::text_now(REFUSED, &[])),
     })
 }

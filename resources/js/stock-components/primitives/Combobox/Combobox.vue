@@ -28,7 +28,7 @@ import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvir
 import { overlayContainer } from '@/stock-components/lib/overlayContainer';
 import { cloneSdkTrigger } from '@/stock-components/lib/cloneSdkTrigger';
 
-import { useTranslate } from '@/stock-components/lib/translations.generated';
+import { useTranslate } from '@/stock-components/lib/generated';
 
 /** What a page's handler for this control's event looks like; a prop holds a list of them when a parent merges its own listener in. */
 /** The page's search handler. */

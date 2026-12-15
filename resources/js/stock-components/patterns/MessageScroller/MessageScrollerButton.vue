@@ -21,7 +21,7 @@ import { useMessageScroller } from './useMessageScroller';
 import { useMessageScrollerScrollable } from './useMessageScrollerScrollable';
 import type { MessageScrollerButtonDirection } from './message-scroller.types';
 import { messageScrollerButtonBase } from './message-scroller.styles';
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 
 interface Props {

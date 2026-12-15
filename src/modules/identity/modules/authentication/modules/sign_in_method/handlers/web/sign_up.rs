@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use laravel::prelude::*;
 
 use crate::modules::identity::modules::actor::Actor;
@@ -30,7 +31,12 @@ pub async fn sign_up(
             ))
         }
         // Whether the email is taken is not revealed.
-        RegistrationOutcome::Refused => Ok(Redirect::route(super::sign_in_page, ())
-            .with("status", "If that was possible, your account is ready: sign in.")),
+        RegistrationOutcome::Refused => Ok(Redirect::route(super::sign_in_page, ()).with(
+            "status",
+            TranslationQueryService::text_now(
+                "identity-authentication-sign-in-method-sign-up-if-that-was-possible-your",
+                &[],
+            ),
+        )),
     }
 }

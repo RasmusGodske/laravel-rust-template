@@ -4,7 +4,8 @@ import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvir
 
 /** The Fluent source of each language. */
 export const translationSources: Record<string, string> = {
-    "en": "mcp-app-consent-connect-an-app = Connect an app\nmcp-app-consent-it-will-be-able-to = It will be able to do what you can do in this app, and everything it does is logged with its name beside yours. You can disconnect it at any time under Security.\nmcp-app-consent-allow = Allow\nmcp-app-consent-refuse = Refuse\nmcp-app-consent-asks-to-act-as-you = { $client } asks to act as you.\n",
+    "da": "mcp-app-consent-connect-an-app = Tilslut en app\nmcp-app-consent-it-will-be-able-to = Den kan gøre alt, du kan i denne app, og alt, den gør, bliver logget med dens navn ved siden af dit. Du kan afbryde den når som helst under Sikkerhed.\nmcp-app-consent-allow = Tillad\nmcp-app-consent-refuse = Afvis\nmcp-app-consent-asks-to-act-as-you = { $client } vil handle som dig.\nmcp-app-mcp-app-refusal-reason-only-a-person-can-do = Kun en person kan gøre dette.\nmcp-app-mcp-app-refusal-reason-only-the-owner-of-an = Kun appens ejer eller en administrator kan afbryde den.\nmcp-app-mcp-app-consent-data-view-connect-an-app = Tilslut en app\n",
+    "en": "mcp-app-consent-connect-an-app = Connect an app\nmcp-app-consent-it-will-be-able-to = It will be able to do what you can do in this app, and everything it does is logged with its name beside yours. You can disconnect it at any time under Security.\nmcp-app-consent-allow = Allow\nmcp-app-consent-refuse = Refuse\nmcp-app-consent-asks-to-act-as-you = { $client } asks to act as you.\nmcp-app-mcp-app-refusal-reason-only-a-person-can-do = Only a person can do this.\nmcp-app-mcp-app-refusal-reason-only-the-owner-of-an = Only the owner of an app, or an admin, can revoke it.\nmcp-app-mcp-app-consent-data-view-connect-an-app = Connect an app\n",
 };
 
 /** The keys of this module's messages (those of the source language, en). */
@@ -13,7 +14,10 @@ export type McpAppTranslationKey =
     | "mcp-app-consent-it-will-be-able-to"
     | "mcp-app-consent-allow"
     | "mcp-app-consent-refuse"
-    | "mcp-app-consent-asks-to-act-as-you";
+    | "mcp-app-consent-asks-to-act-as-you"
+    | "mcp-app-mcp-app-refusal-reason-only-a-person-can-do"
+    | "mcp-app-mcp-app-refusal-reason-only-the-owner-of-an"
+    | "mcp-app-mcp-app-consent-data-view-connect-an-app";
 
 /** The translate function of an environment given as a prop, typed with this module's keys: a key that does not exist fails the type check. */
 export const useTranslate = (environment: () => ComponentEnvironment) => translatorOf<McpAppTranslationKey>(environment);

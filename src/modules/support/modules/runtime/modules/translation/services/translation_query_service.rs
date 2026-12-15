@@ -31,6 +31,12 @@ impl TranslationQueryService {
         Self::text(&TranslationLanguageQueryService::current(), key, args)
     }
 
+    /// `key` in the app's default language: for a message to someone whose own language is not known (an email that an administrator caused).
+    #[must_use]
+    pub fn text_default(key: &str, args: &[(&str, TranslationArg)]) -> String {
+        Self::text(&TranslationLanguageQueryService::choose(None, None), key, args)
+    }
+
     /// The languages the app has texts for.
     #[must_use]
     pub fn languages() -> Vec<String> {

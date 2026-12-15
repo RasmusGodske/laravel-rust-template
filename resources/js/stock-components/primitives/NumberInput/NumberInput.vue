@@ -46,7 +46,7 @@ import { useFormFieldContext } from '@/stock-components/lib/useFormField';
 import { inputBase, inputFocus, inputInvalid } from '@/stock-components/lib/inputStyles';
 import { useDesignSystemLocale } from '@/stock-components/lib/locale';
 
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 /** What a page's handler for this control's event looks like; a prop holds a list of them when a parent merges its own listener in. */
 

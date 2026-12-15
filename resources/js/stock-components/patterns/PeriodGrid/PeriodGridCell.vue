@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="V">
+import { directionalIcon } from '@/stock-components/lib/directionalIcon';
 /**
  * PeriodGridCell — one cell of a PeriodGrid lane, internal to PeriodGrid.
  *
@@ -128,8 +129,8 @@ function pressed(event: MouseEvent): void {
                     {{ label.text }}
                 </slot>
             </span>
-            <ArrowLeft v-if="cell.openStart" :class="periodGridArrowStart" :size="14" aria-hidden="true" />
-            <ArrowRight v-if="cell.openEnd" :class="periodGridArrowEnd" :size="14" aria-hidden="true" />
+            <ArrowLeft v-if="cell.openStart" :class="[directionalIcon, periodGridArrowStart]" :size="14" aria-hidden="true" />
+            <ArrowRight v-if="cell.openEnd" :class="[directionalIcon, periodGridArrowEnd]" :size="14" aria-hidden="true" />
         </PeriodValue>
         <PeriodValue
             :componentEnvironment="componentEnvironment"

@@ -21,7 +21,7 @@ import { scalarBody, scalarControls, scalarBetween, scalarDash, scalarFooter, sc
 import { NUMBER_OPERATORS, type NumberOperator, type NumberPredicate } from './number-filter.types';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
-import { useTranslate } from '@/stock-components/lib/translations.generated';
+import { useTranslate } from '@/stock-components/lib/generated';
 
 const props = withDefaults(
     defineProps<{

@@ -1860,3 +1860,31 @@ test('protected-data: a key read at start from the environment passes', () => {
         '.env.example': 'APP_KEY=\n',
     });
 });
+
+            'resources/js/domain-components/modules/car/pages/A.vue':
+                "<template><p>{{ t('car-title') }} {{ t('car-count', { count: 1 }) }} {{ t('car-ghost') }}</p></template>",
+        },
+        [
+            '`car-unused` is not used anywhere',
+            '`other-thing` must start with its owner',
+            '`car-extra` is in da but not in en',
+            'uses the variables antal in da but count in en',
+            '`car-ghost` is not in any translation file',
+        ],
+    );
+});
+
+test('translations: complete languages and every key used pass', () => {
+    passes('translations', {
+        'src/modules/car/translations/en.ftl':
+            'car-title = Cars\ncar-count = { $count ->\n    [one] { $count } car\n   *[other] { $count } cars\n}\n',
+        'src/modules/car/translations/da.ftl':
+            'car-title = Biler\ncar-count = { $count ->\n    [one] { $count } bil\n   *[other] { $count } biler\n}\n',
+        'resources/js/domain-components/modules/car/pages/A.vue':
+            "<template><p>{{ t('car-title') }} {{ t('car-count', { count: 1 }) }}</p></template>",
+    });
+});
+
+test('translations: a language without English fails', () => {
+    catches('translations', { 'src/modules/car/translations/da.ftl': 'car-title = Biler\n' }, ['has no en.ftl']);
+});

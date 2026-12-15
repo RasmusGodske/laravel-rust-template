@@ -1,6 +1,6 @@
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import { collectSources, createTranslator, directionOf } from '@/stock-components/lib/translate';
-import * as stockTranslations from '@/stock-components/lib/translations.generated';
+import * as stockTranslations from '@/stock-components/lib/generated';
 
 const moduleTranslations = import.meta.glob<{ translationSources: Record<string, string> }>(
     '@/domain-components/modules/**/generated/translations.ts',

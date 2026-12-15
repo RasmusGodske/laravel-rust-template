@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { directionalIcon } from '@/stock-components/lib/directionalIcon';
 /**
  * NavGroup — a labelled group of sidebar rows (the "Navigation" family; grouped
  * by metadata, not a folder — see ADR 001). A PATTERN: it composes the nav
@@ -55,7 +56,7 @@ const open = defineModel<boolean>('open', { default: true });
             <SidebarGroupLabel v-if="label" asChild>
                 <CollapsibleTrigger>
                     {{ label }}
-                    <ChevronRight class="ms-auto transition-transform group-data-[open]/collapsible:rotate-90" />
+                    <ChevronRight :class="directionalIcon" class="ms-auto transition-transform group-data-[open]/collapsible:rotate-90" />
                 </CollapsibleTrigger>
             </SidebarGroupLabel>
             <CollapsiblePanel>

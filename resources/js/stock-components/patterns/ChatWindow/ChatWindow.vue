@@ -62,7 +62,7 @@ import {
     chatWindowScrollerBase,
 } from './chat-window.styles';
 
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 /**
  * @public — the package's OWN `messages` item shape (no generated app types: a stock

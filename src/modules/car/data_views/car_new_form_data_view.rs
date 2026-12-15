@@ -3,6 +3,7 @@ use crate::modules::car::role_handlers::web::index;
 use crate::modules::car::services::on_behalf::CarCreationOnBehalfService;
 use crate::modules::car::views::CarFormViewData;
 use crate::modules::identity::modules::actor::Actor;
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use crate::modules::support::modules::runtime::modules::web_areas::RoutePathQueryService;
 use crate::modules::web_shell::modules::breadcrumb::Breadcrumb;
 
@@ -22,8 +23,14 @@ impl<'a> CarNewFormDataView<'a> {
         }
         Ok(CarFormViewData {
             breadcrumbs: vec![
-                Breadcrumb::link("Cars", &RoutePathQueryService::of(index, ())?),
-                Breadcrumb::current("New car"),
+                Breadcrumb::link(
+                    &TranslationQueryService::text_now("car-car-new-form-data-view-cars", &[]),
+                    &RoutePathQueryService::of(index, ())?,
+                ),
+                Breadcrumb::current(&TranslationQueryService::text_now(
+                    "car-car-new-form-data-view-new-car",
+                    &[],
+                )),
             ],
             car_id: None,
             values: CarFormValues::default(),

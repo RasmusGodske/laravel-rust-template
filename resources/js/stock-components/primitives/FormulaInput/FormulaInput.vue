@@ -26,7 +26,7 @@ import { inputBase, inputFocus, inputInvalid } from '@/stock-components/lib/inpu
 import { lastWordOf, suggestionsFor, textWithSuggestion } from './formulaWords';
 import type { FormulaSuggestion } from './formulaWords';
 
-import { useTranslate } from '@/stock-components/lib/translations.generated';
+import { useTranslate } from '@/stock-components/lib/generated';
 
 export type { FormulaSuggestion };
 

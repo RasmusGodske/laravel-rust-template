@@ -60,7 +60,7 @@ import {
     timelineLaneContinuesEnd,
 } from './timelineLane.styles';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 /**
  * ClippedSegment is the slot prop type for #period — re-exported so consumers

@@ -36,7 +36,7 @@ import AppShellBreadcrumbs, { type Breadcrumb } from './AppShellBreadcrumbs.vue'
 import AppShellSidebarToggle from './AppShellSidebarToggle.vue';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
-import { useTranslate } from '@/stock-components/lib/translations.generated';
+import { useTranslate } from '@/stock-components/lib/generated';
 
 export type { Breadcrumb } from './AppShellBreadcrumbs.vue';
 

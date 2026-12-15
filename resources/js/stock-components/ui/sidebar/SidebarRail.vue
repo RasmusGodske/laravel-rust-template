@@ -3,7 +3,7 @@ import type { HTMLAttributes } from 'vue';
 import { cn } from '@/stock-components/lib/cn';
 import { useSidebar } from './utils';
 
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 const props = defineProps<{
     class?: HTMLAttributes['class'];

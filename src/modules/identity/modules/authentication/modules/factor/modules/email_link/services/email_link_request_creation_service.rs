@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::{TranslationArg, TranslationQueryService};
 use laravel::str::Uuid;
 
 use crate::modules::identity::modules::authentication::{LinkPurpose, LinkTokenCreationService};
@@ -13,8 +14,8 @@ impl EmailLinkRequestCreationService {
     pub(in crate::modules::identity::modules::authentication::modules::factor::modules::email_link) async fn send(
         user_id: Uuid,
         purpose: LinkPurpose,
-        subject: &str,
-        intro: &str,
+        subject_key: &str,
+        intro_key: &str,
         path_of: &(dyn Fn(&str) -> laravel::Result<String> + Sync),
     ) -> laravel::Result<()> {
         let Some(identity) = UserIdentityService::find(user_id).await? else {
@@ -28,8 +29,17 @@ impl EmailLinkRequestCreationService {
         let base = laravel::config().app.url.trim_end_matches('/').to_owned();
         OutboundMailService::send(
             &identity.email,
-            subject,
-            &format!("{intro} It works once and expires soon.\n\n{base}{path}\n"),
+            &TranslationQueryService::text_now(subject_key, &[]),
+            &TranslationQueryService::text_now(
+                "identity-authentication-factor-email-link-mail-body",
+                &[
+                    (
+                        "intro",
+                        TranslationArg::from(TranslationQueryService::text_now(intro_key, &[])),
+                    ),
+                    ("link", TranslationArg::from(format!("{base}{path}"))),
+                ],
+            ),
         )
         .await
     }

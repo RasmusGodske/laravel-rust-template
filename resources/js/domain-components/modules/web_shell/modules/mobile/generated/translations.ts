@@ -4,12 +4,14 @@ import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvir
 
 /** The Fluent source of each language. */
 export const translationSources: Record<string, string> = {
-    "en": "web-shell-mobile-layout-sign-out = Sign out\n",
+    "da": "web-shell-mobile-layout-sign-out = Log ud\nweb-shell-mobile-web-shell-mobile-navigation-cars = Biler\n",
+    "en": "web-shell-mobile-layout-sign-out = Sign out\nweb-shell-mobile-web-shell-mobile-navigation-cars = Cars\n",
 };
 
 /** The keys of this module's messages (those of the source language, en). */
 export type WebShellMobileTranslationKey =
-    | "web-shell-mobile-layout-sign-out";
+    | "web-shell-mobile-layout-sign-out"
+    | "web-shell-mobile-web-shell-mobile-navigation-cars";
 
 /** The translate function of an environment given as a prop, typed with this module's keys: a key that does not exist fails the type check. */
 export const useTranslate = (environment: () => ComponentEnvironment) => translatorOf<WebShellMobileTranslationKey>(environment);

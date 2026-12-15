@@ -13,6 +13,7 @@ the app, and prints the URL and the dev login.
 - [Modules](docs/modules.md): how code is laid out, one folder per module.
 - [Module layout](docs/module-layout.md): the role folders inside a module, the services, the routes tree and what the checks enforce.
 - [Checks](docs/checks.md): every check that fails the build, and how to fix it.
+- [Translations](docs/translations.md): the app's own text in several languages, one Fluent file per module and language, and layout that follows the reading direction.
 - [Design principles](docs/design-principles.md): how the template stands on each rule of the principles package.
 - [How a change is reviewed](REVIEW.md): the lenses and `npm run review:run`.
 - [Secrets](docs/secrets.md): the list of every secret and setup value, and what keeps it true.

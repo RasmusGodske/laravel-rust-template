@@ -32,7 +32,10 @@ function utilityOf(token) {
         else if (char === ']' || char === ')') depth--;
         else if (char === ':' && depth === 0) last = index;
     }
-    return token.slice(last + 1).replace(/^!/, '').replace(/!$/, '');
+    return token
+        .slice(last + 1)
+        .replace(/^!/, '')
+        .replace(/!$/, '');
 }
 
 /** @type {import('eslint').Rule.RuleModule} */
@@ -60,9 +63,18 @@ export default {
         const inClassContext = (node) => {
             let current = node.parent;
             while (current) {
-                if (current.type === 'CallExpression' && ['cn', 'cva', 'clsx', 'twMerge'].includes(current.callee?.name)) return true;
-                if (current.type === 'VAttribute') return current.directive ? current.key.argument?.name === 'class' : current.key.name === 'class';
-                if (current.type === 'Property' && ['base', 'class', 'className', 'variant', 'size'].includes(current.key?.name ?? current.key?.value)) return true;
+                if (
+                    current.type === 'CallExpression' &&
+                    ['cn', 'cva', 'clsx', 'twMerge'].includes(current.callee?.name)
+                )
+                    return true;
+                if (current.type === 'VAttribute')
+                    return current.directive ? current.key.argument?.name === 'class' : current.key.name === 'class';
+                if (
+                    current.type === 'Property' &&
+                    ['base', 'class', 'className', 'variant', 'size'].includes(current.key?.name ?? current.key?.value)
+                )
+                    return true;
                 if (current.type === 'VariableDeclarator' || current.type === 'Program') return false;
                 current = current.parent;
             }
@@ -82,7 +94,8 @@ export default {
                 {
                     ...script,
                     VAttribute(node) {
-                        if (!node.directive && node.key.name === 'class' && node.value) check(node.value, node.value.value);
+                        if (!node.directive && node.key.name === 'class' && node.value)
+                            check(node.value, node.value.value);
                     },
                 },
                 script,

@@ -7,7 +7,7 @@ import { computed } from 'vue';
 import { cn } from '@/stock-components/lib/cn';
 import { Button } from '@/stock-components/ui/button';
 import { useMessageScroller, useMessageScrollerScrollable } from './useMessageScroller';
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 
 const props = withDefaults(

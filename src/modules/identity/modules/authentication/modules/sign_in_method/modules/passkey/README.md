@@ -10,6 +10,8 @@ depends_on:
     reason: The passkey factor proves who the person is; this method only uses it.
   - module: support/runtime/action_check
     reason: Its authorization answers and rules are action checks.
+  - module: support/runtime/translation
+    reason: Its messages, labels and refusals are translated into the language of the request.
 ---
 
 # Passkey sign-in

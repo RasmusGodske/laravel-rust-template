@@ -17,7 +17,7 @@ import { defaultQueryBuilderConditions } from './queryBuilderConditions';
 import type { QueryBuilderConditions, QueryBuilderCriteriaSlotProps, QueryBuilderField, QueryBuilderGroup as Group } from './queryBuilderTypes';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
-import { useTranslate } from '@/stock-components/lib/translations.generated';
+import { useTranslate } from '@/stock-components/lib/generated';
 
 const props = withDefaults(
     defineProps<{

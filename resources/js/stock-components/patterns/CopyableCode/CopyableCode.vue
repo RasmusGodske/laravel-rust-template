@@ -45,7 +45,7 @@ import {
     type CopyableCodeSize,
 } from './copyablecode.styles';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
-import { useTranslate } from '@/stock-components/lib/translations.generated';
+import { useTranslate } from '@/stock-components/lib/generated';
 
 export type { CopyableCodeSize } from './copyablecode.styles';
 

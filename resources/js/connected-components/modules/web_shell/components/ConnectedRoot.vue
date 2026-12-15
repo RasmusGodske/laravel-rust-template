@@ -6,7 +6,7 @@ import { computed, provide } from 'vue';
 import { ComponentEnvironmentRoot } from '@/stock-components/primitives/ComponentEnvironmentRoot';
 import { DesignSystemLinkKey } from '@/stock-components/lib/link';
 import { collectSources, createTranslator } from '@/stock-components/lib/translate';
-import * as stockTranslations from '@/stock-components/lib/translations.generated';
+import * as stockTranslations from '@/stock-components/lib/generated';
 import { browserLocale, browserTimeZone, pointerKind, useClock } from './environment';
 
 // Every module's own texts, found where the generator puts them: one Fluent source per module and language.

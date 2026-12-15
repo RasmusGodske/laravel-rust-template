@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use laravel::prelude::*;
 
 use crate::modules::identity::modules::actor::Actor;
@@ -7,5 +8,11 @@ use crate::modules::identity::modules::authentication::public::handlers::web::se
 /// Sends the code that proves the inbox when the person sets email codes up.
 pub async fn begin_setup(actor: Actor) -> laravel::Result<Redirect> {
     EmailCodeSetupCreationOnBehalfService::new(&actor).begin().await?;
-    Ok(Redirect::route(security, ()).with("status", "We sent a code to your email."))
+    Ok(Redirect::route(security, ()).with(
+        "status",
+        TranslationQueryService::text_now(
+            "identity-authentication-factor-email-code-begin-setup-we-sent-a-code-to",
+            &[],
+        ),
+    ))
 }

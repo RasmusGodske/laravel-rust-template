@@ -17,7 +17,7 @@
 import { computed } from 'vue';
 import { Button as SdkButton } from '@ui-sdk/vue/button';
 
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 const props = defineProps({
     /** Number of selected rows — drives the "N selected" summary. */

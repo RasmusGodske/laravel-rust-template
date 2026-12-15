@@ -1,6 +1,6 @@
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import { createTranslator, directionOf } from '@/stock-components/lib/translate';
-import { translationSources } from '@/stock-components/lib/translations.generated';
+import { translationSources } from '@/stock-components/lib/generated';
 
 /**
  * A stand-in environment for tests and guides that render a component without a `ComponentEnvironmentRoot`: a desktop

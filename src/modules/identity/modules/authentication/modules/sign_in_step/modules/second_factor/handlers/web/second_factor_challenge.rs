@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use laravel::prelude::*;
 
 use super::second_factor_page;
@@ -26,5 +27,11 @@ pub async fn second_factor_challenge(
         .challenge(&input.kind, &visitor, &path_of)
         .await
         .map_err(laravel::Error::from)?;
-    Ok(Redirect::route(second_factor_page, ()).with("status", "If you have set that up, we have sent it."))
+    Ok(Redirect::route(second_factor_page, ()).with(
+        "status",
+        TranslationQueryService::text_now(
+            "identity-authentication-sign-in-step-second-factor-second-factor-challenge-if-you-have-set-that",
+            &[],
+        ),
+    ))
 }

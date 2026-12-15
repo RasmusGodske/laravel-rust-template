@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { directionalIcon } from '@/stock-components/lib/directionalIcon';
 /**
  * PeriodGridChangesBar — the toolbar's changes bar, internal to PeriodGrid,
  * shown once there is an unsaved change: step through the changes ("N changes",
@@ -13,7 +14,7 @@ import { SegmentedControl } from '@/stock-components/primitives/SegmentedControl
 import { periodGridChangesBar, periodGridStepper } from './periodGrid.styles';
 import { periodGridEditingKey } from './usePeriodGridEditing';
 
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 const emit = defineEmits<{
     review: [];
@@ -45,13 +46,13 @@ const t = useInjectedTranslate();
     <div :class="periodGridChangesBar" role="group" :aria-label="t('stock-period-grid-changes-bar-unsaved-changes')">
         <div :class="periodGridStepper">
             <Button variant="ghost" size="icon-sm" :aria-label="t('stock-period-grid-changes-bar-previous-change')" @click="editing.stepBy(-1)">
-                <ChevronLeft aria-hidden="true" />
+                <ChevronLeft :class="directionalIcon" aria-hidden="true" />
             </Button>
             <Badge intent="warning" aria-live="polite">
                 {{ label }}
             </Badge>
             <Button variant="ghost" size="icon-sm" :aria-label="t('stock-period-grid-changes-bar-next-change')" @click="editing.stepBy(1)">
-                <ChevronRight aria-hidden="true" />
+                <ChevronRight :class="directionalIcon" aria-hidden="true" />
             </Button>
         </div>
         <SegmentedControl v-model="editing.showing.value" size="sm" ariaLabel="Show values" :options="VIEW_OPTIONS" />

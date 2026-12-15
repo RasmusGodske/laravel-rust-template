@@ -22,7 +22,7 @@ import { FilterAction } from '@/stock-components/patterns/FilterTrigger';
 import { filterBarContextKey, type FilterBarContext } from '@/stock-components/patterns/FilterTrigger';
 import { filterBarRoot, filterBarIcon, filterBarSearch, filterBarClearAll, filterBarBadge } from './filter-bar.styles';
 
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 /** The page's search handler; a prop holds a list of them when a parent merges its own listener in. */
 /** The page's Clear all handler. */

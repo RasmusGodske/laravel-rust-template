@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { directionalIcon } from '@/stock-components/lib/directionalIcon';
 /**
  * Canonical DateTimeInput primitive — a single date + time picker.
  *
@@ -34,7 +35,7 @@ import { cn } from '@/stock-components/lib/cn';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import { overlayContainer } from '@/stock-components/lib/overlayContainer';
 
-import { useTranslate } from '@/stock-components/lib/translations.generated';
+import { useTranslate } from '@/stock-components/lib/generated';
 
 /** What a page's change handler looks like; a prop holds a list of them when a parent merges its own listener in. */
 
@@ -193,11 +194,11 @@ const dayClass =
             <div class="p-3">
                 <div class="flex items-center justify-center pt-1 relative w-full">
                     <CalendarPrevious :class="cn(navButtonClass, 'start-1')" :aria-label="t('stock-date-time-input-go-to-previous-month')">
-                        <ChevronLeft aria-hidden="true" class="size-4" />
+                        <ChevronLeft :class="directionalIcon" aria-hidden="true" class="size-4" />
                     </CalendarPrevious>
                     <CalendarHeading class="text-sm font-medium" />
                     <CalendarNext :class="cn(navButtonClass, 'end-1')" :aria-label="t('stock-date-time-input-go-to-next-month')">
-                        <ChevronRight aria-hidden="true" class="size-4" />
+                        <ChevronRight :class="directionalIcon" aria-hidden="true" class="size-4" />
                     </CalendarNext>
                 </div>
 

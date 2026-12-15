@@ -10,7 +10,8 @@
 /** The key given to the translation function: `t('car-index-title')`, or a choice between keys: `t(open ? 'a' : 'b')`. */
 const isTranslationKey = (node) => {
     let current = node;
-    while (current.parent?.type === 'ConditionalExpression' && current.parent.test !== current) current = current.parent;
+    while (current.parent?.type === 'ConditionalExpression' && current.parent.test !== current)
+        current = current.parent;
     const parent = current.parent;
     return parent?.type === 'CallExpression' && parent.callee?.name === 't' && parent.arguments[0] === current;
 };
@@ -46,9 +47,9 @@ export default {
         schema: [],
         messages: {
             plainText:
-                'Plain text `{{text}}` in a template. Add a key to the module\'s `translations/en.ftl` (and every other language), run `npm run types:generate`, and write `{{ t(\'<key>\') }}`.',
+                "Plain text `{{text}}` in a template. Add a key to the module's `translations/en.ftl` (and every other language), run `npm run types:generate`, and write `{{ t('<key>') }}`.",
             plainAttribute:
-                'Plain text `{{text}}` in the attribute `{{name}}`. Use `:{{name}}="t(\'<key>\')"` with a key from the module\'s `translations/*.ftl`.',
+                "Plain text `{{text}}` in the attribute `{{name}}`. Use `:{{name}}=\"t('<key>')\"` with a key from the module's `translations/*.ftl`.",
         },
     },
     create(context) {
@@ -58,7 +59,14 @@ export default {
         const stringsIn = (expression, report) => {
             const walk = (node) => {
                 if (!node || typeof node !== 'object') return;
-                if (node.type === 'Literal' && typeof node.value === 'string' && WORD.test(node.value) && !isTranslationKey(node) && !isComparison(node)) report(node);
+                if (
+                    node.type === 'Literal' &&
+                    typeof node.value === 'string' &&
+                    WORD.test(node.value) &&
+                    !isTranslationKey(node) &&
+                    !isComparison(node)
+                )
+                    report(node);
                 if (node.type === 'TemplateElement' && WORD.test(node.value.cooked ?? '')) report(node);
                 for (const key of Object.keys(node)) {
                     if (key === 'parent' || key === 'loc' || key === 'range') continue;
@@ -71,25 +79,43 @@ export default {
         };
         return services.defineTemplateBodyVisitor({
             VText(node) {
-                if (WORD.test(node.value)) context.report({ node, messageId: 'plainText', data: { text: short(node.value) } });
+                if (WORD.test(node.value))
+                    context.report({ node, messageId: 'plainText', data: { text: short(node.value) } });
             },
             VAttribute(node) {
                 if (node.directive) {
                     const name = node.key.argument?.name;
-                    if (node.key.name.name === 'bind' && typeof name === 'string' && READ_BY_PEOPLE.has(name) && node.value?.expression)
+                    if (
+                        node.key.name.name === 'bind' &&
+                        typeof name === 'string' &&
+                        READ_BY_PEOPLE.has(name) &&
+                        node.value?.expression
+                    )
                         stringsIn(node.value.expression, (literal) =>
-                            context.report({ node: literal, messageId: 'plainAttribute', data: { text: short(String(literal.value?.cooked ?? literal.value)), name } }),
+                            context.report({
+                                node: literal,
+                                messageId: 'plainAttribute',
+                                data: { text: short(String(literal.value?.cooked ?? literal.value)), name },
+                            }),
                         );
                     return;
                 }
                 const name = node.key.name;
                 if (READ_BY_PEOPLE.has(name) && node.value && WORD.test(node.value.value))
-                    context.report({ node, messageId: 'plainAttribute', data: { text: short(node.value.value), name } });
+                    context.report({
+                        node,
+                        messageId: 'plainAttribute',
+                        data: { text: short(node.value.value), name },
+                    });
             },
             VExpressionContainer(node) {
                 if (node.parent.type !== 'VElement' || !node.expression) return;
                 stringsIn(node.expression, (literal) =>
-                    context.report({ node: literal, messageId: 'plainText', data: { text: short(String(literal.value?.cooked ?? literal.value)) } }),
+                    context.report({
+                        node: literal,
+                        messageId: 'plainText',
+                        data: { text: short(String(literal.value?.cooked ?? literal.value)) },
+                    }),
                 );
             },
         });

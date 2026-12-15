@@ -39,7 +39,7 @@ import { periodGridRangeLabel, periodGridValuesOver, type PeriodGridChange } fro
 import type { PeriodGridRow } from './periodGridLayout';
 import { formatPeriodGridValue, type PeriodGridValueFormatter } from './periodGridText';
 
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 const props = defineProps({
     /** The saved rows — the same rows the grid shows. */

@@ -4,7 +4,7 @@ import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';
 import { cn } from '@/stock-components/lib/cn';
 import { SCROLL_KEYS, useMessageScrollerContext } from './useMessageScroller';
 
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 const props = withDefaults(
     defineProps<{

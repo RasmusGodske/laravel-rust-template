@@ -19,7 +19,7 @@ import {
     type PickerPopoverResult,
 } from './pickerPopoverTypes';
 
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 const props = defineProps<{
     result: PickerPopoverResult<TRow>;

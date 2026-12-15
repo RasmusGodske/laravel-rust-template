@@ -20,6 +20,8 @@ depends_on:
     reason: Its pages carry the breadcrumb trail type.
   - module: support/runtime/web_areas
     reason: A redirect, a link or a mail address is the path of a route found from its handler, or an area's front door, so no path is written out.
+  - module: support/runtime/translation
+    reason: Its messages, labels and refusals are translated into the language of the request.
 ---
 
 # Car

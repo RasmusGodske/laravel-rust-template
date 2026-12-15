@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { directionalIcon } from '@/stock-components/lib/directionalIcon';
 /**
  * PeriodGridEditorPopover — the frame both PeriodGrid editors share, internal to
  * PeriodGrid: a popover next to the buckets being edited, with a title, an
@@ -22,7 +23,7 @@ import { periodGridEditingKey } from './usePeriodGridEditing';
 import { periodGridViewKey } from './usePeriodGridScroll';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
-import { useTranslate } from '@/stock-components/lib/translations.generated';
+import { useTranslate } from '@/stock-components/lib/generated';
 
 const props = defineProps({
     /** The environment this component is shown in (viewport, input, clock, locale): everything it would otherwise ask the browser. */
@@ -142,8 +143,8 @@ function focusFirstInput(event: Event): void {
             </div>
             <div v-if="away">
                 <Button variant="outline" size="sm" @click="editing.scrollTo(span.x0)">
-                    <ArrowLeft v-if="away === 'left'" aria-hidden="true" />
-                    <ArrowRight v-else aria-hidden="true" />
+                    <ArrowLeft :class="directionalIcon" v-if="away === 'left'" aria-hidden="true" />
+                    <ArrowRight :class="directionalIcon" v-else aria-hidden="true" />
                     {{ t('stock-period-grid-editor-popover-back-to', { place: backTo }) }}
                 </Button>
             </div>

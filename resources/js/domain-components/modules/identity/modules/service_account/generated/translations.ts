@@ -4,7 +4,8 @@ import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvir
 
 /** The Fluent source of each language. */
 export const translationSources: Record<string, string> = {
-    "en": "identity-service-account-service-accounts-service-accounts = Service accounts\nidentity-service-account-service-accounts-machines-that-act-on-their = Machines that act on their own, with API tokens. They have no email.\nidentity-service-account-service-accounts-copy-this-token-now-it = Copy this token now, it is shown once:\nidentity-service-account-service-accounts-make-a-token = Make a token\nidentity-service-account-service-accounts-enable = Enable\nidentity-service-account-service-accounts-disable = Disable\nidentity-service-account-service-accounts-new-service-account = New service account\nidentity-service-account-service-accounts-create = Create\nidentity-service-account-service-accounts-name-disabled = { $name } (disabled)\n",
+    "da": "identity-service-account-service-accounts-service-accounts = Tjenestekonti\nidentity-service-account-service-accounts-machines-that-act-on-their = Maskiner, der handler på egen hånd med API-nøgler. De har ingen mail.\nidentity-service-account-service-accounts-copy-this-token-now-it = Kopiér nøglen nu, den vises kun én gang:\nidentity-service-account-service-accounts-make-a-token = Lav en nøgle\nidentity-service-account-service-accounts-enable = Aktivér\nidentity-service-account-service-accounts-disable = Deaktivér\nidentity-service-account-service-accounts-new-service-account = Ny tjenestekonto\nidentity-service-account-service-accounts-create = Opret\nidentity-service-account-service-accounts-name-disabled = { $name } (deaktiveret)\nidentity-service-account-service-account-refusal-reason-only-an-admin-can-manage = Kun en administrator kan styre tjenestekonti.\nidentity-service-account-service-account-index-data-view-service-accounts = Tjenestekonti\n",
+    "en": "identity-service-account-service-accounts-service-accounts = Service accounts\nidentity-service-account-service-accounts-machines-that-act-on-their = Machines that act on their own, with API tokens. They have no email.\nidentity-service-account-service-accounts-copy-this-token-now-it = Copy this token now, it is shown once:\nidentity-service-account-service-accounts-make-a-token = Make a token\nidentity-service-account-service-accounts-enable = Enable\nidentity-service-account-service-accounts-disable = Disable\nidentity-service-account-service-accounts-new-service-account = New service account\nidentity-service-account-service-accounts-create = Create\nidentity-service-account-service-accounts-name-disabled = { $name } (disabled)\nidentity-service-account-service-account-refusal-reason-only-an-admin-can-manage = Only an admin can manage service accounts.\nidentity-service-account-service-account-index-data-view-service-accounts = Service accounts\n",
 };
 
 /** The keys of this module's messages (those of the source language, en). */
@@ -17,7 +18,9 @@ export type IdentityServiceAccountTranslationKey =
     | "identity-service-account-service-accounts-disable"
     | "identity-service-account-service-accounts-new-service-account"
     | "identity-service-account-service-accounts-create"
-    | "identity-service-account-service-accounts-name-disabled";
+    | "identity-service-account-service-accounts-name-disabled"
+    | "identity-service-account-service-account-refusal-reason-only-an-admin-can-manage"
+    | "identity-service-account-service-account-index-data-view-service-accounts";
 
 /** The translate function of an environment given as a prop, typed with this module's keys: a key that does not exist fails the type check. */
 export const useTranslate = (environment: () => ComponentEnvironment) => translatorOf<IdentityServiceAccountTranslationKey>(environment);

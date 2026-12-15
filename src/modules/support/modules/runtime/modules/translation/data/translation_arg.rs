@@ -18,15 +18,14 @@ impl From<String> for TranslationArg {
 }
 
 impl From<i64> for TranslationArg {
-    #[allow(clippy::cast_precision_loss, reason = "counts shown to people are small")]
     fn from(value: i64) -> Self {
-        Self::Number(value as f64)
+        // Counts shown to people are small; a bigger number is shown as the biggest the plural rules need.
+        Self::Number(f64::from(i32::try_from(value).unwrap_or(i32::MAX)))
     }
 }
 
 impl From<usize> for TranslationArg {
-    #[allow(clippy::cast_precision_loss, reason = "counts shown to people are small")]
     fn from(value: usize) -> Self {
-        Self::Number(value as f64)
+        Self::Number(f64::from(u32::try_from(value).unwrap_or(u32::MAX)))
     }
 }

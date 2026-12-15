@@ -9,9 +9,18 @@ fn translation_files(dir: &Path, found: &mut Vec<PathBuf>) {
     for path in entries {
         if path.is_dir() {
             if path.file_name().is_some_and(|name| name == "translations") {
-                let mut files: Vec<_> = std::fs::read_dir(&path).into_iter().flatten().flatten().map(|f| f.path()).collect();
+                let mut files: Vec<_> = std::fs::read_dir(&path)
+                    .into_iter()
+                    .flatten()
+                    .flatten()
+                    .map(|f| f.path())
+                    .collect();
                 files.sort();
-                found.extend(files.into_iter().filter(|file| file.extension().is_some_and(|ext| ext == "ftl")));
+                found.extend(
+                    files
+                        .into_iter()
+                        .filter(|file| file.extension().is_some_and(|ext| ext == "ftl")),
+                );
             } else {
                 translation_files(&path, found);
             }
@@ -27,7 +36,12 @@ fn embed_translations() {
     let mut code = String::from("pub const EMBEDDED_TRANSLATIONS: &[(&str, &str)] = &[\n");
     for file in files {
         let language = file.file_stem().and_then(|stem| stem.to_str()).unwrap_or_default();
-        writeln!(code, "    ({language:?}, include_str!({:?})),", file.display().to_string()).expect("writing to a string");
+        writeln!(
+            code,
+            "    ({language:?}, include_str!({:?})),",
+            file.display().to_string()
+        )
+        .expect("writing to a string");
     }
     code.push_str("];\n");
     let out = PathBuf::from(std::env::var("OUT_DIR").expect("cargo sets it")).join("translations.rs");

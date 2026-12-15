@@ -27,7 +27,7 @@ import { NUMBER_OPERATORS, type NumberOperator } from '@/stock-components/patter
 import type { MoneyPredicate } from './money-filter.types';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
-import { useTranslate } from '@/stock-components/lib/translations.generated';
+import { useTranslate } from '@/stock-components/lib/generated';
 
 const props = withDefaults(
     defineProps<{

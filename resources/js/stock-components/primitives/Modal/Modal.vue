@@ -9,7 +9,7 @@ import { cloneSdkTrigger } from '@/stock-components/lib/cloneSdkTrigger';
 import { cn } from '@/stock-components/lib/cn';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
-import { useTranslate } from '@/stock-components/lib/translations.generated';
+import { useTranslate } from '@/stock-components/lib/generated';
 
 type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
 type ModalScroll = 'body' | 'page';

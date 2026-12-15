@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use laravel::prelude::*;
 use laravel::str::Uuid;
 
@@ -26,5 +27,11 @@ pub async fn reset_person_factors(
     FactorResetUpdateOnBehalfService::new(&actor)
         .reset(&current, user_id, &ids)
         .await?;
-    Ok(Redirect::route(person_factors_page, user_id).with("status", "Reset. They were told by email."))
+    Ok(Redirect::route(person_factors_page, user_id).with(
+        "status",
+        TranslationQueryService::text_now(
+            "identity-authentication-factor-reset-person-factors-reset-they-were-told-by",
+            &[],
+        ),
+    ))
 }

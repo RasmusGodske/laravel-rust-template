@@ -10,6 +10,8 @@ depends_on:
     reason: The link is sent by email.
   - module: support/runtime/action_check
     reason: Its authorization answers are action checks.
+  - module: support/runtime/translation
+    reason: Its messages, labels and refusals are translated into the language of the request.
 ---
 
 # Email link

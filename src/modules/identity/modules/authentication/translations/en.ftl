@@ -44,3 +44,7 @@ identity-authentication-security-app-line = { $name }, connected { $connected }
 identity-authentication-security-app-line-revoked = { $name }, connected { $connected } (revoked)
 identity-authentication-security-token-line = { $name }, expires { $expires }
 identity-authentication-security-token-line-revoked = { $name }, expires { $expires } (revoked)
+identity-authentication-authentication-refusal-reason-only-a-person-has-sessions = Only a person has sessions.
+identity-authentication-authentication-refusal-reason-only-the-owner-or-an = Only the owner, or an admin, can revoke this.
+identity-authentication-authentication-refusal-reason-you-may-not-do-this = You may not do this.
+identity-authentication-authentication-security-data-view-security = Security

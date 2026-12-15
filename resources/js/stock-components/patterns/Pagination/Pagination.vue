@@ -20,7 +20,7 @@ import { paginationBase, paginationItemBase, paginationLink, paginationActive, p
 import { paginationWindow } from './paginationWindow';
 import PaginationPageLink from './PaginationPageLink.vue';
 
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 /** The page's handler for a chosen page; a prop holds a list of them when a parent merges its own listener in. */
 

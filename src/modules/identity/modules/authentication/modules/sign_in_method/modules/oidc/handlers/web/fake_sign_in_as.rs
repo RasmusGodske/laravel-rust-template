@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use laravel::prelude::*;
 
 use crate::modules::identity::modules::actor::Actor;
@@ -21,10 +22,20 @@ pub async fn fake_sign_in_as(
             .await?
         {
             OidcFakeOutcome::SignedIn { to } => Redirect::to(&to),
-            OidcFakeOutcome::UnknownUser => {
-                Redirect::route(sign_in_page, ()).with("status", "The fake provider knows no such user.")
-            }
-            OidcFakeOutcome::Refused => Redirect::route(sign_in_page, ()).with("status", "That user cannot sign in."),
+            OidcFakeOutcome::UnknownUser => Redirect::route(sign_in_page, ()).with(
+                "status",
+                TranslationQueryService::text_now(
+                    "identity-authentication-sign-in-method-oidc-fake-sign-in-as-the-fake-provider-knows-no",
+                    &[],
+                ),
+            ),
+            OidcFakeOutcome::Refused => Redirect::route(sign_in_page, ()).with(
+                "status",
+                TranslationQueryService::text_now(
+                    "identity-authentication-sign-in-method-oidc-fake-sign-in-as-that-user-cannot-sign-in",
+                    &[],
+                ),
+            ),
         },
     )
 }

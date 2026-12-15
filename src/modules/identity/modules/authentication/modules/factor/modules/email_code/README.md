@@ -14,6 +14,8 @@ depends_on:
     reason: Codes are stored only as a hash.
   - crate: hex
     reason: The hash is stored as text.
+  - module: support/runtime/translation
+    reason: Its messages, labels and refusals are translated into the language of the request.
 ---
 
 # Email code

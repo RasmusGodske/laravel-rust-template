@@ -29,7 +29,7 @@ import { Button } from '@/stock-components/primitives/Button';
 import { Spinner } from '@/stock-components/primitives/Spinner';
 import { chatComposerSurfaceBase, chatComposerTextareaBase } from './chat-composer.styles';
 
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 /** @public — the `@send` payload shape (nested-data rule, forward-stable for `{ text, attachments }`); downstream sprint tasks (ChatWindow) type against this. */
 export interface ChatComposerSendPayload {

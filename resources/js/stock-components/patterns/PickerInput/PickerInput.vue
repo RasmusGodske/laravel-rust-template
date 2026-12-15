@@ -29,7 +29,7 @@ import { Button } from '@/stock-components/primitives/Button';
 import { Popover } from '@/stock-components/primitives/Popover';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
-import { useTranslate } from '@/stock-components/lib/translations.generated';
+import { useTranslate } from '@/stock-components/lib/generated';
 
 defineOptions({ inheritAttrs: false });
 

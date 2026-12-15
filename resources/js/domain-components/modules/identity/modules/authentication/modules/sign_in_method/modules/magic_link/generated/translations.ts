@@ -4,7 +4,8 @@ import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvir
 
 /** The Fluent source of each language. */
 export const translationSources: Record<string, string> = {
-    "en": "identity-authentication-sign-in-method-magic-link-magic-link-sign-in = Sign in\nidentity-authentication-sign-in-method-magic-link-magic-link-opening-the-link-does-not = Opening the link does not sign you in: confirm below.\nidentity-authentication-sign-in-method-magic-link-magic-link-continue = Continue\nidentity-authentication-sign-in-method-magic-link-magic-link-this-link-no-longer-works = This link no longer works. Ask for a new one.\n",
+    "da": "identity-authentication-sign-in-method-magic-link-magic-link-sign-in = Log ind\nidentity-authentication-sign-in-method-magic-link-magic-link-opening-the-link-does-not = Du bliver ikke logget ind af at åbne linket: bekræft nedenfor.\nidentity-authentication-sign-in-method-magic-link-magic-link-continue = Fortsæt\nidentity-authentication-sign-in-method-magic-link-magic-link-this-link-no-longer-works = Linket virker ikke længere. Bed om et nyt.\nidentity-authentication-sign-in-method-magic-link-consume-that-link-no-longer-works = Linket virker ikke længere. Bed om et nyt.\nidentity-authentication-sign-in-method-magic-link-request-if-that-email-belongs-to = Hvis den mail hører til en konto, er et login-link på vej.\nidentity-authentication-sign-in-method-magic-link-magic-link-refusal-reason-signing-in-with-a-link = Login med et link er ikke slået til her.\nidentity-authentication-sign-in-method-magic-link-magic-link-confirm-data-view-sign-in = Log ind\n",
+    "en": "identity-authentication-sign-in-method-magic-link-magic-link-sign-in = Sign in\nidentity-authentication-sign-in-method-magic-link-magic-link-opening-the-link-does-not = Opening the link does not sign you in: confirm below.\nidentity-authentication-sign-in-method-magic-link-magic-link-continue = Continue\nidentity-authentication-sign-in-method-magic-link-magic-link-this-link-no-longer-works = This link no longer works. Ask for a new one.\nidentity-authentication-sign-in-method-magic-link-consume-that-link-no-longer-works = That link no longer works. Ask for a new one.\nidentity-authentication-sign-in-method-magic-link-request-if-that-email-belongs-to = If that email belongs to an account, a sign-in link is on its way.\nidentity-authentication-sign-in-method-magic-link-magic-link-refusal-reason-signing-in-with-a-link = Signing in with a link is not switched on here.\nidentity-authentication-sign-in-method-magic-link-magic-link-confirm-data-view-sign-in = Sign in\n",
 };
 
 /** The keys of this module's messages (those of the source language, en). */
@@ -12,7 +13,11 @@ export type IdentityAuthenticationSignInMethodMagicLinkTranslationKey =
     | "identity-authentication-sign-in-method-magic-link-magic-link-sign-in"
     | "identity-authentication-sign-in-method-magic-link-magic-link-opening-the-link-does-not"
     | "identity-authentication-sign-in-method-magic-link-magic-link-continue"
-    | "identity-authentication-sign-in-method-magic-link-magic-link-this-link-no-longer-works";
+    | "identity-authentication-sign-in-method-magic-link-magic-link-this-link-no-longer-works"
+    | "identity-authentication-sign-in-method-magic-link-consume-that-link-no-longer-works"
+    | "identity-authentication-sign-in-method-magic-link-request-if-that-email-belongs-to"
+    | "identity-authentication-sign-in-method-magic-link-magic-link-refusal-reason-signing-in-with-a-link"
+    | "identity-authentication-sign-in-method-magic-link-magic-link-confirm-data-view-sign-in";
 
 /** The translate function of an environment given as a prop, typed with this module's keys: a key that does not exist fails the type check. */
 export const useTranslate = (environment: () => ComponentEnvironment) => translatorOf<IdentityAuthenticationSignInMethodMagicLinkTranslationKey>(environment);

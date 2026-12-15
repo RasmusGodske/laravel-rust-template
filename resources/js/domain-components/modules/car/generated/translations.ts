@@ -4,7 +4,8 @@ import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvir
 
 /** The Fluent source of each language. */
 export const translationSources: Record<string, string> = {
-    "en": "car-form-name = Name\ncar-form-make = Make\ncar-form-model-year = Model year\ncar-form-save = Save\ncar-form-cancel = Cancel\ncar-index-cars = Cars\ncar-index-every-car-in-the-fleet = Every car in the fleet.\ncar-index-new-car = New car\ncar-index-no-cars-yet = No cars yet\ncar-index-create-the-first-one = Create the first one.\ncar-index-open = Open\ncar-mobile-index-no-cars-yet = No cars yet\ncar-mobile-index-cars-show-up-here = Cars show up here.\ncar-show-edit = Edit\ncar-show-make = Make\ncar-show-model-year = Model year\ncar-form-new-car = New car\ncar-form-edit-car = Edit car\n",
+    "da": "car-form-name = Navn\ncar-form-make = Mærke\ncar-form-model-year = Modelår\ncar-form-save = Gem\ncar-form-cancel = Annuller\ncar-index-cars = Biler\ncar-index-every-car-in-the-fleet = Alle bilerne i flåden.\ncar-index-new-car = Ny bil\ncar-index-no-cars-yet = Ingen biler endnu\ncar-index-create-the-first-one = Opret den første.\ncar-index-open = Åbn\ncar-mobile-index-no-cars-yet = Ingen biler endnu\ncar-mobile-index-cars-show-up-here = Biler vises her.\ncar-show-edit = Rediger\ncar-show-make = Mærke\ncar-show-model-year = Modelår\ncar-form-new-car = Ny bil\ncar-form-edit-car = Rediger bil\ncar-car-refusal-reason-only-an-admin-can-remove = Kun en administrator kan fjerne biler.\ncar-car-refusal-reason-cars-from-before-1900-are = Biler fra før 1900 er beskyttede og kan ikke fjernes.\ncar-car-mobile-index-data-view-cars = Biler\ncar-car-show-data-view-cars = Biler\ncar-car-edit-form-data-view-cars = Biler\ncar-car-edit-form-data-view-edit = Rediger\ncar-car-index-data-view-cars = Biler\ncar-car-new-form-data-view-cars = Biler\ncar-car-new-form-data-view-new-car = Ny bil\n",
+    "en": "car-form-name = Name\ncar-form-make = Make\ncar-form-model-year = Model year\ncar-form-save = Save\ncar-form-cancel = Cancel\ncar-index-cars = Cars\ncar-index-every-car-in-the-fleet = Every car in the fleet.\ncar-index-new-car = New car\ncar-index-no-cars-yet = No cars yet\ncar-index-create-the-first-one = Create the first one.\ncar-index-open = Open\ncar-mobile-index-no-cars-yet = No cars yet\ncar-mobile-index-cars-show-up-here = Cars show up here.\ncar-show-edit = Edit\ncar-show-make = Make\ncar-show-model-year = Model year\ncar-form-new-car = New car\ncar-form-edit-car = Edit car\ncar-car-refusal-reason-only-an-admin-can-remove = Only an admin can remove cars.\ncar-car-refusal-reason-cars-from-before-1900-are = Cars from before 1900 are protected and cannot be removed.\ncar-car-mobile-index-data-view-cars = Cars\ncar-car-show-data-view-cars = Cars\ncar-car-edit-form-data-view-cars = Cars\ncar-car-edit-form-data-view-edit = Edit\ncar-car-index-data-view-cars = Cars\ncar-car-new-form-data-view-cars = Cars\ncar-car-new-form-data-view-new-car = New car\n",
 };
 
 /** The keys of this module's messages (those of the source language, en). */
@@ -26,7 +27,16 @@ export type CarTranslationKey =
     | "car-show-make"
     | "car-show-model-year"
     | "car-form-new-car"
-    | "car-form-edit-car";
+    | "car-form-edit-car"
+    | "car-car-refusal-reason-only-an-admin-can-remove"
+    | "car-car-refusal-reason-cars-from-before-1900-are"
+    | "car-car-mobile-index-data-view-cars"
+    | "car-car-show-data-view-cars"
+    | "car-car-edit-form-data-view-cars"
+    | "car-car-edit-form-data-view-edit"
+    | "car-car-index-data-view-cars"
+    | "car-car-new-form-data-view-cars"
+    | "car-car-new-form-data-view-new-car";
 
 /** The translate function of an environment given as a prop, typed with this module's keys: a key that does not exist fails the type check. */
 export const useTranslate = (environment: () => ComponentEnvironment) => translatorOf<CarTranslationKey>(environment);

@@ -6,7 +6,7 @@
  */
 import { Button } from '@/stock-components/primitives/Button';
 
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 defineProps<{
     /** How many rows were removed since the baseline. */

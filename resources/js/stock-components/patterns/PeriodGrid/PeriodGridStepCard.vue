@@ -22,7 +22,7 @@ import {
 import { periodGridRangeLabel, periodGridValuesOver } from './periodGridEditing';
 import { periodGridEditingKey } from './usePeriodGridEditing';
 
-import { useTranslate } from '@/stock-components/lib/translations.generated';
+import { useTranslate } from '@/stock-components/lib/generated';
 
 const props = defineProps({
     /** The environment this component is shown in (viewport, input, clock, locale): everything it would otherwise ask the browser. */

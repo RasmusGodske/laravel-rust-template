@@ -5,7 +5,7 @@ import { cn } from '@/stock-components/lib/cn';
 import { Button } from '@/stock-components/ui/button';
 import { useSidebar } from './utils';
 
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 const props = defineProps<{
     class?: HTMLAttributes['class'];

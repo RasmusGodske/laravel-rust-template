@@ -5,6 +5,10 @@ pub(in crate::modules::web_shell) struct WebShellSharedDataView;
 
 impl WebShellSharedDataView {
     pub(in crate::modules::web_shell) fn view(status: Option<String>, locale: String) -> WebShellSharedViewData {
-        WebShellSharedViewData { status, locale, shell: None }
+        WebShellSharedViewData {
+            status,
+            locale,
+            shell: None,
+        }
     }
 }

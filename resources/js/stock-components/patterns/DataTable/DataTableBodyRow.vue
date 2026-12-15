@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { directionalIcon } from '@/stock-components/lib/directionalIcon';
 /**
  * Internal sub-component — renders a single data row: exactly one <tr>, with no
  * fragment around it. A reorderable table needs that: the Sortable finds each row
@@ -30,7 +31,7 @@ import {
     cellBorderBottom,
     cellBorderRight,
 } from './DataTable.styles';
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 
 /** Column descriptor (same shape; duplicated to avoid generic cross-boundary import issues). */
@@ -197,7 +198,7 @@ function stopProp(event: Event): void {
                 @click="emit('toggleExpansion')"
             >
                 <ChevronDown v-if="expanded" class="size-4" aria-hidden="true" />
-                <ChevronRight v-else class="size-4" aria-hidden="true" />
+                <ChevronRight :class="directionalIcon" v-else class="size-4" aria-hidden="true" />
             </button>
         </td>
 

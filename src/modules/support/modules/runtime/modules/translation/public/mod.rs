@@ -3,4 +3,6 @@
 pub use crate::modules::support::modules::runtime::modules::translation::config::TranslationConfig;
 pub use crate::modules::support::modules::runtime::modules::translation::data::TranslationArg;
 pub use crate::modules::support::modules::runtime::modules::translation::middleware::set_translation_language;
-pub use crate::modules::support::modules::runtime::modules::translation::services::{SOURCE_LANGUAGE, TranslationLanguageQueryService, TranslationQueryService};
+pub use crate::modules::support::modules::runtime::modules::translation::services::{
+    SOURCE_LANGUAGE, TranslationLanguageQueryService, TranslationQueryService,
+};

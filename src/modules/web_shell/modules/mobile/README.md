@@ -8,6 +8,8 @@ depends_on:
     reason: The tabs' links are the paths of routes, found from their handlers.
   - module: car
     reason: A tab links to the cars list for the phone, found from its handler.
+  - module: support/runtime/translation
+    reason: Its messages, labels and refusals are translated into the language of the request.
 ---
 
 # Mobile shell

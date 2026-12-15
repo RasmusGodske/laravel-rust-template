@@ -1,4 +1,5 @@
 use crate::modules::support::modules::runtime::modules::action_check::RefusalReason;
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 
 /// Every way an action on the activity log can be refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -16,7 +17,9 @@ impl RefusalReason for ActivityRefusalReason {
 
     fn message(&self) -> String {
         match self {
-            Self::SubjectHidden => "You may not see what this entry is about.".to_owned(),
+            Self::SubjectHidden => {
+                TranslationQueryService::text_now("activity-activity-refusal-reason-you-may-not-see-what", &[])
+            }
         }
     }
 }

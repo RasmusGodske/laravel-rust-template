@@ -50,7 +50,7 @@ import {
     tableFooter,
 } from './DataTable.styles';
 
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 // ── Column descriptor (defined here; NOT from @/types/*) ──────────────────────
 export interface DataTableColumn<T> {

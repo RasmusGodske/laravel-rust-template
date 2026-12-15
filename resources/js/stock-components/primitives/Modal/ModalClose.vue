@@ -10,7 +10,7 @@ import type { PropType } from 'vue';
 import { X } from 'lucide-vue-next';
 import { Button as SdkButton } from '@ui-sdk/vue/button';
 
-import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 type CloseLook = 'corner' | 'scroll' | 'header';
 
