@@ -4,4 +4,5 @@ pub use crate::modules::support::modules::runtime::modules::error_tracking::conf
 pub use crate::modules::support::modules::runtime::modules::error_tracking::data::{ErrorDsn, ErrorReport, ErrorReportInput, ErrorReportTags, KnownError};
 pub use crate::modules::support::modules::runtime::modules::error_tracking::services::{
     ErrorReportCreationService, ErrorReportDeliveryService, ErrorTrackingService, KnownErrorQueryService,
+    MonitorCheckInService,
 };

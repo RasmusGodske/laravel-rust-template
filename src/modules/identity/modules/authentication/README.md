@@ -24,6 +24,8 @@ depends_on:
     reason: The hash is stored as text.
   - module: support/runtime/action_check
     reason: Its authorization answers and rules about the thing itself are action checks.
+  - module: support/runtime/error_tracking
+    reason: The retention job is watched: it checks in with the monitor at the end of every run.
   - module: identity/authentication/factor
     reason: The Sign-in and security page lists a person's factors and their recent activity, and a finished sign-in attaches its uses to the session.
   - module: support/runtime/web_areas

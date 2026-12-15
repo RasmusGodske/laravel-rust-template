@@ -36,6 +36,8 @@ import * as testsBuildDataThroughServices from './tests-build-data-through-servi
 import * as testsMirrorModules from './tests-mirror-modules.mjs';
 import * as workflowActions from './workflow-actions.mjs';
 import * as repositorySettings from './repository-settings.mjs';
+import * as knownErrors from './known-errors.mjs';
+import * as scheduledJobs from './scheduled-jobs.mjs';
 
 /** Every check, in the order `qa` runs them. A check is a `meta` and a `run(root)` that returns problems. */
 export const checks = [
@@ -77,4 +79,6 @@ export const checks = [
     testsMirrorModules,
     workflowActions,
     repositorySettings,
+    knownErrors,
+    scheduledJobs,
 ];

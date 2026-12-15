@@ -7,6 +7,10 @@ pub struct ErrorTrackingConfig {
     #[env("SENTRY_DSN")]
     pub dsn: Option<String>,
 
+    /// Where a watched scheduled job checks in at the end of each run (`<url>/<job key>`). Unset: no check-ins are sent.
+    #[env("MONITOR_CHECK_IN_URL")]
+    pub check_in_url: Option<String>,
+
     #[env("APP_ENV", default = "production")]
     pub environment: String,
 }
