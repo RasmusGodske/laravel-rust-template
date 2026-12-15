@@ -1738,6 +1738,8 @@ test('secret-scanner: a pipeline without the scan step fails, one with it and a 
         },
         ['needs a comment'],
     );
+});
+
 test('known-errors: a missing reason or person, a missing date and an ended date fail', () => {
     process.env.CHECK_TODAY = '2026-12-14';
     try {
@@ -1783,6 +1785,9 @@ test('scheduled-jobs: a job nobody decided, an undecided workflow and an entry f
                 scan: { kind: 'workflow', source: 'scan.yml', watched: false, why: 'red run is the alert' },
             },
         }),
+    });
+});
+
 test('personal-data-register: a place without a step, a step without a place, and a missing field fail', () => {
     const register = {
         places: {
