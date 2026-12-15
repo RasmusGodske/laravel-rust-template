@@ -10,6 +10,36 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.8.0
+
+Sign-in steps and factors: a leaked password alone can be made never enough.
+
+- **The door returns where the person goes next.** A sign-in method proves who someone is, then calls `SignInDoorService::complete`,
+  which now starts a *sign-in attempt* and runs the registered steps; it returns `SignInNext` (`Refused`, `SignedIn`, or
+  `StepRequired { path }`) instead of a `bool`. Only when every step that applies is done does the attempt become a session.
+  `SignInDoorService::complete_with_two_factors` is for a method that proved two at once (a passkey; OIDC passes it because the
+  provider brings its own). `user_sessions` gained `proven` and `factors_proven`.
+- **Steps.** `SignInStepRegistration` (`inventory::submit!`) adds a step from any module; the template ships one, `second_factor`
+  (`sign_in_step/second_factor`, page `/auth/second-factor`).
+- **Factors** (`identity/authentication/factor`): passkey, authenticator code (TOTP, secret stored encrypted), email code and email
+  link (the magic link now lives here once; `sign_in_method/magic_link` is thin), each with its own table; one shared `factors`
+  row per factor set up, `factor_uses` for every use and failed attempt (what step-up and lock-out ask), `factor_changes` for what
+  happened to the set. Retired, never deleted. No recovery codes.
+- **Step-up.** A sensitive action asks `FactorStepUpQueryOnBehalfService::check(session, StepUpAction)`; the answer is an action check
+  that refuses with "Verify it's you first." until the person verified within the minutes the project sets.
+- **Project rules in one place:** `config/sign_in_rules.rs` and the settings `AUTH_SECOND_FACTOR` (`off` default, `admins`, `everyone`),
+  `AUTH_SESSION_DAYS` (30) and `AUTH_STEP_UP_MINUTES` (10). `passkey` joins `AUTH_METHODS` (off by default).
+- **Admin reset per factor** (`/adm/users/{id}/factors`), emailing the person, ending their sessions; `factors:reset <email>` on the
+  server for the last admin. The **"Sign-in and security"** page (`/app/settings/security`) lists ways to sign in, factors by kind,
+  sessions and recent security activity.
+- Recipe `mobile-app` 1.0.1 follows the new door.
+
+*Catch up:* take the new migration `2026_12_15_000001_create_sign_in_attempt_and_factor_tables.rs`, the `authentication` module (and
+its new `factor` and `sign_in_step` children), the routes (`routes/web/auth/second_factor.rs`, `routes/web/app/factors.rs`, the two
+lines in `routes/web/adm/users.rs`), `p256`, `ciborium`, `qrcode`, `hmac` and `sha1` in `Cargo.toml` and `dependencies.json`, and
+the pages under `resources/js/.../authentication/`. A sign-in method of your own must handle `SignInNext` (see `password`'s
+`sign_in.rs`): redirect to `next.destination()`. Then set `AUTH_SECOND_FACTOR=admins` in production and run `npm run qa`.
+
 ## 0.7.0
 
 - **Recipe `mobile-app` 1.0.0:** store apps (a Capacitor shell that loads the live site) with push, biometric sign-in, app links, CI to TestFlight and
