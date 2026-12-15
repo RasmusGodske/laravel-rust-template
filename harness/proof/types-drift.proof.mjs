@@ -74,8 +74,8 @@ const CASES = [
         edits: [
             [
                 'src/modules/identity/modules/authentication/data/authentication_sign_in_method_kind.rs',
-                '    MagicLink,\n    Oidc,\n}',
-                '    #[serde(rename = "link")]\n    MagicLink,\n    Oidc,\n}',
+                '    MagicLink,\n    Oidc,\n    Passkey,\n}',
+                '    #[serde(rename = "link")]\n    MagicLink,\n    Oidc,\n    Passkey,\n}',
             ],
         ],
         modules: ['identity/modules/authentication/modules/sign_in_method'],
