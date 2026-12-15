@@ -1673,3 +1673,69 @@ test('repository-settings: a job found by its name or its key passes', () => {
         '.github/workflows/ci.yml': 'jobs:\n  qa:\n    name: qa\n    steps: []\n  review:\n    steps: []\n',
     });
 });
+
+const SECRET_ENTRY = (extra = '') =>
+    `{"naming_order":"broad to narrow","entries":{"API_KEY":{"what_for":"x","where_it_lives":"y","used_by":"z","secret":true,"rotate":"r"${extra}}}}`;
+
+test('secrets-list: a name a workflow asks for that is not listed fails', () => {
+    catches(
+        'secrets-list',
+        {
+            'secrets.json': '{"naming_order":"n","entries":{}}',
+            '.github/workflows/ci.yml':
+                'jobs:\n  a:\n    steps:\n      - run: x\n        env:\n          K: ${{ secrets.API_KEY }}\n',
+        },
+        ['API_KEY'],
+    );
+});
+
+test('secrets-list: a listed name nothing asks for fails unless it is external', () => {
+    catches('secrets-list', { 'secrets.json': SECRET_ENTRY() }, ['nothing asks for it']);
+    passes('secrets-list', { 'secrets.json': SECRET_ENTRY(',"external":"lives at the provider"') });
+});
+
+test('secrets-list: names in .env.example and #[env] are asked for, the built-in token is not', () => {
+    passes('secrets-list', {
+        'secrets.json': SECRET_ENTRY(),
+        '.env.example': '# API_KEY=\n',
+        '.github/workflows/ci.yml': 'x: ${{ secrets.GITHUB_TOKEN }}\n',
+    });
+    catches(
+        'secrets-list',
+        { 'secrets.json': SECRET_ENTRY(), 'src/c.rs': '#[env("API_KEY")]\n#[env("OTHER_KEY", default = 1)]\n' },
+        ['OTHER_KEY'],
+    );
+});
+
+test('secrets-list: an entry without its notes fails', () => {
+    catches(
+        'secrets-list',
+        {
+            'secrets.json': '{"naming_order":"n","entries":{"A":{"what_for":"x","secret":true}}}',
+            '.env.example': 'A=\n',
+        },
+        ['where_it_lives'],
+    );
+});
+
+test('secret-scanner: a pipeline without the scan step fails, one with it and a reasoned allowlist passes', () => {
+    catches(
+        'secret-scanner',
+        { '.github/workflows/ci.yml': 'on:\n  push:\n  pull_request:\njobs: {}\n', '.gitleaks.toml': '' },
+        ['no step that runs the secret scanner'],
+    );
+    passes('secret-scanner', {
+        '.github/workflows/ci.yml':
+            'on:\n  push:\n  pull_request:\njobs:\n  s:\n    steps:\n      - run: bash harness/ci/security-tools.sh gitleaks\n',
+        '.gitleaks.toml': '[allowlist]\n# a throwaway test password\npaths = ["x"]\n',
+    });
+    catches(
+        'secret-scanner',
+        {
+            '.github/workflows/ci.yml':
+                'on:\n  push:\n  pull_request:\njobs:\n  s:\n    steps:\n      - run: bash harness/ci/security-tools.sh gitleaks\n',
+            '.gitleaks.toml': '[allowlist]\npaths = ["x"]\n',
+        },
+        ['needs a comment'],
+    );
+});

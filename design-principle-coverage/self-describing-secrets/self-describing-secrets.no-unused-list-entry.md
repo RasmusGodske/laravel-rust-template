@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: checked
+check: secrets-list
 version: 1.0.0
 ---
 
-Not looked at yet. Replace this with why it is not yet, and what would close it.
+The `secrets-list` check fails on a listed name that nothing asks for, unless the entry is marked `external` with why.

@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: checked
+check: secrets-list
 version: 1.0.0
 ---
 
-Not looked at yet. Replace this with why it is not yet, and what would close it.
+`secrets.json` is the list: one keyed entry each, no values; the `secrets-list` check fails when it is missing or invalid.
