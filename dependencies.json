@@ -9,7 +9,7 @@
             "checked": "2026-12-14: licence Apache-2.0 passes the licence policy; no known advisory in the lock scan"
         },
         "@ui-sdk/vue": {
-            "why": "the registry client that installs and updates the stock components",
+            "why": "the UI library the stock components are built on",
             "checked": "2026-12-14: licence Apache-2.0 passes the licence policy; no known advisory in the lock scan"
         },
         "@vueuse/core": {

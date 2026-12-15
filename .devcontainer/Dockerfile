@@ -48,10 +48,10 @@ RUN set -eux; arch=$(uname -m); \
 # The Laravel CLI
 RUN curl -fsSL https://laravel.com/install.sh | sh
 
-# Node tools: the shadcn-vue CLI, a headless coding agent, and Playwright with Chromium for looking at pages
+# Node tools: a headless coding agent, and Playwright with Chromium for looking at pages
 ENV NPM_CONFIG_PREFIX=${HOME}/.local
 ENV PLAYWRIGHT_BROWSERS_PATH=${HOME}/.cache/ms-playwright
-RUN npm install -g shadcn-vue@2.9.0 playwright@1.58.2 @anthropic-ai/claude-code \
+RUN npm install -g playwright@1.58.2 @anthropic-ai/claude-code \
     && sudo env "PATH=$PATH" "PLAYWRIGHT_BROWSERS_PATH=$PLAYWRIGHT_BROWSERS_PATH" ${HOME}/.local/bin/playwright install-deps chromium \
     && playwright install chromium
 

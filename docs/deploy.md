@@ -25,8 +25,8 @@ The template's own machinery (the checks, lint rules, `qa`, the dev scripts and 
 release it is at.
 
 ```sh
-TEMPLATE_REMOTE=<where the template lives> npm run harness:update            # the newest release
-TEMPLATE_REMOTE=<where the template lives> npm run harness:update -- v0.3.0  # a given release
+TEMPLATE_REMOTE=https://github.com/RasmusGodske/laravel-rust-template npm run harness:update            # the newest release
+TEMPLATE_REMOTE=https://github.com/RasmusGodske/laravel-rust-template npm run harness:update -- v0.3.0  # a given release
 ```
 
 This replaces `harness/` with the release's, on a new branch `harness-update-<tag>`, in one commit, and

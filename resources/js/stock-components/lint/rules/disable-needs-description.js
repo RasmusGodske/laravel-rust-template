@@ -4,8 +4,7 @@
  * `eslint-disable-next-line` and `eslint-disable-line`, in a script comment (`//` or block) and in a Vue template comment
  * (`<!-- eslint-disable … -->`). Whether the reason is a good one is for the review; this only requires one.
  *
- * The written rule is `.claude/rules/project/frontend/vue-spec-lint-conventions.md`, "`eslint-disable`: name the rule, give the reason
- * after ` -- `"; a bare disable (no rule named), which this rule cannot report, is caught by no-bare-eslint-disable.test.ts.
+ * A bare disable (no rule named).
  */
 const DIRECTIVE = /^\s*eslint-disable(?:-next-line|-line)?(?=\s|$)/;
 const DESCRIPTION = /\s-{2,}\s+(\S[\s\S]*)$/;

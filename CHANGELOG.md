@@ -10,6 +10,18 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.6.0
+
+The template moved to `RasmusGodske/laravel-rust-template` (`template-origin.json` now names it), and the stock components became part of it.
+
+- **Stock components live in the template.** `resources/js/stock-components/` now holds the components with their tests, harnesses,
+  sample data, docs (`docs/component-packages.md`, `docs/tokens.md`) and their own ESLint rules (`lint/`): pure (no session, router,
+  server or app code), importing only their own folder and the UI library, sized by the parent's width and never the screen's. The
+  separate registry and its `stock:install` tool are gone; a change to a component is an entry in this changelog.
+  *Catch up:* copy `resources/js/stock-components/` from the template (your own edits to a component are yours to keep: compare
+  before you overwrite), take the setup in `resources/js/domain-components/modules/support/modules/testing/vitest.setup.ts`, drop the
+  `registries` entry of `components.json`, the `stock:install` script and `harness/stock/`, and run `npm run qa`.
+
 ## 0.5.0
 
 The first versioned release. Everything below existed before it; a project made from the template at this version needs nothing.

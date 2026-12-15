@@ -22,7 +22,8 @@ The frontend mirrors the tree by path:
   and `generated/`, the TypeScript written from its Rust types.
 - `resources/js/connected-components/modules/<path>/` holds the connected twins, which receive the
   props and own requests and navigation.
-- `resources/js/stock-components/` holds the stock components, installed from the registry.
+- `resources/js/stock-components/` holds the stock components: pure, domain-free building blocks, with their own tests, docs and
+  ESLint rules (`lint/`). Read [its README](../resources/js/stock-components/README.md) before you change one.
 
 Integration tests mirror the modules too: `tests/modules/<name>/` holds the tests of `src/modules/<name>/`, nested
 modules nested the same way (`tests/modules/identity/modules/authentication/modules/sign_in_method/modules/password/`), with as many files

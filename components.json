@@ -9,6 +9,5 @@
         "utils": "@/stock-components/lib/cn",
         "ui": "@/stock-components/ui",
         "lib": "@/stock-components/lib"
-    },
-    "registries": { "@stock": "${STOCK_REGISTRY}/r/{name}.json" }
+    }
 }
