@@ -41,6 +41,13 @@ async function firstActivity(page, base) {
     await page.waitForURL(/\/activity/);
 }
 
+/** Opens the two-factor page of the first person in the users list. */
+async function firstPersonFactors(page, base) {
+    await page.goto(`${base}/adm/users`);
+    await page.getByRole('listitem').getByRole('button', { name: 'Two-factor' }).first().click();
+    await page.waitForURL(/\/factors/);
+}
+
 export const PAGES = [
     { page: 'Index', name: 'cars', as: 'admin', path: '/app/cars' },
     { page: 'Show', name: 'car', as: 'admin', open: firstCar('') },
@@ -51,6 +58,7 @@ export const PAGES = [
     { page: 'Activity', name: 'activity', as: 'admin', open: firstActivity },
     { page: 'ServiceAccounts', name: 'service-accounts', as: 'admin', path: '/adm/service-accounts' },
     { page: 'Profile', name: 'profile', as: 'admin', path: '/app/settings/profile' },
+    { page: 'PersonFactors', name: 'person-factors', as: 'admin', open: firstPersonFactors },
     { page: 'Security', name: 'security', as: 'admin', path: '/app/settings/security' },
     { page: 'Consent', name: 'consent', as: 'admin', open: openConsent },
     { page: 'SignIn', name: 'sign-in', as: 'guest', path: '/auth/sign-in' },
@@ -58,6 +66,8 @@ export const PAGES = [
     { page: 'MobileSignIn', name: 'mobile-sign-in', as: 'guest', path: '/mobile/auth/sign-in' },
     { page: 'ResetPassword', name: 'reset-password', as: 'guest', path: '/auth/reset-password/a-token-nobody-issued' },
     { page: 'MagicLink', name: 'magic-link', as: 'guest', path: '/auth/sign-in/magic-link/a-token-nobody-issued' },
+    // Only a person in the middle of a sign-in sees this page; anyone else is sent to the sign-in page, which is what this shows.
+    { page: 'SecondFactor', name: 'second-factor', as: 'guest', path: '/auth/second-factor' },
     { page: 'Error', name: 'not-found', as: 'guest', path: '/a-page-nobody-wrote' },
 ];
 
