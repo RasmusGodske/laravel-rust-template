@@ -4,10 +4,10 @@ level: platform
 depends_on:
   - module: identity/actor
     reason: Its on-behalf services act for an Actor (a guest is the anonymous one).
+  - module: identity/authentication/factor/email_link
+    reason: The link itself (made, mailed, used once) is the email link factor's; this method says who may use it.
   - module: identity/user
     reason: The method points at a user, found by email.
-  - module: support/runtime/outbound_mail
-    reason: The link is sent by email.
   - module: web_shell/breadcrumb
     reason: Its confirm page carries the breadcrumb trail type.
   - module: support/runtime/action_check
@@ -21,4 +21,5 @@ depends_on:
 - Asking for a link always gets the **same answer**, whether or not the email belongs to a user.
 - A link works **once** and expires within `AUTH_LINK_MINUTES`. Opening it only shows a confirm page;
   signing in happens on the button, so a mail scanner that fetches links does not use them up.
+- The link is made, mailed and used by [email link](../../../factor/modules/email_link/README.md); this method keeps the enrolment, the pages and who may sign in this way.
 - The method row (`magic_link_sign_ins`) says a user may use it; erasing a user deletes it.
