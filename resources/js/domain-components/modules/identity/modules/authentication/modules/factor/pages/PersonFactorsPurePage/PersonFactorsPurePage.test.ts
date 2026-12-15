@@ -7,7 +7,9 @@ import { personFactorsFixture, personFactorsStaleFixture } from './PersonFactors
 
 describe('PersonFactorsPurePage', () => {
     it('lists the factors and the activity', () => {
-        render(PersonFactorsPurePage, { props: { ...personFactorsFixture, componentEnvironment: desktopEnvironment() } });
+        render(PersonFactorsPurePage, {
+            props: { ...personFactorsFixture, componentEnvironment: desktopEnvironment() },
+        });
         expect(screen.getAllByText('Retire')).toHaveLength(2);
         expect(screen.getByText(/used \(passkey\)/)).toBeTruthy();
     });

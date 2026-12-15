@@ -23,7 +23,11 @@ const emit = defineEmits<{
         <div class="flex flex-col gap-3">
             <h2 class="text-lg font-semibold text-foreground">Factors</h2>
             <ul v-if="factors.length > 0" class="divide-y divide-border rounded-lg border border-border bg-card">
-                <li v-for="factor in factors" :key="factor.id" class="flex items-center justify-between gap-4 px-4 py-3">
+                <li
+                    v-for="factor in factors"
+                    :key="factor.id"
+                    class="flex items-center justify-between gap-4 px-4 py-3"
+                >
                     <span class="text-sm text-foreground">
                         {{ factorKindLabels[factor.kind] }}, {{ factor.name }}, added {{ factor.added_at }}, last used
                         {{ factor.last_used_at ?? 'never' }}

@@ -12,6 +12,25 @@ export const securityFixture: IdentityAuthenticationSecurity = {
     ],
     mcp_apps: [{ id: 'm1', name: 'Example client', connected_at: '2026-01-10', last_used_at: null, revoked: false }],
     new_secret: null,
+    sign_in_methods: ['password', 'magic_link'],
+    factors: [
+        { id: 'f1', kind: 'passkey', name: "Martin's iPhone", added_at: '2026-01-10', last_used_at: '2026-01-14' },
+        { id: 'f2', kind: 'authenticator_code', name: 'Authenticator app', added_at: '2026-01-11', last_used_at: null },
+    ],
+    factor_activity: [{ at: '2026-01-14 09:00', what: 'used', kind: 'passkey', by_someone_else: false }],
+    change_factors_check: { refusal: null },
+    link_token: null,
+};
+
+export const securityStaleFixture: IdentityAuthenticationSecurity = {
+    ...securityFixture,
+    change_factors_check: { refusal: { reason_key: 'factor.verify_first', message: "Verify it's you first." } },
+};
+
+export const securityNoFactorsFixture: IdentityAuthenticationSecurity = {
+    ...securityFixture,
+    factors: [],
+    factor_activity: [],
 };
 
 export const securityNewTokenFixture: IdentityAuthenticationSecurity = {

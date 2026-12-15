@@ -1,4 +1,4 @@
-import type { IdentityAuthenticationSignInStepSecondFactor } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_step/modules/second_factor/generated/pages';
+import type { IdentityAuthenticationSignInStepSecondFactor } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_step/generated/pages';
 
 export const secondFactorFixture: IdentityAuthenticationSignInStepSecondFactor = {
     breadcrumbs: [{ label: "Verify it's you", href: null }],

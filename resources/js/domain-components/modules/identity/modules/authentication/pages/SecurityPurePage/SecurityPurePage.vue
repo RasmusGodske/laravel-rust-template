@@ -74,7 +74,10 @@ function openSetup(kind: FactorKind) {
 
 <template>
     <section class="flex flex-col gap-8">
-        <PageHeader title="Sign-in and security" description="How you sign in, how you prove it is you, and where you are signed in." />
+        <PageHeader
+            title="Sign-in and security"
+            description="How you sign in, how you prove it is you, and where you are signed in."
+        />
         <Banner v-if="message" intent="info">{{ message }}</Banner>
 
         <div class="flex flex-col gap-3">
@@ -119,10 +122,16 @@ function openSetup(kind: FactorKind) {
                             >Email me a link</Button
                         >
                         <template v-else>
-                            <Button v-if="kind === 'email_code'" variant="outline" @click="emit('sendVerification', kind)"
+                            <Button
+                                v-if="kind === 'email_code'"
+                                variant="outline"
+                                @click="emit('sendVerification', kind)"
                                 >Send me a code</Button
                             >
-                            <form class="flex items-end gap-2" @submit.prevent="emit('verify', kind, codes['verify-' + kind] ?? '')">
+                            <form
+                                class="flex items-end gap-2"
+                                @submit.prevent="emit('verify', kind, codes['verify-' + kind] ?? '')"
+                            >
                                 <FormField :label="'Code (' + factorKindLabels[kind] + ')'" required>
                                     <TextInput v-model="codes['verify-' + kind]" />
                                 </FormField>
@@ -135,10 +144,18 @@ function openSetup(kind: FactorKind) {
 
             <div v-for="kind in factorKindOrder" :key="kind" class="flex flex-col gap-2">
                 <h3 class="text-sm font-semibold text-foreground">{{ factorKindLabels[kind] }}</h3>
-                <ul v-if="rowsOf(kind).length > 0" class="divide-y divide-border rounded-lg border border-border bg-card">
-                    <li v-for="factor in rowsOf(kind)" :key="factor.id" class="flex flex-wrap items-center justify-between gap-4 px-4 py-3">
+                <ul
+                    v-if="rowsOf(kind).length > 0"
+                    class="divide-y divide-border rounded-lg border border-border bg-card"
+                >
+                    <li
+                        v-for="factor in rowsOf(kind)"
+                        :key="factor.id"
+                        class="flex flex-wrap items-center justify-between gap-4 px-4 py-3"
+                    >
                         <span class="text-sm text-foreground">
-                            {{ factor.name }}, added {{ factor.added_at }}, last used {{ factor.last_used_at ?? 'never' }}
+                            {{ factor.name }}, added {{ factor.added_at }}, last used
+                            {{ factor.last_used_at ?? 'never' }}
                         </span>
                         <span class="flex items-end gap-2">
                             <form
@@ -187,7 +204,7 @@ function openSetup(kind: FactorKind) {
                     <img
                         :src="svgDataUri(authenticatorSetup.qr_svg)"
                         alt="QR code to scan with your authenticator app"
-                        class="h-48 w-48 bg-white p-2"
+                        class="h-48 w-48 p-2"
                     />
                     <p class="text-sm text-muted-foreground">
                         Or type this secret in: <code class="text-foreground">{{ authenticatorSetup.secret }}</code>
@@ -223,20 +240,6 @@ function openSetup(kind: FactorKind) {
         </div>
 
         <div class="flex flex-col gap-3">
-            <h2 class="text-lg font-semibold text-foreground">Recent security activity</h2>
-            <ul class="divide-y divide-border rounded-lg border border-border bg-card">
-                <li v-for="(row, index) in factor_activity" :key="index" class="px-4 py-3 text-sm text-foreground">
-                    {{ row.at }}: {{ row.what }} ({{ factorKindLabels[row.kind as FactorKind] ?? row.kind }}){{
-                        row.by_someone_else ? ', by someone else' : ''
-                    }}
-                </li>
-                <li v-if="factor_activity.length === 0" class="px-4 py-3 text-sm text-muted-foreground">
-                    Nothing yet.
-                </li>
-            </ul>
-        </div>
-
-        <div class="flex flex-col gap-3">
             <h2 class="text-lg font-semibold text-foreground">Signed in on</h2>
             <ul class="divide-y divide-border rounded-lg border border-border bg-card">
                 <li
@@ -258,6 +261,20 @@ function openSetup(kind: FactorKind) {
                 </li>
             </ul>
         </div>
+        <div class="flex flex-col gap-3">
+            <h2 class="text-lg font-semibold text-foreground">Recent security activity</h2>
+            <ul class="divide-y divide-border rounded-lg border border-border bg-card">
+                <li v-for="(row, index) in factor_activity" :key="index" class="px-4 py-3 text-sm text-foreground">
+                    {{ row.at }}: {{ row.what }} ({{ factorKindLabels[row.kind as FactorKind] ?? row.kind }}){{
+                        row.by_someone_else ? ', by someone else' : ''
+                    }}
+                </li>
+                <li v-if="factor_activity.length === 0" class="px-4 py-3 text-sm text-muted-foreground">
+                    Nothing yet.
+                </li>
+            </ul>
+        </div>
+
         <div class="flex flex-col gap-3">
             <h2 class="text-lg font-semibold text-foreground">Connected apps</h2>
             <ul class="divide-y divide-border rounded-lg border border-border bg-card">

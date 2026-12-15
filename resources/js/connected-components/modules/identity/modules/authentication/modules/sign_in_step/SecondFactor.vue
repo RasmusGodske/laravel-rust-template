@@ -3,7 +3,11 @@ import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import PublicLayout from '@/connected-components/modules/web_shell/modules/public/components/PublicLayout.vue';
-import { makeAPasskey, postJson, useAPasskey } from '@/connected-components/modules/identity/modules/authentication/factorRequests';
+import {
+    makeAPasskey,
+    postJson,
+    useAPasskey,
+} from '@/connected-components/modules/identity/modules/authentication/factorRequests';
 import { SecondFactorPurePage } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_step/modules/second_factor/pages/SecondFactorPurePage';
 import type { AuthenticatorSetupShown } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_step/modules/second_factor/pages/SecondFactorPurePage/SecondFactorPurePage.vue';
 import {
@@ -15,7 +19,7 @@ import {
     secondFactorVerify,
 } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_step/modules/second_factor/generated/actions/handlers/web';
 import type { FactorKind } from '@/domain-components/modules/identity/modules/authentication/modules/factor/generated/pages';
-import type { IdentityAuthenticationSignInStepSecondFactor } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_step/modules/second_factor/generated/pages';
+import type { IdentityAuthenticationSignInStepSecondFactor } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_step/generated/pages';
 
 const environment = useComponentEnvironment();
 const props = defineProps<IdentityAuthenticationSignInStepSecondFactor>();
@@ -50,12 +54,18 @@ const passkeyRoutes = () => ({
 });
 
 async function usePasskey() {
-    await finish(await useAPasskey(passkeyRoutes(), { purpose: 'verify' }, (assertion) => ({ purpose: 'verify', assertion })));
+    await finish(
+        await useAPasskey(passkeyRoutes(), { purpose: 'verify' }, (assertion) => ({ purpose: 'verify', assertion })),
+    );
 }
 
 async function setUpPasskey(name: string) {
     await finish(
-        await makeAPasskey(passkeyRoutes(), { purpose: 'setup' }, (registration) => ({ purpose: 'setup', name, registration })),
+        await makeAPasskey(passkeyRoutes(), { purpose: 'setup' }, (registration) => ({
+            purpose: 'setup',
+            name,
+            registration,
+        })),
     );
 }
 </script>

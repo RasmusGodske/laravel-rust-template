@@ -6,9 +6,12 @@ import { TextInput } from '@/stock-components/primitives/TextInput';
 import { FormField } from '@/stock-components/patterns/FormField';
 import { PageHeader } from '@/stock-components/patterns/PageHeader';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
-import { factorKindLabels, svgDataUri } from '@/domain-components/modules/identity/modules/authentication/modules/factor/factorLabels';
+import {
+    factorKindLabels,
+    svgDataUri,
+} from '@/domain-components/modules/identity/modules/authentication/modules/factor/factorLabels';
 import type { FactorKind } from '@/domain-components/modules/identity/modules/authentication/modules/factor/generated/pages';
-import type { IdentityAuthenticationSignInStepSecondFactor } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_step/modules/second_factor/generated/pages';
+import type { IdentityAuthenticationSignInStepSecondFactor } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_step/generated/pages';
 
 /** What an authenticator app needs to be set up: the connected twin fetches it when the person asks. */
 export type AuthenticatorSetupShown = { otpauth_uri: string; secret: string; qr_svg: string };
@@ -90,7 +93,11 @@ const passkeyName = reactive({ value: '' });
         </ul>
 
         <div v-else-if="setup_kinds.length > 0" class="flex flex-col gap-4">
-            <div v-for="kind in setup_kinds" :key="kind" class="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
+            <div
+                v-for="kind in setup_kinds"
+                :key="kind"
+                class="flex flex-col gap-3 rounded-lg border border-border bg-card p-4"
+            >
                 <h2 class="text-sm font-semibold text-foreground">{{ factorKindLabels[kind] }}</h2>
 
                 <template v-if="kind === 'authenticator_code'">
@@ -101,13 +108,16 @@ const passkeyName = reactive({ value: '' });
                         <img
                             :src="svgDataUri(authenticatorSetup.qr_svg)"
                             alt="QR code to scan with your authenticator app"
-                            class="h-48 w-48 bg-white p-2"
+                            class="h-48 w-48 p-2"
                         />
                         <p class="text-sm text-muted-foreground">
                             Or type this secret in:
                             <code class="text-foreground">{{ authenticatorSetup.secret }}</code>
                         </p>
-                        <form class="flex items-end gap-2" @submit.prevent="emit('setupConfirm', kind, codes[kind] ?? '')">
+                        <form
+                            class="flex items-end gap-2"
+                            @submit.prevent="emit('setupConfirm', kind, codes[kind] ?? '')"
+                        >
                             <FormField label="Code from the app" required>
                                 <TextInput v-model="codes[kind]" />
                             </FormField>
@@ -120,7 +130,11 @@ const passkeyName = reactive({ value: '' });
                     <Button v-if="!emailCodeSent" variant="outline" @click="emit('setupBegin', kind)"
                         >Email me a code</Button
                     >
-                    <form v-else class="flex items-end gap-2" @submit.prevent="emit('setupConfirm', kind, codes[kind] ?? '')">
+                    <form
+                        v-else
+                        class="flex items-end gap-2"
+                        @submit.prevent="emit('setupConfirm', kind, codes[kind] ?? '')"
+                    >
                         <FormField label="Code we emailed you" required>
                             <TextInput v-model="codes[kind]" />
                         </FormField>
