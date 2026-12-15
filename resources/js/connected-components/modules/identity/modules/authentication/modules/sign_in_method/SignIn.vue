@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import { router } from '@inertiajs/vue3';
+import { useAPasskey } from '@/connected-components/modules/identity/modules/authentication/factorRequests';
 import PublicLayout from '@/connected-components/modules/web_shell/modules/public/components/PublicLayout.vue';
 import { SignInPurePage } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/SignInPurePage';
 import { signUpPage } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/generated/actions/handlers/web';
@@ -10,11 +11,24 @@ import {
 } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/modules/password/generated/actions/handlers/web';
 import { request } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/modules/magic_link/generated/actions/handlers/web';
 import { redirect } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/generated/actions/handlers/web';
+import {
+    options as passkeyOptions,
+    signIn as passkeySignIn,
+} from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/modules/passkey/generated/actions/handlers/web';
 import type { IdentityAuthenticationSignInMethodSignIn } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/generated/pages';
 
 const environment = useComponentEnvironment();
 const props = defineProps<IdentityAuthenticationSignInMethodSignIn>();
 defineOptions({ layout: [PublicLayout] });
+
+async function signInWithPasskey() {
+    const answer = await useAPasskey<{ to: string }>(
+        { optionsUrl: passkeyOptions().url, completeUrl: passkeySignIn().url },
+        {},
+        (assertion) => assertion,
+    );
+    if (answer.ok && answer.data) router.visit(answer.data.to);
+}
 </script>
 
 <template>
@@ -25,6 +39,7 @@ defineOptions({ layout: [PublicLayout] });
         @magic-link="(email) => router.visit(request(), { data: { email } })"
         @forgot-password="(email) => router.visit(forgot(), { data: { email } })"
         @oidc="(provider) => router.visit(redirect(provider))"
+        @passkey="signInWithPasskey"
         @sign-up="router.visit(signUpPage())"
     />
 </template>

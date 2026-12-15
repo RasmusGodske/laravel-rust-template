@@ -16,6 +16,7 @@ const emit = defineEmits<{
     disable: [id: string];
     enable: [id: string];
     erase: [id: string];
+    twoFactor: [id: string];
     activity: [id: string];
 }>();
 
@@ -42,6 +43,7 @@ const form = reactive({ name: '', email: '', admin: false });
                 </div>
                 <div class="flex gap-2">
                     <Button variant="outline" size="sm" @click="emit('activity', user.id)">Activity</Button>
+                    <Button variant="outline" size="sm" @click="emit('twoFactor', user.id)">Two-factor</Button>
                 </div>
                 <div v-if="!user.erased" class="flex gap-2">
                     <Button variant="outline" size="sm" @click="emit('setAdmin', user.id, !user.is_admin)">

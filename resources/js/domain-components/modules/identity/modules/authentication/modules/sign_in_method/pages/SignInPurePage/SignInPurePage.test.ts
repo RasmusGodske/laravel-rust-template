@@ -39,4 +39,19 @@ describe('SignInPurePage', () => {
         expect(emitted().magicLink).toEqual([['ada@example.com']]);
         expect(emitted().oidc).toEqual([['google']]);
     });
+
+    it('offers a passkey only when the method is on', async () => {
+        const { emitted } = render(SignInPurePage, {
+            props: { ...signInFixture, componentEnvironment: desktopEnvironment() },
+        });
+        await userEvent.click(screen.getByText('Sign in with a passkey'));
+        expect(emitted().passkey).toHaveLength(1);
+    });
+
+    it('hides the passkey button when the method is off', () => {
+        render(SignInPurePage, {
+            props: { ...signInPasswordOnlyFixture, componentEnvironment: desktopEnvironment() },
+        });
+        expect(screen.queryByText('Sign in with a passkey')).toBeNull();
+    });
 });
