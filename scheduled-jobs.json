@@ -21,6 +21,13 @@
             "period": "every 5 minutes",
             "watched": false,
             "why": "It is the outside check itself. Who watches the watcher: GitHub's own status and the person reading the alert issue; a project with real traffic puts the outside check with a separate provider (see docs/errors.md)."
+        },
+        "protected-data-reencrypt": {
+            "kind": "command",
+            "source": "protected-data:reencrypt",
+            "period": "daily",
+            "watched": false,
+            "why": "With no value on a previous key it does nothing; during a rotation `protected-data:status` fails until every value is moved, so a stopped job shows up as the status that will not turn green, not as silence. Re-read when the rotation steps change."
         }
     }
 }

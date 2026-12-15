@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: checked
+check: secrets-list
 version: 1.0.0
 ---
 
-Closed when the project's list of secrets and setup values (the self-describing-secrets work) has the `APP_KEY` entry pointing at `docs/protected-data.md`.
+`APP_KEY` is on `secrets.json` with what it protects and a pointer to the rotation steps in `docs/protected-data.md`; the `secrets-list` check fails the build if the configuration asks for a key the list does not name.
