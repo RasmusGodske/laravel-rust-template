@@ -1,0 +1,786 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index e32f2dd..6b90055 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -36,6 +36,7 @@ hex = "0.4.3"
+ inventory = "0.3.25"
+ laravel-mcp = "=0.4.0"
+ base64 = "0.23.1"
++ring = "0.17.14"
+ 
+ # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
+ [profile.dev]
+diff --git a/dependencies.json b/dependencies.json
+index 3eba868..d632ef9 100644
+--- a/dependencies.json
++++ b/dependencies.json
+@@ -178,6 +178,10 @@
+             "why": "the allocator of the release binary",
+             "checked": "2026-12-14: licence policy and advisory scan (cargo deny, osv-scanner) pass for it and its tree"
+         },
++        "ring": {
++            "why": "signs, with RS256, the assertion that trades the Firebase service account for an access token to send pushes",
++            "checked": "2026-12-15: already in the lock file through the TLS stack, so the licence policy and the advisory scans (cargo deny, osv-scanner) already cover it; used for one signature"
++        },
+         "serde": {
+             "why": "(de)serialisation of inputs, outputs and stored JSON",
+             "checked": "2026-12-14: licence policy and advisory scan (cargo deny, osv-scanner) pass for it and its tree"
+diff --git a/docs/modules.md b/docs/modules.md
+index c3b3065..744d759 100644
+--- a/docs/modules.md
++++ b/docs/modules.md
+@@ -50,6 +50,7 @@ ## The tree
+   api_token
+   authentication
+     sign_in_method
++      device_key
+       magic_link
+       oidc
+       password
+@@ -58,6 +59,7 @@ ## The tree
+   user
+ mcp
+   app
++push_notification
+ web_shell
+   admin
+   app
+@@ -106,11 +108,13 @@ ### platform
+ | [identity/api_token](../src/modules/identity/modules/api_token/README.md) | API tokens, one of the ways a person lends out their access | activity, identity/actor, identity/user, identity/service_account |
+ | [identity/authentication](../src/modules/identity/modules/authentication/README.md) | Proving who someone is and starting a session | identity/actor, identity/user, identity/api_token, mcp/app, activity, support/runtime/jobs, web_shell/breadcrumb, support/runtime/action_check |
+ | [identity/authentication/sign_in_method](../src/modules/identity/modules/authentication/modules/sign_in_method/README.md) | The family of ways to prove who you are - password, magic link and OIDC | identity/authentication/sign_in_method/password, identity/authentication/sign_in_method/magic_link, identity/authentication/sign_in_method/oidc, identity/actor, identity/user, web_shell/breadcrumb, support/runtime/action_check |
++| [identity/authentication/sign_in_method/device_key](../src/modules/identity/modules/authentication/modules/sign_in_method/modules/device_key/README.md) | Signing in on a phone with a key kept behind Face ID or a fingerprint, replaced on every use | identity/actor, identity/user, activity, web_shell/breadcrumb, support/runtime/action_check |
+ | [identity/authentication/sign_in_method/magic_link](../src/modules/identity/modules/authentication/modules/sign_in_method/modules/magic_link/README.md) | Signing in with a single-use link sent to the person's email | identity/actor, identity/user, support/runtime/outbound_mail, web_shell/breadcrumb, support/runtime/action_check |
+ | [identity/authentication/sign_in_method/oidc](../src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/README.md) | Signing in with an OpenID Connect provider (Google, Authentik or any other OAuth server set in config) | identity/actor, identity/user, support/runtime/action_check |
+ | [identity/authentication/sign_in_method/password](../src/modules/identity/modules/authentication/modules/sign_in_method/modules/password/README.md) | Signing in with an email and a password, and setting or resetting the password | identity/actor, identity/user, support/runtime/outbound_mail, web_shell/breadcrumb, support/runtime/action_check |
+ | [identity/service_account](../src/modules/identity/modules/service_account/README.md) | Service accounts, the principals of machines, and the admin pages that manage them | activity, identity/actor, identity/user, web_shell/breadcrumb |
+ | [identity/user](../src/modules/identity/modules/user/README.md) | Who someone is, and the admin pages that manage users | activity, identity/actor, support/runtime/outbound_mail, web_shell/breadcrumb |
++| [push_notification](../src/modules/push_notification/README.md) | Sending a push notification to a person's phones: Firebase, a fake, or disabled and saying so | identity/actor, identity/user, identity/authentication/sign_in_method/device_key, support/runtime/action_check |
+ | [mcp](../src/modules/mcp/README.md) | The MCP endpoint, its own route space | identity/actor, identity/authentication |
+ | [mcp/app](../src/modules/mcp/modules/app/README.md) | How a person connects an MCP client | identity/actor, identity/user, web_shell/breadcrumb, activity, support/runtime/action_check |
+ 
+diff --git a/docs/paths.md b/docs/paths.md
+index 819ee71..41913b9 100644
+--- a/docs/paths.md
++++ b/docs/paths.md
+@@ -48,7 +48,7 @@ ## The rules
+ 
+ ## What enforces it
+ 
+-- `tests/modules/support/modules/runtime/modules/web_areas/route_tree.rs` reads the registered routes (`app.routes()`, the same list as `route:list`) and fails on: a feature at the root or directly under `/mobile`; a route whose stack is not its area's whole stack (missing, or extra); a level that mixes fixed words and parameters; two parameters without the scoped marker; a path that is not lowercase with hyphens; a GET handler that uses a creation, update or deletion service (the one exception is a path ending in `/callback`, another system's redirect back to us). Each rule has a fixture that breaks it and a test that proves it fails.
++- `tests/modules/support/modules/runtime/modules/web_areas/route_tree.rs` reads the registered routes (`app.routes()`, the same list as `route:list`) and fails on: a feature at the root or directly under `/mobile`; a route whose stack is not its area's whole stack (missing, or extra); a level that mixes fixed words and parameters; two parameters without the scoped marker; a path that is not lowercase with hyphens (names under `/.well-known` are fixed by whoever reads them, so they are exempt); a GET handler that uses a creation, update or deletion service (the one exception is a path ending in `/callback`, another system's redirect back to us). Each rule has a fixture that breaks it and a test that proves it fails.
+ - `routes-tree` (`harness/checks`) fails on `without_middleware` anywhere, on a route file that sets a prefix or middleware, and on a web folder that does not mirror the tree.
+ - `middleware-in-routes` fails on middleware attached outside `src/routes/`.
+ - `template/no-written-out-paths` (ESLint) fails on a path in a page.
+diff --git a/harness/dev/screenshot-pages.mjs b/harness/dev/screenshot-pages.mjs
+index 7623569..ad83954 100644
+--- a/harness/dev/screenshot-pages.mjs
++++ b/harness/dev/screenshot-pages.mjs
+@@ -52,6 +52,7 @@ export const PAGES = [
+     { page: 'ServiceAccounts', name: 'service-accounts', as: 'admin', path: '/adm/service-accounts' },
+     { page: 'Profile', name: 'profile', as: 'admin', path: '/app/settings/profile' },
+     { page: 'Security', name: 'security', as: 'admin', path: '/app/settings/security' },
++    { page: 'Phones', name: 'phones', as: 'admin', path: '/app/settings/phones' },
+     { page: 'Consent', name: 'consent', as: 'admin', open: openConsent },
+     { page: 'SignIn', name: 'sign-in', as: 'guest', path: '/auth/sign-in' },
+     { page: 'SignUp', name: 'sign-up', as: 'guest', path: '/auth/sign-up' },
+diff --git a/resources/js/connected-components/modules/identity/modules/authentication/modules/sign_in_method/MobileSignIn.vue b/resources/js/connected-components/modules/identity/modules/authentication/modules/sign_in_method/MobileSignIn.vue
+index 294f78a..1050745 100644
+--- a/resources/js/connected-components/modules/identity/modules/authentication/modules/sign_in_method/MobileSignIn.vue
++++ b/resources/js/connected-components/modules/identity/modules/authentication/modules/sign_in_method/MobileSignIn.vue
+@@ -1,21 +1,56 @@
+ <script setup lang="ts">
+ import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
+ import { router } from '@inertiajs/vue3';
++import { computed, onMounted, ref } from 'vue';
+ import MobileLayout from '@/connected-components/modules/web_shell/modules/mobile/components/MobileLayout.vue';
++import { nativeShell } from '@/connected-components/modules/web_shell/modules/mobile/components/appShell';
++import { useOnline } from '@/connected-components/modules/web_shell/modules/mobile/components/useOnline';
++import {
++    biometricChoice,
++    signInWithBiometrics,
++} from '@/connected-components/modules/identity/modules/authentication/modules/sign_in_method/modules/device_key/deviceKey';
+ import { MobileSignInPurePage } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/MobileSignInPurePage';
+ import { mobileSignIn } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/modules/password/generated/actions/handlers/web';
++import { mobileIndex } from '@/domain-components/modules/car/generated/actions/handlers/web';
+ import type { IdentityAuthenticationSignInMethodMobileSignIn } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/generated/pages';
+ 
+ const environment = useComponentEnvironment();
+ const props = defineProps<IdentityAuthenticationSignInMethodMobileSignIn>();
++const { online } = useOnline();
++const shell = nativeShell();
++// The phone offers a glance only when it has a key for it: the person turned it on after signing in once.
++const biometricLabel = ref<string | null>(null);
++const notice = ref<string | null>(null);
++
++onMounted(async () => {
++    if (!shell || biometricChoice() !== 'on') return;
++    const info = await shell.getInfo();
++    if (info.biometricAvailable) biometricLabel.value = info.platform === 'ios' ? 'Face ID' : 'your fingerprint';
++});
++
++async function glance() {
++    if (!shell) return;
++    notice.value = null;
++    const result = await signInWithBiometrics(shell);
++    if (result === 'signed-in') router.visit(mobileIndex());
++    else if (result === 'refused') {
++        biometricLabel.value = null;
++        notice.value = 'The phone could not sign you in. Sign in the normal way.';
++    }
++}
+ 
+ defineOptions({ layout: [MobileLayout, { title: 'Sign in' }] });
++const offline = computed(() => !online.value);
+ </script>
+ 
+ <template>
+     <MobileSignInPurePage
+         v-bind="props"
+         :component-environment="environment"
++        :biometric-label="biometricLabel"
++        :offline="offline"
++        :notice="notice"
+         @password="(email, password) => router.visit(mobileSignIn(), { data: { email, password } })"
++        @biometric="glance"
+     />
+ </template>
+diff --git a/resources/js/connected-components/modules/web_shell/modules/mobile/components/MobileLayout.vue b/resources/js/connected-components/modules/web_shell/modules/mobile/components/MobileLayout.vue
+index 89cd9c7..a659864 100644
+--- a/resources/js/connected-components/modules/web_shell/modules/mobile/components/MobileLayout.vue
++++ b/resources/js/connected-components/modules/web_shell/modules/mobile/components/MobileLayout.vue
+@@ -6,22 +6,53 @@ import { computed } from 'vue';
+ import { Banner } from '@/stock-components/primitives/Banner';
+ import { Button } from '@/stock-components/primitives/Button';
+ import { mobileSignOut } from '@/domain-components/modules/identity/modules/authentication/generated/actions/handlers/web';
++import { useOnline } from './useOnline';
++import { useShellSetup } from './useShellSetup';
+ 
+ defineProps<{ title: string }>();
+ 
+ const page = usePage();
+ const shell = computed(() => (page.props.shell?.kind === 'mobile' ? page.props.shell : null));
++const { online, offlineReason } = useOnline();
++const setup = useShellSetup(
++    computed(() => Boolean(shell.value?.signed_in_as)),
++    (path) => router.visit(path),
++);
+ </script>
+ 
+ <template>
+     <div class="flex min-h-screen flex-col bg-background text-foreground">
+         <header class="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
+             <h1 class="truncate text-base font-semibold">{{ title }}</h1>
+-            <Button v-if="shell?.signed_in_as" variant="ghost" size="sm" @click="router.visit(mobileSignOut())">
++            <Button
++                v-if="shell?.signed_in_as"
++                variant="ghost"
++                size="sm"
++                :disabled="!online"
++                :title="online ? undefined : offlineReason"
++                @click="router.visit(mobileSignOut())"
++            >
+                 Sign out
+             </Button>
+         </header>
++        <Banner v-if="!online" intent="warning" role="status"
++            >You are offline. Whatever needs the server waits until you are back.</Banner
++        >
+         <Banner v-if="page.props.status" intent="info" class="m-4">{{ page.props.status }}</Banner>
++        <Banner v-if="setup.offerBiometrics.value" intent="info" class="m-4">
++            Sign in faster next time with Face ID or your fingerprint?
++            <template #action>
++                <Button size="sm" @click="setup.acceptBiometrics()">Turn on</Button>
++                <Button size="sm" variant="ghost" @click="setup.declineBiometrics()">Not now</Button>
++            </template>
++        </Banner>
++        <Banner v-if="setup.incoming.value" intent="brand" class="m-4">
++            {{ setup.incoming.value.title }}: {{ setup.incoming.value.body }}
++            <template #action>
++                <Button v-if="setup.incoming.value.url" size="sm" @click="setup.openIncoming()">Open</Button>
++                <Button size="sm" variant="ghost" @click="setup.dismissIncoming()">Close</Button>
++            </template>
++        </Banner>
+         <main class="flex-1 overflow-y-auto px-4 py-4">
+             <slot />
+         </main>
+diff --git a/resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/MobileSignInPurePage/MobileSignInPurePage.fixtures.ts b/resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/MobileSignInPurePage/MobileSignInPurePage.fixtures.ts
+index 9d0eb4c..885ef6c 100644
+--- a/resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/MobileSignInPurePage/MobileSignInPurePage.fixtures.ts
++++ b/resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/MobileSignInPurePage/MobileSignInPurePage.fixtures.ts
+@@ -3,6 +3,7 @@ import type { IdentityAuthenticationSignInMethodMobileSignIn } from '@/domain-co
+ export const mobileSignInFixture: IdentityAuthenticationSignInMethodMobileSignIn = {
+     breadcrumbs: [{ label: 'Sign in', href: null }],
+     password: true,
++    device_key: true,
+ };
+ 
+ export const mobileSignInOffFixture: IdentityAuthenticationSignInMethodMobileSignIn = {
+diff --git a/resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/MobileSignInPurePage/MobileSignInPurePage.test.ts b/resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/MobileSignInPurePage/MobileSignInPurePage.test.ts
+index b75edd6..7a266dd 100644
+--- a/resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/MobileSignInPurePage/MobileSignInPurePage.test.ts
++++ b/resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/MobileSignInPurePage/MobileSignInPurePage.test.ts
+@@ -16,6 +16,39 @@ describe('MobileSignInPurePage', () => {
+         expect(emitted().password).toEqual([['ada@example.com', 'a secret']]);
+     });
+ 
++    it('offers a glance to sign in only on a phone that keeps a key, and asks for it', async () => {
++        const { emitted } = render(MobileSignInPurePage, {
++            props: { ...mobileSignInFixture, componentEnvironment: phoneEnvironment(), biometricLabel: 'Face ID' },
++        });
++        await userEvent.click(screen.getByRole('button', { name: 'Sign in with Face ID' }));
++        expect(emitted().biometric).toEqual([[]]);
++    });
++
++    it('offers no glance without a key on the phone, or where the method is off', () => {
++        const { unmount } = render(MobileSignInPurePage, {
++            props: { ...mobileSignInFixture, componentEnvironment: phoneEnvironment() },
++        });
++        expect(screen.queryByText(/Sign in with/)).toBeNull();
++        unmount();
++        render(MobileSignInPurePage, {
++            props: {
++                ...mobileSignInFixture,
++                device_key: false,
++                componentEnvironment: phoneEnvironment(),
++                biometricLabel: 'Face ID',
++            },
++        });
++        expect(screen.queryByText(/Sign in with/)).toBeNull();
++    });
++
++    it('disables signing in without a connection, and says why', () => {
++        render(MobileSignInPurePage, {
++            props: { ...mobileSignInFixture, componentEnvironment: phoneEnvironment(), offline: true },
++        });
++        expect((screen.getByRole('button', { name: 'Sign in' }) as HTMLButtonElement).disabled).toBe(true);
++        expect(screen.getByText(/You are offline/)).toBeTruthy();
++    });
++
+     it('says so when signing in with a password is off', () => {
+         render(MobileSignInPurePage, {
+             props: { ...mobileSignInOffFixture, componentEnvironment: phoneEnvironment() },
+diff --git a/resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/MobileSignInPurePage/MobileSignInPurePage.vue b/resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/MobileSignInPurePage/MobileSignInPurePage.vue
+index 5c6364f..076e823 100644
+--- a/resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/MobileSignInPurePage/MobileSignInPurePage.vue
++++ b/resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/MobileSignInPurePage/MobileSignInPurePage.vue
+@@ -6,15 +6,34 @@ import { FormField } from '@/stock-components/patterns/FormField';
+ import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
+ import type { IdentityAuthenticationSignInMethodMobileSignIn } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/generated/pages';
+ 
+-defineProps<IdentityAuthenticationSignInMethodMobileSignIn & { componentEnvironment: ComponentEnvironment }>();
++defineProps<
++    IdentityAuthenticationSignInMethodMobileSignIn & {
++        componentEnvironment: ComponentEnvironment;
++        /** What the phone unlocks with ("Face ID", "your fingerprint"), when it keeps a key for signing in; none otherwise. */
++        biometricLabel?: string | null;
++        /** Without a connection nothing can be sent: the buttons are disabled and say why. */
++        offline?: boolean;
++        /** A line under the buttons, such as why the last attempt did not work. */
++        notice?: string | null;
++    }
++>();
+ 
+-const emit = defineEmits<{ password: [email: string, password: string] }>();
++const emit = defineEmits<{ password: [email: string, password: string]; biometric: [] }>();
+ 
+ const form = reactive({ email: '', password: '' });
+ </script>
+ 
+ <template>
+     <section class="flex flex-col gap-4">
++        <Button
++            v-if="device_key && biometricLabel"
++            type="button"
++            class="w-full"
++            :disabled="offline"
++            @click="emit('biometric')"
++        >
++            Sign in with {{ biometricLabel }}
++        </Button>
+         <form v-if="password" class="flex flex-col gap-4" @submit.prevent="emit('password', form.email, form.password)">
+             <FormField label="Email" required>
+                 <TextInput v-model="form.email" />
+@@ -22,8 +41,10 @@ const form = reactive({ email: '', password: '' });
+             <FormField label="Password" required>
+                 <TextInput v-model="form.password" />
+             </FormField>
+-            <Button type="submit" class="w-full">Sign in</Button>
++            <Button type="submit" class="w-full" :disabled="offline">Sign in</Button>
+         </form>
+         <p v-else class="text-sm text-muted-foreground">Signing in with a password is switched off.</p>
++        <p v-if="offline" class="text-sm text-muted-foreground">You are offline. Signing in needs a connection.</p>
++        <p v-if="notice" class="text-sm text-muted-foreground">{{ notice }}</p>
+     </section>
+ </template>
+diff --git a/src/modules/identity/modules/authentication/config/authentication_config.rs b/src/modules/identity/modules/authentication/config/authentication_config.rs
+index 2f46f6e..b1a6edc 100644
+--- a/src/modules/identity/modules/authentication/config/authentication_config.rs
++++ b/src/modules/identity/modules/authentication/config/authentication_config.rs
+@@ -3,7 +3,7 @@
+ /// How people sign in and how users come to exist. All of it is configuration: switching is never a code change.
+ #[derive(Clone, Debug, Section)]
+ pub struct AuthenticationConfig {
+-    /// The sign-in methods that are switched on: `password`, `magic_link`, `oidc`.
++    /// The sign-in methods that are switched on: `password`, `magic_link`, `oidc`, `device_key`.
+     #[env("AUTH_METHODS", default = "password,magic_link")]
+     methods: String,
+ 
+diff --git a/src/modules/identity/modules/authentication/data/authentication_sign_in_method_kind.rs b/src/modules/identity/modules/authentication/data/authentication_sign_in_method_kind.rs
+index 9d57f54..cebf4e6 100644
+--- a/src/modules/identity/modules/authentication/data/authentication_sign_in_method_kind.rs
++++ b/src/modules/identity/modules/authentication/data/authentication_sign_in_method_kind.rs
+@@ -8,6 +8,7 @@ pub enum AuthenticationSignInMethodKind {
+     Password,
+     MagicLink,
+     Oidc,
++    DeviceKey,
+ }
+ 
+ impl AuthenticationSignInMethodKind {
+@@ -16,12 +17,13 @@ pub fn as_str(self) -> &'static str {
+             Self::Password => "password",
+             Self::MagicLink => "magic_link",
+             Self::Oidc => "oidc",
++            Self::DeviceKey => "device_key",
+         }
+     }
+ 
+     /// The method a stored name stands for, or none for a name this version does not know.
+     pub fn parse(name: &str) -> Option<Self> {
+-        [Self::Password, Self::MagicLink, Self::Oidc]
++        [Self::Password, Self::MagicLink, Self::Oidc, Self::DeviceKey]
+             .into_iter()
+             .find(|kind| kind.as_str() == name)
+     }
+diff --git a/src/modules/identity/modules/authentication/modules/sign_in_method/README.md b/src/modules/identity/modules/authentication/modules/sign_in_method/README.md
+index 253ef6c..e0c6472 100644
+--- a/src/modules/identity/modules/authentication/modules/sign_in_method/README.md
++++ b/src/modules/identity/modules/authentication/modules/sign_in_method/README.md
+@@ -1,5 +1,5 @@
+ ---
+-description: The family of ways to prove who you are - password, magic link and OIDC. Each keeps its own table pointing at the user, and every one ends at the authentication module's single door. It also owns the sign-in and sign-up pages and how users come to exist.
++description: The family of ways to prove who you are - password, magic link, OIDC and a phone's device key. Each keeps its own table pointing at the user, and every one ends at the authentication module's single door. It also owns the sign-in and sign-up pages and how users come to exist.
+ level: platform
+ depends_on:
+   - module: identity/authentication/sign_in_method/password
+@@ -8,6 +8,8 @@
+     reason: A new user is enrolled for magic links, and erasing a user forgets the enrolment.
+   - module: identity/authentication/sign_in_method/oidc
+     reason: Erasing a user forgets their provider links.
++  - module: identity/authentication/sign_in_method/device_key
++    reason: Erasing a user forgets their phones, and the phone's sign-in page offers the key.
+   - module: identity/actor
+     reason: Creating a user is done for an Actor.
+   - module: identity/user
+@@ -30,6 +32,7 @@ # Sign-in methods
+ | [password](modules/password/README.md) | `password_sign_ins` | a password, stored as a hash |
+ | [magic link](modules/magic_link/README.md) | `magic_link_sign_ins`, `link_tokens` | a single-use link sent to their email |
+ | [OIDC](modules/oidc/README.md) | `oidc_sign_ins` | the provider's user id, never the email alone |
++| [device key](modules/device_key/README.md) | `device_key_sign_ins` | a key the phone keeps behind Face ID or a fingerprint |
+ 
+ A user can have several. A project switches methods on in config (`AUTH_METHODS`).
+ Erasing a user deletes their rows in all of these tables (`SignInMethodDeletionService::forget_user`).
+diff --git a/src/modules/identity/modules/authentication/modules/sign_in_method/data_views/sign_in_method_mobile_sign_in_data_view.rs b/src/modules/identity/modules/authentication/modules/sign_in_method/data_views/sign_in_method_mobile_sign_in_data_view.rs
+index dec026f..73334ea 100644
+--- a/src/modules/identity/modules/authentication/modules/sign_in_method/data_views/sign_in_method_mobile_sign_in_data_view.rs
++++ b/src/modules/identity/modules/authentication/modules/sign_in_method/data_views/sign_in_method_mobile_sign_in_data_view.rs
+@@ -2,7 +2,7 @@
+ use crate::modules::identity::modules::authentication::modules::sign_in_method::views::SignInMethodMobileSignInViewData;
+ use crate::modules::web_shell::modules::breadcrumb::Breadcrumb;
+ 
+-/// The phone's sign-in page: the password form, when the password method is switched on.
++/// The phone's sign-in page: the password form, when the password method is switched on, and whether the phone's key is a way in.
+ pub struct SignInMethodMobileSignInDataView;
+ 
+ impl SignInMethodMobileSignInDataView {
+@@ -11,6 +11,7 @@ pub fn view() -> SignInMethodMobileSignInViewData {
+         SignInMethodMobileSignInViewData {
+             breadcrumbs: vec![Breadcrumb::current("Sign in")],
+             password: settings.section::<AuthenticationConfig>().method_enabled("password"),
++            device_key: settings.section::<AuthenticationConfig>().method_enabled("device_key"),
+         }
+     }
+ }
+diff --git a/src/modules/identity/modules/authentication/modules/sign_in_method/modules/mod.rs b/src/modules/identity/modules/authentication/modules/sign_in_method/modules/mod.rs
+index 53bdae6..b7046a1 100644
+--- a/src/modules/identity/modules/authentication/modules/sign_in_method/modules/mod.rs
++++ b/src/modules/identity/modules/authentication/modules/sign_in_method/modules/mod.rs
+@@ -1,3 +1,4 @@
++pub mod device_key;
+ pub mod magic_link;
+ pub mod oidc;
+ pub mod password;
+diff --git a/src/modules/identity/modules/authentication/modules/sign_in_method/services/sign_in_method_deletion_service.rs b/src/modules/identity/modules/authentication/modules/sign_in_method/services/sign_in_method_deletion_service.rs
+index 35d132d..1c316a2 100644
+--- a/src/modules/identity/modules/authentication/modules/sign_in_method/services/sign_in_method_deletion_service.rs
++++ b/src/modules/identity/modules/authentication/modules/sign_in_method/services/sign_in_method_deletion_service.rs
+@@ -1,5 +1,6 @@
+ use laravel::str::Uuid;
+ 
++use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::device_key::DeviceKeyDeletionService;
+ use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::magic_link::MagicLinkSignInDeletionService;
+ use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::OidcSignInDeletionService;
+ use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::password::PasswordSignInDeletionService;
+@@ -12,6 +13,7 @@ pub async fn forget_user(user_id: Uuid) -> laravel::Result<()> {
+         PasswordSignInDeletionService::forget(user_id).await?;
+         MagicLinkSignInDeletionService::forget(user_id).await?;
+         OidcSignInDeletionService::forget(user_id).await?;
++        DeviceKeyDeletionService::forget(user_id).await?;
+         Ok(())
+     }
+ }
+diff --git a/src/modules/identity/modules/authentication/modules/sign_in_method/views/sign_in_method_mobile_sign_in_view_data.rs b/src/modules/identity/modules/authentication/modules/sign_in_method/views/sign_in_method_mobile_sign_in_view_data.rs
+index f3bcb9f..c358553 100644
+--- a/src/modules/identity/modules/authentication/modules/sign_in_method/views/sign_in_method_mobile_sign_in_view_data.rs
++++ b/src/modules/identity/modules/authentication/modules/sign_in_method/views/sign_in_method_mobile_sign_in_view_data.rs
+@@ -8,4 +8,6 @@
+ pub struct SignInMethodMobileSignInViewData {
+     pub breadcrumbs: Vec<Breadcrumb>,
+     pub password: bool,
++    /// Whether a phone may sign in with the key it keeps behind Face ID or a fingerprint.
++    pub device_key: bool,
+ }
+diff --git a/src/modules/mod.rs b/src/modules/mod.rs
+index f8e7ee2..fdef289 100644
+--- a/src/modules/mod.rs
++++ b/src/modules/mod.rs
+@@ -6,5 +6,6 @@
+ pub mod car;
+ pub mod identity;
+ pub mod mcp;
++pub mod push_notification;
+ pub mod support;
+ pub mod web_shell;
+diff --git a/src/modules/web_shell/modules/mobile/README.md b/src/modules/web_shell/modules/mobile/README.md
+index 4f3ef38..23a2bef 100644
+--- a/src/modules/web_shell/modules/mobile/README.md
++++ b/src/modules/web_shell/modules/mobile/README.md
+@@ -8,6 +8,10 @@
+     reason: The tabs' links are the paths of routes, found from their handlers.
+   - module: car
+     reason: A tab links to the cars list for the phone, found from its handler.
++  - module: identity/authentication/sign_in_method/magic_link
++    reason: The app links the stores verify include the magic link, found from its handler.
++  - module: identity/authentication/sign_in_method/password
++    reason: The app links the stores verify include the link that sets a password, found from its handler.
+ ---
+ 
+ # Mobile shell
+@@ -15,3 +19,11 @@ # Mobile shell
+ The shell of `/mobile`. Its middleware, `in_mobile_shell`, is attached once, in the web barrel, to the whole mobile area, so it also serves
+ `/mobile/auth`, where nobody is signed in: the person is `None` there. The app is a progressive web app on the same Inertia
+ pages, so a phone page is a web page with a frame made for the phone.
++
++The native shell announces itself with the User-Agent token `AppShell/<version> (<platform>[; staging])`. The middleware reads it once,
++the layout carries it as `app_shell`, and a page that behaves differently in the app asks for it there, never from the browser.
++
++It also serves what the stores need to let the app open this site's links: `/.well-known/assetlinks.json` (Android) and
++`/.well-known/apple-app-site-association` (iOS), from `APP_LINK_ANDROID_PACKAGE`, `APP_LINK_ANDROID_SHA256_FINGERPRINTS`, `APPLE_TEAM_ID` and
++`APP_LINK_IOS_BUNDLE_ID`. They answer 404 until an app is set. The links that open the app are the ones sent by email (a magic link, and the
++link that sets a password, which is how an invitation arrives); without the app installed they open the site.
+diff --git a/src/modules/web_shell/modules/mobile/config/mod.rs b/src/modules/web_shell/modules/mobile/config/mod.rs
+index 449d890..2ac8525 100644
+--- a/src/modules/web_shell/modules/mobile/config/mod.rs
++++ b/src/modules/web_shell/modules/mobile/config/mod.rs
+@@ -1,3 +1,5 @@
++mod app_link_config;
+ mod web_shell_mobile_navigation;
+ 
++pub(in crate::modules::web_shell::modules::mobile) use app_link_config::AppLinkConfig;
+ pub(in crate::modules::web_shell::modules::mobile) use web_shell_mobile_navigation::WebShellMobileNavigation;
+diff --git a/src/modules/web_shell/modules/mobile/data/mod.rs b/src/modules/web_shell/modules/mobile/data/mod.rs
+index 2cdc1f1..812329e 100644
+--- a/src/modules/web_shell/modules/mobile/data/mod.rs
++++ b/src/modules/web_shell/modules/mobile/data/mod.rs
+@@ -1,3 +1,5 @@
++mod web_shell_mobile_app_shell;
+ mod web_shell_mobile_layout;
+ 
++pub use web_shell_mobile_app_shell::WebShellMobileAppShell;
+ pub use web_shell_mobile_layout::WebShellMobileLayout;
+diff --git a/src/modules/web_shell/modules/mobile/data/web_shell_mobile_layout.rs b/src/modules/web_shell/modules/mobile/data/web_shell_mobile_layout.rs
+index 91c4860..5abe601 100644
+--- a/src/modules/web_shell/modules/mobile/data/web_shell_mobile_layout.rs
++++ b/src/modules/web_shell/modules/mobile/data/web_shell_mobile_layout.rs
+@@ -1,6 +1,7 @@
+ use serde::Serialize;
+ use ts_rs::TS;
+ 
++use super::WebShellMobileAppShell;
+ use crate::modules::web_shell::{WebShellNavEntry, WebShellSignedInUser};
+ 
+ /// What the layout of a phone page needs. Nobody is signed in on `/mobile/auth`.
+@@ -9,4 +10,6 @@ pub struct WebShellMobileLayout {
+     pub app_name: String,
+     pub tabs: Vec<WebShellNavEntry>,
+     pub signed_in_as: Option<WebShellSignedInUser>,
++    /// Set when the page is opened by the native shell, none in a browser.
++    pub app_shell: Option<WebShellMobileAppShell>,
+ }
+diff --git a/src/modules/web_shell/modules/mobile/data_views/web_shell_mobile_layout_data_view.rs b/src/modules/web_shell/modules/mobile/data_views/web_shell_mobile_layout_data_view.rs
+index 280b015..e116da0 100644
+--- a/src/modules/web_shell/modules/mobile/data_views/web_shell_mobile_layout_data_view.rs
++++ b/src/modules/web_shell/modules/mobile/data_views/web_shell_mobile_layout_data_view.rs
+@@ -2,6 +2,7 @@
+ use crate::modules::web_shell::WebShellSignedInUserDataView;
+ use crate::modules::web_shell::modules::mobile::config::WebShellMobileNavigation;
+ use crate::modules::web_shell::modules::mobile::data::WebShellMobileLayout;
++use crate::modules::web_shell::modules::mobile::services::AppShellQueryService;
+ 
+ /// The layout data of a phone page: the app's name, the tabs and, when someone is signed in, their menu.
+ pub struct WebShellMobileLayoutDataView<'a> {
+@@ -22,6 +23,7 @@ pub async fn view(&self) -> laravel::Result<WebShellMobileLayout> {
+             app_name: laravel::config().app.name.clone(),
+             tabs: WebShellMobileNavigation::tabs()?,
+             signed_in_as,
++            app_shell: AppShellQueryService::current(),
+         })
+     }
+ }
+diff --git a/src/modules/web_shell/modules/mobile/middleware/in_mobile_shell.rs b/src/modules/web_shell/modules/mobile/middleware/in_mobile_shell.rs
+index 5093c4c..b9f5c55 100644
+--- a/src/modules/web_shell/modules/mobile/middleware/in_mobile_shell.rs
++++ b/src/modules/web_shell/modules/mobile/middleware/in_mobile_shell.rs
+@@ -1,10 +1,13 @@
+ use laravel::http::{Next, Request, Response, middleware};
+ 
++use crate::modules::web_shell::modules::mobile::services::AppShellQueryService;
+ use crate::modules::web_shell::{WebShellKind, WebShellKindService};
+ 
+-/// Says the routes it wraps are framed by the mobile shell. Attached once, to the mobile prefix of the web barrel.
++/// Says the routes it wraps are framed by the mobile shell, and whether the native shell is the one asking. Attached once, to the mobile
++/// prefix of the web barrel.
+ #[middleware]
+ pub async fn in_mobile_shell(request: Request, next: Next) -> laravel::Result<Response> {
+     WebShellKindService::tag(WebShellKind::Mobile);
++    AppShellQueryService::tag(request.header(laravel::axum::http::header::USER_AGENT));
+     Ok(next.run(request).await)
+ }
+diff --git a/src/modules/web_shell/modules/mobile/mod.rs b/src/modules/web_shell/modules/mobile/mod.rs
+index 26448fc..57fcd3f 100644
+--- a/src/modules/web_shell/modules/mobile/mod.rs
++++ b/src/modules/web_shell/modules/mobile/mod.rs
+@@ -3,5 +3,8 @@
+ mod data_views;
+ mod middleware;
+ pub mod public;
++#[path = "handlers/mod.rs"]
++mod role_handlers;
++mod services;
+ 
+ pub use public::*;
+diff --git a/src/modules/web_shell/modules/mobile/public/mod.rs b/src/modules/web_shell/modules/mobile/public/mod.rs
+index 71f5b50..8097b66 100644
+--- a/src/modules/web_shell/modules/mobile/public/mod.rs
++++ b/src/modules/web_shell/modules/mobile/public/mod.rs
+@@ -1,5 +1,12 @@
+-//! What other modules may use: the mobile shell's middleware and layout type.
++//! What other modules may use: the mobile shell's middleware, layout type and who the native shell says it is, and the handlers the
++//! routes tree mounts.
+ 
+-pub use crate::modules::web_shell::modules::mobile::data::WebShellMobileLayout;
++pub use crate::modules::web_shell::modules::mobile::data::{WebShellMobileAppShell, WebShellMobileLayout};
+ pub use crate::modules::web_shell::modules::mobile::data_views::WebShellMobileLayoutDataView;
+ pub use crate::modules::web_shell::modules::mobile::middleware::in_mobile_shell;
++pub use crate::modules::web_shell::modules::mobile::services::AppShellQueryService;
++
++/// The entry points the routes tree mounts, by kind.
++pub mod handlers {
++    pub use crate::modules::web_shell::modules::mobile::role_handlers::web;
++}
+diff --git a/src/routes/web/app/mod.rs b/src/routes/web/app/mod.rs
+index 7381b18..6d6d1b8 100644
+--- a/src/routes/web/app/mod.rs
++++ b/src/routes/web/app/mod.rs
+@@ -6,12 +6,14 @@
+ 
+ mod cars;
+ mod mcp_authorization;
++mod phones;
+ mod profile;
+ mod security;
+ 
+ pub fn routes(route: &mut Router) {
+     route.prefix("/cars").group(cars::routes);
+     route.group(profile::routes);
++    route.group(phones::routes);
+     route.group(security::routes);
+     route.group(mcp_authorization::routes);
+     route.get("/", async || Redirect::route(cars_web::index, ()));
+diff --git a/src/routes/web/mobile/app/mod.rs b/src/routes/web/mobile/app/mod.rs
+index a3af7e4..d2da48f 100644
+--- a/src/routes/web/mobile/app/mod.rs
++++ b/src/routes/web/mobile/app/mod.rs
+@@ -5,10 +5,12 @@
+ use crate::modules::car::public::handlers::web as cars_web;
+ 
+ mod cars;
++mod device_key;
+ mod security;
+ 
+ pub fn routes(route: &mut Router) {
+     route.prefix("/cars").group(cars::routes);
++    route.group(device_key::routes);
+     route.group(security::routes);
+     route.get("/", async || Redirect::route(cars_web::mobile_index, ()));
+ }
+diff --git a/src/routes/web/mobile/auth/sign_in.rs b/src/routes/web/mobile/auth/sign_in.rs
+index 789904a..5aea710 100644
+--- a/src/routes/web/mobile/auth/sign_in.rs
++++ b/src/routes/web/mobile/auth/sign_in.rs
+@@ -2,10 +2,12 @@
+ 
+ use laravel::prelude::*;
+ 
++use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::device_key::public::handlers::web as device_key;
+ use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::password::public::handlers::web as password;
+ use crate::modules::identity::modules::authentication::modules::sign_in_method::public::handlers::web as sign_in_method;
+ 
+ pub fn routes(route: &mut Router) {
+     route.get("/sign-in", sign_in_method::mobile_sign_in_page);
+     route.post("/sign-in/password", password::mobile_sign_in);
++    route.post("/sign-in/device-key", device_key::sign_in_with_key);
+ }
+diff --git a/src/routes/web/public.rs b/src/routes/web/public.rs
+index 463f8a0..30f6751 100644
+--- a/src/routes/web/public.rs
++++ b/src/routes/web/public.rs
+@@ -1,9 +1,11 @@
+-//! Public content at the root: the front door, and the OAuth discovery documents, which anyone may read.
++//! Public content at the root: the front door, the OAuth discovery documents and the app link documents the stores read, which anyone
++//! may read.
+ 
+ use laravel::prelude::*;
+ 
+ use crate::modules::mcp::modules::app::public::handlers::web;
+ use crate::modules::support::modules::runtime::modules::web_areas::WebArea;
++use crate::modules::web_shell::modules::mobile::public::handlers::web as mobile;
+ 
+ pub fn routes(route: &mut Router) {
+     route.get("/", async || Redirect::to(WebArea::App.path()));
+@@ -19,4 +21,9 @@ pub fn routes(route: &mut Router) {
+         "/.well-known/oauth-authorization-server",
+         web::authorization_server_metadata,
+     );
++    route.get("/.well-known/assetlinks.json", mobile::android_asset_links);
++    route.get(
++        "/.well-known/apple-app-site-association",
++        mobile::apple_app_site_association,
++    );
+ }
+diff --git a/tests/modules/identity/modules/authentication/modules/sign_in_method/modules/mod.rs b/tests/modules/identity/modules/authentication/modules/sign_in_method/modules/mod.rs
+index 1615fdd..e7a51d0 100644
+--- a/tests/modules/identity/modules/authentication/modules/sign_in_method/modules/mod.rs
++++ b/tests/modules/identity/modules/authentication/modules/sign_in_method/modules/mod.rs
+@@ -1,3 +1,4 @@
++mod device_key;
+ mod magic_link;
+ mod oidc;
+ mod password;
+diff --git a/tests/modules/main.rs b/tests/modules/main.rs
+index 2171752..95a0405 100644
+--- a/tests/modules/main.rs
++++ b/tests/modules/main.rs
+@@ -4,5 +4,6 @@
+ mod car;
+ mod identity;
+ mod mcp;
++mod push_notification;
+ mod support;
+ mod web_shell;
+diff --git a/tests/modules/support/modules/runtime/modules/web_areas/route_tree.rs b/tests/modules/support/modules/runtime/modules/web_areas/route_tree.rs
+index 047ffb4..100f138 100644
+--- a/tests/modules/support/modules/runtime/modules/web_areas/route_tree.rs
++++ b/tests/modules/support/modules/runtime/modules/web_areas/route_tree.rs
+@@ -198,10 +198,12 @@ fn scoped_id_problems(routes: &[RouteLine]) -> Vec<String> {
+         .collect()
+ }
+ 
+-/// Rule 8: lowercase, words joined with hyphens.
++/// Rule 8: lowercase, words joined with hyphens. What sits under `/.well-known` is the exception: its names (`assetlinks.json`) are fixed
++/// by whoever reads them, not by us.
+ fn spelling_problems(routes: &[RouteLine]) -> Vec<String> {
+     routes
+         .iter()
++        .filter(|route| !within(&route.uri, "/.well-known"))
+         .flat_map(|route| {
+             route
+                 .segments()
+diff --git a/tests/modules/web_shell/modules/mobile/mod.rs b/tests/modules/web_shell/modules/mobile/mod.rs
+index 153f955..677f28d 100644
+--- a/tests/modules/web_shell/modules/mobile/mod.rs
++++ b/tests/modules/web_shell/modules/mobile/mod.rs
+@@ -47,3 +47,72 @@ async fn signing_in_on_the_phone_lands_on_the_phone_and_signing_out_returns(app:
+     let out = app.post("/mobile/app/sign-out").with_cookies_from(&signed_in).await;
+     out.assert_redirect_to("/mobile/auth/sign-in");
+ }
++
++#[laravel::test(app = ::app::modules::support::modules::testing::create)]
++async fn the_page_knows_when_the_native_shell_is_the_one_asking(app: Application) {
++    app.get("/mobile/auth/sign-in")
++        .header(
++            "user-agent",
++            "Mozilla/5.0 (Linux; Android 15) AppShell/2026.12.14.2 (android; staging)",
++        )
++        .await
++        .assert_inertia()
++        .equals("shell.app_shell.platform", "android")
++        .equals("shell.app_shell.version", "2026.12.14.2")
++        .equals("shell.app_shell.staging", true);
++    app.get("/mobile/auth/sign-in")
++        .header("user-agent", "Mozilla/5.0 (iPhone) Safari/605")
++        .await
++        .assert_inertia()
++        .equals("shell.app_shell", serde_json::Value::Null);
++}
++
++fn app_with_app_links() -> Application {
++    app::modules::support::modules::testing::configure()
++        .with_envs([
++            ("APP_LINK_ANDROID_PACKAGE", "com.example.app"),
++            ("APP_LINK_ANDROID_SHA256_FINGERPRINTS", "AA:BB:CC, DD:EE:FF"),
++            ("APPLE_TEAM_ID", "TEAM123456"),
++            ("APP_LINK_IOS_BUNDLE_ID", "com.example.app"),
++        ])
++        .create()
++}
++
++#[laravel::test(app = app_with_app_links)]
++async fn the_stores_read_which_app_may_open_the_links_without_a_redirect(app: Application) {
++    let android = app.get("/.well-known/assetlinks.json").await;
++    android
++        .assert_ok()
++        .assert_header_contains("content-type", "application/json");
++    let document = android.json();
++    assert_eq!(document[0]["target"]["package_name"], "com.example.app");
++    assert_eq!(
++        document[0]["target"]["sha256_cert_fingerprints"],
++        serde_json::json!(["AA:BB:CC", "DD:EE:FF"])
++    );
++
++    let apple = app.get("/.well-known/apple-app-site-association").await;
++    apple
++        .assert_ok()
++        .assert_header_contains("content-type", "application/json");
++    let document = apple.json();
++    assert_eq!(
++        document["applinks"]["details"][0]["appIDs"][0],
++        "TEAM123456.com.example.app"
++    );
++    let paths: Vec<&str> = document["applinks"]["details"][0]["components"]
++        .as_array()
++        .unwrap()
++        .iter()
++        .map(|component| component["/"].as_str().unwrap())
++        .collect();
++    assert_eq!(paths, ["/auth/sign-in/magic-link/*", "/auth/reset-password/*"]);
++}
++
++#[laravel::test(app = ::app::modules::support::modules::testing::create)]
++async fn the_link_documents_do_not_exist_until_an_app_is_set(app: Application) {
++    app.get("/.well-known/assetlinks.json").await.assert_not_found();
++    app.get("/.well-known/apple-app-site-association")
++        .await
++        .assert_not_found();
++}
