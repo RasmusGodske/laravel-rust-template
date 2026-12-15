@@ -46,6 +46,13 @@
         "check": "harness/checks/docs.mjs"
       }
     },
+    "error-tracking-tests": {
+      "files": {
+        "test": "tests/modules/support/modules/runtime/modules/error_tracking/mod.rs",
+        "reporter": "src/modules/support/modules/runtime/modules/error_tracking/services/error_tracking_service.rs"
+      },
+      "note": "Rust tests: what a report carries and does not, nothing sent without a key, expected outcomes never reported, the check-in"
+    },
     "forbidden-words": {
       "files": {
         "check": "harness/checks/forbidden-words.mjs"
@@ -74,6 +81,12 @@
     "jobs-have-contexts": {
       "files": {
         "check": "harness/checks/jobs-have-contexts.mjs"
+      }
+    },
+    "known-errors": {
+      "files": {
+        "check": "harness/checks/known-errors.mjs",
+        "list": "known-errors.json"
       }
     },
     "middleware-in-routes": {
@@ -146,6 +159,12 @@
     "routes-tree": {
       "files": {
         "check": "harness/checks/routes-tree.mjs"
+      }
+    },
+    "scheduled-jobs": {
+      "files": {
+        "check": "harness/checks/scheduled-jobs.mjs",
+        "list": "scheduled-jobs.json"
       }
     },
     "scheduled-scan": {

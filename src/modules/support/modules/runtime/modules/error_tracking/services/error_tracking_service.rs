@@ -37,7 +37,12 @@ impl ErrorTrackingService {
         if KnownErrorQueryService::is_known(&input.messages, &today) {
             return;
         }
-        let report = ErrorReportCreationService::build(input, environment, laravel::str::uuid().to_string().replace('-', ""), now.to_string());
+        let report = ErrorReportCreationService::build(
+            input,
+            environment,
+            laravel::str::uuid().to_string().replace('-', ""),
+            now.to_string(),
+        );
         ErrorReportDeliveryService::deliver(&report, dsn).await;
     }
 }

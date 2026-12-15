@@ -6,7 +6,10 @@ pub struct ErrorReportDeliveryService;
 
 impl ErrorReportDeliveryService {
     pub async fn deliver(report: &ErrorReport, dsn: &ErrorDsn) {
-        let auth = format!("Sentry sentry_version=7, sentry_client=laravel-rust-template/1, sentry_key={}", dsn.key);
+        let auth = format!(
+            "Sentry sentry_version=7, sentry_client=laravel-rust-template/1, sentry_key={}",
+            dsn.key
+        );
         let sent = laravel::http::client::post(dsn.store_url.as_str())
             .header("X-Sentry-Auth", auth)
             .json(serde_json::json!(report))

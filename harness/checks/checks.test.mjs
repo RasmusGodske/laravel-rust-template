@@ -1700,7 +1700,8 @@ test('scheduled-jobs: a job nobody decided, an undecided workflow and an entry f
     catches(
         'scheduled-jobs',
         {
-            'src/schedule.rs': 'fn s(schedule: &mut Schedule) {\n    schedule.scheduled_job(RetentionJob::scheduled()).daily();\n}\n',
+            'src/schedule.rs':
+                'fn s(schedule: &mut Schedule) {\n    schedule.scheduled_job(RetentionJob::scheduled()).daily();\n}\n',
             '.github/workflows/scan.yml': workflow,
             'scheduled-jobs.json': JSON.stringify({
                 jobs: { old: { kind: 'rust', source: 'GoneJob', watched: false, why: 'x' } },
@@ -1709,7 +1710,8 @@ test('scheduled-jobs: a job nobody decided, an undecided workflow and an entry f
         ['RetentionJob is scheduled but not in', 'scan.yml', 'GoneJob is not scheduled', 'runs on a schedule'],
     );
     passes('scheduled-jobs', {
-        'src/schedule.rs': 'fn s(schedule: &mut Schedule) {\n    schedule.scheduled_job(RetentionJob::scheduled()).daily();\n}\n',
+        'src/schedule.rs':
+            'fn s(schedule: &mut Schedule) {\n    schedule.scheduled_job(RetentionJob::scheduled()).daily();\n}\n',
         '.github/workflows/scan.yml': workflow,
         'scheduled-jobs.json': JSON.stringify({
             jobs: {

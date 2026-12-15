@@ -6,6 +6,6 @@ mod known_error;
 
 pub use error_dsn::ErrorDsn;
 pub use error_report::ErrorReport;
-pub use error_report_tags::ErrorReportTags;
 pub use error_report_input::ErrorReportInput;
+pub use error_report_tags::ErrorReportTags;
 pub use known_error::KnownError;

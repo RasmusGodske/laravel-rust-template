@@ -47,8 +47,7 @@ export function run(root) {
     const problems = [];
     const entries = Object.entries(jobs);
     for (const [key, job] of entries) {
-        if (typeof job.watched !== 'boolean')
-            problems.push(problem(FILE, 1, `${key}: say \`watched\` true or false`));
+        if (typeof job.watched !== 'boolean') problems.push(problem(FILE, 1, `${key}: say \`watched\` true or false`));
         if (!String(job.why ?? '').trim())
             problems.push(problem(FILE, 1, `${key}: say why it is watched, or why it is not worth watching`));
     }
@@ -58,7 +57,8 @@ export function run(root) {
     for (const job of registeredJobs(root))
         if (!rust.has(job)) problems.push(problem('src/schedule.rs', 1, `${job} is scheduled but not in ${FILE}`));
     for (const file of scheduledWorkflows(root))
-        if (!workflows.has(file)) problems.push(problem(`.github/workflows/${file}`, 1, `runs on a schedule but is not in ${FILE}`));
+        if (!workflows.has(file))
+            problems.push(problem(`.github/workflows/${file}`, 1, `runs on a schedule but is not in ${FILE}`));
     const registered = new Set(registeredJobs(root));
     const scheduledFiles = new Set(scheduledWorkflows(root));
     for (const [key, job] of entries) {

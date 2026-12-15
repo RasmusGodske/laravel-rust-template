@@ -1,5 +1,7 @@
-use crate::modules::support::modules::runtime::modules::error_tracking::data::{ErrorReport, ErrorReportInput, ErrorReportTags};
 use crate::modules::support::modules::runtime::modules::app_version::AppVersion;
+use crate::modules::support::modules::runtime::modules::error_tracking::data::{
+    ErrorReport, ErrorReportInput, ErrorReportTags,
+};
 
 /// The one place a report is made. It copies a few chosen fields; nothing is passed through, so nothing else can arrive.
 pub struct ErrorReportCreationService;
@@ -26,7 +28,12 @@ impl ErrorReportCreationService {
                 actor_id: input
                     .context
                     .get("actor_id")
-                    .map(|id| id.chars().filter(|c| c.is_ascii_hexdigit() || *c == '-').take(36).collect())
+                    .map(|id| {
+                        id.chars()
+                            .filter(|c| c.is_ascii_hexdigit() || *c == '-')
+                            .take(36)
+                            .collect()
+                    })
                     .unwrap_or_default(),
                 location: input.location.clone().unwrap_or_default(),
             },
@@ -39,7 +46,8 @@ impl ErrorReportCreationService {
             .split_whitespace()
             .map(|word| {
                 let bare = word.trim_matches(|c: char| !c.is_alphanumeric() && c != '@' && c != '.');
-                let long_token = bare.len() >= 24 && bare.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+                let long_token =
+                    bare.len() >= 24 && bare.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
                 let long_number = bare.len() >= 7 && bare.chars().all(|c| c.is_ascii_digit());
                 if bare.contains('@') || long_token || long_number {
                     "[removed]".to_owned()

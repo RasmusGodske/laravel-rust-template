@@ -15,6 +15,7 @@ the app, and prints the URL and the dev login.
 - [Checks](docs/checks.md): every check that fails the build, and how to fix it.
 - [Design principles](docs/design-principles.md): how the template stands on each rule of the principles package.
 - [How a change is reviewed](REVIEW.md): the lenses and `npm run review:run`.
+- [Errors](docs/errors.md): where errors go, who is told, the outside check and the scheduled jobs, decided.
 - [Observability](docs/observability.md), [deploy](docs/deploy.md) and [versioning](docs/versioning.md): how a build gets its version and where the running app reports it.
 - [Dev environment](docs/dev-environment.md): the container, `dev:start`, hot reload, the agent's browser and the smoke test.
 - [Browser tests](tests/browser/docs/README.md): page objects, the smoke test every page has, and user flows.

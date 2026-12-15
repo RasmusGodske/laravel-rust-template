@@ -56,7 +56,9 @@ async fn a_report_is_posted_to_the_tracker_with_the_key_and_no_personal_data(_ap
     http.assert_sent_count(1);
     http.assert_sent(|request| {
         request.url().contains("tracker.example.com/api/42/store/")
-            && request.header("x-sentry-auth").is_some_and(|auth| auth.contains("sentry_key=abc123"))
+            && request
+                .header("x-sentry-auth")
+                .is_some_and(|auth| auth.contains("sentry_key=abc123"))
             && !String::from_utf8_lossy(request.body()).contains("ada@example.com")
     });
 }
@@ -84,13 +86,20 @@ fn a_known_error_is_left_alone_until_its_end_date_then_alerts_again() {
     assert!(KnownErrorQueryService::is_known_in(&list, &messages, "2026-12-15"));
     assert!(KnownErrorQueryService::is_known_in(&list, &messages, "2026-12-31"));
     assert!(!KnownErrorQueryService::is_known_in(&list, &messages, "2027-01-01"));
-    assert!(!KnownErrorQueryService::is_known_in(&list, &["something else".to_owned()], "2026-12-15"));
+    assert!(!KnownErrorQueryService::is_known_in(
+        &list,
+        &["something else".to_owned()],
+        "2026-12-15"
+    ));
 }
 
 #[laravel::test(app = ::app::modules::support::modules::testing::create)]
 async fn what_is_not_a_problem_is_an_outcome_and_never_reported(app: Application) {
     // A page that does not exist, a link nobody issued, a wrong password and a form that is not valid.
-    app.get("/a-page-nobody-wrote").await.assert_not_found().assert_nothing_reported();
+    app.get("/a-page-nobody-wrote")
+        .await
+        .assert_not_found()
+        .assert_nothing_reported();
     app.get("/auth/sign-in/magic-link/a-token-nobody-issued")
         .await
         .assert_nothing_reported();
