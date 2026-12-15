@@ -76,13 +76,6 @@ function run(fake, { answers, args = [] } = {}) {
     const result = spawnSync('bash', [SCRIPT, 'o/r', ...args], { env, encoding: 'utf8' });
     return { out: result.stdout, err: result.stderr, status: result.status };
 }
-const calls = (fake) => {
-    try {
-        return readFileSync(fake.log, 'utf8');
-    } catch {
-        return '';
-    }
-};
 const DONE_ELSEWHERE = {
     issues: [{ title: 'Dependency Dashboard' }],
     secrets: { secrets: [{ name: 'CLAUDE_CODE_OAUTH_TOKEN' }] },
@@ -95,15 +88,20 @@ test('setup-repository: a dry run says what it would change and changes nothing'
     assert.equal(status, 0);
     assert.match(out, /allow auto merge: is false, would set true/);
     assert.match(out, /would create it, requiring qa, tests on postgres/);
-    assert.equal(calls(fake), '');
+    assert.equal(JSON.parse(readFileSync(join(fake.dir, 'repo.json'), 'utf8')).allow_auto_merge, false);
+    assert.deepEqual(JSON.parse(readFileSync(join(fake.dir, 'rulesets.json'), 'utf8')), []);
 });
 
 test('setup-repository: sets the options and the ruleset, and says what is left for the person', () => {
     const fake = fakeGh();
     const { out } = run(fake);
-    const log = calls(fake);
-    assert.match(log, /PATCH .*"allow_auto_merge":true/);
-    const ruleset = JSON.parse(log.split('POST ')[1].split('\n')[0]);
+    // What the repository looks like afterwards, not how the script got it there.
+    const repository = JSON.parse(readFileSync(join(fake.dir, 'repo.json'), 'utf8'));
+    assert.equal(repository.allow_auto_merge, true);
+    assert.equal(repository.delete_branch_on_merge, true);
+    assert.equal(repository.allow_merge_commit, false);
+    assert.equal(repository.allow_rebase_merge, false);
+    const [ruleset] = JSON.parse(readFileSync(join(fake.dir, 'rulesets.json'), 'utf8'));
     const checks = ruleset.rules
         .find((r) => r.type === 'required_status_checks')
         .parameters.required_status_checks.map((c) => c.context);
@@ -122,11 +120,10 @@ test('setup-repository: sets the options and the ruleset, and says what is left 
 test('setup-repository: run again, it skips what is right and says so; nothing is written', () => {
     const fake = fakeGh(DONE_ELSEWHERE);
     run(fake);
-    const first = calls(fake);
-    assert.match(first, /POST/);
+    const snapshot = () => ['repo', 'rulesets'].map((name) => readFileSync(join(fake.dir, `${name}.json`), 'utf8'));
+    const before = snapshot();
     const { out } = run(fake);
-    const second = calls(fake).slice(first.length);
-    assert.equal(second, '');
+    assert.deepEqual(snapshot(), before);
     assert.match(out, /allow auto merge: already true/);
     assert.match(out, /ruleset "main" \(42\): already right/);
     assert.match(out, /Renovate is installed and working/);
@@ -143,7 +140,8 @@ test('setup-repository: a ruleset that drifted is put right', () => {
     writeFileSync(join(fake.dir, 'rulesets.json'), JSON.stringify(rulesets));
     const { out } = run(fake);
     assert.match(out, /differed: updated/);
-    assert.match(calls(fake), /PUT .*RepositoryRole/);
+    const [fixed] = JSON.parse(readFileSync(join(fake.dir, 'rulesets.json'), 'utf8'));
+    assert.deepEqual(fixed.bypass_actors, [{ actor_id: 5, actor_type: 'RepositoryRole', bypass_mode: 'always' }]);
 });
 
 test('setup-repository: a step done elsewhere waits, then continues when it is done', () => {
@@ -172,7 +170,7 @@ test('setup-repository: not logged in, it offers the login and carries on after 
     // The stand-in stays logged out, so the script asks again, and the second answer ends the file: it stops, changing nothing.
     assert.match(out, /gh is not logged in/);
     assert.equal(status, 1);
-    assert.equal(calls(fake).includes('PATCH'), false);
+    assert.equal(JSON.parse(readFileSync(join(fake.dir, 'repo.json'), 'utf8')).allow_auto_merge, false);
 });
 
 test('setup-repository: someone who is not an administrator is refused before anything changes', () => {
@@ -181,7 +179,7 @@ test('setup-repository: someone who is not an administrator is refused before an
     assert.equal(status, 1);
     assert.match(out, /rasmus, who is not an administrator/);
     assert.match(err, /log in with 'gh auth login'|stopped/);
-    assert.equal(calls(fake), '');
+    assert.equal(JSON.parse(readFileSync(join(fake.dir, 'repo.json'), 'utf8')).allow_auto_merge, undefined);
 });
 
 test('setup-repository: it can be piped, so nothing a command reads eats the script', () => {
