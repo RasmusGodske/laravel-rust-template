@@ -33,6 +33,13 @@ test('every method of the contract exists on both phones', () => {
     }
 });
 
+test('getPushToken answers with Firebase’s token on both phones, and with null when the app has no Firebase file', () => {
+    assert.match(android(), /FirebaseMessaging\.getInstance\(\)\.getToken\(\)/);
+    assert.match(ios(), /Messaging\.messaging\(\)\.token \{/);
+    assert.match(android(), /result\.put\("token", JSObject\.NULL\)/);
+    assert.match(ios(), /call\.resolve\(\["token": NSNull\(\)\]\)/);
+});
+
 test('both events are sent on both phones, kept until the page listens', () => {
     for (const event of EVENTS) {
         assert.ok(android().includes(`"${event}"`), `Android never sends ${event}`);

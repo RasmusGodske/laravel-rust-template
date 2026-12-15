@@ -1,4 +1,6 @@
 import Capacitor
+import FirebaseCore
+import FirebaseMessaging
 import LocalAuthentication
 import Security
 import UIKit
@@ -11,7 +13,7 @@ import UserNotifications
 ///   readSignInKey()           {key} after Face ID or Touch ID; {key: null} when none is kept or the person cancels
 ///   clearSignInKey()          forgets it
 ///   requestPushPermission()   {granted}
-///   getPushToken()            {token}: the APNs device token as hex, or null when the build has push switched off
+///   getPushToken()            {token}: Firebase's (FCM) token, or null when the app has no GoogleService-Info.plist
 ///   events                    pushOpened {url} (a tap; url is a path on the server) and pushReceived {title, body, url, data} (app open)
 @objc(AppShellPlugin)
 public class AppShellPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificationCenterDelegate {
@@ -29,7 +31,7 @@ public class AppShellPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificationCent
     private static let service = "app.shell.sign-in-key"
     private static let account = "sign-in-key"
 
-    private var pushToken: String?
+    private var apnsReady = false
     private var waitingForToken: [CAPPluginCall] = []
 
     override public func load() {
@@ -38,8 +40,9 @@ public class AppShellPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificationCent
         NotificationCenter.default.addObserver(self, selector: #selector(didFailToRegister(_:)), name: .capacitorDidFailToRegisterForRemoteNotifications, object: nil)
     }
 
+    /// Firebase is started by AppDelegate only when GoogleService-Info.plist is in the app; without it no Firebase call is made.
     private var pushEnabled: Bool {
-        (Bundle.main.object(forInfoDictionaryKey: "AppShellPushEnabled") as? String) == "YES"
+        FirebaseApp.app() != nil
     }
 
     private var serverOrigin: URL? {
@@ -153,24 +156,34 @@ public class AppShellPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificationCent
             call.resolve(["token": NSNull()])
             return
         }
-        if let token = pushToken {
-            call.resolve(["token": token])
+        if apnsReady {
+            resolveFirebaseToken(call)
             return
         }
         waitingForToken.append(call)
         DispatchQueue.main.async { UIApplication.shared.registerForRemoteNotifications() }
-        // The token arrives from the system a moment after registering; without it in ten seconds the answer is "none".
+        // Firebase's token needs Apple's first, which the system hands over a moment after registering; without it in ten seconds the answer is "none".
         DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in self?.answerWaiting(token: nil) }
     }
 
     @objc private func didRegister(_ notification: Notification) {
-        guard let data = notification.object as? Data else { return }
-        pushToken = data.map { String(format: "%02x", $0) }.joined()
-        answerWaiting(token: pushToken)
+        guard pushEnabled, let data = notification.object as? Data else { return }
+        // The one mapping Firebase needs: Apple's device token goes to Firebase, which answers with its own.
+        Messaging.messaging().apnsToken = data
+        apnsReady = true
+        let calls = waitingForToken
+        waitingForToken = []
+        for call in calls { resolveFirebaseToken(call) }
     }
 
     @objc private func didFailToRegister(_ notification: Notification) {
         answerWaiting(token: nil)
+    }
+
+    private func resolveFirebaseToken(_ call: CAPPluginCall) {
+        Messaging.messaging().token { token, _ in
+            call.resolve(["token": token as Any? ?? NSNull()])
+        }
     }
 
     private func answerWaiting(token: String?) {

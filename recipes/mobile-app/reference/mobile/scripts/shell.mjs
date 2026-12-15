@@ -5,7 +5,7 @@
  *   APP_VARIANT=staging     the staging app: app.staging.json laid over app.json
  *   MOBILE_SERVER_URL       the server a debug build loads (https, or http://localhost for the dev server)
  *   SHELL_VERSION           the build's version, a calendar version such as 2026.12.14.2 (else 0.0.0-dev)
- *   BUILD_NUMBER            the store's build number; else derived from SHELL_VERSION (same rule as harness/release/version.mjs), else 1
+ *   SHELL_BUILD_NUMBER      the store's build number (BUILD_NUMBER is an alias); else derived from SHELL_VERSION (same rule as harness/release/version.mjs), else 1
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -62,8 +62,9 @@ export function resolveShell(env = process.env) {
     if (new URL(app.serverUrl).protocol !== 'https:') throw new Error(`app.json: serverUrl must be https; got ${app.serverUrl}`);
 
     const version = env.SHELL_VERSION || '0.0.0-dev';
-    const buildNumber = env.BUILD_NUMBER ? Number(env.BUILD_NUMBER) : env.SHELL_VERSION ? buildNumberOf(env.SHELL_VERSION) : 1;
-    if (!Number.isInteger(buildNumber) || buildNumber < 1 || buildNumber > 2100000000) throw new Error(`BUILD_NUMBER must be a positive integer; got "${env.BUILD_NUMBER}"`);
+    const givenNumber = env.SHELL_BUILD_NUMBER || env.BUILD_NUMBER;
+    const buildNumber = givenNumber ? Number(givenNumber) : env.SHELL_VERSION ? buildNumberOf(env.SHELL_VERSION) : 1;
+    if (!Number.isInteger(buildNumber) || buildNumber < 1 || buildNumber > 2100000000) throw new Error(`SHELL_BUILD_NUMBER must be a positive integer; got "${givenNumber}"`);
     if (env.SHELL_VERSION && !CALENDAR_VERSION.test(env.SHELL_VERSION)) throw new Error(`SHELL_VERSION must be a calendar version such as 2026.12.14.2; got "${env.SHELL_VERSION}"`);
 
     // The token the server reads from the User-Agent: AppShell/<version> (<platform>[; staging]).

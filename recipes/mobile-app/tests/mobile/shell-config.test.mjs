@@ -50,8 +50,14 @@ test('the version and the store build number come from SHELL_VERSION, by the tem
 
     await assert.rejects(shellFor({ SHELL_VERSION: 'v1' }), /calendar version/);
     await assert.rejects(shellFor({ SHELL_VERSION: '2026.12.14.100' }), /99 releases/);
-    await assert.rejects(shellFor({ BUILD_NUMBER: 'abc' }), /BUILD_NUMBER/);
-    assert.equal((await shellFor({ SHELL_VERSION: '2026.12.14.2', BUILD_NUMBER: '77' })).buildNumber, 77);
+    await assert.rejects(shellFor({ SHELL_BUILD_NUMBER: 'abc' }), /SHELL_BUILD_NUMBER/);
+    assert.equal((await shellFor({ SHELL_VERSION: '2026.12.14.2', SHELL_BUILD_NUMBER: '77' })).buildNumber, 77);
+    assert.equal(
+        (await shellFor({ SHELL_VERSION: '2026.12.14.2', BUILD_NUMBER: '78' })).buildNumber,
+        78,
+        'BUILD_NUMBER is an alias',
+    );
+    assert.equal((await shellFor({ SHELL_BUILD_NUMBER: '5', BUILD_NUMBER: '6' })).buildNumber, 5);
 });
 
 test("the build number is the one the template's release tooling prints", async (t) => {

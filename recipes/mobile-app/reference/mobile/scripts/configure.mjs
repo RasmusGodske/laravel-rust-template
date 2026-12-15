@@ -70,20 +70,32 @@ put(manifestFile, manifest.replace(region, [`${indent}<!-- app-links:paths:start
 put(
     'ios/Variant.xcconfig',
     [
-        '// Written by scripts/configure.mjs from app.json (and APP_VARIANT, SHELL_VERSION, BUILD_NUMBER). Do not edit.',
+        '// Written by scripts/configure.mjs from app.json (and APP_VARIANT). Do not edit.',
         `APP_BUNDLE_ID = ${shell.iosBundleId}`,
         `APP_DISPLAY_NAME = ${shell.name}`,
         `APP_SCHEME = ${shell.scheme}`,
         `APP_LINK_HOST = ${shell.linkHost}`,
-        // The App Store takes at most three numbers as a version: the date; the counter of the day is in the build number.
-        `APP_VERSION = ${shell.version === '0.0.0-dev' ? '0.0.0' : shell.version.split('.').slice(0, 3).join('.')}`,
-        `APP_FULL_VERSION = ${shell.version}`,
-        `APP_BUILD_NUMBER = ${shell.buildNumber}`,
-        `APP_PUSH_ENABLED = ${shell.push ? 'YES' : 'NO'}`,
+        // The version of a build comes from ios/Version.generated.xcconfig (not committed), when there is one.
+        'APP_VERSION = 0.0.0',
+        'APP_FULL_VERSION = 0.0.0-dev',
+        'APP_BUILD_NUMBER = 1',
         `APP_ENTITLEMENTS = App/${shell.push ? 'App.push.entitlements' : 'App.entitlements'}`,
+        '#include? "Version.generated.xcconfig"',
         '',
     ].join('\n'),
     { committed: true },
+);
+
+// What differs per build, kept out of the committed file so a versioned build leaves the tree clean. The App Store takes at most
+// three numbers as a version: the date; the counter of the day is in the build number.
+put(
+    'ios/Version.generated.xcconfig',
+    [
+        `APP_VERSION = ${shell.version === '0.0.0-dev' ? '0.0.0' : shell.version.split('.').slice(0, 3).join('.')}`,
+        `APP_FULL_VERSION = ${shell.version}`,
+        `APP_BUILD_NUMBER = ${shell.buildNumber}`,
+        '',
+    ].join('\n'),
 );
 
 if (stale.length > 0) {

@@ -20,7 +20,7 @@ and its tests are `tests/mobile/` (31 node tests).
 `name`, `slug` (kebab-case, also the prefix of the Bitwarden secret names), `androidApplicationId`, `iosBundleId`, `scheme` (the sign-in
 hand-back, `<scheme>://...`), `serverUrl` (https; the site the shell loads; its host is the app-link host), `environment` ("production"),
 `linkPaths` (path prefixes that open the app: the default `/mobile/auth` and `/auth` are the template's sign-in routes, see below),
-`push` (false until the Firebase and APNs setup is done; it switches the iOS push entitlement and `pushConfigured` on iOS).
+`push` (true once the App ID has the Push Notifications capability: it selects the iOS entitlement file with `aps-environment`).
 Then run `npm run configure` (every npm script does it too). It rewrites two *committed* files, the app-link `<data>` lines in
 `android/.../AndroidManifest.xml` (between the `app-links:paths` markers) and `ios/Variant.xcconfig`, so commit them; `node scripts/configure.mjs --check`
 (and the test suite) fail when they are out of step.
@@ -42,7 +42,7 @@ app. Its User-Agent says `; staging`. CI should send it only to TestFlight and P
 | `node scripts/check-ios-variant.mjs <built Info.plist>` | macOS only: fails when the built app is not the app the run meant to build |
 | `npm test` | the 31 tests |
 
-Environment: `SHELL_VERSION` (calendar version `2026.12.14.2`), `BUILD_NUMBER` (integer; derived from SHELL_VERSION by the same rule as
+Environment: `SHELL_VERSION` (calendar version `2026.12.14.2`), `SHELL_BUILD_NUMBER` (integer, as fork C's workflows pass it; `BUILD_NUMBER` is an alias; derived from SHELL_VERSION by the same rule as
 `node harness/release/version.mjs build-number` when unset, a test pins that they agree), `APP_VARIANT=staging`, `MOBILE_SERVER_URL`
 (a debug build against the dev server: `http://localhost:<port>/mobile`, http only for localhost), and for a release build
 `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` (the CI job writes the keystore file from its
@@ -95,3 +95,15 @@ Things the web side and server need to know:
   invariants), the entitlements, the storyboard and `check-ios-variant.mjs`. `cap add ios` and `cap sync ios` do work on Linux and generated the base project.
 - Nothing ran on a device or emulator (no KVM): the biometric Keystore code, push delivery, app-link verification and the offline page are compiled (Android) but not exercised.
 - `ios/ExportOptions.plist` holds three markers for CI to fill; its exact keys for `app-store-connect` export are from memory of Xcode 16, unverified.
+
+## Alignment with the CI notes (checked against notes-ci.md, 'contract')
+
+Matches: app.json fields and the staging overlay (same shallow merge as `mobile/ci/app-field.mjs`), the script names, both output paths, the Firebase file paths
+(both git-ignored), `SHELL_VERSION` and `SHELL_BUILD_NUMBER`, `mobile/tests/*.test.mjs`. Changes made here for it: `android:bundle` accepts the workflow's
+`-Pandroid.injected.signing.*` arguments (after `--`) and then does not demand the `ANDROID_KEY*` variables (proven with a throwaway keystore); the build version of iOS
+now lives in a git-ignored `ios/Version.generated.xcconfig` so a versioned build leaves the committed tree clean. Mismatches left for the CI side:
+1. The iOS job must export `SHELL_VERSION` (and `SHELL_BUILD_NUMBER`) to `npm run ios:configure`: `Info.plist`'s `AppShellVersion` (what `getInfo().version` and `check-ios-variant.mjs`
+   report) is written there; the `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` given to `xcodebuild` override the project's own and agree with it.
+2. `APP_VARIANT=staging` must also be set on `npm run ios:configure`, or the committed identity (production) is what `xcodebuild` builds; it rewrites the committed `ios/Variant.xcconfig` in the job's checkout only.
+3. The notes expect the Release configuration to take `CODE_SIGN_STYLE=Manual`, `DEVELOPMENT_TEAM`, `PROVISIONING_PROFILE`, `CODE_SIGN_IDENTITY` from the command line: the project has Automatic in both configurations and no hard-coded team, so the command-line values win. No `ExportOptions.plist` is needed, but `ios/ExportOptions.plist` is committed as a template; the workflow writes its own, so the file can be deleted.
+4. The Android job's `mobile/ci/` files are in the same `mobile/` folder; `npm test` globs only `mobile/tests/*.test.mjs`, so CI's own tests there run too under the same glob if named `*.test.mjs`.
