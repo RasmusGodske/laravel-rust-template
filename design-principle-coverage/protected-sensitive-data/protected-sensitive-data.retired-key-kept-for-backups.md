@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: review
+lens: security
 version: 1.0.0
 ---
 
-Needs backups to exist: a retired key is kept until the last backup made with it expires. The docs say it; a project with backups records the date. Closed by a real deployment.
+`docs/deploy.md` (Backups and restore) and `docs/protected-data.md` say a retired key is kept at least `BACKUP_RETENTION_DAYS` after it stopped writing, and step 4 of the restore drill reads a value written under a retired key. Nothing in the repository can see the key store, so a reviewer asks, when a key is retired, for the date it may be destroyed.

@@ -1,0 +1,7 @@
+{
+    "about": "How often a restore of the database is tried, and when it last was. A backup nobody restored is a hope. Set `in_use` to true when the app runs for real people, and from then on the restore-drills check fails when the last drill is older than `interval_days`. Add a drill (date, who, result) after each one; the checklist is in docs/deploy.md.",
+    "in_use": false,
+    "interval_days": 90,
+    "started": null,
+    "drills": []
+}

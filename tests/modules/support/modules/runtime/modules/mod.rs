@@ -1,4 +1,5 @@
 mod app_version;
+mod backup_monitor;
 mod error_tracking;
 mod job_monitor;
 mod jobs;

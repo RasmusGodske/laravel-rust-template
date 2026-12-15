@@ -39,6 +39,7 @@ import * as repositorySettings from './repository-settings.mjs';
 import * as secretScanner from './secret-scanner.mjs';
 import * as secretsList from './secrets-list.mjs';
 import * as knownErrors from './known-errors.mjs';
+import * as restoreDrills from './restore-drills.mjs';
 import * as scheduledJobs from './scheduled-jobs.mjs';
 import * as personalDataRegister from './personal-data-register.mjs';
 import * as protectedData from './protected-data.mjs';
@@ -86,6 +87,7 @@ export const checks = [
     secretsList,
     secretScanner,
     knownErrors,
+    restoreDrills,
     scheduledJobs,
     personalDataRegister,
     protectedData,

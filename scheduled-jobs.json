@@ -28,6 +28,13 @@
             "period": "daily",
             "watched": false,
             "why": "With no value on a previous key it does nothing; during a rotation `protected-data:status` fails until every value is moved, so a stopped job shows up as the status that will not turn green, not as silence. Re-read when the rotation steps change."
+        },
+        "backups-check": {
+            "kind": "command",
+            "source": "backups:check",
+            "period": "every 5 minutes",
+            "watched": true,
+            "why": "A backup that quietly stopped is found on the day a restore is needed. It checks in at the end of every run (MonitorCheckInService); a missing check-in means the job itself stopped, and a stale restore point is reported to the error tracker."
         }
     }
 }

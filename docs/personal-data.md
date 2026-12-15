@@ -41,5 +41,6 @@ database and its backups.
 
 ## Backups
 
-The template has no backup system, so the `backups.database` entry says so (`not-yet`). A project that backs up writes the lifetime in that entry (the shorter the
-better: a deletion is complete when the last backup that held the person expires) and tests a restore with `users:reapply-erasures`.
+The template runs no backups itself: they live outside the app, at the database provider or an operator ([deploy](deploy.md), Backups and restore). The `backups.database` entry states
+their lifetime (`BACKUP_RETENTION_DAYS`, the shorter the better: a deletion is complete when the last backup that held the person expires), and a restore
+drill proves `users:reapply-erasures` works (`restore-drills.json`).

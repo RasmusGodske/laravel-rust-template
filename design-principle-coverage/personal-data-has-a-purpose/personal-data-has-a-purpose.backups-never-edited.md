@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: review
+lens: security
 version: 1.0.0
 ---
 
-The template has no backup system, so there is nothing to edit and nothing to promise. A project that backs up keeps this rule by never editing one (the deletion plan says so) and by the next two rules. Closed by a real deployment with backups.
+The template runs no backups itself and holds no tool that edits one: the deletion plan and `docs/deploy.md` (Backups and restore) say a backup is never edited, and a person who was erased is erased again after a restore instead (`users:reapply-erasures`). A reviewer holds a project's backup tooling to it: nothing that rewrites a backup to remove a person.

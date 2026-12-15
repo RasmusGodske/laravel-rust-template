@@ -53,3 +53,7 @@ for `retention`, a little over a day).
 
 `SENTRY_DSN` (the tracker's key, secret), `MONITOR_CHECK_IN_URL` (the monitor's base address, secret: anyone with it can check in), `PRODUCTION_URL` (the repository variable
 for the outside check, not secret).
+
+## Backups
+
+`backups:check` (every five minutes) fails loudly through the tracker when the newest database restore point is older than `BACKUP_MAX_AGE_MINUTES`, missing, or unknowable with nobody deciding who watches it; it checks in as the watched job `backups-check`. See [backups and restore](deploy.md#backups-and-restore).
