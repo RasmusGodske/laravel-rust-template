@@ -12,7 +12,7 @@ if (!task) {
 const android = join(MOBILE_ROOT, 'android');
 const sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT;
 if (!sdk) {
-    console.error('ANDROID_HOME is not set: the Android SDK is a tool the dev container or the runner has to provide (recipes/mobile-app/README.md, "Tools").');
+    console.error('ANDROID_HOME is not set: the Android SDK is a tool the dev container or the runner has to provide (recipes/mobile-app/steps.md, step 1).');
     process.exit(1);
 }
 // Gradle finds the SDK here; the file is machine-specific and ignored by git.

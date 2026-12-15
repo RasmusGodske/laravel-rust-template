@@ -6,7 +6,7 @@ description: The backend and web-page side of the mobile app recipe, as steps fo
 
 The server and web-page half of [steps.md](steps.md), step 5. `reference/` holds the new files whole at their
 template paths, `tests/` the new Rust and browser tests at their paths under `tests/`, and `reference/modified-files.patch` the edits to
-existing files, as one patch made against template 0.6.0.
+existing files, as one patch made against template 0.7.0 (it applies to 0.6.0 and later).
 
 The module READMEs that travel with the new code, so the docs check can reach them from here:
 [device key](reference/src/modules/identity/modules/authentication/modules/sign_in_method/modules/device_key/README.md),
@@ -48,8 +48,9 @@ The page only ever opens a push's `url` when it is a path on its own site (`ownP
 1. **Check it fits.** The project has `identity/authentication/sign_in_method` with the `oidc` and `magic_link` modules,
    `web_shell/modules/mobile` with `in_mobile_shell`, the mobile sign-in page and `resources/js/connected-components/modules/web_shell/modules/mobile/components/MobileLayout.vue`.
    If one is gone, stop and say which.
-2. **Copy the new files.** Everything under `recipes/mobile-app/reference/` except `modified-files.patch`, to the project root
-   (`src/`, `resources/`, `database/`), and everything under `recipes/mobile-app/tests/` into the project's `tests/`.
+2. **Copy the new files.** From `recipes/mobile-app/reference/`: only the folders `src/`, `resources/` and `database/`, to the same places in the
+   project root (the shell and the workflows are step 3 and 4 of `steps.md`; `modified-files.patch` is step 3 here). From `recipes/mobile-app/tests/`: only
+   `modules/` and `browser/` (if present), into the project's `tests/` (`tests/mobile/` belongs to the shell and goes to `mobile/tests/`).
    Rename the migration's date prefix if the project's newest migration is later than `2026_12_16_000100`.
 3. **Edit the existing files**: `git apply --3way recipes/mobile-app/reference/modified-files.patch`. When it does not apply, make the same
    edits by hand; they are, in full:
@@ -78,7 +79,7 @@ The page only ever opens a push's `url` when it is a path on its own site (`ownP
      the `Phones` page).
    - Tests: `tests/modules/main.rs` (`mod push_notification;`), `tests/modules/identity/.../sign_in_method/modules/mod.rs` (`mod device_key;`) and
      the tests appended to `tests/modules/web_shell/modules/mobile/mod.rs`.
-4. **Generate and format**: `cargo build` (writes `ring` into `Cargo.lock`), `cargo fmt`, `npm run types:generate`, `npx prettier --write resources tests`. Commit the generated TypeScript.
+4. **Generate and format**: `cargo build` (writes `ring` into `Cargo.lock`), `cargo fmt`, `npm run types:generate`, `npx prettier --write resources harness tests`. Commit the generated TypeScript.
 5. **Switch it on** in the environment of each deployment (none of it is needed to run the tests):
    - `AUTH_METHODS=password,magic_link,device_key`
    - app links: `APP_LINK_ANDROID_PACKAGE`, `APP_LINK_ANDROID_SHA256_FINGERPRINTS` (comma separated), `APPLE_TEAM_ID`, `APP_LINK_IOS_BUNDLE_ID`

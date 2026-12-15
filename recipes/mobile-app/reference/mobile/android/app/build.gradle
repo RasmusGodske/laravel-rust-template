@@ -62,7 +62,7 @@ gradle.taskGraph.whenReady { graph ->
     def injected = project.hasProperty('android.injected.signing.store.file')
     def missing = ['ANDROID_KEYSTORE_PATH', 'ANDROID_KEYSTORE_PASSWORD', 'ANDROID_KEY_ALIAS', 'ANDROID_KEY_PASSWORD'].findAll { !System.getenv(it) }
     if (releasing && !injected && !missing.isEmpty()) {
-        throw new GradleException("Release signing credentials missing: set ${missing.join(', ')} (CI fetches them from the secret store; see recipes/mobile-app/README.md).")
+        throw new GradleException("Release signing credentials missing: set ${missing.join(', ')} (CI fetches them from the secret store; see recipes/mobile-app/human-steps.md).")
     }
     if (releasing && !injected && !file(System.getenv('ANDROID_KEYSTORE_PATH')).exists()) {
         throw new GradleException("Release signing credentials missing: ANDROID_KEYSTORE_PATH does not point at a file.")

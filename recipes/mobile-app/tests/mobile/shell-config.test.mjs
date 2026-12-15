@@ -16,7 +16,7 @@ test('the production app is what app.json says', async () => {
     assert.equal(shell.userAgent.ios, 'AppShell/0.0.0-dev (ios)');
 });
 
-test('the staging app has its own name, ids and scheme, and says so in the User-Agent', async () => {
+test('the staging app has its own name, ids and scheme, and says so in the User-Agent', { skip: !existsSync(`${MOBILE}app.staging.json`) && 'no staging app: mobile/app.staging.json is not there' }, async () => {
     const production = await shellFor();
     const staging = await shellFor({ APP_VARIANT: 'staging' });
 

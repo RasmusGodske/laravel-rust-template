@@ -21,10 +21,24 @@ builds and tests green without them, and the signed builds and uploads stop clea
 - The project has the `identity` modules, the mobile area (`/mobile/auth`, `/mobile/app`) and `web_shell/modules/mobile`. If not, stop and say so.
 - `node --version` is 22 or later, `cargo` works.
 - **JDK 21 and the Android SDK** (platform 36, build-tools 36.0.0, platform-tools) are needed to build Android. The dev container does not have
-  them and cannot rebuild itself from inside. If `java -version` or `$ANDROID_HOME` is missing: add them to `.devcontainer/Dockerfile`
-  (JDK 21 from the distribution's or Temurin's package, then `commandlinetools`, `sdkmanager --licenses`, and
-  `sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"`, `ENV ANDROID_HOME` and `JAVA_HOME`), tell the person to rebuild the
+  them and cannot rebuild itself from inside. If `java -version` or `$ANDROID_HOME` is missing, add this to `.devcontainer/Dockerfile`, before the
+  `ENV SCCACHE_DIR` line (written for the template's image; **not built when the recipe was proven**, so say so), tell the person to rebuild the
   dev container (a human step), and meanwhile continue: everything except the Android build can be done and tested.
+
+  ```dockerfile
+  # The mobile app: JDK 21 and the Android SDK (platform 36), which build the Android shell in mobile/
+  USER root
+  RUN apt-get update && apt-get install -y --no-install-recommends openjdk-21-jdk-headless && rm -rf /var/lib/apt/lists/*
+  USER ${USERNAME}
+  ENV JAVA_HOME=/usr/lib/jvm/default-java
+  ENV ANDROID_HOME=${HOME}/android-sdk
+  ENV ANDROID_SDK_ROOT=${ANDROID_HOME}
+  RUN set -eux; mkdir -p ${ANDROID_HOME}/cmdline-tools; \
+      curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdline-tools.zip; \
+      unzip -q /tmp/cmdline-tools.zip -d ${ANDROID_HOME}/cmdline-tools && mv ${ANDROID_HOME}/cmdline-tools/cmdline-tools ${ANDROID_HOME}/cmdline-tools/latest && rm /tmp/cmdline-tools.zip; \
+      yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null; \
+      ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+  ```
   A person on a laptop can instead install both under their home folder; `mobile/scripts/gradle.mjs` only needs `ANDROID_HOME` and Java on the path.
 - `bws` (the Bitwarden Secrets Manager CLI, https://bitwarden.com/help/secrets-manager-cli/) is for the person's own terminal and is not needed to apply the recipe.
 
@@ -33,27 +47,28 @@ builds and tests green without them, and the signed builds and uploads stop clea
 Ask the person for (headless: use clearly marked placeholders and list them in the pull request): the app's **name** (as on the home screen),
 its **slug** (kebab-case; also the first part of every secret's name), the **Android application id** and the **iOS bundle id** (reverse domain,
 e.g. `com.example.myapp`, normally the same; they cannot be changed after the first store upload), the **scheme** (lowercase, letters only, the
-sign-in hand-back `<scheme>://`), and the **server URL** (https, the live site the app loads, without a path unless the app lives under one).
+sign-in hand-back `<scheme>://`), and the **server URL** (https, the page the app opens: the template's phone pages live under `/mobile`, so
+`https://app.example.com/mobile`; its host is the app-link host).
 They go into `mobile/app.json` and nowhere else.
 
 ## 3. The shell
 
-1. Copy `reference/mobile/` to `mobile/`, and the tests: copy `tests/mobile/*` to `mobile/tests/` (the template's `tests-mirror-modules` check allows
-   nothing but `tests/modules` and `tests/browser` under `tests/`, so the recipe's tests are not copied to `tests/mobile/`).
+1. Copy `reference/mobile/` to `mobile/`, and the tests: copy the files of `tests/mobile/` to `mobile/tests/` (flat; the template's `tests-mirror-modules`
+   check allows nothing but `tests/modules` and `tests/browser` under `tests/`). Keep the whole `recipes/mobile-app/` folder in the project too (the template's
+   `docs` and `recipes` checks look at it, and `human-steps.md` is linked from the guided form); it is large because `reference/` is in it, and that is expected.
 2. Edit `mobile/app.json` with the identity from step 2 (`linkPaths` stays as it is unless the project's invite and magic-link routes differ from
    `/mobile/auth` and `/auth`; `push` stays `false` until the Firebase setup is done). Run `cd mobile && npm ci --ignore-scripts && npm run configure`:
-   it rewrites two committed files (the app-link paths in the Android manifest and `ios/Variant.xcconfig`), commit them.
-3. The optional staging app: keep `mobile/app.staging.json` and fill it in only if the person wants one; otherwise delete it, and say in the pull request that
-   the README explains how to add it later. It is never required.
-4. Add the lines of `mobile/.gitignore` to nothing at the root (it covers its own generated and secret files); add `mobile/node_modules` handling
-   to the root `.prettierignore` and `.dockerignore` only if the checks or the image build complain. The root ESLint, Prettier and tsconfig look only at
-   `resources harness tests`, so they never see `mobile/`.
-5. Root `package.json`, scripts, in the file's order: `"secrets:guide": "node mobile/secrets/guide.mjs"` and
-   `"test:mobile": "node --test mobile/tests/*.test.mjs"`.
+   it may rewrite two committed files (the app-link paths in the Android manifest and `ios/Variant.xcconfig`); commit them if it changed any.
+3. The optional staging app: keep `mobile/app.staging.json` and fill it in only if the person wants one; otherwise delete it (the tests then skip the
+   staging cases), and say in the pull request that the README explains how to add it later. It is never required.
+4. `mobile/.gitignore` covers the shell's own generated and secret files, so nothing at the root needs ignoring. The root ESLint, Prettier and tsconfig look
+   only at `resources harness tests`, so they never see `mobile/`.
+5. Root `package.json`, scripts: `"secrets:guide": "node mobile/secrets/guide.mjs"` and `"test:mobile": "node --test mobile/tests/*.test.mjs"`. In
+   `harness/qa.sh`, after the `check tests` step, add `step "mobile shell tests" npm run test:mobile`, so `npm run qa` (and CI) runs them.
 6. `renovate.json`: add `"gradle"` and `"gradle-wrapper"` to `enabledManagers`, or the Android libraries are never updated. (`mobile/package.json` is
    found by the `npm` manager already.) Say in the pull request that Gradle advisories are not watched by `osv-scanner` (it reads lock files only).
 7. Verify, if the tools are there: `cd mobile && npm run sync && npm run android:debug` produces `mobile/android/app/build/outputs/apk/debug/app-debug.apk`;
-   `npm run android:bundle` without the signing variables must fail with the one line `Release signing credentials missing`; `npm test` passes.
+   `npm run android:bundle` without the signing variables must fail with an error that starts `Release signing credentials missing`; `npm test` passes.
    Without Java and the SDK, run `npm test` (the Java test skips itself) and say that the Android build was not proven here.
 8. iOS cannot be built on Linux. Do not claim it works: the Swift code, the Xcode project and the iOS workflow are proven only by their tests and by the
    first run on a Mac, which stops at "credentials missing" until the Apple secrets exist.
