@@ -13,9 +13,7 @@ pub(in crate::modules::identity::modules::user) async fn reapply_erasures(
     console: &mut Console,
 ) -> laravel::Result<()> {
     let Some(admin) = UserIdentityService::find_by_email(&as_admin).await? else {
-        console.warn(format!(
-            "Nobody has the email {as_admin}: name the administrator who runs the restore."
-        ));
+        console.warn("Nobody has that email: name the administrator who runs the restore.");
         return Ok(());
     };
     let count = UserDeletionOnBehalfService::new(&Actor::user(admin.id))

@@ -105,13 +105,16 @@ impl UserDeletionService {
     }
 
     /// Erases a person who was erased on request and came back with a restored backup. No rule is asked: the request was granted once.
-    pub(in crate::modules::identity::modules::user) async fn erase_again(mut user: User) -> laravel::Result<User> {
+    pub(in crate::modules::identity::modules::user) async fn erase_again(
+        actor: &Actor,
+        mut user: User,
+    ) -> laravel::Result<User> {
         let placeholder_email = format!("erased-{}@erased.invalid", user.id);
         let now: laravel::time::Timestamp = laravel::now().into();
         laravel::db::transaction(async |_| {
             Self::blank_identity(&mut user, placeholder_email, now).await?;
-            ActivityCreationService::record_by_schedule(
-                "users:reapply-erasures",
+            ActivityCreationService::record(
+                actor,
                 &UserErased {
                     id: user.id.to_string(),
                 },

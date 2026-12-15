@@ -17,7 +17,7 @@ impl UserErasureUpdateService {
             if user.erased_at.is_some() {
                 continue;
             }
-            UserDeletionService::erase_again(user).await?;
+            UserDeletionService::erase_again(as_actor, user).await?;
             for hook in inventory::iter::<UserRemovalHook> {
                 (hook.step)(as_actor, id, true).await?;
             }
