@@ -7,6 +7,7 @@ mod passkey_challenge_update_service;
 mod passkey_credential_creation_service;
 mod passkey_credential_query_service;
 mod passkey_credential_update_service;
+mod passkey_deletion_service;
 mod passkey_registration_verify_service;
 mod passkey_relying_party_service;
 
@@ -18,5 +19,6 @@ pub(in crate::modules::identity::modules::authentication::modules::factor::modul
 pub(in crate::modules::identity::modules::authentication::modules::factor::modules::passkey) use passkey_credential_creation_service::PasskeyCredentialCreationService;
 pub(in crate::modules::identity::modules::authentication::modules::factor::modules::passkey) use passkey_credential_query_service::PasskeyCredentialQueryService;
 pub(in crate::modules::identity::modules::authentication::modules::factor::modules::passkey) use passkey_credential_update_service::PasskeyCredentialUpdateService;
+pub use passkey_deletion_service::PasskeyDeletionService;
 pub(in crate::modules::identity::modules::authentication::modules::factor::modules::passkey) use passkey_registration_verify_service::PasskeyRegistrationVerifyService;
 pub(in crate::modules::identity::modules::authentication::modules::factor::modules::passkey) use passkey_relying_party_service::PasskeyRelyingPartyService;

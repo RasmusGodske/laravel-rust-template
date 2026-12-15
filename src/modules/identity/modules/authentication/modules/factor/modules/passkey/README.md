@@ -6,10 +6,6 @@ depends_on:
     reason: Its on-behalf services act for an Actor.
   - module: identity/user
     reason: A passkey points at a user; the browser is told the person's email as the account name.
-  - module: identity/authentication
-    reason: Setting one up asks for a recent verification of the session.
-  - module: identity/authentication/factor
-    reason: A passkey is a factor; its use is written down there.
   - module: support/runtime/action_check
     reason: Its authorization answers are action checks.
   - crate: p256
@@ -42,3 +38,12 @@ Set up (signed in, `/app/settings/security/factors/passkey`):
 Prove (signed in, step-up): `POST .../verify/options` → `{ "publicKey": { challenge, rpId, timeout, userVerification, allowCredentials } }`; `POST .../verify` with `PasskeyAssertionResponse`: `{ "id": cred.id, "response": { "clientDataJSON", "authenticatorData", "signature", "userHandle" (or null) } }` → `{ "verified": true|false }`.
 
 Sign in with no email: see the [passkey sign-in method](../../../sign_in_method/modules/passkey/README.md).
+
+## Personal data
+
+| What | Where | Kept | Gone when |
+| --- | --- | --- | --- |
+| The credential id and the public key | `passkey_credentials`, pointing at the factor | while the factor exists, retired too (so history stays) | the user is erased: `PasskeyDeletionService::forget_user` |
+| The open challenge | `passkey_challenges` (random, no name) | five minutes of use, then unused rows remain until the user is erased | the user is erased |
+
+No private key, name or email is stored: the email is only read to tell the browser the account name, and never logged. The device name the person gives is the factor's `name`.

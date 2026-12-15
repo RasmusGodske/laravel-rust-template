@@ -1,20 +1,21 @@
 use laravel::prelude::Session;
 use serde_json::Value;
 
-use super::super::PasskeyAuthorizationService;
+use super::super::{PasskeyAuthorizationService, PasskeySignInCreationService};
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::factor::modules::passkey::{
-    PasskeyAssertionResponse, PasskeySignInQueryOnBehalfService,
+    PasskeyAssertionResponse, PasskeySignInUpdateOnBehalfService,
 };
 use crate::modules::identity::modules::authentication::modules::factor::{FactorContext, FactorError};
-use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::passkey::data::PasskeyRefusalReason;
 use crate::modules::identity::modules::authentication::{
-    AuthenticationConfig, AuthenticationSignInMethodKind, SignInDoorService, SignInNext, Visitor,
+    AuthenticationSignInMethodKind, SignInDoorService, SignInNext, Visitor,
 };
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
 
 /// Signing in with a passkey. The passkey factor does the proving; this method only says who got in, and that one passkey is two factors.
-pub struct PasskeySignInCreationOnBehalfService<'a> {
+pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::passkey) struct PasskeySignInCreationOnBehalfService<
+    'a,
+> {
     actor: &'a Actor,
 }
 
@@ -23,22 +24,10 @@ impl<'a> PasskeySignInCreationOnBehalfService<'a> {
         Self { actor }
     }
 
-    /// Whether passkeys are a way to sign in here: a project switches methods on in config, whoever asks.
-    fn can_sign_in() -> ActionCheck {
-        if laravel::config()
-            .section::<AuthenticationConfig>()
-            .method_enabled("passkey")
-        {
-            ActionCheck::allowed()
-        } else {
-            ActionCheck::refused(PasskeyRefusalReason::SignInDisabled)
-        }
-    }
-
     fn allowed(&self) -> bool {
         ActionCheck::first_refusal([
             PasskeyAuthorizationService::may_sign_in_any_passkey(self.actor),
-            Self::can_sign_in(),
+            PasskeySignInCreationService::can_sign_in(),
         ])
         .is_allowed()
     }
@@ -49,7 +38,7 @@ impl<'a> PasskeySignInCreationOnBehalfService<'a> {
             return Ok(None);
         }
         Ok(Some(
-            PasskeySignInQueryOnBehalfService::new(self.actor).challenge().await?,
+            PasskeySignInUpdateOnBehalfService::new(self.actor).challenge().await?,
         ))
     }
 
@@ -67,17 +56,11 @@ impl<'a> PasskeySignInCreationOnBehalfService<'a> {
             ip: visitor.ip.clone(),
             ..FactorContext::default()
         };
-        let proven = PasskeySignInQueryOnBehalfService::new(self.actor)
+        let proven = PasskeySignInUpdateOnBehalfService::new(self.actor)
             .verify(&ctx, response)
             .await?;
         if let Some(user_id) = proven {
-            let next = SignInDoorService::complete_with_two_factors(
-                session,
-                user_id,
-                AuthenticationSignInMethodKind::Passkey,
-                visitor,
-            )
-            .await?;
+            let next = PasskeySignInCreationService::start(session, user_id, visitor).await?;
             if next != SignInNext::Refused {
                 return Ok(next);
             }

@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::factor::FactorContext;
 use crate::modules::identity::modules::authentication::modules::factor::modules::passkey::data::PasskeyAssertionResponse;
-use crate::modules::identity::modules::authentication::modules::factor::modules::passkey::services::on_behalf::PasskeyVerifyQueryOnBehalfService;
+use crate::modules::identity::modules::authentication::modules::factor::modules::passkey::services::on_behalf::PasskeyVerifyUpdateOnBehalfService;
 use crate::modules::identity::modules::authentication::{CurrentSessionQueryService, Visitor};
 
 /// Checks the passkey the browser used; a good answer counts as a fresh verification for this session.
@@ -21,7 +21,7 @@ pub async fn confirm_verification(
         ip: visitor.ip,
         ..FactorContext::default()
     };
-    let verified = PasskeyVerifyQueryOnBehalfService::new(&actor)
+    let verified = PasskeyVerifyUpdateOnBehalfService::new(&actor)
         .verify(&ctx, &response)
         .await?;
     Ok(Json(json!({ "verified": verified })))

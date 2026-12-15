@@ -26,7 +26,7 @@ pub async fn sign_up(
                 SignInDoorService::complete(&session, user_id, AuthenticationSignInMethodKind::Password, &visitor)
                     .await?;
             Ok(Redirect::to(
-                &next.destination().unwrap_or_else(|| WebArea::App.path().to_owned()),
+                next.destination().unwrap_or_else(|| WebArea::App.path().to_owned()),
             ))
         }
         // Whether the email is taken is not revealed.

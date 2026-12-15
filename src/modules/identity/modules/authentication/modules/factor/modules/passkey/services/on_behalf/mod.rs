@@ -1,7 +1,7 @@
 mod passkey_setup_creation_on_behalf_service;
-mod passkey_sign_in_query_on_behalf_service;
-mod passkey_verify_query_on_behalf_service;
+mod passkey_sign_in_update_on_behalf_service;
+mod passkey_verify_update_on_behalf_service;
 
 pub use passkey_setup_creation_on_behalf_service::PasskeySetupCreationOnBehalfService;
-pub use passkey_sign_in_query_on_behalf_service::PasskeySignInQueryOnBehalfService;
-pub use passkey_verify_query_on_behalf_service::PasskeyVerifyQueryOnBehalfService;
+pub use passkey_sign_in_update_on_behalf_service::PasskeySignInUpdateOnBehalfService;
+pub use passkey_verify_update_on_behalf_service::PasskeyVerifyUpdateOnBehalfService;

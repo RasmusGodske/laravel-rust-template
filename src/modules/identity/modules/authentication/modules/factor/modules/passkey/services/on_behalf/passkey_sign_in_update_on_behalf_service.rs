@@ -14,11 +14,11 @@ use crate::modules::identity::modules::authentication::modules::factor::{
 };
 
 /// Finding out who someone is from their passkey, for a sign-in with no email typed: nobody is signed in yet.
-pub struct PasskeySignInQueryOnBehalfService<'a> {
+pub struct PasskeySignInUpdateOnBehalfService<'a> {
     actor: &'a Actor,
 }
 
-impl<'a> PasskeySignInQueryOnBehalfService<'a> {
+impl<'a> PasskeySignInUpdateOnBehalfService<'a> {
     pub fn new(actor: &'a Actor) -> Self {
         Self { actor }
     }

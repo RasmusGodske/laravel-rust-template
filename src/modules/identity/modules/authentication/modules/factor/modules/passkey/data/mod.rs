@@ -8,7 +8,7 @@ mod passkey_registration_response;
 mod passkey_setup_input;
 
 pub use passkey_assertion::PasskeyAssertion;
-pub use passkey_assertion_outcome::PasskeyAssertionOutcome;
+pub(in crate::modules::identity::modules::authentication::modules::factor::modules::passkey) use passkey_assertion_outcome::PasskeyAssertionOutcome;
 pub use passkey_assertion_response::PasskeyAssertionResponse;
 pub use passkey_attestation::PasskeyAttestation;
 pub(super) use passkey_authenticator_data::PasskeyAuthenticatorData;

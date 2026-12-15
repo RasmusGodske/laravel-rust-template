@@ -13,6 +13,11 @@ impl FactorQueryService {
         Factor::find(id).await
     }
 
+    /// Every factor a person ever set up, retired ones too: for erasing what hangs off them.
+    pub async fn all_of_user(user_id: Uuid) -> laravel::Result<Vec<Factor>> {
+        Factor::query().filter(Factor::user_id.eq(user_id)).get().await
+    }
+
     /// What a person has set up and not retired, oldest first.
     pub(in crate::modules::identity::modules::authentication::modules::factor) async fn active_of_user(
         user_id: Uuid,

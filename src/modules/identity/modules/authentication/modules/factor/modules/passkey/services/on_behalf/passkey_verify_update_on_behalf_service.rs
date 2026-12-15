@@ -15,11 +15,11 @@ use crate::modules::identity::modules::authentication::modules::factor::{
 };
 
 /// A person proving one of their own passkeys: as the second factor of a sign-in, or as a step-up. The use is written down either way.
-pub struct PasskeyVerifyQueryOnBehalfService<'a> {
+pub struct PasskeyVerifyUpdateOnBehalfService<'a> {
     actor: &'a Actor,
 }
 
-impl<'a> PasskeyVerifyQueryOnBehalfService<'a> {
+impl<'a> PasskeyVerifyUpdateOnBehalfService<'a> {
     pub fn new(actor: &'a Actor) -> Self {
         Self { actor }
     }

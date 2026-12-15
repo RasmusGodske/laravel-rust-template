@@ -154,6 +154,10 @@
             "why": "encodes and decodes tokens and the PKCE challenge",
             "checked": "2026-12-14: licence policy and advisory scan (cargo deny, osv-scanner) pass for it and its tree"
         },
+        "ciborium": {
+            "why": "reads the CBOR a passkey registration sends (the attestation object and the COSE public key)",
+            "checked": "2026-12-15: licence Apache-2.0 read from the crate manifest, passes the licence policy; advisories are left to the lock scan in CI (not run here)"
+        },
         "hex": {
             "why": "hex encoding of token hashes",
             "checked": "2026-12-14: licence policy and advisory scan (cargo deny, osv-scanner) pass for it and its tree"
@@ -177,6 +181,10 @@
         "mimalloc": {
             "why": "the allocator of the release binary",
             "checked": "2026-12-14: licence policy and advisory scan (cargo deny, osv-scanner) pass for it and its tree"
+        },
+        "p256": {
+            "why": "checks the ES256 signature of a passkey; the RustCrypto implementation, nothing else is used from it",
+            "checked": "2026-12-15: licence Apache-2.0 OR MIT read from the crate manifest, passes the licence policy; advisories are left to the lock scan in CI (not run here)"
         },
         "serde": {
             "why": "(de)serialisation of inputs, outputs and stored JSON",
@@ -202,12 +210,12 @@
             "why": "structured logs",
             "checked": "2026-12-14: licence policy and advisory scan (cargo deny, osv-scanner) pass for it and its tree"
         },
-        "ts-rs": {
-            "why": "generates the frontend types from the backend data",
-            "checked": "2026-12-14: licence policy and advisory scan (cargo deny, osv-scanner) pass for it and its tree"
-        },
         "trybuild": {
             "why": "compile-fail tests that prove the compiler refuses what the rules forbid",
+            "checked": "2026-12-14: licence policy and advisory scan (cargo deny, osv-scanner) pass for it and its tree"
+        },
+        "ts-rs": {
+            "why": "generates the frontend types from the backend data",
             "checked": "2026-12-14: licence policy and advisory scan (cargo deny, osv-scanner) pass for it and its tree"
         }
     },

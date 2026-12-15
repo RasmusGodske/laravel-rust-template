@@ -4,8 +4,6 @@ level: platform
 depends_on:
   - module: identity/actor
     reason: Its on-behalf service acts for an Actor (a guest is the anonymous one).
-  - module: identity/authentication
-    reason: The sign-in ends at its one door, and the method is switched on in its config.
   - module: identity/authentication/factor
     reason: The failure of a proof is written down by the factor.
   - module: identity/authentication/factor/passkey
