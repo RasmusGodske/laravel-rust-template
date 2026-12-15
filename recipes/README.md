@@ -19,6 +19,7 @@ collecting the steps only a person can do into the pull request.
 | Recipe | Version | When you'd want it |
 | --- | --- | --- |
 | [activity-export](activity-export/README.md) | 1.0.0 | An admin has to hand an actor's activity on as a CSV file. |
+| [mobile-app](mobile-app/README.md) | 1.0.0 | The app should be in the App Store and Google Play, with push notifications, biometric sign-in and links that open it. |
 
 ## How a recipe is laid out
 
@@ -44,7 +45,7 @@ recipes/<recipe>/
 - **Recorded.** `template-origin.json` in the project says which template and version it came from and which recipe versions it applied.
   It is a default: delete it and the skill asks which version you started from.
 
-Only one recipe is proven so far, alone: testing every combination is out of scope; a combination is proven when a derived
+Each recipe is proven alone: testing every combination is out of scope; a combination is proven when a derived
 template is made from it.
 
 ## Writing a recipe
