@@ -429,6 +429,15 @@ test('no-personal-data-in-logs: a personal column in a log table and a log line 
         ['personal column `email`', 'a log line carries'],
     );
 });
+test('no-personal-data-in-logs: a log line with a key, a credential or a one-time code fails', () => {
+    for (const field of ['api_key', 'private_key', 'credentials', 'otp', 'code']) {
+        catches(
+            'no-personal-data-in-logs',
+            { 'src/lib.rs': `fn f() { tracing::info!(${field} = %value, "sent"); }\n` },
+            ['a log line carries'],
+        );
+    }
+});
 test('no-personal-data-in-logs: ids pass', () => {
     passes('no-personal-data-in-logs', {
         'database/migrations/2026_01_01_000000_log.rs':

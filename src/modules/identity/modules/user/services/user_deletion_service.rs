@@ -70,16 +70,9 @@ impl UserDeletionService {
             return Err(UserError::Refused(refusal));
         }
         let placeholder_email = format!("erased-{}@erased.invalid", user.id);
-        let now = laravel::now();
+        let now: laravel::time::Timestamp = laravel::now().into();
         laravel::db::transaction(async |_| {
-            update!(user {
-                name: "Erased user",
-                email: placeholder_email,
-                is_admin: false,
-                disabled_at: now.clone(),
-                erased_at: now,
-            })
-            .await?;
+            Self::blank_identity(&mut user, placeholder_email, now).await?;
             ActivityCreationService::record(
                 actor,
                 &UserErased {
@@ -94,19 +87,29 @@ impl UserDeletionService {
         Ok(user)
     }
 
+    /// The one change an erasure makes to the row: the person's name and email become a placeholder and the user is disabled.
+    async fn blank_identity(
+        user: &mut User,
+        placeholder_email: String,
+        now: laravel::time::Timestamp,
+    ) -> laravel::Result<()> {
+        update!(user {
+            name: "Erased user",
+            email: placeholder_email,
+            is_admin: false,
+            disabled_at: now.clone(),
+            erased_at: now,
+        })
+        .await?;
+        Ok(())
+    }
+
     /// Erases a person who was erased on request and came back with a restored backup. No rule is asked: the request was granted once.
     pub(in crate::modules::identity::modules::user) async fn erase_again(mut user: User) -> laravel::Result<User> {
         let placeholder_email = format!("erased-{}@erased.invalid", user.id);
-        let now = laravel::now();
+        let now: laravel::time::Timestamp = laravel::now().into();
         laravel::db::transaction(async |_| {
-            update!(user {
-                name: "Erased user",
-                email: placeholder_email,
-                is_admin: false,
-                disabled_at: now.clone(),
-                erased_at: now,
-            })
-            .await?;
+            Self::blank_identity(&mut user, placeholder_email, now).await?;
             ActivityCreationService::record_by_schedule(
                 "users:reapply-erasures",
                 &UserErased {

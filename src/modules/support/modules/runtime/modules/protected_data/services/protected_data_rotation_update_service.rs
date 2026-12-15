@@ -6,7 +6,7 @@ use crate::modules::support::modules::runtime::modules::protected_data::models::
 pub(in crate::modules::support::modules::runtime::modules::protected_data) struct ProtectedDataRotationUpdateService;
 
 impl ProtectedDataRotationUpdateService {
-    pub(in crate::modules::support::modules::runtime::modules::protected_data) async fn moved_to(
+    pub(in crate::modules::support::modules::runtime::modules::protected_data) async fn advance_position(
         mut rotation: ProtectedDataRotation,
         position: Option<String>,
     ) -> laravel::Result<()> {

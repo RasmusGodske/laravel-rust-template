@@ -45,6 +45,21 @@ async fn registering_a_passkey_makes_a_factor_and_keeps_only_the_public_key(app:
     assert_eq!(names, ["Ada's phone"]);
 }
 
+#[laravel::test(app = app_with_passkeys)]
+async fn a_challenge_is_stored_only_as_a_hash(app: Application) {
+    user_with_password("ada@example.com", false).await;
+    let session = sign_in(&app, "ada@example.com").await;
+    let options = app.post(BEGIN).with_cookies_from(&session).await.json();
+    let stored: Vec<String> = laravel::db::table("passkey_challenges")
+        .pluck("challenge")
+        .await
+        .unwrap();
+    assert_eq!(stored.len(), 1);
+    // A SHA-256 hash in hex, and not the random value the browser was given.
+    assert_eq!(stored[0].len(), 64);
+    assert!(!options.to_string().contains(&stored[0]));
+}
+
 async fn try_register(app: &Application, quirks: Quirks) -> TestResponse {
     user_with_password("ada@example.com", false).await;
     let session = sign_in(app, "ada@example.com").await;

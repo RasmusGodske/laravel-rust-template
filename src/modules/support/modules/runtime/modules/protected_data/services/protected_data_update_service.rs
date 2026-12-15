@@ -31,7 +31,7 @@ impl ProtectedDataUpdateService {
             };
             let next = (column.reencrypt_from)(rotation.position.clone(), limit).await?;
             more |= next.is_some();
-            ProtectedDataRotationUpdateService::moved_to(rotation, next).await?;
+            ProtectedDataRotationUpdateService::advance_position(rotation, next).await?;
         }
         Ok(more)
     }
