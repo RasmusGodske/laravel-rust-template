@@ -5,6 +5,7 @@ use laravel::prelude::*;
 use crate::modules::car::public::handlers::web as cars_web;
 
 mod cars;
+mod factors;
 mod mcp_authorization;
 mod profile;
 mod security;
@@ -13,6 +14,7 @@ pub fn routes(route: &mut Router) {
     route.prefix("/cars").group(cars::routes);
     route.group(profile::routes);
     route.group(security::routes);
+    route.group(factors::routes);
     route.group(mcp_authorization::routes);
     route.get("/", async || Redirect::route(cars_web::index, ()));
 }

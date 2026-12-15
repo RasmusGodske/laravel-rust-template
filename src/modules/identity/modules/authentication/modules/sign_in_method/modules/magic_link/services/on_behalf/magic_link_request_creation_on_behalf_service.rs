@@ -31,7 +31,6 @@ impl<'a> MagicLinkRequestCreationOnBehalfService<'a> {
         {
             return Ok(());
         }
-        let base = laravel::config().app.url.trim_end_matches('/').to_owned();
-        MagicLinkRequestCreationService::request(email, &base).await
+        MagicLinkRequestCreationService::request(email).await
     }
 }

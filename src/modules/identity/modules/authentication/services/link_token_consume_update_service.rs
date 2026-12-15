@@ -19,4 +19,15 @@ impl LinkTokenConsumeUpdateService {
         LinkTokenUpdateService::mark_used(token).await?;
         Ok(Some(user_id))
     }
+
+    /// Like `consume`, but only when the link was made for this user: a link meant for someone else is left untouched.
+    pub async fn consume_for(secret: &str, purpose: LinkPurpose, user_id: Uuid) -> laravel::Result<bool> {
+        let Some(token) = LinkTokenQueryService::by_secret(secret).await? else {
+            return Ok(false);
+        };
+        if token.user_id != user_id {
+            return Ok(false);
+        }
+        Ok(Self::consume(secret, purpose).await?.is_some())
+    }
 }

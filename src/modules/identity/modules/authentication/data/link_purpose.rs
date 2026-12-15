@@ -3,6 +3,8 @@
 pub enum LinkPurpose {
     SignIn,
     PasswordReset,
+    /// Proves the email link factor for a sign-in step or a step-up.
+    SecondFactor,
 }
 
 impl LinkPurpose {
@@ -10,6 +12,7 @@ impl LinkPurpose {
         match self {
             Self::SignIn => "sign_in",
             Self::PasswordReset => "password_reset",
+            Self::SecondFactor => "second_factor",
         }
     }
 }

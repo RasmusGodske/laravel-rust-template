@@ -2,3 +2,8 @@
 
 pub use crate::modules::identity::modules::authentication::modules::factor::modules::email_code::data::EmailCodeInput;
 pub use crate::modules::identity::modules::authentication::modules::factor::modules::email_code::services::on_behalf::{EmailCodeSetupCreationOnBehalfService, EmailCodeVerifyQueryOnBehalfService};
+
+/// The entry points the routes tree mounts, by kind.
+pub mod handlers {
+    pub use crate::modules::identity::modules::authentication::modules::factor::modules::email_code::role_handlers::web;
+}
