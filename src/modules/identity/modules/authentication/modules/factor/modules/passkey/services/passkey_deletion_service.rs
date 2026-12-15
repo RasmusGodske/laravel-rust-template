@@ -24,4 +24,22 @@ impl PasskeyDeletionService {
             .await?;
         Ok(())
     }
+
+    /// Deletes the public key of one factor (it was retired long ago).
+    pub async fn forget_factor(factor_id: Uuid) -> laravel::Result<()> {
+        PasskeyCredential::query()
+            .filter(PasskeyCredential::factor_id.eq(factor_id))
+            .delete()
+            .await?;
+        Ok(())
+    }
+
+    /// Deletes the challenges made more than `days` ago: they expired within minutes.
+    pub async fn delete_challenges_older_than(days: i64) -> laravel::Result<u64> {
+        let cutoff: laravel::time::Timestamp = (laravel::now() - laravel::time::ToSpan::days(days)).into();
+        PasskeyChallenge::query()
+            .filter(PasskeyChallenge::created_at.lt(cutoff))
+            .delete()
+            .await
+    }
 }

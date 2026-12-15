@@ -14,7 +14,7 @@ pub use crate::modules::identity::modules::authentication::modules::factor::serv
     FactorUpdateOnBehalfService, FactorVerifyUpdateOnBehalfService,
 };
 pub use crate::modules::identity::modules::authentication::modules::factor::services::{
-    FactorCreationService, FactorDeletionService, FactorQueryService, FactorResetUpdateService, FactorUpdateService,
+    FactorCreationService, FactorDeletionService, FactorQueryService, FactorRetentionService, FactorResetUpdateService, FactorUpdateService,
     FactorUseCreationService, FactorUseQueryService, FactorUseUpdateService, MAX_FAILURES,
 };
 pub use crate::modules::identity::modules::authentication::modules::factor::views::FactorPersonFactorsViewData;

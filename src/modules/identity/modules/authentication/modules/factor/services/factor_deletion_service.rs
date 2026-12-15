@@ -25,4 +25,11 @@ impl FactorDeletionService {
             .await?;
         Ok(())
     }
+
+    /// Deletes one factor row.
+    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn delete_factor(
+        factor_id: Uuid,
+    ) -> laravel::Result<u64> {
+        Factor::query().filter(Factor::id.eq(factor_id)).delete().await
+    }
 }

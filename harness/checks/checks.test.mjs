@@ -1673,3 +1673,35 @@ test('repository-settings: a job found by its name or its key passes', () => {
         '.github/workflows/ci.yml': 'jobs:\n  qa:\n    name: qa\n    steps: []\n  review:\n    steps: []\n',
     });
 });
+test('personal-data-register: a place without a step, a step without a place, and a missing field fail', () => {
+    const register = {
+        places: {
+            'db.users': { section: 'database', what: 'x', purpose: 'y', retention: 'z', end: 'deleted' },
+            'db.logs': { section: 'database', what: 'x', purpose: '', retention: 'z', end: 'deleted' },
+        },
+    };
+    catches(
+        'personal-data-register',
+        {
+            'personal-data-register.json': JSON.stringify(register),
+            'docs/deletion-plan.md': '## `db.users`\n\nx\n\n## `db.gone`\n\nx\n',
+            'docs/export-plan.md': '## `db.users`\n\nx\n',
+        },
+        [
+            'place `db.logs` has no `purpose`',
+            'no entry for backups',
+            'no step for the register entry `db.logs`',
+            'step for `db.gone`, which is not in the register',
+        ],
+    );
+});
+test('personal-data-register: a complete register with both plans passes', () => {
+    const place = { section: 'database', what: 'x', purpose: 'y', retention: 'z', end: 'deleted' };
+    passes('personal-data-register', {
+        'personal-data-register.json': JSON.stringify({
+            places: { 'db.users': place, 'backups.db': { ...place, section: 'backups' } },
+        }),
+        'docs/deletion-plan.md': '## `db.users`\n\nx\n\n## `backups.db`\n\nx\n',
+        'docs/export-plan.md': '## `db.users`\n\nx\n\n## `backups.db`\n\nx\n',
+    });
+});
