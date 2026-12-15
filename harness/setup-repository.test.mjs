@@ -48,7 +48,7 @@ out() { if [[ -n "$jq_expr" ]]; then jq -r "$jq_expr" "$1"; else cat "$1"; fi; }
 case "$method $path" in
   "GET user") if [[ -s $D/user.json ]] && [[ "$(cat $D/user.json)" != "null" ]]; then out $D/user.json; else exit 1; fi;;
   "GET repos/o/r") out $D/repo.json;;
-  "GET repos/o/r/contents/.github/repository-settings.json") cat ${join(REPO, '.github/repository-settings.json')};;
+  "GET repos/o/r/contents/.github/repository-settings.json"*) cat ${join(REPO, '.github/repository-settings.json')};;
   "GET repos/o/r/rulesets") out $D/rulesets.json;;
   "GET repos/o/r/rulesets/"*) jq ".[] | select(.id == \${path##*/})" $D/rulesets.json;;
   "GET repos/o/r/issues"*) out $D/issues.json;;
@@ -192,4 +192,10 @@ test('setup-repository: it can be piped, so nothing a command reads eats the scr
         encoding: 'utf8',
     });
     assert.match(out, /Everything is set up\./);
+});
+
+test('setup-repository: --ref reads the settings file from a branch', () => {
+    const fake = fakeGh(DONE_ELSEWHERE);
+    const { out } = run(fake, { args: ['--ref=move-home', '--dry-run'] });
+    assert.match(out, /would create it/);
 });

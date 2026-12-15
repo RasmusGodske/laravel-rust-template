@@ -6,6 +6,8 @@
 #   gh api repos/<owner>/<repo>/contents/scripts/setup-repository.sh -H "Accept: application/vnd.github.raw" | bash -s -- <owner>/<repo>
 #
 # The repository is the first argument, default RasmusGodske/laravel-rust-template. `--dry-run` changes nothing and asks nothing.
+# `--ref=<branch>` reads the settings file from that branch instead of the default one (for a repository whose first pull request
+# is not merged yet: pipe the script from the same branch).
 #
 # What it does, in order. Every step reads the live state first and skips what is already right, so closing the terminal at any point is
 # fine: run it again and it picks up where the repository, not a note, says you are.
@@ -23,13 +25,14 @@
 
 main() {
     set -uo pipefail
-    local DRY=0 REPO=""
+    local DRY=0 REPO="" REF=""
     local arg
     for arg in "$@"; do
         case "$arg" in
             --dry-run) DRY=1 ;;
+            --ref=*) REF="${arg#--ref=}" ;;
             */*) REPO="$arg" ;;
-            *) echo "Unknown argument: $arg (use: [<owner>/<repo>] [--dry-run])" >&2; return 2 ;;
+            *) echo "Unknown argument: $arg (use: [<owner>/<repo>] [--dry-run] [--ref=<branch>])" >&2; return 2 ;;
         esac
     done
     REPO="${REPO:-RasmusGodske/laravel-rust-template}"
@@ -125,8 +128,8 @@ main() {
     branch="$(echo "$current" | jq -r '.default_branch')"
 
     local settings
-    settings="$(api "repos/$REPO/contents/$SETTINGS_FILE" -H "Accept: application/vnd.github.raw" 2>/dev/null)" \
-        || { fail "$SETTINGS_FILE is not in $REPO (is it on $branch?)."; return 1; }
+    settings="$(api "repos/$REPO/contents/$SETTINGS_FILE${REF:+?ref=$REF}" -H "Accept: application/vnd.github.raw" 2>/dev/null)" \
+        || { fail "$SETTINGS_FILE is not in $REPO (is it on ${REF:-$branch}?)."; return 1; }
     echo "$settings" | jq -e '.repository and .ruleset.name and (.ruleset.required_checks | length > 0)' >/dev/null \
         || { fail "$SETTINGS_FILE is not in the expected shape."; return 1; }
 
