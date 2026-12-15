@@ -10,4 +10,6 @@ pub struct SecondFactorViewData {
     pub breadcrumbs: Vec<Breadcrumb>,
     pub factors: Vec<FactorRow>,
     pub setup_kinds: Vec<FactorKind>,
+    /// The secret of a second-factor link the person opened: the page asks them to confirm it.
+    pub link_token: Option<String>,
 }

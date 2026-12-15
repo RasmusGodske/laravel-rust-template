@@ -33,7 +33,9 @@ impl SecondFactorQueryService {
         let setup_kinds = if usable.is_empty() {
             FactorKind::ALL
                 .into_iter()
-                .filter(|kind| kind.as_sign_in_method() != Some(attempt.method.as_str()))
+                .filter(|kind| {
+                    *kind != FactorKind::EmailLink && kind.as_sign_in_method() != Some(attempt.method.as_str())
+                })
                 .collect()
         } else {
             Vec::new()

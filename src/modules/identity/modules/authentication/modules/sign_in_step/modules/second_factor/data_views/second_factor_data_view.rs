@@ -7,12 +7,13 @@ use crate::modules::web_shell::modules::breadcrumb::Breadcrumb;
 pub struct SecondFactorDataView;
 
 impl SecondFactorDataView {
-    pub async fn view(attempt: &SignInAttemptInfo) -> laravel::Result<SecondFactorViewData> {
+    pub async fn view(attempt: &SignInAttemptInfo, link_token: Option<String>) -> laravel::Result<SecondFactorViewData> {
         let options = SecondFactorQueryService::options(attempt).await?;
         Ok(SecondFactorViewData {
             breadcrumbs: vec![Breadcrumb::current("Verify it's you")],
             factors: options.usable,
             setup_kinds: options.setup_kinds,
+            link_token,
         })
     }
 }

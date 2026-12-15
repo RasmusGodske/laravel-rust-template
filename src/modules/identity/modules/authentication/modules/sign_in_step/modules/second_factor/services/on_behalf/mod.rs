@@ -1,0 +1,3 @@
+mod second_factor_update_on_behalf_service;
+
+pub use second_factor_update_on_behalf_service::SecondFactorUpdateOnBehalfService;
