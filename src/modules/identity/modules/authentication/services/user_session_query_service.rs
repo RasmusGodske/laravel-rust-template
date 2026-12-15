@@ -33,14 +33,13 @@ impl UserSessionQueryService {
         let Some(id) = Self::current_id(session) else {
             return Ok(None);
         };
-        Ok(Self::find(id)
-            .await?
-            .filter(|row| row.revoked_at.is_none())
-            .map(|row| crate::modules::identity::modules::authentication::data::CurrentSession {
+        Ok(Self::find(id).await?.filter(|row| row.revoked_at.is_none()).map(|row| {
+            crate::modules::identity::modules::authentication::data::CurrentSession {
                 id: row.id,
                 signed_in_at: row.created_at,
                 factors_proven: row.factors_proven,
-            }))
+            }
+        }))
     }
 
     /// The id of the session row this request holds, if any.

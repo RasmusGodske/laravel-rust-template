@@ -1,8 +1,8 @@
 use laravel::model::update;
 use laravel::time::{Timestamp, ToSpan};
 
-use crate::modules::identity::modules::authentication::models::SignInAttempt;
 use super::SignInAttemptQueryService;
+use crate::modules::identity::modules::authentication::models::SignInAttempt;
 
 /// Every change to an attempt: a step done, the attempt finished.
 pub(in crate::modules::identity::modules::authentication) struct SignInAttemptUpdateService;
@@ -22,11 +22,17 @@ impl SignInAttemptUpdateService {
         }
         let completed_steps = done.join(",");
         let factors_proven = attempt.factors_proven + extra_factors;
-        update!(attempt { completed_steps, factors_proven }).await?;
+        update!(attempt {
+            completed_steps,
+            factors_proven
+        })
+        .await?;
         Ok(attempt)
     }
 
-    pub(in crate::modules::identity::modules::authentication) async fn finish(mut attempt: SignInAttempt) -> laravel::Result<()> {
+    pub(in crate::modules::identity::modules::authentication) async fn finish(
+        mut attempt: SignInAttempt,
+    ) -> laravel::Result<()> {
         update!(attempt {
             completed_at: Some(laravel::now().into()) as Option<laravel::time::Timestamp>
         })

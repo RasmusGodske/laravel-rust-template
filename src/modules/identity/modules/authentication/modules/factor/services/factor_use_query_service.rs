@@ -15,18 +15,17 @@ impl FactorUseQueryService {
     pub async fn locked(user_id: Uuid) -> laravel::Result<bool> {
         let since: Timestamp = (laravel::now() - LOCK_MINUTES.minutes()).into();
         let failures = FactorUse::query()
-            .filter(
-                FactorUse::user_id.eq(user_id)
-                    & FactorUse::outcome.eq("failed")
-                    & FactorUse::created_at.gt(since),
-            )
+            .filter(FactorUse::user_id.eq(user_id) & FactorUse::outcome.eq("failed") & FactorUse::created_at.gt(since))
             .count()
             .await?;
         Ok(failures >= MAX_FAILURES)
     }
 
     /// Whether this session proved a factor within `minutes`.
-    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn verified_in_session_within(session_id: Uuid, minutes: i64) -> laravel::Result<bool> {
+    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn verified_in_session_within(
+        session_id: Uuid,
+        minutes: i64,
+    ) -> laravel::Result<bool> {
         let since: Timestamp = (laravel::now() - minutes.minutes()).into();
         Ok(FactorUse::query()
             .filter(
@@ -40,7 +39,10 @@ impl FactorUseQueryService {
     }
 
     /// The latest uses and failures of a person, newest first.
-    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn latest_of_user(user_id: Uuid, limit: usize) -> laravel::Result<Vec<FactorUse>> {
+    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn latest_of_user(
+        user_id: Uuid,
+        limit: usize,
+    ) -> laravel::Result<Vec<FactorUse>> {
         FactorUse::query()
             .filter(FactorUse::user_id.eq(user_id))
             .order_by(FactorUse::created_at.desc())

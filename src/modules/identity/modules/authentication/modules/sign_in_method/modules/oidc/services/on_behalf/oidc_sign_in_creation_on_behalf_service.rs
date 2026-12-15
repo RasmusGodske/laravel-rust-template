@@ -64,7 +64,13 @@ impl<'a> OidcSignInCreationOnBehalfService<'a> {
         };
         if let Some(user_id) = user_id {
             // The provider brings its own second factor.
-            let next = SignInDoorService::complete_with_two_factors(session, user_id, AuthenticationSignInMethodKind::Oidc, visitor).await?;
+            let next = SignInDoorService::complete_with_two_factors(
+                session,
+                user_id,
+                AuthenticationSignInMethodKind::Oidc,
+                visitor,
+            )
+            .await?;
             if let Some(to) = next.destination() {
                 return Ok(OidcCallbackOutcome::SignedIn { to });
             }

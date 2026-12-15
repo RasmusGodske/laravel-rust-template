@@ -2,7 +2,8 @@
 //! data types.
 
 pub use crate::modules::identity::modules::authentication::modules::factor::data::{
-    FactorActivityRow, FactorContext, FactorError, FactorKind, FactorRefusalReason, FactorRow, FactorsResetOutcome,
+    FactorActivityRow, FactorContext, FactorError, FactorKind, FactorRefusalReason, FactorRetirementHook, FactorRow,
+    FactorsResetOutcome,
 };
 pub use crate::modules::identity::modules::authentication::modules::factor::services::on_behalf::{
     FactorQueryOnBehalfService, FactorResetUpdateOnBehalfService, FactorStepUpQueryOnBehalfService, FactorUpdateOnBehalfService,

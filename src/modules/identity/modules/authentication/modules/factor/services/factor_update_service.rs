@@ -2,7 +2,7 @@ use laravel::model::update;
 use laravel::str::Uuid;
 
 use super::FactorChangeCreationService;
-use crate::modules::identity::modules::authentication::modules::factor::data::FactorKind;
+use crate::modules::identity::modules::authentication::modules::factor::data::{FactorKind, FactorRetirementHook};
 use crate::modules::identity::modules::authentication::modules::factor::models::Factor;
 
 /// Every change to a factor: used, renamed, retired.
@@ -39,6 +39,12 @@ impl FactorUpdateService {
         .await?;
         if let Some(kind) = FactorKind::parse(&factor.kind) {
             FactorChangeCreationService::record(factor.user_id, Some(factor.id), kind, change, Some(by)).await?;
+            for hook in inventory::iter::<FactorRetirementHook>
+                .into_iter()
+                .filter(|hook| hook.kind == kind)
+            {
+                (hook.on_retired)(factor.id).await?;
+            }
         }
         Ok(())
     }
