@@ -73,7 +73,10 @@ async fn every_entry_says_what_it_must(_app: Application) -> laravel::Result<()>
         let entry = places
             .get(place)
             .unwrap_or_else(|| panic!("column `{name}` names place `{place}`, which is not in `places`"));
-        assert_eq!(entry["section"], "database", "column `{name}` must name a database place");
+        assert_eq!(
+            entry["section"], "database",
+            "column `{name}` must name a database place"
+        );
         if personal == "may_contain" {
             assert!(
                 column["use"].as_str().is_some_and(|text| !text.trim().is_empty()),

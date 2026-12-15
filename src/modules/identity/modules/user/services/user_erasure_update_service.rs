@@ -1,6 +1,6 @@
 use super::{ErasedUserIdQueryService, UserDeletionService, UserQueryService};
-use crate::modules::identity::modules::user::data::UserRemovalHook;
 use crate::modules::identity::modules::actor::Actor;
+use crate::modules::identity::modules::user::data::UserRemovalHook;
 
 /// Putting erasures back after a restore: everyone on the list of erased people who is not erased in the database is erased again.
 pub struct UserErasureUpdateService;

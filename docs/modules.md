@@ -77,6 +77,7 @@ support
     action_check
     jobs
     outbound_mail
+    protected_data
     secure_defaults
     web_areas
   testing
@@ -101,6 +102,7 @@ Every module README names its `level`; dependencies point down the levels, never
 | [support/runtime/jobs](../src/modules/support/modules/runtime/modules/jobs/README.md) | Background jobs that carry a job context: who started them, when someone did. The machinery knows no identity | nothing |
 | [support/runtime/outbound_mail](../src/modules/support/modules/runtime/modules/outbound_mail/README.md) | Sending email behind a small interface with a real and a fake implementation | nothing |
 | [support/runtime/web_areas](../src/modules/support/modules/runtime/modules/web_areas/README.md) | The areas of the web app and their one URL prefix each, and the path of a route found from its handler | nothing |
+| [support/runtime/protected_data](../src/modules/support/modules/runtime/modules/protected_data/README.md) | Keeping what the app stores encrypted rotatable - each encrypted column registers itself, a resumable re-encryption walks them to the current key, and a status says which values still use an old key before it is retired. | nothing |
 | [support/runtime/secure_defaults](../src/modules/support/modules/runtime/modules/secure_defaults/README.md) | The response headers every response carries - content security policy, HSTS, no sniffing, referrer policy and no framing by other sites - applied once, globally. | nothing |
 | [support/testing/network_guard](../src/modules/support/modules/testing/modules/network_guard/README.md) | Workaround for a framework gap: a service provider that installs the framework's HTTP fake when the application boots, so a test never makes a real call | nothing |
 

@@ -37,7 +37,9 @@ fn encrypter(key: &str) -> Encrypter {
 async fn store_with_old_key(count: usize) {
     let (old, _) = keys();
     for number in 0..count {
-        let secret = encrypter(old).encrypt_string(&format!("JBSWY3DPEHPK3PXP{number}")).unwrap();
+        let secret = encrypter(old)
+            .encrypt_string(&format!("JBSWY3DPEHPK3PXP{number}"))
+            .unwrap();
         table("authenticator_secrets")
             .insert(values! {
                 id: laravel::str::uuid(),
@@ -64,7 +66,11 @@ async fn on_previous_key() -> u64 {
 #[laravel::test(app = rotated_app)]
 async fn a_rotation_can_stop_and_resume_and_every_value_stays_readable(_app: Application) -> laravel::Result<()> {
     store_with_old_key(5).await;
-    assert_eq!(on_previous_key().await, 5, "the check that keeps the old key says it is still in use");
+    assert_eq!(
+        on_previous_key().await,
+        5,
+        "the check that keeps the old key says it is still in use"
+    );
 
     // One batch of two, then stop.
     assert!(ProtectedDataUpdateService::reencrypt_batch(2).await?);
@@ -79,13 +85,20 @@ async fn a_rotation_can_stop_and_resume_and_every_value_stays_readable(_app: App
     let stored_all: Vec<String> = table("authenticator_secrets").pluck("secret_encrypted").await?;
     assert_eq!(stored_all.len(), 5);
     for stored in stored_all {
-        assert!(encrypter(new).decrypt_string(&stored).unwrap().starts_with("JBSWY3DPEHPK3PXP"));
+        assert!(
+            encrypter(new)
+                .decrypt_string(&stored)
+                .unwrap()
+                .starts_with("JBSWY3DPEHPK3PXP")
+        );
     }
     Ok(())
 }
 
 #[laravel::test(app = rotated_app)]
-async fn a_finished_rotation_starts_again_when_a_new_value_is_on_a_previous_key(_app: Application) -> laravel::Result<()> {
+async fn a_finished_rotation_starts_again_when_a_new_value_is_on_a_previous_key(
+    _app: Application,
+) -> laravel::Result<()> {
     store_with_old_key(1).await;
     while ProtectedDataUpdateService::reencrypt_batch(10).await? {}
     assert_eq!(on_previous_key().await, 0);

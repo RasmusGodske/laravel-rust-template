@@ -1705,3 +1705,21 @@ test('personal-data-register: a complete register with both plans passes', () =>
         'docs/export-plan.md': '## `db.users`\n\nx\n\n## `backups.db`\n\nx\n',
     });
 });
+test('protected-data: a key in the image, an unignored .env and a key in the example all fail', () => {
+    catches(
+        'protected-data',
+        {
+            Dockerfile: 'FROM x\nENV APP_KEY=base64:abc\n',
+            '.dockerignore': 'target\n',
+            '.env.example': 'APP_KEY=base64:abc\n',
+        },
+        ['sets the application key in the image', 'does not list `.env`', 'has a value for APP_KEY'],
+    );
+});
+test('protected-data: a key read at start from the environment passes', () => {
+    passes('protected-data', {
+        Dockerfile: 'FROM x\nENV APP_ENV=production\n',
+        '.dockerignore': '.env\ntarget\n',
+        '.env.example': 'APP_KEY=\n',
+    });
+});

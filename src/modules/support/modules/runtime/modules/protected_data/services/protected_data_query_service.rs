@@ -1,4 +1,6 @@
-use crate::modules::support::modules::runtime::modules::protected_data::data::{ProtectedColumn, ProtectedColumnStatus};
+use crate::modules::support::modules::runtime::modules::protected_data::data::{
+    ProtectedColumn, ProtectedColumnStatus,
+};
 
 /// What is encrypted, and how much of it is still on a previous key. It does not care who asks.
 pub struct ProtectedDataQueryService;

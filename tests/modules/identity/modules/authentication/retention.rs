@@ -11,8 +11,15 @@ async fn records_are_deleted_when_their_time_is_up_and_not_before(app: Applicati
     let person = user_with_password("ada@example.com", false).await;
     sign_in(&app, "ada@example.com").await;
     let factor = FactorCreationService::create(person, FactorKind::EmailCode, "Ada's mail").await?;
-    FactorUseCreationService::succeeded(person, factor, FactorKind::EmailCode, None, None, Some("203.0.113.9".into()))
-        .await?;
+    FactorUseCreationService::succeeded(
+        person,
+        factor,
+        FactorKind::EmailCode,
+        None,
+        None,
+        Some("203.0.113.9".into()),
+    )
+    .await?;
 
     // Past the time addresses are blanked, still inside the time records are kept: the rows stay.
     app.travel(100.days());

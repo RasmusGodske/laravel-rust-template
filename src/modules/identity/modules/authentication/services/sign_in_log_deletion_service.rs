@@ -6,8 +6,13 @@ use crate::modules::identity::modules::authentication::models::SignInLogEntry;
 pub(in crate::modules::identity::modules::authentication) struct SignInLogDeletionService;
 
 impl SignInLogDeletionService {
-    pub(in crate::modules::identity::modules::authentication) async fn delete_older_than(days: i64) -> laravel::Result<u64> {
+    pub(in crate::modules::identity::modules::authentication) async fn delete_older_than(
+        days: i64,
+    ) -> laravel::Result<u64> {
         let cutoff: Timestamp = (laravel::now() - days.days()).into();
-        SignInLogEntry::query().filter(SignInLogEntry::created_at.lt(cutoff)).delete().await
+        SignInLogEntry::query()
+            .filter(SignInLogEntry::created_at.lt(cutoff))
+            .delete()
+            .await
     }
 }

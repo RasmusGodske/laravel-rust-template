@@ -4,7 +4,9 @@ use crate::modules::support::modules::runtime::modules::protected_data::services
 
 /// Say how many encrypted values still use a previous key. Fails while any does: an old key is retired only when this passes.
 #[command("protected-data:status")]
-pub(in crate::modules::support::modules::runtime::modules::protected_data) async fn status(console: &mut Console) -> laravel::Result<()> {
+pub(in crate::modules::support::modules::runtime::modules::protected_data) async fn status(
+    console: &mut Console,
+) -> laravel::Result<()> {
     let mut remaining = 0;
     for column in ProtectedDataQueryService::status().await? {
         console.info(format!("{}: {} on a previous key", column.name, column.on_previous_key));

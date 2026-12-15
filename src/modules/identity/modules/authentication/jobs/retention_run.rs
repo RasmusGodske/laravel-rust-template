@@ -3,7 +3,9 @@ use crate::modules::activity::ActivityCreationService;
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::config::AuthenticationConfig;
 use crate::modules::identity::modules::authentication::events::Retained;
-use crate::modules::identity::modules::authentication::modules::factor::{FactorRetentionService, FactorUseUpdateService};
+use crate::modules::identity::modules::authentication::modules::factor::{
+    FactorRetentionService, FactorUseUpdateService,
+};
 use crate::modules::identity::modules::authentication::services::{
     LinkTokenDeletionService, SignInAttemptDeletionService, SignInAttemptUpdateService, SignInLogDeletionService,
     SignInLogUpdateService, UserSessionUpdateService,
