@@ -1,2 +1,2 @@
-mod factor;
+pub mod factor;
 mod sign_in_method;

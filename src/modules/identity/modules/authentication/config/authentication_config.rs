@@ -3,7 +3,7 @@ use laravel::config::Section;
 /// How people sign in and how users come to exist. All of it is configuration: switching is never a code change.
 #[derive(Clone, Debug, Section)]
 pub struct AuthenticationConfig {
-    /// The sign-in methods that are switched on: `password`, `magic_link`, `oidc`.
+    /// The sign-in methods that are switched on: `password`, `magic_link`, `oidc`, `passkey`.
     #[env("AUTH_METHODS", default = "password,magic_link")]
     methods: String,
 

@@ -10,6 +10,7 @@ pub struct SignInMethodSignInViewData {
     pub breadcrumbs: Vec<Breadcrumb>,
     pub password: bool,
     pub magic_link: bool,
+    pub passkey: bool,
     pub oidc_providers: Vec<String>,
     /// Whether the project lets anyone create their own account (any).
     pub sign_up_check: ActionCheck,

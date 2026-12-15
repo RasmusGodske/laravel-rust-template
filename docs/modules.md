@@ -53,9 +53,11 @@ identity
       authenticator_code
       email_code
       email_link
+      passkey
     sign_in_method
       magic_link
       oidc
+      passkey
       password
   service_account
   testing
@@ -112,9 +114,11 @@ Every module README names its `level`; dependencies point down the levels, never
 | [identity/authentication/factor/authenticator_code](../src/modules/identity/modules/authentication/modules/factor/modules/authenticator_code/README.md) | An authenticator app (time-based codes, RFC 6238) as a factor - setting it up with a secret the person adds to their app, and checking the six digits it shows. | identity/actor, identity/user, identity/authentication, identity/authentication/factor |
 | [identity/authentication/factor/email_code](../src/modules/identity/modules/authentication/modules/factor/modules/email_code/README.md) | Six-digit codes sent to the person's email as a factor | identity/actor, identity/user, identity/authentication, identity/authentication/factor, support/runtime/outbound_mail, support/runtime/action_check |
 | [identity/authentication/factor/email_link](../src/modules/identity/modules/authentication/modules/factor/modules/email_link/README.md) | A single-use link sent to the person's email, as a factor and as what the magic-link method is built on | identity/actor, identity/user, identity/authentication, identity/authentication/factor, support/runtime/outbound_mail, support/runtime/action_check |
+| [identity/authentication/factor/passkey](../src/modules/identity/modules/authentication/modules/factor/modules/passkey/README.md) | Passkeys as a factor - a key pair whose private half stays in the person's device and whose public half the server keeps. Registering one, proving one as a second factor or step-up, and finding who someone is from their passkey for a sign-in with no email. | identity/actor, identity/user, identity/authentication, identity/authentication/factor, support/runtime/action_check |
 | [identity/authentication/sign_in_method](../src/modules/identity/modules/authentication/modules/sign_in_method/README.md) | The family of ways to prove who you are - password, magic link and OIDC | identity/authentication/sign_in_method/password, identity/authentication/sign_in_method/magic_link, identity/authentication/sign_in_method/oidc, identity/actor, identity/user, web_shell/breadcrumb, support/runtime/action_check |
 | [identity/authentication/sign_in_method/magic_link](../src/modules/identity/modules/authentication/modules/sign_in_method/modules/magic_link/README.md) | Signing in with a single-use link sent to the person's email | identity/actor, identity/user, support/runtime/outbound_mail, web_shell/breadcrumb, support/runtime/action_check |
 | [identity/authentication/sign_in_method/oidc](../src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/README.md) | Signing in with an OpenID Connect provider (Google, Authentik or any other OAuth server set in config) | identity/actor, identity/user, support/runtime/action_check |
+| [identity/authentication/sign_in_method/passkey](../src/modules/identity/modules/authentication/modules/sign_in_method/modules/passkey/README.md) | Signing in with a passkey - a thin method over the passkey factor. The person needs no email and no password; one face, finger or device code counts as two factors. | identity/actor, identity/authentication, identity/authentication/factor, identity/authentication/factor/passkey, support/runtime/action_check |
 | [identity/authentication/sign_in_method/password](../src/modules/identity/modules/authentication/modules/sign_in_method/modules/password/README.md) | Signing in with an email and a password, and setting or resetting the password | identity/actor, identity/user, support/runtime/outbound_mail, web_shell/breadcrumb, support/runtime/action_check |
 | [identity/service_account](../src/modules/identity/modules/service_account/README.md) | Service accounts, the principals of machines, and the admin pages that manage them | activity, identity/actor, identity/user, web_shell/breadcrumb |
 | [identity/user](../src/modules/identity/modules/user/README.md) | Who someone is, and the admin pages that manage users | activity, identity/actor, support/runtime/outbound_mail, web_shell/breadcrumb |

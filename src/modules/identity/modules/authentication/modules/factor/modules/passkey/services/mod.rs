@@ -1,0 +1,24 @@
+pub mod on_behalf;
+mod passkey_assertion_verify_service;
+mod passkey_authenticator_data_query_service;
+mod passkey_authorization_service;
+mod passkey_challenge_creation_service;
+mod passkey_challenge_update_service;
+mod passkey_credential_creation_service;
+mod passkey_credential_query_service;
+mod passkey_credential_update_service;
+mod passkey_deletion_service;
+mod passkey_registration_verify_service;
+mod passkey_relying_party_service;
+
+pub(in crate::modules::identity::modules::authentication::modules::factor::modules::passkey) use passkey_assertion_verify_service::PasskeyAssertionVerifyService;
+pub(in crate::modules::identity::modules::authentication::modules::factor::modules::passkey) use passkey_authenticator_data_query_service::PasskeyAuthenticatorDataQueryService;
+pub(in crate::modules::identity::modules::authentication::modules::factor::modules::passkey) use passkey_authorization_service::PasskeyAuthorizationService;
+pub(in crate::modules::identity::modules::authentication::modules::factor::modules::passkey) use passkey_challenge_creation_service::PasskeyChallengeCreationService;
+pub(in crate::modules::identity::modules::authentication::modules::factor::modules::passkey) use passkey_challenge_update_service::PasskeyChallengeUpdateService;
+pub(in crate::modules::identity::modules::authentication::modules::factor::modules::passkey) use passkey_credential_creation_service::PasskeyCredentialCreationService;
+pub(in crate::modules::identity::modules::authentication::modules::factor::modules::passkey) use passkey_credential_query_service::PasskeyCredentialQueryService;
+pub(in crate::modules::identity::modules::authentication::modules::factor::modules::passkey) use passkey_credential_update_service::PasskeyCredentialUpdateService;
+pub use passkey_deletion_service::PasskeyDeletionService;
+pub(in crate::modules::identity::modules::authentication::modules::factor::modules::passkey) use passkey_registration_verify_service::PasskeyRegistrationVerifyService;
+pub(in crate::modules::identity::modules::authentication::modules::factor::modules::passkey) use passkey_relying_party_service::PasskeyRelyingPartyService;

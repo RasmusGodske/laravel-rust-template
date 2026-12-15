@@ -8,6 +8,7 @@ pub enum AuthenticationSignInMethodKind {
     Password,
     MagicLink,
     Oidc,
+    Passkey,
 }
 
 impl AuthenticationSignInMethodKind {
@@ -16,12 +17,13 @@ impl AuthenticationSignInMethodKind {
             Self::Password => "password",
             Self::MagicLink => "magic_link",
             Self::Oidc => "oidc",
+            Self::Passkey => "passkey",
         }
     }
 
     /// The method a stored name stands for, or none for a name this version does not know.
     pub fn parse(name: &str) -> Option<Self> {
-        [Self::Password, Self::MagicLink, Self::Oidc]
+        [Self::Password, Self::MagicLink, Self::Oidc, Self::Passkey]
             .into_iter()
             .find(|kind| kind.as_str() == name)
     }
