@@ -6,7 +6,7 @@ use crate::modules::identity::modules::authentication::models::LinkToken;
 pub(in crate::modules::identity::modules::authentication) struct LinkTokenDeletionService;
 
 impl LinkTokenDeletionService {
-    pub(in crate::modules::identity::modules::authentication) async fn delete_finished_older_than(
+    pub(in crate::modules::identity::modules::authentication) async fn delete_expired_older_than(
         days: i64,
     ) -> laravel::Result<u64> {
         let cutoff: Timestamp = (laravel::now() - days.days()).into();

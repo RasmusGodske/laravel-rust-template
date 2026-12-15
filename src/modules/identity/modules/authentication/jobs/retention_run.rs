@@ -38,7 +38,7 @@ impl RetentionRun {
         let record_days = laravel::config().section::<AuthenticationConfig>().record_days;
         let deleted = SignInLogDeletionService::delete_older_than(record_days).await?
             + SignInAttemptDeletionService::delete_older_than(record_days).await?
-            + LinkTokenDeletionService::delete_finished_older_than(record_days).await?
+            + LinkTokenDeletionService::delete_expired_older_than(record_days).await?
             + FactorRetentionService::delete_older_than(record_days).await?;
         if sessions + log_rows + deleted > 0 {
             let event = Retained {

@@ -36,7 +36,7 @@ ids only: that is a decision a person owns (`not-yet` in the coverage files).
 
 Erasing a person (Users, Erase) replaces their name and email, deletes their sign-in methods and factors and revokes everything they hold, and adds their
 id and the date to `ERASED_USER_IDS_FILE` (ids, never names). A backup is **never edited** to remove a person. Backups are short-lived instead, and
-after a restore `users:reapply-erasures` erases again everyone on the list whom the restored database has back. The list must live outside the
+after a restore `users:reapply-erasures <admin email>` erases again everyone on the list whom the restored database has back. The list must live outside the
 database and its backups.
 
 ## Backups
