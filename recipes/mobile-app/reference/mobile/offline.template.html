@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__APP_NAME__</title>
+<!--
+  The shell's own screen for when the site cannot be reached and there is nothing to show: the first start without a
+  connection. Capacitor loads it from the app itself (server.errorPath in capacitor.config.json), so it needs no network.
+  scripts/configure.mjs writes www/offline.html from this template, with the name and the address of this build's server.
+  Edit this file, never the generated one.
+-->
+<style>
+  html, body { margin: 0; height: 100%; background: #f8fafc; color: #0f172a; font-family: -apple-system, system-ui, Roboto, sans-serif; }
+  main { min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: calc(env(safe-area-inset-top, 0px) + 24px) 28px calc(env(safe-area-inset-bottom, 0px) + 24px); text-align: center; }
+  h1 { margin: 0; font-size: 22px; }
+  p { margin: 0; max-width: 20em; font-size: 14px; line-height: 1.45; color: #475569; }
+  button { margin-top: 16px; border: 0; border-radius: 12px; background: #0f172a; color: #fff; padding: 14px 32px; font-size: 16px; font-weight: 600; }
+</style>
+</head>
+<body>
+<main data-testid="shell-offline">
+  <h1>You're offline</h1>
+  <p>__APP_NAME__ needs a connection to open. Check your Wi-Fi or mobile data, then try again.</p>
+  <button type="button" id="retry" data-testid="shell-offline--retry">Try again</button>
+</main>
+<script>
+  var serverUrl = '__SERVER_URL__';
+  function retry() { window.location.replace(serverUrl); }
+  document.getElementById('retry').addEventListener('click', retry);
+  // Back online while this screen is showing: open the app without being asked.
+  window.addEventListener('online', retry);
+</script>
+</body>
+</html>

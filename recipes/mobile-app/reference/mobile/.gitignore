@@ -1,0 +1,5 @@
+node_modules/
+# Written by scripts/configure.mjs on every build
+shell.generated.json
+capacitor.config.json
+www/offline.html

@@ -1,0 +1,8 @@
+{
+    "name": "Example App Staging",
+    "androidApplicationId": "com.example.app.staging",
+    "iosBundleId": "com.example.app.staging",
+    "scheme": "exampleappstaging",
+    "serverUrl": "https://staging.example.com/mobile",
+    "environment": "staging"
+}
