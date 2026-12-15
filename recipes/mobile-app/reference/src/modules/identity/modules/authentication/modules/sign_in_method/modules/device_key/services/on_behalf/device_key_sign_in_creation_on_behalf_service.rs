@@ -7,7 +7,7 @@ use crate::modules::identity::modules::authentication::modules::sign_in_method::
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::device_key::services::{
     DeviceKeyAuthorizationService, DeviceKeyDeletionService, DeviceKeyQueryService, DeviceKeyUpdateService,
 };
-use crate::modules::identity::modules::authentication::{AuthenticationSignInMethodKind, SignInDoorService, Visitor};
+use crate::modules::identity::modules::authentication::{AuthenticationSignInMethodKind, SignInDoorService, SignInNext, Visitor};
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
 
 /// Signing in with a phone's key, for an actor: it asks the authorization service and the method's own rule, checks the key, goes through
@@ -54,11 +54,15 @@ impl<'a> DeviceKeySignInCreationOnBehalfService<'a> {
                 .await?;
             return Ok(DeviceKeySignInOutcome::Refused);
         }
-        if !SignInDoorService::complete(session, user_id, AuthenticationSignInMethodKind::DeviceKey, visitor).await? {
+        // The key is one factor: when the project asks for a second one, the phone is sent on to the step.
+        let next = SignInDoorService::complete(session, user_id, AuthenticationSignInMethodKind::DeviceKey, visitor).await?;
+        let Some(destination) = next.destination() else {
             return Ok(DeviceKeySignInOutcome::Refused);
-        }
+        };
+        let next = (next != SignInNext::SignedIn).then_some(destination);
         let (device, key) = DeviceKeyUpdateService::rotate(device).await?;
         Ok(DeviceKeySignInOutcome::SignedIn(DeviceKeyIssued {
+            next,
             device: DeviceKeyRow::from_model(&device),
             key,
         }))

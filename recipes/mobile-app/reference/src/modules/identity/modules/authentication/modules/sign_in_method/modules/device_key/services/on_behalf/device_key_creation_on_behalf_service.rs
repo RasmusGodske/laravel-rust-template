@@ -40,6 +40,7 @@ impl<'a> DeviceKeyCreationOnBehalfService<'a> {
             None => DeviceKeyCreationService::create(self.actor, user_id, &input.label, &input.platform).await?,
         };
         Ok(DeviceKeyIssued {
+            next: None,
             device: DeviceKeyRow::from_model(&device),
             key,
         })

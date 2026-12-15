@@ -8,4 +8,6 @@ use super::DeviceKeyRow;
 pub struct DeviceKeyIssued {
     pub device: DeviceKeyRow,
     pub key: String,
+    /// A sign-in step is waiting (the project asks for a second factor): the page the phone opens to finish. Nothing otherwise.
+    pub next: Option<String>,
 }
