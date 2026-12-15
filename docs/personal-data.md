@@ -27,7 +27,7 @@ that table. The test treats it as sorted like any other column.
 
 ## Expiry
 
-Where a retention period exists, a job applies it: `auth:retention` (daily) blanks IP addresses and browser info after `AUTH_RETENTION_DAYS` (90)
+Where a retention period exists, a job applies it: `auth:retention` (daily on the schedule; by hand: `auth:retention <admin email>`) blanks IP addresses and browser info after `AUTH_RETENTION_DAYS` (90)
 and deletes the sign-in log, sign-in attempts, factor uses and changes, spent links, old codes and challenges, and factors retired that long ago
 after `AUTH_RECORD_DAYS` (365). A test sets the clock past each period and sees the data gone. The activity log is kept as the audit trail and holds
 ids only: that is a decision a person owns (`not-yet` in the coverage files).

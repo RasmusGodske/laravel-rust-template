@@ -1,13 +1,21 @@
 use laravel::console::{Console, command};
 
-use crate::modules::identity::modules::authentication::jobs::RetentionRun;
+use crate::modules::identity::modules::authentication::services::on_behalf::AuthenticationRetentionUpdateOnBehalfService;
+use crate::modules::identity::modules::user::UserOperatorResolutionService;
 
-/// Blank the IP address and browser info that sessions and the sign-in log keep past the retention period.
+/// Blank the IP address and browser info that sessions and the sign-in log keep past the retention period, naming the administrator
+/// who runs it. (The schedule runs it by itself.)
 #[command("auth:retention")]
 pub(in crate::modules::identity::modules::authentication) async fn retention(
+    /// The email of the administrator who runs it.
+    as_admin: String,
     console: &mut Console,
 ) -> laravel::Result<()> {
-    let run = RetentionRun::now(None).await?;
+    let Some(actor) = UserOperatorResolutionService::by_email(&as_admin).await? else {
+        console.warn("Nobody has that email: name the administrator who runs this.");
+        return Ok(());
+    };
+    let run = AuthenticationRetentionUpdateOnBehalfService::new(&actor).run().await?;
     console.info(format!(
         "Blanked {} sessions and {} sign-in log rows past retention.",
         run.sessions, run.log_rows

@@ -1,8 +1,10 @@
+mod protected_data_maintenance_on_behalf_service;
 mod user_creation_on_behalf_service;
 mod user_deletion_on_behalf_service;
 mod user_query_on_behalf_service;
 mod user_update_on_behalf_service;
 
+pub use protected_data_maintenance_on_behalf_service::ProtectedDataMaintenanceOnBehalfService;
 pub use user_creation_on_behalf_service::UserCreationOnBehalfService;
 pub use user_deletion_on_behalf_service::UserDeletionOnBehalfService;
 pub use user_query_on_behalf_service::UserQueryOnBehalfService;

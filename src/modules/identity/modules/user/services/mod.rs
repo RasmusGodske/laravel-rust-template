@@ -6,6 +6,7 @@ mod user_creation_service;
 mod user_deletion_service;
 mod user_erasure_update_service;
 mod user_identity_service;
+mod user_operator_resolution_service;
 mod user_query_service;
 mod user_update_service;
 
@@ -16,5 +17,6 @@ pub(in crate::modules::identity::modules::user) use user_creation_service::UserC
 pub(in crate::modules::identity::modules::user) use user_deletion_service::UserDeletionService;
 pub(in crate::modules::identity::modules::user) use user_erasure_update_service::UserErasureUpdateService;
 pub use user_identity_service::UserIdentityService;
+pub use user_operator_resolution_service::UserOperatorResolutionService;
 pub(in crate::modules::identity::modules::user) use user_query_service::UserQueryService;
 pub(in crate::modules::identity::modules::user) use user_update_service::UserUpdateService;

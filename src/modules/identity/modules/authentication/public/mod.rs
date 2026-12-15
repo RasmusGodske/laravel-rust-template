@@ -13,7 +13,9 @@ pub use crate::modules::identity::modules::authentication::jobs::{RetentionJob, 
 pub use crate::modules::identity::modules::authentication::middleware::{
     require_signed_in, require_signed_in_on_mobile, resolve_bearer_actor,
 };
-pub use crate::modules::identity::modules::authentication::services::on_behalf::UserSessionUpdateOnBehalfService;
+pub use crate::modules::identity::modules::authentication::services::on_behalf::{
+    AuthenticationRetentionUpdateOnBehalfService, UserSessionUpdateOnBehalfService,
+};
 pub use crate::modules::identity::modules::authentication::services::{
     BearerActorResolutionService, CurrentActorQueryService, CurrentSessionQueryService, LinkTokenConsumeUpdateService,
     LinkTokenCreationService, LinkTokenUsabilityQueryService, SignInAttemptQueryService, SignInDoorService,

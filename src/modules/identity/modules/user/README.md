@@ -12,6 +12,8 @@ depends_on:
     reason: Every action receives an Actor, defined there.
   - module: support/runtime/outbound_mail
     reason: Erasing a user removes what the fake mailer kept for their address.
+  - module: support/runtime/protected_data
+    reason: An administrator's commands read how many encrypted values use a previous key and move them to the current one; support knows no actor, so the question is asked here.
   - module: web_shell/breadcrumb
     reason: Its pages carry the breadcrumb trail type.
 ---
