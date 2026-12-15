@@ -86,7 +86,10 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("authenticator_secrets", |table| {
             table.uuid("id").primary();
-            table.uuid("factor_id").unique();
+            table.uuid("user_id").index();
+            // Empty until the person confirms with a first valid code.
+            table.uuid("factor_id").nullable().unique();
+            // Cleared when the factor is retired: the secret is useless then.
             table.text("secret_encrypted");
             table.big_integer("last_used_step").nullable();
             table.boolean("confirmed").default(false);

@@ -2,7 +2,7 @@ use laravel::model::update;
 use laravel::str::Uuid;
 
 use super::{FactorChangeCreationService, FactorQueryService};
-use crate::modules::identity::modules::authentication::modules::factor::data::FactorKind;
+use crate::modules::identity::modules::authentication::modules::factor::data::{FactorKind, FactorRetirementHook};
 use crate::modules::identity::modules::authentication::modules::factor::models::Factor;
 
 /// Every change to a factor: used, renamed, retired.
@@ -19,7 +19,11 @@ impl FactorUpdateService {
         Ok(())
     }
 
-    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn rename(mut factor: Factor, name: &str, by: Uuid) -> laravel::Result<()> {
+    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn rename(
+        mut factor: Factor,
+        name: &str,
+        by: Uuid,
+    ) -> laravel::Result<()> {
         let name = name.trim().chars().take(60).collect::<String>();
         update!(factor { name }).await?;
         if let Some(kind) = FactorKind::parse(&factor.kind) {
@@ -39,12 +43,22 @@ impl FactorUpdateService {
         .await?;
         if let Some(kind) = FactorKind::parse(&factor.kind) {
             FactorChangeCreationService::record(factor.user_id, Some(factor.id), kind, change, Some(by)).await?;
+            for hook in inventory::iter::<FactorRetirementHook>
+                .into_iter()
+                .filter(|hook| hook.kind == kind)
+            {
+                (hook.on_retired)(factor.id).await?;
+            }
         }
         Ok(())
     }
 
     /// Retires every factor of a user. Returns how many were retired.
-    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn retire_all_of_user(user_id: Uuid, change: &str, by: Uuid) -> laravel::Result<usize> {
+    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn retire_all_of_user(
+        user_id: Uuid,
+        change: &str,
+        by: Uuid,
+    ) -> laravel::Result<usize> {
         let factors = FactorQueryService::active_of_user(user_id).await?;
         let count = factors.len();
         for factor in factors {

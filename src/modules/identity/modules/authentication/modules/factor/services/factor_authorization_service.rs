@@ -11,7 +11,9 @@ pub(in crate::modules::identity::modules::authentication::modules::factor) struc
 
 impl FactorAuthorizationService {
     /// Only a person has factors of their own.
-    pub(in crate::modules::identity::modules::authentication::modules::factor) fn may_manage_any_own_factor(actor: &Actor) -> ActionCheck {
+    pub(in crate::modules::identity::modules::authentication::modules::factor) fn may_manage_any_own_factor(
+        actor: &Actor,
+    ) -> ActionCheck {
         if actor.user_id().is_some() {
             ActionCheck::allowed()
         } else {
@@ -20,7 +22,9 @@ impl FactorAuthorizationService {
     }
 
     /// An admin may see and reset anyone's factors.
-    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn may_reset_any_factor(actor: &Actor) -> ActionCheck {
+    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn may_reset_any_factor(
+        actor: &Actor,
+    ) -> ActionCheck {
         if UserQueryOnBehalfService::new(actor)
             .manage_actors_check()
             .await
@@ -33,7 +37,10 @@ impl FactorAuthorizationService {
     }
 
     /// Their own factor, or any for an admin.
-    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn may_see_factors_of_this_user(actor: &Actor, user_id: Uuid) -> ActionCheck {
+    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn may_see_factors_of_this_user(
+        actor: &Actor,
+        user_id: Uuid,
+    ) -> ActionCheck {
         if actor.user_id() == Some(user_id) {
             ActionCheck::allowed()
         } else {

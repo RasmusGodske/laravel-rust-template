@@ -3,6 +3,7 @@ mod factor_context;
 mod factor_error;
 mod factor_kind;
 mod factor_refusal_reason;
+mod factor_retirement_hook;
 mod factor_row;
 
 pub use factor_activity_row::FactorActivityRow;
@@ -10,4 +11,5 @@ pub use factor_context::FactorContext;
 pub use factor_error::FactorError;
 pub use factor_kind::FactorKind;
 pub use factor_refusal_reason::FactorRefusalReason;
+pub use factor_retirement_hook::FactorRetirementHook;
 pub use factor_row::FactorRow;
