@@ -1,7 +1,7 @@
 use app::modules::identity::modules::actor::Actor;
 use app::modules::identity::modules::authentication::CurrentSession;
 use app::modules::identity::modules::authentication::modules::factor::modules::authenticator_code::{
-    AuthenticatorCodeSetup, AuthenticatorCodeSetupCreationOnBehalfService, AuthenticatorCodeVerifyQueryOnBehalfService,
+    AuthenticatorCodeSetup, AuthenticatorCodeSetupCreationOnBehalfService, AuthenticatorCodeVerifyUpdateOnBehalfService,
 };
 use app::modules::identity::modules::authentication::modules::factor::{
     FactorContext, FactorError, FactorUpdateOnBehalfService,
@@ -30,7 +30,7 @@ fn code_for(secret: &str, step: i64) -> String {
         }
     }
     let mut mac = <Hmac<Sha1> as KeyInit>::new_from_slice(&key).unwrap();
-    mac.update(&(step as u64).to_be_bytes());
+    Mac::update(&mut mac, &(step as u64).to_be_bytes());
     let digest = mac.finalize().into_bytes();
     let offset = (digest[19] & 0x0f) as usize;
     let binary = u32::from_be_bytes([
@@ -120,7 +120,7 @@ async fn a_wrong_code_makes_no_factor_and_the_right_one_does(_app: Application) 
 #[laravel::test(app = ::app::modules::support::modules::testing::create)]
 async fn a_code_works_once_and_an_older_step_never(_app: Application) {
     let (actor, _, setup) = confirmed("ada@example.com").await;
-    let verify = AuthenticatorCodeVerifyQueryOnBehalfService::new(&actor);
+    let verify = AuthenticatorCodeVerifyUpdateOnBehalfService::new(&actor);
     // The set-up used this step: the same code again is a replay.
     assert!(
         !verify
@@ -144,7 +144,7 @@ async fn a_code_works_once_and_an_older_step_never(_app: Application) {
 #[laravel::test(app = ::app::modules::support::modules::testing::create)]
 async fn five_wrong_codes_lock_the_person_out(_app: Application) {
     let (actor, _, setup) = confirmed("ada@example.com").await;
-    let verify = AuthenticatorCodeVerifyQueryOnBehalfService::new(&actor);
+    let verify = AuthenticatorCodeVerifyUpdateOnBehalfService::new(&actor);
     for _ in 0..5 {
         assert!(!verify.verify(&ctx(), "123456").await.unwrap());
     }
@@ -181,7 +181,7 @@ async fn retiring_the_factor_blanks_its_secret(_app: Application) {
         .unwrap()
         .remove(0);
     assert!(stored.is_empty());
-    let verify = AuthenticatorCodeVerifyQueryOnBehalfService::new(&actor);
+    let verify = AuthenticatorCodeVerifyUpdateOnBehalfService::new(&actor);
     assert!(
         !verify
             .verify(&ctx(), &code_for(&setup.secret, now_step() + 1))

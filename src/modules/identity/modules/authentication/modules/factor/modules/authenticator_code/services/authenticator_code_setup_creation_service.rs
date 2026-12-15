@@ -33,13 +33,6 @@ impl AuthenticatorCodeSetupCreationService {
         })
     }
 
-    /// The key bytes the secret text stands for are the characters that were drawn: read back as the same bytes.
-    pub(in crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code) fn key_of(
-        secret: &str,
-    ) -> Vec<u8> {
-        AuthenticatorCodeTotpService::unbase32(secret)
-    }
-
     fn encode(text: &str) -> String {
         text.bytes()
             .map(|byte| match byte {

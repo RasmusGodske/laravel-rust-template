@@ -4,7 +4,7 @@
 pub use crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code::data::{AuthenticatorCodeInput, AuthenticatorCodeSetup};
 pub use crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code::services::AuthenticatorSecretDeletionService;
 pub use crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code::services::on_behalf::{
-    AuthenticatorCodeSetupCreationOnBehalfService, AuthenticatorCodeVerifyQueryOnBehalfService,
+    AuthenticatorCodeSetupCreationOnBehalfService, AuthenticatorCodeVerifyUpdateOnBehalfService,
 };
 
 /// The entry points the routes tree mounts, by kind.

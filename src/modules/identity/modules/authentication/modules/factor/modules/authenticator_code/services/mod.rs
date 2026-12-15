@@ -12,4 +12,4 @@ pub(in crate::modules::identity::modules::authentication::modules::factor::modul
 pub(in crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code) use authenticator_secret_creation_service::AuthenticatorSecretCreationService;
 pub use authenticator_secret_deletion_service::AuthenticatorSecretDeletionService;
 pub(in crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code) use authenticator_secret_query_service::AuthenticatorSecretQueryService;
-pub use authenticator_secret_update_service::AuthenticatorSecretUpdateService;
+pub(in crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code) use authenticator_secret_update_service::AuthenticatorSecretUpdateService;

@@ -1,9 +1,6 @@
 use laravel::str::Uuid;
 
-use super::super::{
-    AuthenticatorCodeSetupCreationService, AuthenticatorCodeTotpService, AuthenticatorSecretQueryService,
-    AuthenticatorSecretUpdateService,
-};
+use super::super::{AuthenticatorCodeTotpService, AuthenticatorSecretQueryService, AuthenticatorSecretUpdateService};
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::factor::{
     FactorContext, FactorError, FactorKind, FactorQueryService, FactorRefusalReason, FactorUseCreationService,
@@ -11,11 +8,11 @@ use crate::modules::identity::modules::authentication::modules::factor::{
 };
 
 /// Checking a code from the person's authenticator app, at sign-in or as a step-up.
-pub struct AuthenticatorCodeVerifyQueryOnBehalfService<'a> {
+pub struct AuthenticatorCodeVerifyUpdateOnBehalfService<'a> {
     actor: &'a Actor,
 }
 
-impl<'a> AuthenticatorCodeVerifyQueryOnBehalfService<'a> {
+impl<'a> AuthenticatorCodeVerifyUpdateOnBehalfService<'a> {
     pub fn new(actor: &'a Actor) -> Self {
         Self { actor }
     }
@@ -37,7 +34,7 @@ impl<'a> AuthenticatorCodeVerifyQueryOnBehalfService<'a> {
         };
         let now_step = AuthenticatorCodeTotpService::step_at(laravel::now().timestamp().as_second());
         let accepted = secret.as_ref().and_then(|secret| {
-            let key = AuthenticatorCodeSetupCreationService::key_of(&AuthenticatorSecretQueryService::plain(secret)?);
+            let key = AuthenticatorCodeTotpService::unbase32(&AuthenticatorSecretQueryService::plain(secret)?);
             let step = AuthenticatorCodeTotpService::matching_step(&key, now_step, code.trim())?;
             // A code for a step already used is a replay.
             secret.last_used_step.is_none_or(|last| step > last).then_some(step)

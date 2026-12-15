@@ -59,7 +59,7 @@ impl<'a> AuthenticatorCodeSetupCreationOnBehalfService<'a> {
         }
         let secret = AuthenticatorSecretQueryService::unconfirmed_of_user(user_id).await?;
         let proven = secret.as_ref().and_then(|secret| {
-            let key = AuthenticatorCodeSetupCreationService::key_of(&AuthenticatorSecretQueryService::plain(secret)?);
+            let key = AuthenticatorCodeTotpService::unbase32(&AuthenticatorSecretQueryService::plain(secret)?);
             AuthenticatorCodeTotpService::matching_step(
                 &key,
                 AuthenticatorCodeTotpService::step_at(laravel::now().timestamp().as_second()),

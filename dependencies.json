@@ -158,6 +158,10 @@
             "why": "hex encoding of token hashes",
             "checked": "2026-12-14: licence policy and advisory scan (cargo deny, osv-scanner) pass for it and its tree"
         },
+        "hmac": {
+            "why": "the HMAC of the time step an authenticator code is made from",
+            "checked": "2026-12-15: licence MIT OR Apache-2.0 passes the licence policy; cargo deny and osv-scanner were not available here, so CI's scan is the advisory check"
+        },
         "inventory": {
             "why": "collects each module`s registrations (events, visibility) without a central list",
             "checked": "2026-12-14: licence policy and advisory scan (cargo deny, osv-scanner) pass for it and its tree"
@@ -178,6 +182,10 @@
             "why": "the allocator of the release binary",
             "checked": "2026-12-14: licence policy and advisory scan (cargo deny, osv-scanner) pass for it and its tree"
         },
+        "qrcode": {
+            "why": "draws the authenticator set-up QR code as SVG on the server, so the secret never goes to a third party",
+            "checked": "2026-12-15: licence MIT OR Apache-2.0 passes the licence policy; cargo deny and osv-scanner were not available here, so CI's scan is the advisory check"
+        },
         "serde": {
             "why": "(de)serialisation of inputs, outputs and stored JSON",
             "checked": "2026-12-14: licence policy and advisory scan (cargo deny, osv-scanner) pass for it and its tree"
@@ -185,6 +193,10 @@
         "serde_json": {
             "why": "JSON values and bodies",
             "checked": "2026-12-14: licence policy and advisory scan (cargo deny, osv-scanner) pass for it and its tree"
+        },
+        "sha1": {
+            "why": "SHA-1, the hash authenticator apps compute their codes with (RFC 6238)",
+            "checked": "2026-12-15: licence MIT OR Apache-2.0 passes the licence policy; cargo deny and osv-scanner were not available here, so CI's scan is the advisory check"
         },
         "sha2": {
             "why": "hashes tokens before they are stored, so the database holds no secret",
@@ -202,12 +214,12 @@
             "why": "structured logs",
             "checked": "2026-12-14: licence policy and advisory scan (cargo deny, osv-scanner) pass for it and its tree"
         },
-        "ts-rs": {
-            "why": "generates the frontend types from the backend data",
-            "checked": "2026-12-14: licence policy and advisory scan (cargo deny, osv-scanner) pass for it and its tree"
-        },
         "trybuild": {
             "why": "compile-fail tests that prove the compiler refuses what the rules forbid",
+            "checked": "2026-12-14: licence policy and advisory scan (cargo deny, osv-scanner) pass for it and its tree"
+        },
+        "ts-rs": {
+            "why": "generates the frontend types from the backend data",
             "checked": "2026-12-14: licence policy and advisory scan (cargo deny, osv-scanner) pass for it and its tree"
         }
     },

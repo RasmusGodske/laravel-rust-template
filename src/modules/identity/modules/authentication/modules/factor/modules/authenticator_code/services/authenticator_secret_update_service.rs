@@ -4,7 +4,7 @@ use laravel::str::Uuid;
 use crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code::models::AuthenticatorSecret;
 
 /// Every change to a secret: confirmed, a code used, cleared when its factor is retired.
-pub struct AuthenticatorSecretUpdateService;
+pub(in crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code) struct AuthenticatorSecretUpdateService;
 
 impl AuthenticatorSecretUpdateService {
     pub(in crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code) async fn confirm(
@@ -33,7 +33,9 @@ impl AuthenticatorSecretUpdateService {
     }
 
     /// The factor was retired: the secret is useless, so it is blanked.
-    pub async fn clear_of_factor(factor_id: Uuid) -> laravel::Result<()> {
+    pub(in crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code) async fn clear_of_factor(
+        factor_id: Uuid,
+    ) -> laravel::Result<()> {
         if let Some(mut secret) = AuthenticatorSecret::query()
             .filter(AuthenticatorSecret::factor_id.eq(factor_id))
             .first()
