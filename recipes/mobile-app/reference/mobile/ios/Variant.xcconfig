@@ -1,0 +1,10 @@
+// Written by scripts/configure.mjs from app.json (and APP_VARIANT). Do not edit.
+APP_BUNDLE_ID = com.example.app
+APP_DISPLAY_NAME = Example App
+APP_SCHEME = exampleapp
+APP_LINK_HOST = app.example.com
+APP_VERSION = 0.0.0
+APP_FULL_VERSION = 0.0.0-dev
+APP_BUILD_NUMBER = 1
+APP_ENTITLEMENTS = App/App.entitlements
+#include? "Version.generated.xcconfig"

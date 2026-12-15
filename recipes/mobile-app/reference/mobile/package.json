@@ -1,0 +1,21 @@
+{
+    "name": "app-mobile-shell",
+    "version": "0.0.0",
+    "private": true,
+    "description": "The native shell of the app: a Capacitor WebView that loads the live site",
+    "type": "module",
+    "scripts": {
+        "configure": "node scripts/configure.mjs",
+        "sync": "node scripts/configure.mjs && cap sync",
+        "android:debug": "node scripts/configure.mjs && cap sync android && node scripts/gradle.mjs assembleDebug",
+        "android:bundle": "node scripts/configure.mjs && cap sync android && node scripts/gradle.mjs bundleRelease",
+        "ios:configure": "node scripts/configure.mjs && cap sync ios",
+        "test": "node --test \"tests/*.test.mjs\""
+    },
+    "dependencies": {
+        "@capacitor/android": "8.6.3",
+        "@capacitor/cli": "8.6.3",
+        "@capacitor/core": "8.6.3",
+        "@capacitor/ios": "8.6.3"
+    }
+}

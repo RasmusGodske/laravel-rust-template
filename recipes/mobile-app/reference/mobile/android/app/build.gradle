@@ -1,0 +1,97 @@
+apply plugin: 'com.android.application'
+
+// The app's identity and this build's version: written by `npm run configure` (scripts/configure.mjs) from
+// ../../app.json and the environment. Nothing in this file is edited per app.
+def configFile = file('../../shell.generated.json')
+if (!configFile.exists()) {
+    throw new GradleException('shell.generated.json is missing: run `npm run configure` in mobile/ (the npm scripts do it for you).')
+}
+def shell = new groovy.json.JsonSlurper().parse(configFile)
+
+android {
+    namespace = "app.shell"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId shell.androidApplicationId
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode shell.buildNumber
+        versionName shell.version
+        resValue "string", "app_name", shell.name
+        resValue "string", "title_activity_main", shell.name
+        resValue "string", "package_name", shell.androidApplicationId
+        resValue "string", "custom_url_scheme", shell.scheme
+        // The host of the app links and the scheme the sign-in comes back on (AndroidManifest.xml).
+        manifestPlaceholders = [linkHost: shell.linkHost, appScheme: shell.scheme]
+        // What AppShellPlugin tells the page: the version, the server's origin (the only place a push may open).
+        buildConfigField "String", "SERVER_ORIGIN", "\"${shell.serverOrigin}\""
+        buildConfigField "String", "VARIANT", "\"${shell.variant}\""
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+            // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    buildFeatures {
+        buildConfig = true
+    }
+    signingConfigs {
+        // Release signing comes from the environment only, never from a file in the repository.
+        release {
+            if (System.getenv('ANDROID_KEYSTORE_PATH')) {
+                storeFile file(System.getenv('ANDROID_KEYSTORE_PATH'))
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+    }
+}
+
+// A release build that cannot be signed says so in one line, before anything is built.
+gradle.taskGraph.whenReady { graph ->
+    def releasing = graph.allTasks.any { it.path.startsWith(':app:') && (it.name.endsWith('Release') && (it.name.startsWith('bundle') || it.name.startsWith('assemble') || it.name.startsWith('package'))) }
+    // CI may hand the signing over on the command line (-Pandroid.injected.signing.*) instead of the environment.
+    def injected = project.hasProperty('android.injected.signing.store.file')
+    def missing = ['ANDROID_KEYSTORE_PATH', 'ANDROID_KEYSTORE_PASSWORD', 'ANDROID_KEY_ALIAS', 'ANDROID_KEY_PASSWORD'].findAll { !System.getenv(it) }
+    if (releasing && !injected && !missing.isEmpty()) {
+        throw new GradleException("Release signing credentials missing: set ${missing.join(', ')} (CI fetches them from the secret store; see recipes/mobile-app/human-steps.md).")
+    }
+    if (releasing && !injected && !file(System.getenv('ANDROID_KEYSTORE_PATH')).exists()) {
+        throw new GradleException("Release signing credentials missing: ANDROID_KEYSTORE_PATH does not point at a file.")
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    // Biometric sign-in: BiometricPrompt with a Keystore key that needs the person's finger or face for every use.
+    implementation "androidx.biometric:biometric:1.1.0"
+    // Push: the service extends Firebase's. Firebase stays idle unless google-services.json is in the build.
+    implementation "com.google.firebase:firebase-messaging:25.0.1"
+    implementation project(':capacitor-android')
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+// The Google services plugin runs only when the build has Firebase's file (never committed; CI writes it from the
+// secret store). Without it the app compiles and reports pushConfigured: false.
+if (file('google-services.json').exists() && file('google-services.json').text.trim()) {
+    apply plugin: 'com.google.gms.google-services'
+}

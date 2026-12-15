@@ -10,6 +10,11 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.7.0
+
+- **Recipe `mobile-app` 1.0.0:** store apps (a Capacitor shell that loads the live site) with push, biometric sign-in, app links, CI to TestFlight and
+  Google Play's testing track, and the secrets in Bitwarden. Nothing changes in the base. See `recipes/mobile-app/CHANGELOG.md`.
+
 ## 0.6.0
 
 The template moved to `RasmusGodske/laravel-rust-template` (`template-origin.json` now names it), and the stock components became part of it.

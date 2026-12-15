@@ -1,0 +1,65 @@
+name: Fetch the mobile app's secrets
+description: >
+    Reads the app's signing and store secrets by name from Bitwarden Secrets Manager with the read-only CI machine account,
+    masks each, and hands them to the later steps of the job as environment variables (a file secret also as a file in the
+    runner's temp folder, named by <NAME>_FILE). Stops cleanly when the credentials are missing: it sets the output `ready` to
+    false, names what is missing (names only, never values), and the job's later steps are written `if: steps.<id>.outputs.ready == 'true'`.
+    A token that Bitwarden refuses is not "missing": that fails the job.
+
+inputs:
+    access-token:
+        description: The access token of the read-only CI machine account (the one GitHub secret of the mobile app, BITWARDEN_MOBILE_READER_TOKEN). Empty when it is not set.
+        required: false
+        default: ''
+    platform:
+        description: Which secrets this job needs - android, ios or server (mobile/secrets/secrets.json says which belong to which).
+        required: true
+    variant:
+        description: production or staging; the environment is part of every secret's name.
+        required: false
+        default: production
+
+outputs:
+    ready:
+        description: "'true' when every required secret of the platform was found and exported; 'false' when the token or a required secret is missing."
+        value: ${{ steps.fetch.outputs.ready }}
+    missing:
+        description: The names of the required secrets that were not found, separated by spaces (names only).
+        value: ${{ steps.fetch.outputs.missing }}
+
+runs:
+    using: composite
+    steps:
+        # The bws version and the checksum of each download are pinned; a zip that does not match stops the step.
+        # Checksums are the ones Bitwarden publishes (bws-sha256-checksums-2.1.0.txt on the bws-v2.1.0 release of bitwarden/sdk-sm), also computed by hand.
+        - name: Install the Bitwarden Secrets Manager CLI
+          if: inputs.access-token != ''
+          shell: bash
+          run: |
+              set -euo pipefail
+              version=2.1.0
+              if [ "$RUNNER_OS" = "macOS" ]; then
+                asset="bws-macos-universal-${version}.zip"
+                sha256="286159545c7c834d93785c5a86e91d51026a5cc9858713936f391beb1ead2524"
+              else
+                asset="bws-x86_64-unknown-linux-gnu-${version}.zip"
+                sha256="ba8233c3a4aee5d43e3c73bbd04d99e9bc5aba13bbbfd06d89b073abe732b860"
+              fi
+              bin="$RUNNER_TEMP/bws-bin"
+              mkdir -p "$bin"
+              curl --fail --silent --show-error --location --output "$RUNNER_TEMP/$asset" \
+                "https://github.com/bitwarden/sdk-sm/releases/download/bws-v${version}/${asset}"
+              echo "${sha256}  $RUNNER_TEMP/$asset" | shasum -a 256 -c -
+              unzip -q -o "$RUNNER_TEMP/$asset" -d "$bin"
+              chmod +x "$bin/bws"
+              rm -f "$RUNNER_TEMP/$asset"
+              echo "$bin" >> "$GITHUB_PATH"
+
+        - name: Fetch the secrets
+          id: fetch
+          shell: bash
+          env:
+              BWS_ACCESS_TOKEN: ${{ inputs.access-token }}
+              MOBILE_PLATFORM: ${{ inputs.platform }}
+              APP_VARIANT: ${{ inputs.variant }}
+          run: node "${{ github.action_path }}/fetch.mjs"

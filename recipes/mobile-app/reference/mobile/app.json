@@ -1,0 +1,11 @@
+{
+    "name": "Example App",
+    "slug": "example-app",
+    "androidApplicationId": "com.example.app",
+    "iosBundleId": "com.example.app",
+    "scheme": "exampleapp",
+    "serverUrl": "https://app.example.com/mobile",
+    "environment": "production",
+    "linkPaths": ["/mobile/auth", "/auth"],
+    "push": false
+}
