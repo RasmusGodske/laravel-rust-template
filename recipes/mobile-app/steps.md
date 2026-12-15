@@ -4,7 +4,7 @@ description: The instructions an agent follows to add the mobile app (Capacitor 
 
 # Steps: mobile app
 
-Read [README.md](README.md) and [human-steps.md](human-steps.md) first. Work in the project's own layout: if it moved a folder this recipe
+Read [README.md](README.md) and [human-steps.md](human-steps.md) first; [shell-notes.md](shell-notes.md) and [ci-notes.md](ci-notes.md) hold the background of steps 3 and 4. Work in the project's own layout: if it moved a folder this recipe
 names, use the new place. `reference/` holds the new files whole, at the paths they have in the template (`reference/mobile/` becomes
 `mobile/`); `tests/` holds the tests.
 
@@ -60,8 +60,8 @@ They go into `mobile/app.json` and nowhere else.
 
 ## 4. CI and secrets
 
-1. Copy `reference/.github/` to `.github/` (two workflows and the `fetch-mobile-secrets` action) and `reference/mobile/secrets/`, `reference/mobile/ci/`
-   come with the shell copy of step 3. Copy `human-steps.md` is not needed: the form links `recipes/mobile-app/human-steps.md`, which stays in the project.
+1. Copy `reference/.github/` to `.github/` (two workflows and the `fetch-mobile-secrets` action). `mobile/secrets/` (the catalogue and the guided form) and
+   `mobile/ci/` came with the shell copy of step 3. Keep `recipes/mobile-app/human-steps.md` in the project: the form links to it.
 2. The one GitHub secret is `BITWARDEN_MOBILE_READER_TOKEN`, a human step (repository secret; see `human-steps.md`). Without it the workflows still build
    Android debug builds and stop, green, at "credentials missing" before any signing, upload or macOS minute.
 3. Check the cost rules still hold in the project after your edits (`mobile/tests/workflows.test.mjs` pins them): iOS has no `pull_request` trigger and
@@ -72,7 +72,7 @@ They go into `mobile/app.json` and nowhere else.
 
 ## 5. The server, the web pages and the tests
 
-BACKEND_STEPS
+Follow [steps-backend.md](steps-backend.md): it copies the new modules, applies the edits to existing files, generates the types and says which environment variables switch each part on. It also says what was proven and what was not.
 
 ## 6. Prove it, then record it
 

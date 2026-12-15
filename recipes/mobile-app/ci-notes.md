@@ -1,7 +1,10 @@
-# Notes for steps.md: CI, secrets and the guided form
+---
+description: "Background for the CI, secrets and guided-form step of the mobile app recipe: what each file does, the contract with the shell, the settings only a person can make, and what is not proven."
+---
 
-Written by the part of the recipe that owns `reference/.github/**`, `reference/mobile/secrets/**`, `reference/mobile/ci/**`,
-`tests/mobile/tests/**` and `human-steps.md`. Fold what is useful into `steps.md`; delete this file when you have.
+# CI, secrets and the guided form: what to know
+
+Background for [steps.md](steps.md), step 4.
 
 ## Files to copy (from `reference/` to the project root, same paths)
 

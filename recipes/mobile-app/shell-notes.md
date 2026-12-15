@@ -1,4 +1,8 @@
-# Notes for steps.md: the native shell (fork B)
+---
+description: "Background for the native shell step of the mobile app recipe: what the person edits, the commands and environment, the bridge contract, and what is not proven."
+---
+
+# The native shell: what to know
 
 Everything below is proven unless it says "not proven". The shell is `reference/mobile/` (a whole project, 93 files before `npm ci`)
 and its tests are `tests/mobile/` (31 node tests).
@@ -29,7 +33,7 @@ The optional staging app is `app.staging.json` laid over `app.json` when `APP_VA
 build refuses a staging app that shares its name, ids or scheme with the real one). Never required: delete the file if the project has no staging
 app. Its User-Agent says `; staging`. CI should send it only to TestFlight and Play's testing track.
 
-## Commands (what fork C's workflows call; all run in `mobile/`)
+## Commands (what the workflows call; all run in `mobile/`)
 
 | Command | What it does |
 | --- | --- |
@@ -42,7 +46,7 @@ app. Its User-Agent says `; staging`. CI should send it only to TestFlight and P
 | `node scripts/check-ios-variant.mjs <built Info.plist>` | macOS only: fails when the built app is not the app the run meant to build |
 | `npm test` | the 31 tests |
 
-Environment: `SHELL_VERSION` (calendar version `2026.12.14.2`), `SHELL_BUILD_NUMBER` (integer, as fork C's workflows pass it; `BUILD_NUMBER` is an alias; derived from SHELL_VERSION by the same rule as
+Environment: `SHELL_VERSION` (calendar version `2026.12.14.2`), `SHELL_BUILD_NUMBER` (integer, as the workflows pass it; `BUILD_NUMBER` is an alias; derived from SHELL_VERSION by the same rule as
 `node harness/release/version.mjs build-number` when unset, a test pins that they agree), `APP_VARIANT=staging`, `MOBILE_SERVER_URL`
 (a debug build against the dev server: `http://localhost:<port>/mobile`, http only for localhost), and for a release build
 `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` (the CI job writes the keystore file from its
@@ -66,7 +70,7 @@ Node >= 22 (the Capacitor 8 CLI); Capacitor 9 needs Node 24, so the shell stays 
 - `osv-scanner` in CI reads `mobile/package-lock.json` (a lock file); it does not read Gradle, so Android library advisories are not watched.
 - The README of `ios/App/CapApp-SPM/` was deleted: the `docs` check wants front matter on every markdown file.
 
-## The contract the web side builds on (fork A)
+## The contract the web side builds on
 
 `window.Capacitor.Plugins.AppShell`, the same on both phones, tests pin both sides: `getInfo()` -> `{version, platform, biometricAvailable, pushConfigured}`,
 `saveSignInKey({key})`, `readSignInKey()` -> `{key}` (null when none or cancelled), `clearSignInKey()`, `requestPushPermission()` -> `{granted}`,

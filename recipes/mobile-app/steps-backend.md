@@ -2,9 +2,9 @@
 description: The backend and web-page side of the mobile app recipe, as steps for the recipe's steps.md - what to copy, which existing files to edit and how, what to generate and run, and what could not be proven here.
 ---
 
-# Mobile app recipe: backend and web side
+# Steps: the server and the web pages
 
-Written by the fork that built this half; the recipe's `steps.md` folds it in. `reference/` holds the new files whole at their
+The server and web-page half of [steps.md](steps.md), step 5. `reference/` holds the new files whole at their
 template paths, `tests/` the new Rust and browser tests at their paths under `tests/`, and `reference/modified-files.patch` the edits to
 existing files, as one patch made against template 0.6.0.
 
