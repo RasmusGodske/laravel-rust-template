@@ -5,7 +5,7 @@ use laravel::time::{Timestamp, ToSpan};
 use crate::modules::identity::modules::authentication::models::UserSession;
 
 /// Every change to a session row: seen again, revoked, or blanked after the retention period.
-pub(in crate::modules::identity::modules::authentication) struct UserSessionUpdateService;
+pub struct UserSessionUpdateService;
 
 impl UserSessionUpdateService {
     pub(in crate::modules::identity::modules::authentication) async fn touch(

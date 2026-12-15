@@ -1,7 +1,7 @@
 use laravel::model::update;
 use laravel::str::Uuid;
 
-use super::{FactorChangeCreationService, FactorQueryService};
+use super::FactorChangeCreationService;
 use crate::modules::identity::modules::authentication::modules::factor::data::FactorKind;
 use crate::modules::identity::modules::authentication::modules::factor::models::Factor;
 
@@ -41,15 +41,5 @@ impl FactorUpdateService {
             FactorChangeCreationService::record(factor.user_id, Some(factor.id), kind, change, Some(by)).await?;
         }
         Ok(())
-    }
-
-    /// Retires every factor of a user. Returns how many were retired.
-    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn retire_all_of_user(user_id: Uuid, change: &str, by: Uuid) -> laravel::Result<usize> {
-        let factors = FactorQueryService::active_of_user(user_id).await?;
-        let count = factors.len();
-        for factor in factors {
-            Self::retire(factor, change, by).await?;
-        }
-        Ok(count)
     }
 }

@@ -3,7 +3,10 @@ use crate::modules::activity::ActivityCreationService;
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::config::AuthenticationConfig;
 use crate::modules::identity::modules::authentication::events::Retained;
-use crate::modules::identity::modules::authentication::services::{SignInLogUpdateService, UserSessionUpdateService};
+use crate::modules::identity::modules::authentication::modules::factor::FactorUseUpdateService;
+use crate::modules::identity::modules::authentication::services::{
+    SignInAttemptUpdateService, SignInLogUpdateService, UserSessionUpdateService,
+};
 
 /// What a run blanked.
 #[derive(Debug, PartialEq, Eq)]
@@ -24,7 +27,9 @@ impl RetentionRun {
     ) -> laravel::Result<Self> {
         let days = laravel::config().section::<AuthenticationConfig>().retention_days;
         let sessions = UserSessionUpdateService::blank_older_than(days).await?;
-        let log_rows = SignInLogUpdateService::blank_older_than(days).await?;
+        let log_rows = SignInLogUpdateService::blank_older_than(days).await?
+            + SignInAttemptUpdateService::blank_older_than(days).await?
+            + FactorUseUpdateService::blank_older_than(days).await?;
         if sessions + log_rows > 0 {
             let event = Retained {
                 blanked: sessions + log_rows,

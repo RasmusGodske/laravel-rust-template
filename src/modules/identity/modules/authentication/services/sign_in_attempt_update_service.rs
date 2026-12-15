@@ -1,4 +1,5 @@
 use laravel::model::update;
+use laravel::time::{Timestamp, ToSpan};
 
 use crate::modules::identity::modules::authentication::models::SignInAttempt;
 use super::SignInAttemptQueryService;
@@ -31,5 +32,28 @@ impl SignInAttemptUpdateService {
         })
         .await?;
         Ok(())
+    }
+
+    /// Blank IP addresses and browser info older than `days`: the retention the sessions and the sign-in log have.
+    pub(in crate::modules::identity::modules::authentication) async fn blank_older_than(
+        days: i64,
+    ) -> laravel::Result<u64> {
+        let cutoff: Timestamp = (laravel::now() - days.days()).into();
+        let old = SignInAttempt::query()
+            .filter(
+                SignInAttempt::created_at.lt(cutoff)
+                    & (SignInAttempt::ip_address.is_not_null() | SignInAttempt::user_agent.is_not_null()),
+            )
+            .get()
+            .await?;
+        let count = old.len() as u64;
+        for mut attempt in old {
+            update!(attempt {
+                ip_address: None::<String>,
+                user_agent: None::<String>,
+            })
+            .await?;
+        }
+        Ok(count)
     }
 }

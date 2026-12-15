@@ -6,6 +6,7 @@ pub struct UserIdentity {
     pub id: Uuid,
     pub disabled: bool,
     pub is_admin: bool,
+    pub name: String,
     /// For sending the person a message about their own sign-in; never logged.
     pub email: String,
 }
@@ -18,6 +19,7 @@ impl UserIdentity {
             id: user.id,
             disabled: user.disabled_at.is_some(),
             is_admin: user.is_admin,
+            name: user.name.clone(),
             email: user.email.clone(),
         }
     }

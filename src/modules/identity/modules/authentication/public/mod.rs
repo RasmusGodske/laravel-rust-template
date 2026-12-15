@@ -16,7 +16,7 @@ pub use crate::modules::identity::modules::authentication::middleware::{
 pub use crate::modules::identity::modules::authentication::services::on_behalf::UserSessionUpdateOnBehalfService;
 pub use crate::modules::identity::modules::authentication::services::{
     BearerActorResolutionService, CurrentActorQueryService, CurrentSessionQueryService, LinkTokenConsumeUpdateService, LinkTokenCreationService,
-    LinkTokenUsabilityQueryService, SignInAttemptQueryService, SignInDoorService, SignInStepCompletionService,
+    LinkTokenUsabilityQueryService, SignInAttemptQueryService, UserSessionUpdateService, SignInDoorService, SignInStepCompletionService,
 };
 pub use crate::modules::identity::modules::authentication::views::AuthenticationSecurityViewData;
 
