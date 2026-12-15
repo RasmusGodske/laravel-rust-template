@@ -28,7 +28,7 @@ Read [README.md](README.md) first. The rules live in [docs/modules.md](docs/modu
 
 ## Skills
 
-Framework skills for Laravel for Rust are in `.agents/skills/` (`.claude/skills` points there, for Claude Code). Load `inertia-frontend` before touching `resources/js/`. Load `template-recipes` only when asked to add a recipe or to catch the project up to a newer template.
+Framework skills for Laravel for Rust are in `.agents/skills/` (`.claude/skills` points there, for Claude Code). Load `inertia-frontend` before touching `resources/js/`. Load `first-time-setup` for a repository that is new (settings, Renovate, the review token, the first release). Load `template-recipes` only when asked to add a recipe or to catch the project up to a newer template.
 
 ## Rules in one breath
 

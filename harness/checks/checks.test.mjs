@@ -1655,3 +1655,21 @@ test('mcp-tools-mounted: a mounted tool set whose every tool is in it and calls 
             'impl Tool for Revoke { fn x() { AppOnBehalfService::new(a); } }\n',
     });
 });
+
+test('repository-settings: a required check no job has fails', () => {
+    catches(
+        'repository-settings',
+        {
+            '.github/repository-settings.json': '{"ruleset":{"required_checks":["qa","lint"]}}',
+            '.github/workflows/ci.yml': 'jobs:\n  qa:\n    name: qa\n    steps: []\n',
+        },
+        ['"lint"'],
+    );
+});
+
+test('repository-settings: a job found by its name or its key passes', () => {
+    passes('repository-settings', {
+        '.github/repository-settings.json': '{"ruleset":{"required_checks":["qa","review"]}}',
+        '.github/workflows/ci.yml': 'jobs:\n  qa:\n    name: qa\n    steps: []\n  review:\n    steps: []\n',
+    });
+});
