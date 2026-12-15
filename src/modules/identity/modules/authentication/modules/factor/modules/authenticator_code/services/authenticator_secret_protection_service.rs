@@ -6,9 +6,9 @@ use super::{AuthenticatorSecretQueryService, AuthenticatorSecretUpdateService};
 pub(in crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code) struct AuthenticatorSecretProtectionService;
 
 impl AuthenticatorSecretProtectionService {
-    pub(in crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code) async fn on_previous_key()
+    pub(in crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code) async fn count_on_previous_key()
     -> laravel::Result<u64> {
-        AuthenticatorSecretQueryService::on_previous_key().await
+        AuthenticatorSecretQueryService::count_on_previous_key().await
     }
 
     /// Re-encrypts up to `limit` secrets after `after`; answers where to resume, or nothing at the end.

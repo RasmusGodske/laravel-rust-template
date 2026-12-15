@@ -54,12 +54,12 @@ async fn store_with_old_key(count: usize) {
     }
 }
 
-async fn on_previous_key() -> u64 {
+async fn count_on_previous_key() -> u64 {
     ProtectedDataQueryService::status()
         .await
         .unwrap()
         .iter()
-        .map(|column| column.on_previous_key)
+        .map(|column| column.count_on_previous_key)
         .sum()
 }
 
@@ -67,18 +67,18 @@ async fn on_previous_key() -> u64 {
 async fn a_rotation_can_stop_and_resume_and_every_value_stays_readable(_app: Application) -> laravel::Result<()> {
     store_with_old_key(5).await;
     assert_eq!(
-        on_previous_key().await,
+        count_on_previous_key().await,
         5,
         "the check that keeps the old key says it is still in use"
     );
 
     // One batch of two, then stop.
     assert!(ProtectedDataUpdateService::reencrypt_batch(2).await?);
-    assert_eq!(on_previous_key().await, 3);
+    assert_eq!(count_on_previous_key().await, 3);
 
     // Resume: nothing is redone or lost, and it ends.
     while ProtectedDataUpdateService::reencrypt_batch(2).await? {}
-    assert_eq!(on_previous_key().await, 0, "now the old key may be retired");
+    assert_eq!(count_on_previous_key().await, 0, "now the old key may be retired");
 
     // Everything reads with the new key alone.
     let (_, new) = keys();
@@ -101,11 +101,11 @@ async fn a_finished_rotation_starts_again_when_a_new_value_is_on_a_previous_key(
 ) -> laravel::Result<()> {
     store_with_old_key(1).await;
     while ProtectedDataUpdateService::reencrypt_batch(10).await? {}
-    assert_eq!(on_previous_key().await, 0);
+    assert_eq!(count_on_previous_key().await, 0);
     store_with_old_key(1).await;
-    assert_eq!(on_previous_key().await, 1);
+    assert_eq!(count_on_previous_key().await, 1);
     while ProtectedDataUpdateService::reencrypt_batch(10).await? {}
-    assert_eq!(on_previous_key().await, 0);
+    assert_eq!(count_on_previous_key().await, 0);
     Ok(())
 }
 

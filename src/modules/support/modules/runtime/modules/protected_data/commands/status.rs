@@ -9,8 +9,11 @@ pub(in crate::modules::support::modules::runtime::modules::protected_data) async
 ) -> laravel::Result<()> {
     let mut remaining = 0;
     for column in ProtectedDataQueryService::status().await? {
-        console.info(format!("{}: {} on a previous key", column.name, column.on_previous_key));
-        remaining += column.on_previous_key;
+        console.info(format!(
+            "{}: {} on a previous key",
+            column.name, column.count_on_previous_key
+        ));
+        remaining += column.count_on_previous_key;
     }
     if remaining > 0 {
         return Err(laravel::abort_with(500, "values still use a previous key: keep it"));

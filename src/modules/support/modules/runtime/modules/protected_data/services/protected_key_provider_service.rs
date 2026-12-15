@@ -10,6 +10,6 @@ impl ServiceProvider for ProtectedKeyProviderService {
     async fn boot(&self, _app: &Container) -> laravel::Result<()> {
         Encrypter::from_config(&laravel::config().app)
             .map(|_| ())
-            .map_err(|error| laravel::abort_with(500, format!("the app has no usable key: {error}")))
+            .map_err(|error| laravel::abort_with(500, format!("the app has no usable key: {error}. Set a valid APP_KEY (and keep earlier ones in APP_PREVIOUS_KEYS); see docs/protected-data.md")))
     }
 }

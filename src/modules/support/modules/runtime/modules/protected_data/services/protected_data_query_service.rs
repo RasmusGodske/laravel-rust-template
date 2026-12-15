@@ -14,7 +14,7 @@ impl ProtectedDataQueryService {
         for column in columns {
             status.push(ProtectedColumnStatus {
                 name: column.name,
-                on_previous_key: (column.on_previous_key)().await?,
+                count_on_previous_key: (column.count_on_previous_key)().await?,
             });
         }
         Ok(status)

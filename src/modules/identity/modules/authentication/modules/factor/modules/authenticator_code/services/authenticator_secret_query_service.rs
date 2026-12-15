@@ -34,7 +34,7 @@ impl AuthenticatorSecretQueryService {
     }
 
     /// How many stored secrets were encrypted with a previous key.
-    pub(in crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code) async fn on_previous_key()
+    pub(in crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code) async fn count_on_previous_key()
     -> laravel::Result<u64> {
         let all = AuthenticatorSecret::query().get().await?;
         Ok(all

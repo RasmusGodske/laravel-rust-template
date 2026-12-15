@@ -19,7 +19,7 @@ impl ProtectedDataUpdateService {
             };
             // A finished pass is over; a column with values on a previous key starts a new one.
             let rotation = if rotation.finished_at.is_some() {
-                if (column.on_previous_key)().await? == 0 {
+                if (column.count_on_previous_key)().await? == 0 {
                     continue;
                 }
                 ProtectedDataRotationUpdateService::start_over(rotation).await?;
