@@ -3,3 +3,7 @@ node_modules/
 shell.generated.json
 capacitor.config.json
 www/offline.html
+# Firebase's files: CI writes them from the secret store
+google-services.json
+GoogleService-Info.plist
+ios/Version.generated.xcconfig

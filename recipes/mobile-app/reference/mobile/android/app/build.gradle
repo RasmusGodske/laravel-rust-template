@@ -58,11 +58,13 @@ android {
 // A release build that cannot be signed says so in one line, before anything is built.
 gradle.taskGraph.whenReady { graph ->
     def releasing = graph.allTasks.any { it.path.startsWith(':app:') && (it.name.endsWith('Release') && (it.name.startsWith('bundle') || it.name.startsWith('assemble') || it.name.startsWith('package'))) }
+    // CI may hand the signing over on the command line (-Pandroid.injected.signing.*) instead of the environment.
+    def injected = project.hasProperty('android.injected.signing.store.file')
     def missing = ['ANDROID_KEYSTORE_PATH', 'ANDROID_KEYSTORE_PASSWORD', 'ANDROID_KEY_ALIAS', 'ANDROID_KEY_PASSWORD'].findAll { !System.getenv(it) }
-    if (releasing && !missing.isEmpty()) {
+    if (releasing && !injected && !missing.isEmpty()) {
         throw new GradleException("Release signing credentials missing: set ${missing.join(', ')} (CI fetches them from the secret store; see recipes/mobile-app/README.md).")
     }
-    if (releasing && !file(System.getenv('ANDROID_KEYSTORE_PATH')).exists()) {
+    if (releasing && !injected && !file(System.getenv('ANDROID_KEYSTORE_PATH')).exists()) {
         throw new GradleException("Release signing credentials missing: ANDROID_KEYSTORE_PATH does not point at a file.")
     }
 }

@@ -58,6 +58,11 @@ test('release signing comes from the environment, and a release without it fails
         assert.ok(gradle.includes(`System.getenv('${name}')`), `${name} is not read`);
     }
     assert.match(gradle, /Release signing credentials missing/);
+    assert.match(
+        gradle,
+        /project\.hasProperty\('android\.injected\.signing\.store\.file'\)/,
+        'CI may pass the signing on the command line',
+    );
     assert.doesNotMatch(gradle, /storePassword ['"]/);
 });
 
