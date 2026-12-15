@@ -8,10 +8,10 @@ use crate::modules::identity::modules::authentication::modules::factor::{
     FactorQueryOnBehalfService, FactorRefusalReason, FactorStepUpQueryOnBehalfService,
 };
 use crate::modules::identity::modules::authentication::services::CurrentSessionQueryService;
-use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
 use crate::modules::identity::modules::authentication::services::on_behalf::UserSessionQueryOnBehalfService;
 use crate::modules::identity::modules::authentication::views::AuthenticationSecurityViewData;
 use crate::modules::mcp::modules::app::McpAppQueryOnBehalfService;
+use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
 use crate::modules::web_shell::modules::breadcrumb::Breadcrumb;
 
 /// Personal security: it composes the on-behalf services' answers and decides nothing about who may see what.

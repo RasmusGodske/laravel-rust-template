@@ -2,8 +2,6 @@
 description: The sign-in step that asks for a second factor - when the project's rule says this person needs one and the method did not already bring two - and, when they have none they can use, sets one up before they get in.
 level: platform
 depends_on:
-  - module: identity/authentication
-    reason: It is a step of the sign-in attempt and reads the project's sign-in rules.
   - module: identity/authentication/factor
     reason: The person proves one of the factors they set up, or sets one up.
   - module: identity/actor
@@ -12,6 +10,16 @@ depends_on:
     reason: Its page carries the breadcrumb trail type.
   - module: support/runtime/web_areas
     reason: The step's page is found from its handler, so no path is written out.
+  - module: identity/authentication/factor/passkey
+    reason: A passkey is proven, or made, here.
+  - module: identity/authentication/factor/email_code
+    reason: Email codes are proven, or set up, here.
+  - module: identity/authentication/factor/authenticator_code
+    reason: An authenticator app is proven, or set up, here.
+  - module: identity/authentication/sign_in_method
+    reason: A person with no sign-in in the middle is sent back to the sign-in page.
+  - module: identity/user
+    reason: Whoever may manage actors is an administrator for the project rule.
 ---
 
 # Second factor

@@ -1,11 +1,10 @@
 use laravel::str::Uuid;
 
-use super::super::{FactorAuthorizationService, FactorQueryService, FactorUseQueryService};
+use super::super::{FactorAuthorizationService, FactorChangeQueryService, FactorQueryService, FactorUseQueryService};
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::factor::data::{
     FactorActivityRow, FactorError, FactorKind, FactorRow,
 };
-use crate::modules::identity::modules::authentication::modules::factor::models::FactorChange;
 
 /// Reading factors for an actor: a person their own, an admin anyone's.
 pub struct FactorQueryOnBehalfService<'a> {
@@ -68,12 +67,7 @@ impl<'a> FactorQueryOnBehalfService<'a> {
                 )
             })
             .collect::<Vec<_>>();
-        let changes: Vec<FactorChange> = FactorChange::query()
-            .filter(FactorChange::user_id.eq(user_id))
-            .order_by(FactorChange::created_at.desc())
-            .limit(limit as u64)
-            .get()
-            .await?;
+        let changes = FactorChangeQueryService::latest_of_user(user_id, limit).await?;
         rows.extend(changes.into_iter().map(|change| {
             (
                 change.created_at,

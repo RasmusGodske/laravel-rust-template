@@ -3,9 +3,9 @@ use laravel::str::Uuid;
 
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::CurrentSessionQueryService;
-use crate::modules::identity::modules::authentication::public::handlers::web::security;
 use crate::modules::identity::modules::authentication::modules::factor::data::FactorRenameInput;
 use crate::modules::identity::modules::authentication::modules::factor::services::on_behalf::FactorUpdateOnBehalfService;
+use crate::modules::identity::modules::authentication::public::handlers::web::security;
 
 pub async fn rename_factor(
     actor: Actor,

@@ -1,3 +1,3 @@
-mod person_factors_view_data;
+mod factor_person_factors_view_data;
 
-pub use person_factors_view_data::PersonFactorsViewData;
+pub use factor_person_factors_view_data::FactorPersonFactorsViewData;

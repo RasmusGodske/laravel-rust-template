@@ -16,6 +16,9 @@ pub(in crate::modules::identity::modules::authentication::modules::factor) async
         return Ok(());
     };
     let outcome = FactorResetUpdateService::reset(None, identity.id, &[], None).await?;
-    console.success(format!("Reset {} factor(s) of {email}; they are signed out everywhere and set up again at their next sign-in.", outcome.retired));
+    console.success(format!(
+        "Reset {} factor(s) of {email}; they are signed out everywhere and set up again at their next sign-in.",
+        outcome.retired
+    ));
     Ok(())
 }

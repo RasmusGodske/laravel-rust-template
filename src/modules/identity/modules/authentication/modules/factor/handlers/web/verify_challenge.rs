@@ -1,10 +1,12 @@
 use laravel::prelude::*;
 
 use crate::modules::identity::modules::actor::Actor;
+use crate::modules::identity::modules::authentication::modules::factor::data::{
+    FactorContext, FactorKind, FactorVerifyInput,
+};
+use crate::modules::identity::modules::authentication::modules::factor::services::on_behalf::FactorVerifyUpdateOnBehalfService;
 use crate::modules::identity::modules::authentication::public::handlers::web::security;
 use crate::modules::identity::modules::authentication::{CurrentSessionQueryService, Visitor};
-use crate::modules::identity::modules::authentication::modules::factor::data::{FactorContext, FactorKind, FactorVerifyInput};
-use crate::modules::identity::modules::authentication::modules::factor::services::on_behalf::FactorVerifyUpdateOnBehalfService;
 use crate::modules::support::modules::runtime::modules::web_areas::RoutePathQueryService;
 
 /// Mails the code or link a verification needs, from the Sign-in and security page. The same answer whatever the person has.

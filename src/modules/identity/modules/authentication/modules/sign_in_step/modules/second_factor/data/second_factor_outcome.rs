@@ -1,6 +1,4 @@
-use serde::Serialize;
-use ts_rs::TS;
-
+use super::SecondFactorAuthenticatorSetup;
 use crate::modules::identity::modules::authentication::SignInNext;
 
 /// How an attempt at the step ended.
@@ -13,13 +11,5 @@ pub enum SecondFactorOutcome {
     /// The code was wrong, or the thing does not exist: the same answer for both.
     Refused,
     /// Authenticator set-up began: what the person adds to their app.
-    AuthenticatorSetup(AuthenticatorSetupShown),
-}
-
-/// What the person adds to their authenticator app.
-#[derive(Clone, Debug, Serialize, TS)]
-pub struct AuthenticatorSetupShown {
-    pub otpauth_uri: String,
-    pub secret: String,
-    pub qr_svg: String,
+    AuthenticatorSetup(SecondFactorAuthenticatorSetup),
 }

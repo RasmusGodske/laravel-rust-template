@@ -7,7 +7,7 @@ use crate::modules::web_shell::modules::breadcrumb::Breadcrumb;
 /// What an admin sees of one person's factors: read-only, plus "retire".
 #[derive(Page)]
 #[page("identity/authentication/factor/PersonFactors")]
-pub struct PersonFactorsViewData {
+pub struct FactorPersonFactorsViewData {
     pub breadcrumbs: Vec<Breadcrumb>,
     pub user_id: String,
     pub factors: Vec<FactorRow>,

@@ -1,14 +1,18 @@
 use laravel::prelude::Session;
 
 use super::super::SecondFactorQueryService;
-use crate::modules::identity::modules::authentication::modules::sign_in_step::modules::second_factor::config::SECOND_FACTOR_STEP;
-use crate::modules::identity::modules::authentication::modules::sign_in_step::modules::second_factor::data::{AuthenticatorSetupShown, SecondFactorOutcome, SecondFactorPasskeyInput};
 use crate::modules::identity::modules::actor::Actor;
-use crate::modules::identity::modules::authentication::{SignInAttemptInfo, SignInStepCompletionService, Visitor};
-use crate::modules::identity::modules::authentication::modules::factor::modules::email_code::EmailCodeSetupCreationOnBehalfService;
 use crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code::AuthenticatorCodeSetupCreationOnBehalfService;
+use crate::modules::identity::modules::authentication::modules::factor::modules::email_code::EmailCodeSetupCreationOnBehalfService;
 use crate::modules::identity::modules::authentication::modules::factor::modules::passkey::PasskeySetupCreationOnBehalfService;
-use crate::modules::identity::modules::authentication::modules::factor::{FactorVerifyUpdateOnBehalfService, FactorContext, FactorError, FactorKind};
+use crate::modules::identity::modules::authentication::modules::factor::{
+    FactorContext, FactorError, FactorKind, FactorVerifyUpdateOnBehalfService,
+};
+use crate::modules::identity::modules::authentication::modules::sign_in_step::modules::second_factor::config::SECOND_FACTOR_STEP;
+use crate::modules::identity::modules::authentication::modules::sign_in_step::modules::second_factor::data::{
+    SecondFactorAuthenticatorSetup, SecondFactorOutcome, SecondFactorPasskeyInput,
+};
+use crate::modules::identity::modules::authentication::{SignInAttemptInfo, SignInStepCompletionService, Visitor};
 
 /// What a person in the middle of a sign-in does at the step: ask for a code or link, prove one, or set a factor up when they
 /// have none they can use. They act as themselves, for factor services only; nothing else is reachable without a session.
@@ -46,7 +50,11 @@ impl<'a> SecondFactorUpdateOnBehalfService<'a> {
         let sent = FactorVerifyUpdateOnBehalfService::new(&self.actor)
             .challenge(kind, &self.ctx(visitor), link_path)
             .await?;
-        Ok(if sent { SecondFactorOutcome::Sent } else { SecondFactorOutcome::Refused })
+        Ok(if sent {
+            SecondFactorOutcome::Sent
+        } else {
+            SecondFactorOutcome::Refused
+        })
     }
 
     /// Proves a factor with what the person typed (or, for a link, the secret in it). When it holds the step is done.
@@ -77,11 +85,13 @@ impl<'a> SecondFactorUpdateOnBehalfService<'a> {
                 let shown = AuthenticatorCodeSetupCreationOnBehalfService::new(&self.actor)
                     .begin()
                     .await?;
-                Ok(SecondFactorOutcome::AuthenticatorSetup(AuthenticatorSetupShown {
-                    otpauth_uri: shown.otpauth_uri,
-                    secret: shown.secret,
-                    qr_svg: shown.qr_svg,
-                }))
+                Ok(SecondFactorOutcome::AuthenticatorSetup(
+                    SecondFactorAuthenticatorSetup {
+                        otpauth_uri: shown.otpauth_uri,
+                        secret: shown.secret,
+                        qr_svg: shown.qr_svg,
+                    },
+                ))
             }
             Some(FactorKind::EmailCode) => {
                 EmailCodeSetupCreationOnBehalfService::new(&self.actor).begin().await?;
@@ -157,7 +167,9 @@ impl<'a> SecondFactorUpdateOnBehalfService<'a> {
             }
             PasskeySetupCreationOnBehalfService::new(&self.actor).begin().await
         } else {
-            FactorVerifyUpdateOnBehalfService::new(&self.actor).passkey_options().await
+            FactorVerifyUpdateOnBehalfService::new(&self.actor)
+                .passkey_options()
+                .await
         }
     }
 

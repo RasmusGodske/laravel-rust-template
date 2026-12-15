@@ -19,7 +19,11 @@ impl FactorUpdateService {
         Ok(())
     }
 
-    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn rename(mut factor: Factor, name: &str, by: Uuid) -> laravel::Result<()> {
+    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn rename(
+        mut factor: Factor,
+        name: &str,
+        by: Uuid,
+    ) -> laravel::Result<()> {
         let name = name.trim().chars().take(60).collect::<String>();
         update!(factor { name }).await?;
         if let Some(kind) = FactorKind::parse(&factor.kind) {

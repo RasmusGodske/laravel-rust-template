@@ -1,5 +1,6 @@
 mod factor_authorization_service;
 mod factor_change_creation_service;
+mod factor_change_query_service;
 mod factor_creation_service;
 mod factor_query_service;
 mod factor_reset_update_service;
@@ -11,6 +12,7 @@ pub mod on_behalf;
 
 pub(in crate::modules::identity::modules::authentication::modules::factor) use factor_authorization_service::FactorAuthorizationService;
 pub(in crate::modules::identity::modules::authentication::modules::factor) use factor_change_creation_service::FactorChangeCreationService;
+pub(in crate::modules::identity::modules::authentication::modules::factor) use factor_change_query_service::FactorChangeQueryService;
 pub use factor_creation_service::FactorCreationService;
 pub use factor_query_service::FactorQueryService;
 pub use factor_reset_update_service::FactorResetUpdateService;

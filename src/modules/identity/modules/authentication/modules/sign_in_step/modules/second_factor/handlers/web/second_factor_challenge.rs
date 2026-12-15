@@ -17,7 +17,10 @@ pub async fn second_factor_challenge(
         return Ok(Redirect::route(sign_in_page, ()));
     };
     let path_of = |secret: &str| -> laravel::Result<String> {
-        Ok(format!("{}?link={secret}", RoutePathQueryService::of(second_factor_page, ())?))
+        Ok(format!(
+            "{}?link={secret}",
+            RoutePathQueryService::of(second_factor_page, ())?
+        ))
     };
     SecondFactorUpdateOnBehalfService::new(&attempt)
         .challenge(&input.kind, &visitor, &path_of)

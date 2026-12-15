@@ -1,9 +1,7 @@
 ---
 description: The family of steps that run between a sign-in method proving who someone is and the session starting. The template ships one, the second factor; a project adds its own (accept the terms, choose a language) from any module.
 level: platform
-depends_on:
-  - module: identity/authentication/sign_in_step/second_factor
-    reason: The one step the template ships.
+depends_on: []
 ---
 
 # Sign-in steps
