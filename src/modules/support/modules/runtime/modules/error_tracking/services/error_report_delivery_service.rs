@@ -2,7 +2,7 @@ use crate::modules::support::modules::runtime::modules::error_tracking::data::{E
 
 /// Posts a report to the tracker. A tracker that is down is logged at `warn` and never raised: an error about reporting an error
 /// would report itself.
-pub struct ErrorReportDeliveryService;
+pub(in crate::modules::support::modules::runtime::modules::error_tracking) struct ErrorReportDeliveryService;
 
 impl ErrorReportDeliveryService {
     pub async fn deliver(report: &ErrorReport, dsn: &ErrorDsn) {

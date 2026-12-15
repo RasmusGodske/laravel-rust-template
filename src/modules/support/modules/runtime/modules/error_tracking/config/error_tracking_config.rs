@@ -2,7 +2,7 @@ use laravel::config::Section;
 
 /// The tracker's key, and which environment the app says it is. Without the key nothing is sent.
 #[derive(Clone, Debug, Section)]
-pub struct ErrorTrackingConfig {
+pub(in crate::modules::support::modules::runtime::modules::error_tracking) struct ErrorTrackingConfig {
     /// The tracker's DSN (`https://<key>@<host>/<project id>`). Unset: errors are logged and not sent.
     #[env("SENTRY_DSN")]
     pub dsn: Option<String>,

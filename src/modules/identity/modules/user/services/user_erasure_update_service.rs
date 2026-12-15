@@ -3,7 +3,7 @@ use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::user::data::UserRemovalHook;
 
 /// Putting erasures back after a restore: everyone on the list of erased people who is not erased in the database is erased again.
-pub struct UserErasureUpdateService;
+pub(in crate::modules::identity::modules::user) struct UserErasureUpdateService;
 
 impl UserErasureUpdateService {
     /// Erases again whoever the list names and the database has back. `as_actor` runs the steps that need one (revoking sessions, tokens

@@ -1,3 +1,3 @@
 mod error_tracking_config;
 
-pub use error_tracking_config::ErrorTrackingConfig;
+pub(in crate::modules::support::modules::runtime::modules::error_tracking) use error_tracking_config::ErrorTrackingConfig;
