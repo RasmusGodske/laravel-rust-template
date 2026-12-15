@@ -47,7 +47,7 @@ export default {
         schema: [],
         messages: {
             plainText:
-                "Plain text `{{text}}` in a template. Add a key to the module's `translations/en.ftl` (and every other language), run `npm run types:generate`, and write `{{ t('<key>') }}`.",
+                "Plain text `{{text}}` in a template. Add a key to the module's `translations/en.ftl` (and every other language), run `npm run types:generate`, and use `t('<key>')` in the template.",
             plainAttribute:
                 "Plain text `{{text}}` in the attribute `{{name}}`. Use `:{{name}}=\"t('<key>')\"` with a key from the module's `translations/*.ftl`.",
         },
