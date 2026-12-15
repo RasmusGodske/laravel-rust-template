@@ -33,14 +33,13 @@ function fakeGh(state = {}) {
         ...state,
     };
     for (const [name, value] of Object.entries(files)) writeFileSync(join(dir, `${name}.json`), JSON.stringify(value));
-    const log = join(dir, 'calls.log');
     const gh = join(dir, 'gh');
     writeFileSync(
         gh,
         `#!/usr/bin/env bash
 D=${dir}
-if [[ "$1" == "auth" ]]; then echo "auth $*" >> $D/calls.log; exit 0; fi
-if [[ "$1" == "workflow" ]]; then echo "workflow $*" >> $D/calls.log; echo '[{"name":"v"}]' > $D/tags.json; exit 0; fi
+if [[ "$1" == "auth" ]]; then exit 0; fi
+if [[ "$1" == "workflow" ]]; then echo '[{"name":"v"}]' > $D/tags.json; exit 0; fi
 shift # "api"
 method=GET; jq_expr=""; path=""
 while [[ $# -gt 0 ]]; do case "$1" in -X) method="$2"; shift 2;; --jq) jq_expr="$2"; shift 2;; --input|-H) shift 2;; --silent) shift;; *) path="$1"; shift;; esac; done
@@ -54,15 +53,15 @@ case "$method $path" in
   "GET repos/o/r/issues"*) out $D/issues.json;;
   "GET repos/o/r/actions/secrets") out $D/secrets.json;;
   "GET repos/o/r/tags"*) out $D/tags.json;;
-  "PATCH repos/o/r") body="$(cat)"; echo "PATCH $body" >> $D/calls.log; jq -s '.[0] * .[1]' $D/repo.json <(echo "$body") > $D/repo.new && mv $D/repo.new $D/repo.json;;
-  "POST repos/o/r/rulesets") body="$(cat)"; echo "POST $body" >> $D/calls.log; jq -s '.[0] + [.[1] + {id: 42}]' $D/rulesets.json <(echo "$body") > $D/r.new && mv $D/r.new $D/rulesets.json;;
-  "PUT repos/o/r/rulesets/42") body="$(cat)"; echo "PUT $body" >> $D/calls.log; jq -s '[.[1] + {id: 42}]' $D/rulesets.json <(echo "$body") > $D/r.new && mv $D/r.new $D/rulesets.json;;
-  *) echo "unexpected: $method $path" >> $D/calls.log; exit 1;;
+  "PATCH repos/o/r") body="$(cat)"; jq -s '.[0] * .[1]' $D/repo.json <(echo "$body") > $D/repo.new && mv $D/repo.new $D/repo.json;;
+  "POST repos/o/r/rulesets") body="$(cat)"; jq -s '.[0] + [.[1] + {id: 42}]' $D/rulesets.json <(echo "$body") > $D/r.new && mv $D/r.new $D/rulesets.json;;
+  "PUT repos/o/r/rulesets/42") body="$(cat)"; jq -s '[.[1] + {id: 42}]' $D/rulesets.json <(echo "$body") > $D/r.new && mv $D/r.new $D/rulesets.json;;
+  *) echo "unexpected: $method $path" >&2; exit 1;;
 esac
 `,
     );
     chmodSync(gh, 0o755);
-    return { gh, log, dir };
+    return { gh, dir };
 }
 
 /** Runs the script with the stand-in; \`answers\` are what the person types, one line each. */
