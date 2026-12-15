@@ -5,7 +5,7 @@ description: The dev container, the one command that starts everything, hot relo
 # Dev environment
 
 One container holds everything the project and its CI use: Rust (pinned in `rust-toolchain.toml`), Node, Postgres, a
-headless Chromium with Playwright, the Laravel and shadcn-vue CLIs, `gh`, `cargo-nextest`, `cargo-deny`, `gitleaks`, `sccache`
+headless Chromium with Playwright, the Laravel CLI, `gh`, `cargo-nextest`, `cargo-deny`, `gitleaks`, `sccache`
 and `mold`. The same `.devcontainer/` serves VS Code, a Coder workspace and an agent: nobody installs anything.
 
 - `npm run dev:start` creates `.env` from defaults, installs dependencies, starts Postgres (a cluster of its own in your home

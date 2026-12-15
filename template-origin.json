@@ -1,7 +1,7 @@
 {
     "template": {
-        "repository": null,
-        "version": "0.5.0"
+        "repository": "https://github.com/RasmusGodske/laravel-rust-template",
+        "version": "0.6.0"
     },
     "recipes": {}
 }

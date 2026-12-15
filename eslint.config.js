@@ -1,4 +1,5 @@
 import tsParser from '@typescript-eslint/parser';
+import tseslint from 'typescript-eslint';
 import vue from 'eslint-plugin-vue';
 import vueParser from 'vue-eslint-parser';
 import { pureProjectConfig, stockLintConfig } from './resources/js/stock-components/lint/config.js';
@@ -19,7 +20,7 @@ export default [
             '**/generated/**',
         ],
     },
-    // The project's own style rules; the stock components are held to theirs by the registry's config below.
+    // The project's own style rules; the stock components are held to theirs by the folder's own config below.
     ...vue.configs['flat/recommended'].map((config) => ({ ...config, ignores: ['resources/js/stock-components/**'] })),
     {
         files: ['**/*.vue'],
@@ -44,8 +45,14 @@ export default [
             'vue/multiline-html-element-content-newline': 'off',
         },
     },
-    // The stock components are held to the registry's own rules, with its own exemptions, and a project's pure files to the pure-file rules (no raw controls, no browser access, the environment prop).
+    // The stock components are held to the folder's own rules, with its own exemptions, and a project's pure files to the pure-file rules (no raw controls, no browser access, the environment prop).
     ...stockLintConfig({ stockRoot: 'resources/js/stock-components' }),
+    {
+        // The code style of the stock components, on their own account: typed, no leftovers.
+        files: ['resources/js/stock-components/**/*.{ts,vue}'],
+        plugins: { '@typescript-eslint': tseslint.plugin },
+        rules: { '@typescript-eslint/no-explicit-any': 'error', 'prefer-const': 'error', 'no-var': 'error' },
+    },
     ...pureProjectConfig({ roots: ['resources/js/domain-components'] }),
     {
         // Pages type their props with the type generated from the Rust struct they render.

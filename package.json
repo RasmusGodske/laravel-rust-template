@@ -20,7 +20,6 @@
         "proof:types": "node --test harness/proof/types-drift.proof.mjs",
         "test:harness": "node --test 'harness/**/*.test.mjs' && vitest run harness",
         "checks": "node harness/checks/run.mjs",
-        "stock:install": "bash harness/stock/install.sh",
         "harness:update": "bash harness/update.sh",
         "test:image": "bash harness/ci/image-health.sh",
         "test:browser": "playwright test -c tests/browser/playwright.config.ts",

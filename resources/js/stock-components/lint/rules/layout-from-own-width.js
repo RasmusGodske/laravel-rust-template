@@ -1,7 +1,7 @@
 /**
  * A component picks its layout from its own width, never the window's: container queries (`@container`,
  * `@md:`) in the class strings, a measured width (`ResizeObserver`) where the markup itself changes.
- * Why, and what is exempt: `.claude/rules/techstack/frontend/layout-from-own-width.md`, which cites this check.
+ * Why, and what is exempt: docs/component-packages.md, "Pure".
  *
  * Flags, in a component or a script:
  *  - a Tailwind viewport breakpoint prefix in a class string (`sm:`, `md:`, `lg:`, `xl:`, `2xl:`, `max-md:` …)
