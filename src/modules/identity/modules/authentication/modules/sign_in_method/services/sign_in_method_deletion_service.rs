@@ -1,5 +1,7 @@
 use laravel::str::Uuid;
 
+use crate::modules::identity::modules::authentication::modules::factor::FactorDeletionService;
+
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::magic_link::MagicLinkSignInDeletionService;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::OidcSignInDeletionService;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::password::PasswordSignInDeletionService;
@@ -12,6 +14,7 @@ impl SignInMethodDeletionService {
         PasswordSignInDeletionService::forget(user_id).await?;
         MagicLinkSignInDeletionService::forget(user_id).await?;
         OidcSignInDeletionService::forget(user_id).await?;
+        FactorDeletionService::forget_user(user_id).await?;
         Ok(())
     }
 }
