@@ -41,9 +41,11 @@ impl<'a> OidcFakeLinkCreationOnBehalfService<'a> {
         let Some(user_id) = OidcFakeLinkCreationService::link_chosen(email).await? else {
             return Ok(OidcFakeOutcome::UnknownUser);
         };
-        if SignInDoorService::complete(session, user_id, AuthenticationSignInMethodKind::Oidc, visitor).await? {
-            return Ok(OidcFakeOutcome::SignedIn);
-        }
-        Ok(OidcFakeOutcome::Refused)
+        // The provider brings its own second factor.
+        let next = SignInDoorService::complete_with_two_factors(session, user_id, AuthenticationSignInMethodKind::Oidc, visitor).await?;
+        Ok(match next.destination() {
+            Some(to) => OidcFakeOutcome::SignedIn { to },
+            None => OidcFakeOutcome::Refused,
+        })
     }
 }

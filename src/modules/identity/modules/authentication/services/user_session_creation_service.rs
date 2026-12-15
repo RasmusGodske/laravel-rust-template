@@ -10,12 +10,14 @@ impl UserSessionCreationService {
     pub(in crate::modules::identity::modules::authentication) async fn start(
         user_id: Uuid,
         method: &str,
+        proven: &str,
         ip: Option<String>,
         user_agent: Option<String>,
     ) -> laravel::Result<UserSession> {
         create!(UserSession {
             user_id,
             method,
+            proven,
             ip_address: ip,
             user_agent,
             last_seen_at: laravel::now(),

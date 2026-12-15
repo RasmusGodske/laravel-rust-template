@@ -8,6 +8,8 @@ pub struct UserSession {
     pub id: Uuid,
     pub user_id: Uuid,
     pub method: String,
+    /// What the sign-in proved: the method, then each step that added a factor, separated by commas.
+    pub proven: String,
     pub ip_address: Option<String>,
     pub user_agent: Option<String>,
     pub last_seen_at: Timestamp,

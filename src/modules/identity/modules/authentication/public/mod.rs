@@ -1,10 +1,11 @@
 //! What other modules may use: the on-behalf services, data views and the services sign-in methods and tests build on, the
 //! data and view types, and the handlers the routes tree mounts.
 
-pub use crate::modules::identity::modules::authentication::config::AuthenticationConfig;
+pub use crate::modules::identity::modules::authentication::config::{AuthenticationConfig, SignInRules};
 pub use crate::modules::identity::modules::authentication::data::{
     AuthenticationError, AuthenticationRefusalReason, AuthenticationSessionRow, AuthenticationSignInMethodKind,
-    AuthenticationTokenInput, LinkPurpose, RevocationError, Visitor,
+    AuthenticationTokenInput, LinkPurpose, RevocationError, SignInAttemptInfo, SignInNext, SignInStepFuture,
+    SignInStepRegistration, StepUpAction, Visitor,
 };
 pub use crate::modules::identity::modules::authentication::data_views::AuthenticationSecurityDataView;
 pub use crate::modules::identity::modules::authentication::events::RetainedPayload;
@@ -15,7 +16,7 @@ pub use crate::modules::identity::modules::authentication::middleware::{
 pub use crate::modules::identity::modules::authentication::services::on_behalf::UserSessionUpdateOnBehalfService;
 pub use crate::modules::identity::modules::authentication::services::{
     BearerActorResolutionService, CurrentActorQueryService, LinkTokenConsumeUpdateService, LinkTokenCreationService,
-    LinkTokenUsabilityQueryService, SignInDoorService,
+    LinkTokenUsabilityQueryService, SignInAttemptQueryService, SignInDoorService, SignInStepCompletionService,
 };
 pub use crate::modules::identity::modules::authentication::views::AuthenticationSecurityViewData;
 

@@ -5,6 +5,9 @@ use laravel::str::Uuid;
 pub struct UserIdentity {
     pub id: Uuid,
     pub disabled: bool,
+    pub is_admin: bool,
+    /// For sending the person a message about their own sign-in; never logged.
+    pub email: String,
 }
 
 impl UserIdentity {
@@ -14,6 +17,8 @@ impl UserIdentity {
         Self {
             id: user.id,
             disabled: user.disabled_at.is_some(),
+            is_admin: user.is_admin,
+            email: user.email.clone(),
         }
     }
 }
