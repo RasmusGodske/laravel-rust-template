@@ -55,7 +55,7 @@ const open = defineModel<boolean>('open', { default: true });
             <SidebarGroupLabel v-if="label" asChild>
                 <CollapsibleTrigger>
                     {{ label }}
-                    <ChevronRight class="ml-auto transition-transform group-data-[open]/collapsible:rotate-90" />
+                    <ChevronRight class="ms-auto transition-transform group-data-[open]/collapsible:rotate-90" />
                 </CollapsibleTrigger>
             </SidebarGroupLabel>
             <CollapsiblePanel>

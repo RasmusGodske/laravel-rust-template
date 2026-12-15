@@ -289,7 +289,7 @@ function followLink(value: string): void {
             <div
                 ref="measureRow"
                 aria-hidden="true"
-                class="pointer-events-none invisible absolute left-6 top-0 flex h-0 w-max gap-1 overflow-hidden whitespace-nowrap"
+                class="pointer-events-none invisible absolute start-6 top-0 flex h-0 w-max gap-1 overflow-hidden whitespace-nowrap"
             >
                 <HorizontalNavigationOption
                     v-for="tab in tabs"

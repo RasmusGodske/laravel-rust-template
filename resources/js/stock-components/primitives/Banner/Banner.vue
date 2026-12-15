@@ -46,7 +46,7 @@ const props = defineProps({
 <template>
     <div v-bind="{ role: 'status', ...$attrs }" :class="cn(bannerBase, bannerIntentClasses[intent], props.class)">
         <span class="text-center"><slot /></span>
-        <div v-if="$slots.action" class="absolute right-4 flex items-center">
+        <div v-if="$slots.action" class="absolute end-4 flex items-center">
             <slot name="action" />
         </div>
     </div>

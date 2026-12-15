@@ -83,7 +83,7 @@ const runPageHandlers = (event: MouseEvent): void => runPageClickHandlers(props.
                         {{ description }}
                     </p>
                 </div>
-                <Badge v-if="count !== undefined && count > 0" intent="brand" variant="solid" class="absolute top-4 right-4 tabular-nums">
+                <Badge v-if="count !== undefined && count > 0" intent="brand" variant="solid" class="absolute top-4 end-4 tabular-nums">
                     {{ count }}
                 </Badge>
             </component>

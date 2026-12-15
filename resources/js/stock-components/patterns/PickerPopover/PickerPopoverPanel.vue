@@ -220,13 +220,13 @@ onBeforeUnmount(() => {
                 v-if="searchingOverRows"
                 size="sm"
                 label="Searching"
-                class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground"
             />
-            <Search v-else aria-hidden="true" class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search v-else aria-hidden="true" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <CommandInput
                 aria-label="Search by name"
                 placeholder="Search by name"
-                class="h-10 w-full border-0 bg-transparent pl-9 pr-3 text-sm text-foreground shadow-none outline-none placeholder:text-muted-foreground focus:border-0 focus:shadow-none focus:ring-0"
+                class="h-10 w-full border-0 bg-transparent ps-9 pe-3 text-sm text-foreground shadow-none outline-none placeholder:text-muted-foreground focus:border-0 focus:shadow-none focus:ring-0"
                 @keydown.capture="onKeydown"
             />
         </div>

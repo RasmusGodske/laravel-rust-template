@@ -176,7 +176,7 @@ const triggerClass = computed(() =>
 function renderTrigger(sdkProps: Record<string, unknown>) {
     // What names and describes the button is set last, so it wins over the SDK's own id and label.
     const button = h(Button, { variant: 'ghost', disabled: props.disabled, class: triggerClass.value }, () => [
-        h('span', { class: 'flex-1 text-left text-sm' }, model.value ? formatLabel(model.value) : props.placeholder),
+        h('span', { class: 'flex-1 text-start text-sm' }, model.value ? formatLabel(model.value) : props.placeholder),
         h(CalendarDays, { 'aria-hidden': 'true', size: 14 }),
     ]);
     const named = {

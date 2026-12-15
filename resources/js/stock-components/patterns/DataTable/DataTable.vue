@@ -409,9 +409,9 @@ function ariaSortValue(col: DataTableColumn<TRow>): 'ascending' | 'descending' |
                                     alignClass(col.align),
                                     col.nowrap ? 'whitespace-nowrap' : '',
                                     col.sticky === 'left'
-                                        ? cn(thStickyColumn, 'sticky left-0')
+                                        ? cn(thStickyColumn, 'sticky start-0')
                                         : col.sticky === 'right'
-                                          ? cn(thStickyColumn, 'sticky right-0')
+                                          ? cn(thStickyColumn, 'sticky end-0')
                                           : thSticky,
                                     cellBorderBottomClass,
                                     cellBorderRightClass,
@@ -484,7 +484,7 @@ function ariaSortValue(col: DataTableColumn<TRow>): 'ascending' | 'descending' |
                             <td v-for="handle in handleColumns" :key="handle" :class="cn(tdBase, 'px-1 py-4')" />
                             <td
                                 v-if="selectable"
-                                :class="cn(tdBase, cellPaddingClass, 'sticky left-0 z-20 bg-background', controlColWidth, cellBorderRightClass)"
+                                :class="cn(tdBase, cellPaddingClass, 'sticky start-0 z-20 bg-background', controlColWidth, cellBorderRightClass)"
                             >
                                 <Skeleton class="h-4 w-4 rounded" />
                             </td>
@@ -496,7 +496,7 @@ function ariaSortValue(col: DataTableColumn<TRow>): 'ascending' | 'descending' |
                                 <Skeleton class="h-4 w-4 rounded" />
                             </td>
                             <td v-for="col in columns" :key="`sk-${String(col.key)}`" :class="cn(tdBase, cellPaddingClass, cellBorderRightClass)">
-                                <Skeleton class="h-4 rounded" :class="col.align === 'right' ? 'ml-auto w-16' : 'w-24'" />
+                                <Skeleton class="h-4 rounded" :class="col.align === 'right' ? 'ms-auto w-16' : 'w-24'" />
                             </td>
                         </tr>
                     </template>

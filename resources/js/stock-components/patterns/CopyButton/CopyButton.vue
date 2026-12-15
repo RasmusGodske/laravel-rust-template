@@ -68,9 +68,9 @@ async function handleCopy(): Promise<void> {
 <template>
     <div aria-live="polite" class="contents">
         <Button type="button" :variant="variant" :size="size" :class="props.class" @click="handleCopy">
-            <Check v-if="copied" class="mr-1 h-3 w-3" aria-hidden="true" />
+            <Check v-if="copied" class="me-1 h-3 w-3" aria-hidden="true" />
             <slot v-else name="icon">
-                <Copy class="mr-1 h-3 w-3" aria-hidden="true" />
+                <Copy class="me-1 h-3 w-3" aria-hidden="true" />
             </slot>
             <span v-if="copied">{{ copiedLabel }}</span>
             <slot v-else />

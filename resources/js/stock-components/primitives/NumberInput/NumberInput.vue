@@ -141,7 +141,7 @@ function changeModel(value: number | null): void {
         @value-change="changeModel($event)"
     >
         <NumberInputGroup class="relative">
-            <NumberInputDecrement v-if="steppers" aria-label="Decrease" class="absolute left-0 top-0 z-10 flex h-full w-9 items-center justify-center"
+            <NumberInputDecrement v-if="steppers" aria-label="Decrease" class="absolute start-0 top-0 z-10 flex h-full w-9 items-center justify-center"
                 ><Minus aria-hidden="true" class="size-4"
             /></NumberInputDecrement>
 
@@ -157,7 +157,7 @@ function changeModel(value: number | null): void {
             <NumberInputIncrement
                 v-if="steppers"
                 aria-label="Increase"
-                class="absolute right-0 top-0 z-10 flex h-full w-9 items-center justify-center"
+                class="absolute end-0 top-0 z-10 flex h-full w-9 items-center justify-center"
                 ><Plus aria-hidden="true" class="size-4"
             /></NumberInputIncrement>
         </NumberInputGroup>

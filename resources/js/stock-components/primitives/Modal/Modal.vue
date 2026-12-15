@@ -206,7 +206,7 @@ const TriggerNode = (nodeProps: { sdkProps: Record<string, unknown> }) => render
 
                     <!-- Default chrome: title + description header -->
                     <template v-else>
-                        <div class="flex flex-col gap-2 text-center @min-[640px]:text-left">
+                        <div class="flex flex-col gap-2 text-center @min-[640px]:text-start">
                             <DialogTitle class="text-lg leading-none font-semibold">
                                 <slot name="title">{{ title }}</slot>
                             </DialogTitle>

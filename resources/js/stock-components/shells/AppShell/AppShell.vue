@@ -99,18 +99,18 @@ defineProps({
                     <SidebarHeader class="h-16 border-b border-border p-0">
                         <slot name="logo" />
                     </SidebarHeader>
-                    <SidebarContent class="ml-2">
+                    <SidebarContent class="ms-2">
                         <nav aria-label="Main navigation">
                             <slot name="nav" />
                         </nav>
                     </SidebarContent>
-                    <SidebarFooter class="ml-2">
+                    <SidebarFooter class="ms-2">
                         <slot name="sidebar-footer" />
                     </SidebarFooter>
                 </Sidebar>
 
                 <SidebarInset
-                    class="h-full relative z-20 border-l border-border flex-1 flex flex-col overflow-hidden bg-background-app rounded-none! m-0! shadow-none!"
+                    class="h-full relative z-20 border-s border-border flex-1 flex flex-col overflow-hidden bg-background-app rounded-none! m-0! shadow-none!"
                 >
                     <div class="flex-1 grid grid-cols-1 grid-rows-[auto_1fr] h-full">
                         <header class="w-full h-16 block border-b border-border bg-white overflow-hidden relative z-40">

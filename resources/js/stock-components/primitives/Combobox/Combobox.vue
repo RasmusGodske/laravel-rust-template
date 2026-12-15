@@ -279,18 +279,18 @@ const itemClass =
                 :aria-invalid="isInvalid || undefined"
                 :aria-required="isRequired"
                 :aria-describedby="resolvedDescribedBy"
-                :class="cn(triggerBase, triggerFocus, isInvalid && triggerInvalid, clearable && hasValue && 'pr-14')"
+                :class="cn(triggerBase, triggerFocus, isInvalid && triggerInvalid, clearable && hasValue && 'pe-14')"
                 v-bind="{ ...$attrs }"
             >
-                <span :class="['flex-1 truncate text-left', hasValue ? 'text-foreground' : 'text-muted-foreground']">
+                <span :class="['flex-1 truncate text-start', hasValue ? 'text-foreground' : 'text-muted-foreground']">
                     <slot v-if="selectedOption && $slots.selected" name="selected" :option="selectedOption" />
                     <template v-else>{{ hasValue ? selectedLabels : placeholder }}</template>
                 </span>
-                <ChevronDown aria-hidden="true" class="ml-2 size-4 shrink-0 opacity-50" :class="{ 'rotate-180': open }" />
+                <ChevronDown aria-hidden="true" class="ms-2 size-4 shrink-0 opacity-50" :class="{ 'rotate-180': open }" />
             </ComboboxTrigger>
             <ComboboxClear
                 v-if="clearable && hasValue"
-                class="absolute right-8 top-1/2 -translate-y-1/2 rounded-sm opacity-50 hover:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring/50"
+                class="absolute end-8 top-1/2 -translate-y-1/2 rounded-sm opacity-50 hover:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring/50"
                 aria-label="Clear selection"
                 @click.stop="clearValue"
             >

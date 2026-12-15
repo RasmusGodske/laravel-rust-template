@@ -141,7 +141,7 @@ function renderTrigger(sdkProps: Record<string, unknown>) {
                 model.value ? 'text-foreground' : 'text-muted-foreground',
             ),
         },
-        () => [h(CalendarClock, { 'aria-hidden': 'true', size: 14 }), h('span', { class: 'flex-1 text-left text-sm' }, label.value)],
+        () => [h(CalendarClock, { 'aria-hidden': 'true', size: 14 }), h('span', { class: 'flex-1 text-start text-sm' }, label.value)],
     );
     const named = {
         id: resolvedId.value,
@@ -188,11 +188,11 @@ const dayClass =
         <DatePickerContent inline align="start" :class="contentClass" :data-testid="dataTestId">
             <div class="p-3">
                 <div class="flex items-center justify-center pt-1 relative w-full">
-                    <CalendarPrevious :class="cn(navButtonClass, 'left-1')" aria-label="Go to previous month">
+                    <CalendarPrevious :class="cn(navButtonClass, 'start-1')" aria-label="Go to previous month">
                         <ChevronLeft aria-hidden="true" class="size-4" />
                     </CalendarPrevious>
                     <CalendarHeading class="text-sm font-medium" />
-                    <CalendarNext :class="cn(navButtonClass, 'right-1')" aria-label="Go to next month">
+                    <CalendarNext :class="cn(navButtonClass, 'end-1')" aria-label="Go to next month">
                         <ChevronRight aria-hidden="true" class="size-4" />
                     </CalendarNext>
                 </div>
@@ -236,7 +236,7 @@ const dayClass =
                     type="button"
                     variant="ghost"
                     size="sm"
-                    class="mr-1"
+                    class="me-1"
                     aria-label="Clear date and time"
                     @click="clearValue"
                     >Clear</Button

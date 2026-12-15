@@ -3,6 +3,7 @@ use laravel::prelude::*;
 use laravel::view::Html;
 
 use crate::modules::identity::modules::authentication::CurrentActorQueryService;
+use crate::modules::support::modules::runtime::modules::translation::TranslationLanguageQueryService;
 use crate::modules::web_shell::data::WebShellRootView;
 use crate::modules::web_shell::data_views::{WebShellLayoutDataView, WebShellSharedDataView};
 use crate::modules::web_shell::services::WebShellPageFileQueryService;
@@ -18,7 +19,7 @@ impl inertia::Middleware for HandleInertiaRequests {
             .session()
             .ok()
             .and_then(|session| session.get::<String>("status"));
-        Ok(WebShellSharedDataView::view(status).into_props().with(
+        Ok(WebShellSharedDataView::view(status, TranslationLanguageQueryService::current()).into_props().with(
             "shell",
             inertia::try_lazy(|| async {
                 // The junction resolved the actor, once, before the page rendered.
