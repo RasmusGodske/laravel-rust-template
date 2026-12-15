@@ -95,3 +95,14 @@ async fn a_finished_rotation_starts_again_when_a_new_value_is_on_a_previous_key(
     assert_eq!(on_previous_key().await, 0);
     Ok(())
 }
+
+fn app_without_a_key() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_env("APP_KEY", "")
+        .create()
+}
+
+/// The app refuses to boot: nothing is served, nothing is written with a guessed key.
+#[laravel::test(app = app_without_a_key)]
+#[should_panic(expected = "no usable key")]
+async fn the_app_does_not_start_without_a_key(_app: Application) {}

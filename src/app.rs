@@ -15,6 +15,7 @@ pub fn configure() -> ApplicationBuilder {
             providers.add(crate::modules::support::modules::development::modules::typegen::provider());
             providers.add(laravel_mcp::McpServiceProvider::new());
             providers.add(crate::modules::support::modules::runtime::modules::app_version::AppVersionProviderService);
+            providers.add(crate::modules::support::modules::runtime::modules::protected_data::ProtectedKeyProviderService);
         })
         .with_routing(|routing, _| {
             routing.web(routes::web).api(routes::api).health("/health");
