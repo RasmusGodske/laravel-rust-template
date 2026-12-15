@@ -12,7 +12,9 @@ impl SignInAttemptQueryService {
     pub(in crate::modules::identity::modules::authentication) const SESSION_KEY: &'static str = "sign_in_attempt_id";
 
     /// The attempt this browser is in the middle of, if it is live: not finished, not expired.
-    pub(in crate::modules::identity::modules::authentication) async fn live(session: &Session) -> laravel::Result<Option<SignInAttempt>> {
+    pub(in crate::modules::identity::modules::authentication) async fn live(
+        session: &Session,
+    ) -> laravel::Result<Option<SignInAttempt>> {
         let Some(id) = session.get::<Uuid>(Self::SESSION_KEY) else {
             return Ok(None);
         };
@@ -36,6 +38,10 @@ impl SignInAttemptQueryService {
     }
 
     pub(in crate::modules::identity::modules::authentication) fn done_steps(attempt: &SignInAttempt) -> Vec<&str> {
-        attempt.completed_steps.split(',').filter(|key| !key.is_empty()).collect()
+        attempt
+            .completed_steps
+            .split(',')
+            .filter(|key| !key.is_empty())
+            .collect()
     }
 }

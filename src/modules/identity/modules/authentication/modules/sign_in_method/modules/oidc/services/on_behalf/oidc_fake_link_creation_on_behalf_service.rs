@@ -42,7 +42,13 @@ impl<'a> OidcFakeLinkCreationOnBehalfService<'a> {
             return Ok(OidcFakeOutcome::UnknownUser);
         };
         // The provider brings its own second factor.
-        let next = SignInDoorService::complete_with_two_factors(session, user_id, AuthenticationSignInMethodKind::Oidc, visitor).await?;
+        let next = SignInDoorService::complete_with_two_factors(
+            session,
+            user_id,
+            AuthenticationSignInMethodKind::Oidc,
+            visitor,
+        )
+        .await?;
         Ok(match next.destination() {
             Some(to) => OidcFakeOutcome::SignedIn { to },
             None => OidcFakeOutcome::Refused,

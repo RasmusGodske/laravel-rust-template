@@ -4,7 +4,9 @@ use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::password::services::{
     PasswordAuthorizationService, PasswordVerifyQueryService,
 };
-use crate::modules::identity::modules::authentication::{AuthenticationSignInMethodKind, SignInDoorService, SignInNext, Visitor};
+use crate::modules::identity::modules::authentication::{
+    AuthenticationSignInMethodKind, SignInDoorService, SignInNext, Visitor,
+};
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
 
 /// Signing in with a password, for an actor: it asks the authorization service and the method's own rule, verifies, and goes through the sign-in door.
@@ -39,7 +41,8 @@ impl<'a> PasswordVerifyQueryOnBehalfService<'a> {
         }
         let proven = PasswordVerifyQueryService::verify(email, password).await?;
         if let Some(user_id) = proven {
-            let next = SignInDoorService::complete(session, user_id, AuthenticationSignInMethodKind::Password, visitor).await?;
+            let next = SignInDoorService::complete(session, user_id, AuthenticationSignInMethodKind::Password, visitor)
+                .await?;
             if next != SignInNext::Refused {
                 return Ok(next);
             }

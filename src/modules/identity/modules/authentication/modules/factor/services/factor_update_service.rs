@@ -19,7 +19,11 @@ impl FactorUpdateService {
         Ok(())
     }
 
-    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn rename(mut factor: Factor, name: &str, by: Uuid) -> laravel::Result<()> {
+    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn rename(
+        mut factor: Factor,
+        name: &str,
+        by: Uuid,
+    ) -> laravel::Result<()> {
         let name = name.trim().chars().take(60).collect::<String>();
         update!(factor { name }).await?;
         if let Some(kind) = FactorKind::parse(&factor.kind) {
@@ -44,7 +48,11 @@ impl FactorUpdateService {
     }
 
     /// Retires every factor of a user. Returns how many were retired.
-    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn retire_all_of_user(user_id: Uuid, change: &str, by: Uuid) -> laravel::Result<usize> {
+    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn retire_all_of_user(
+        user_id: Uuid,
+        change: &str,
+        by: Uuid,
+    ) -> laravel::Result<usize> {
         let factors = FactorQueryService::active_of_user(user_id).await?;
         let count = factors.len();
         for factor in factors {

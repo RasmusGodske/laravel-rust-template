@@ -1,0 +1,3 @@
+mod passkey_sign_in_creation_on_behalf_service;
+
+pub use passkey_sign_in_creation_on_behalf_service::PasskeySignInCreationOnBehalfService;
