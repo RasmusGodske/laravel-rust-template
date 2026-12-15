@@ -26,6 +26,8 @@ import { inputBase, inputFocus, inputInvalid } from '@/stock-components/lib/inpu
 import { lastWordOf, suggestionsFor, textWithSuggestion } from './formulaWords';
 import type { FormulaSuggestion } from './formulaWords';
 
+import { useTranslate } from '@/stock-components/lib/translations.generated';
+
 export type { FormulaSuggestion };
 
 defineOptions({ inheritAttrs: false });
@@ -40,6 +42,8 @@ const props = defineProps({
     id: { type: String, default: undefined },
     class: { type: [String, Array, Object] as PropType<HTMLAttributes['class']>, default: undefined },
 });
+const t = useTranslate(() => props.componentEnvironment);
+
 
 const model = defineModel<string>({ default: '' });
 
@@ -84,7 +88,7 @@ function onValueChange(text: string, details: { item?: { value: string } }): voi
                 :anchor="inputElement"
                 class="pointer-events-auto z-popover w-[var(--anchor-width)] min-w-32 rounded-b-lg bg-white p-4 shadow"
             >
-                <AutocompleteEmpty class="rounded-lg p-2 text-muted-foreground">No results</AutocompleteEmpty>
+                <AutocompleteEmpty class="rounded-lg p-2 text-muted-foreground">{{ t('stock-formula-input-no-results') }}</AutocompleteEmpty>
                 <AutocompleteList>
                     <AutocompleteItem
                         v-for="suggestion in matching"

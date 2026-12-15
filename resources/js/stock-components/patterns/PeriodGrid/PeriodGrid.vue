@@ -123,6 +123,8 @@ import { usePeriodGridHoverCard } from './usePeriodGridHoverCard';
 import { periodGridViewKey, usePeriodGridScroll } from './usePeriodGridScroll';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
+import { useTranslate } from '@/stock-components/lib/translations.generated';
+
 const props = defineProps({
     /** The environment this component is shown in (viewport, input, clock, locale): everything it would otherwise ask the browser. */
     componentEnvironment: {
@@ -172,6 +174,8 @@ const props = defineProps({
         default: 'below',
     },
 });
+const t = useTranslate(() => props.componentEnvironment);
+
 
 /** The unsaved changes, always the minimal list. Uncontrolled when not bound. */
 const changesModel = defineModel<PeriodGridChange<V>[]>('changes');
@@ -337,15 +341,15 @@ function focusCell(target: HTMLElement, card: HoverCard, cell: PeriodGridCellLay
 </script>
 
 <template>
-    <section :class="periodGridRoot" aria-label="Values over time" data-testid="period-grid">
+    <section :class="periodGridRoot" :aria-label="t('stock-period-grid-values-over-time')" data-testid="period-grid">
         <div :class="periodGridToolbar">
             <div :class="periodGridSubject">
                 <slot name="subject" />
             </div>
             <div :class="periodGridActions">
                 <slot name="toolbar" />
-                <Button variant="outline" size="sm" @click="scrollToToday"> Today </Button>
-                <Badge v-if="readonly" intent="neutral"> Read-only </Badge>
+                <Button variant="outline" size="sm" @click="scrollToToday"> {{ t('stock-period-grid-today') }} </Button>
+                <Badge v-if="readonly" intent="neutral"> {{ t('stock-period-grid-read-only') }} </Badge>
                 <span :class="periodGridToolbarSpacer" />
                 <PeriodGridChangesBar v-if="!readonly && hasChanges" @review="emit('review')" />
                 <slot v-else name="status" />
@@ -371,10 +375,10 @@ function focusCell(target: HTMLElement, card: HoverCard, cell: PeriodGridCellLay
                                     <template v-if="rowHeading">
                                         {{ rowHeading }}
                                     </template>
-                                    <span v-else class="sr-only">Row</span>
+                                    <span v-else class="sr-only">{{ t('stock-period-grid-row') }}</span>
                                 </th>
-                                <th scope="col" :class="periodGridAxisCell" aria-label="Timeline">
-                                    <span class="sr-only">Timeline</span>
+                                <th scope="col" :class="periodGridAxisCell" :aria-label="t('stock-period-grid-timeline')">
+                                    <span class="sr-only">{{ t('stock-period-grid-timeline') }}</span>
                                     <TimelineAxis
                                         :start="scale.start"
                                         :end="scale.end"
@@ -397,7 +401,7 @@ function focusCell(target: HTMLElement, card: HoverCard, cell: PeriodGridCellLay
                                             intent="warning"
                                             :class="rowBadge === 'beside' ? periodGridLabelBesideBadge : undefined"
                                         >
-                                            {{ lane.changeCount }} change{{ lane.changeCount === 1 ? '' : 's' }}
+                                            {{ t('stock-period-grid-changes', { count: lane.changeCount }) }}
                                         </Badge>
                                     </div>
                                 </th>

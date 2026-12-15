@@ -8,7 +8,10 @@ import { PageHeader } from '@/stock-components/patterns/PageHeader';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import type { IdentityUserUsers } from '@/domain-components/modules/identity/modules/user/generated/pages';
 
-defineProps<IdentityUserUsers & { componentEnvironment: ComponentEnvironment }>();
+import { useTranslate } from '@/domain-components/modules/identity/modules/user/generated/translations';
+
+const props = defineProps<IdentityUserUsers & { componentEnvironment: ComponentEnvironment }>();
+const t = useTranslate(() => props.componentEnvironment);
 
 const emit = defineEmits<{
     invite: [name: string, email: string, makeAdmin: boolean];
@@ -26,8 +29,8 @@ const form = reactive({ name: '', email: '', admin: false });
 <template>
     <section class="flex flex-col gap-8">
         <PageHeader
-            title="Users"
-            description="Disable a user to stop their access at once. Erase one to remove their name and email for good."
+            :title="t('identity-user-users-users')"
+            :description="t('identity-user-users-disable-a-user-to-stop')"
         />
         <ul class="divide-y divide-border rounded-lg border border-border bg-card">
             <li
@@ -38,22 +41,33 @@ const form = reactive({ name: '', email: '', admin: false });
                 <div class="min-w-0">
                     <p class="truncate font-medium text-foreground">{{ user.name }}</p>
                     <p class="truncate text-sm text-muted-foreground">
-                        {{ user.email }}{{ user.is_admin ? ', admin' : '' }}{{ user.disabled ? ', disabled' : '' }}
+                        {{ user.email }}{{ user.is_admin ? t('identity-user-users-admin-suffix') : ''
+                        }}{{ user.disabled ? t('identity-user-users-disabled-suffix') : '' }}
                     </p>
                 </div>
                 <div class="flex gap-2">
-                    <Button variant="outline" size="sm" @click="emit('activity', user.id)">Activity</Button>
-                    <Button variant="outline" size="sm" @click="emit('twoFactor', user.id)">Two-factor</Button>
+                    <Button variant="outline" size="sm" @click="emit('activity', user.id)">{{
+                        t('identity-user-users-activity')
+                    }}</Button>
+                    <Button variant="outline" size="sm" @click="emit('twoFactor', user.id)">{{
+                        t('identity-user-users-two-factor')
+                    }}</Button>
                 </div>
                 <div v-if="!user.erased" class="flex gap-2">
                     <Button variant="outline" size="sm" @click="emit('setAdmin', user.id, !user.is_admin)">
-                        {{ user.is_admin ? 'Remove admin' : 'Make admin' }}
+                        {{
+                            user.is_admin ? t('identity-user-users-remove-admin') : t('identity-user-users-make-admin')
+                        }}
                     </Button>
-                    <Button v-if="user.disabled" variant="outline" size="sm" @click="emit('enable', user.id)"
-                        >Enable</Button
-                    >
-                    <Button v-else variant="outline" size="sm" @click="emit('disable', user.id)">Disable</Button>
-                    <Button variant="destructive" size="sm" @click="emit('erase', user.id)">Erase</Button>
+                    <Button v-if="user.disabled" variant="outline" size="sm" @click="emit('enable', user.id)">{{
+                        t('identity-user-users-enable')
+                    }}</Button>
+                    <Button v-else variant="outline" size="sm" @click="emit('disable', user.id)">{{
+                        t('identity-user-users-disable')
+                    }}</Button>
+                    <Button variant="destructive" size="sm" @click="emit('erase', user.id)">{{
+                        t('identity-user-users-erase')
+                    }}</Button>
                 </div>
             </li>
         </ul>
@@ -62,17 +76,17 @@ const form = reactive({ name: '', email: '', admin: false });
             class="flex flex-col gap-4"
             @submit.prevent="emit('invite', form.name, form.email, form.admin)"
         >
-            <h2 class="text-lg font-semibold text-foreground">Invite a user</h2>
-            <FormField label="Name" required>
+            <h2 class="text-lg font-semibold text-foreground">{{ t('identity-user-users-invite-a-user') }}</h2>
+            <FormField :label="t('identity-user-users-name')" required>
                 <TextInput v-model="form.name" />
             </FormField>
-            <FormField label="Email" required>
+            <FormField :label="t('identity-user-users-email')" required>
                 <TextInput v-model="form.email" />
             </FormField>
-            <FormField label="Admin">
+            <FormField :label="t('identity-user-users-admin')">
                 <Checkbox v-model="form.admin" />
             </FormField>
-            <Button type="submit">Invite</Button>
+            <Button type="submit">{{ t('identity-user-users-invite') }}</Button>
         </form>
     </section>
 </template>

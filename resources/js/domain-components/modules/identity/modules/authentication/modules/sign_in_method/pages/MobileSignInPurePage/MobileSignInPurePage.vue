@@ -6,7 +6,12 @@ import { FormField } from '@/stock-components/patterns/FormField';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import type { IdentityAuthenticationSignInMethodMobileSignIn } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/generated/pages';
 
-defineProps<IdentityAuthenticationSignInMethodMobileSignIn & { componentEnvironment: ComponentEnvironment }>();
+import { useTranslate } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/generated/translations';
+
+const props = defineProps<
+    IdentityAuthenticationSignInMethodMobileSignIn & { componentEnvironment: ComponentEnvironment }
+>();
+const t = useTranslate(() => props.componentEnvironment);
 
 const emit = defineEmits<{ password: [email: string, password: string] }>();
 
@@ -16,14 +21,18 @@ const form = reactive({ email: '', password: '' });
 <template>
     <section class="flex flex-col gap-4">
         <form v-if="password" class="flex flex-col gap-4" @submit.prevent="emit('password', form.email, form.password)">
-            <FormField label="Email" required>
+            <FormField :label="t('identity-authentication-sign-in-method-mobile-sign-in-email')" required>
                 <TextInput v-model="form.email" />
             </FormField>
-            <FormField label="Password" required>
+            <FormField :label="t('identity-authentication-sign-in-method-mobile-sign-in-password')" required>
                 <TextInput v-model="form.password" />
             </FormField>
-            <Button type="submit" class="w-full">Sign in</Button>
+            <Button type="submit" class="w-full">{{
+                t('identity-authentication-sign-in-method-mobile-sign-in-sign-in')
+            }}</Button>
         </form>
-        <p v-else class="text-sm text-muted-foreground">Signing in with a password is switched off.</p>
+        <p v-else class="text-sm text-muted-foreground">
+            {{ t('identity-authentication-sign-in-method-mobile-sign-in-signing-in-with-a-password') }}
+        </p>
     </section>
 </template>

@@ -50,6 +50,8 @@ import {
     tableFooter,
 } from './DataTable.styles';
 
+import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+
 // ── Column descriptor (defined here; NOT from @/types/*) ──────────────────────
 export interface DataTableColumn<T> {
     key: keyof T | (string & {});
@@ -347,6 +349,8 @@ function ariaSortValue(col: DataTableColumn<TRow>): 'ascending' | 'descending' |
     if (!isActiveSortCol(String(col.key))) return 'none';
     return isSortedAsc(String(col.key)) ? 'ascending' : 'descending';
 }
+
+const t = useInjectedTranslate();
 </script>
 
 <template>
@@ -362,7 +366,7 @@ function ariaSortValue(col: DataTableColumn<TRow>): 'ascending' | 'descending' |
                             :class="cn(thBase, 'px-1 py-3', cellBorderBottomClass, cellBorderRightClass)"
                             scope="col"
                         >
-                            <span class="sr-only">Reorder</span>
+                            <span class="sr-only">{{ t('stock-data-table-reorder') }}</span>
                         </th>
 
                         <!-- Select-all control column header (always frozen-left + sticky top) -->
@@ -375,7 +379,7 @@ function ariaSortValue(col: DataTableColumn<TRow>): 'ascending' | 'descending' |
                                 :modelValue="headerChecked"
                                 :indeterminate="headerIndeterminate"
                                 :disabled="headerDisabled"
-                                aria-label="Select all rows"
+                                :aria-label="t('stock-data-table-select-all-rows')"
                                 @update:modelValue="onHeaderToggle"
                             />
                         </th>
@@ -395,7 +399,7 @@ function ariaSortValue(col: DataTableColumn<TRow>): 'ascending' | 'descending' |
                             "
                             :style="selectable ? `left: ${CONTROL_COL_WIDTH_PX}px; z-index: 30` : 'left: 0; z-index: 30'"
                             scope="col"
-                            aria-label="Expand row"
+                            :aria-label="t('stock-data-table-expand-row')"
                         />
 
                         <!-- Data column headers -->
@@ -505,7 +509,7 @@ function ariaSortValue(col: DataTableColumn<TRow>): 'ascending' | 'descending' |
                     <template v-else-if="rows.length === 0">
                         <tr>
                             <td :colspan="totalColumnCount" :class="emptyCell">
-                                <slot name="empty">No results</slot>
+                                <slot name="empty">{{ t('stock-data-table-no-results') }}</slot>
                             </td>
                         </tr>
                     </template>

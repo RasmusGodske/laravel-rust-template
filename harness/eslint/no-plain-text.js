@@ -7,6 +7,17 @@
  * `{{ }}` or in a directive of such an attribute. Symbols, numbers and punctuation alone are not text (`×`, `…`, `/`, `1`).
  * Data (a name, an amount, what the backend sent) is not written in the template, so it is never touched here.
  */
+/** The key given to the translation function: `t('car-index-title')`, or a choice between keys: `t(open ? 'a' : 'b')`. */
+const isTranslationKey = (node) => {
+    let current = node;
+    while (current.parent?.type === 'ConditionalExpression' && current.parent.test !== current) current = current.parent;
+    const parent = current.parent;
+    return parent?.type === 'CallExpression' && parent.callee?.name === 't' && parent.arguments[0] === current;
+};
+/** A string compared with something is a value the code tests (`kind === 'passkey'`), not text a person reads. */
+const isComparison = (node) =>
+    (node.parent?.type === 'BinaryExpression' && ['===', '!==', '==', '!=', 'in'].includes(node.parent.operator)) ||
+    node.parent?.type === 'SwitchCase';
 const WORD = /\p{L}{2,}/u;
 const READ_BY_PEOPLE = new Set([
     'placeholder',
@@ -47,7 +58,8 @@ export default {
         const stringsIn = (expression, report) => {
             const walk = (node) => {
                 if (!node || typeof node !== 'object') return;
-                if (node.type === 'Literal' && typeof node.value === 'string' && WORD.test(node.value)) report(node);
+                if (node.type === 'Literal' && typeof node.value === 'string' && WORD.test(node.value) && !isTranslationKey(node) && !isComparison(node)) report(node);
+                if (node.type === 'TemplateElement' && WORD.test(node.value.cooked ?? '')) report(node);
                 for (const key of Object.keys(node)) {
                     if (key === 'parent' || key === 'loc' || key === 'range') continue;
                     const value = node[key];
@@ -66,7 +78,7 @@ export default {
                     const name = node.key.argument?.name;
                     if (node.key.name.name === 'bind' && typeof name === 'string' && READ_BY_PEOPLE.has(name) && node.value?.expression)
                         stringsIn(node.value.expression, (literal) =>
-                            context.report({ node: literal, messageId: 'plainAttribute', data: { text: short(literal.value), name } }),
+                            context.report({ node: literal, messageId: 'plainAttribute', data: { text: short(String(literal.value?.cooked ?? literal.value)), name } }),
                         );
                     return;
                 }
@@ -77,7 +89,7 @@ export default {
             VExpressionContainer(node) {
                 if (node.parent.type !== 'VElement' || !node.expression) return;
                 stringsIn(node.expression, (literal) =>
-                    context.report({ node: literal, messageId: 'plainText', data: { text: short(literal.value) } }),
+                    context.report({ node: literal, messageId: 'plainText', data: { text: short(String(literal.value?.cooked ?? literal.value)) } }),
                 );
             },
         });

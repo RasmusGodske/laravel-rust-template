@@ -7,7 +7,10 @@ import { PageHeader } from '@/stock-components/patterns/PageHeader';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import type { IdentityUserProfile } from '@/domain-components/modules/identity/modules/user/generated/pages';
 
+import { useTranslate } from '@/domain-components/modules/identity/modules/user/generated/translations';
+
 const props = defineProps<IdentityUserProfile & { componentEnvironment: ComponentEnvironment }>();
+const t = useTranslate(() => props.componentEnvironment);
 
 const emit = defineEmits<{ submit: [name: string] }>();
 const name = ref(props.name);
@@ -15,12 +18,12 @@ const name = ref(props.name);
 
 <template>
     <section class="flex max-w-xl flex-col gap-6">
-        <PageHeader title="Personal settings" :description="email" />
+        <PageHeader :title="t('identity-user-profile-personal-settings')" :description="email" />
         <form class="flex flex-col gap-4" @submit.prevent="emit('submit', name)">
-            <FormField label="Name" required>
+            <FormField :label="t('identity-user-profile-name')" required>
                 <TextInput v-model="name" />
             </FormField>
-            <Button type="submit">Save</Button>
+            <Button type="submit">{{ t('identity-user-profile-save') }}</Button>
         </form>
     </section>
 </template>

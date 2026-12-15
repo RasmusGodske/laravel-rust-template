@@ -11,7 +11,10 @@ import { index as cars } from '@/domain-components/modules/car/generated/actions
 import { signOut } from '@/domain-components/modules/identity/modules/authentication/generated/actions/handlers/web';
 import type { Breadcrumb } from '@/domain-components/modules/web_shell/modules/breadcrumb/generated/pages';
 
+import { useTranslate } from '@/domain-components/modules/web_shell/modules/admin/generated/translations';
+
 const props = defineProps<{ title: string; breadcrumbs: Breadcrumb[] }>();
+const t = useTranslate(() => environment);
 
 const page = usePage();
 const environment = useComponentEnvironment();
@@ -23,7 +26,7 @@ const trail = computed(() => props.breadcrumbs.map((crumb) => ({ name: crumb.lab
     <AppShell :component-environment="environment" :title="title" :breadcrumbs="trail">
         <template #logo>
             <div class="flex h-full items-center px-4 font-semibold tracking-tight text-foreground">
-                {{ shell?.app_name }} administration
+                {{ t('web-shell-admin-admin-layout-administration', { app: shell?.app_name ?? '' }) }}
             </div>
         </template>
         <template #nav>
@@ -41,8 +44,12 @@ const trail = computed(() => props.breadcrumbs.map((crumb) => ({ name: crumb.lab
         <template #sidebar-footer>
             <div v-if="shell" class="flex flex-col gap-2 p-3">
                 <p class="truncate text-sm font-medium text-foreground">{{ shell.signed_in_as.name }}</p>
-                <Link :href="cars()" class="text-sm text-foreground hover:underline">Back to the app</Link>
-                <Button variant="outline" size="sm" @click="router.visit(signOut())">Sign out</Button>
+                <Link :href="cars()" class="text-sm text-foreground hover:underline">{{
+                    t('web-shell-admin-layout-back-to-the-app')
+                }}</Link>
+                <Button variant="outline" size="sm" @click="router.visit(signOut())">{{
+                    t('web-shell-admin-layout-sign-out')
+                }}</Button>
             </div>
         </template>
         <Banner v-if="page.props.status" intent="info" class="mb-4">{{ page.props.status }}</Banner>

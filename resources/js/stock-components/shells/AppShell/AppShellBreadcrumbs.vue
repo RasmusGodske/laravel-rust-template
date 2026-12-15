@@ -10,6 +10,8 @@ import { computed } from 'vue';
 import type { PropType } from 'vue';
 import { ShellLink } from '@/stock-components/shells/ShellLink';
 
+import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+
 export interface Breadcrumb {
     /** The crumb label. */
     name: string;
@@ -28,6 +30,8 @@ const props = defineProps({
         required: true,
     },
 });
+const t = useInjectedTranslate();
+
 
 const resolvedCrumbs = computed<Breadcrumb[]>(() => {
     if (props.crumbs.length > 0) {
@@ -38,7 +42,7 @@ const resolvedCrumbs = computed<Breadcrumb[]>(() => {
 </script>
 
 <template>
-    <nav aria-label="Breadcrumb" data-testid="app-layout--breadcrumb-trail" class="min-w-0 overflow-hidden whitespace-nowrap">
+    <nav :aria-label="t('stock-app-shell-breadcrumbs-breadcrumb')" data-testid="app-layout--breadcrumb-trail" class="min-w-0 overflow-hidden whitespace-nowrap">
         <ol class="flex items-center min-w-0">
             <template v-for="(crumb, idx) in resolvedCrumbs" :key="idx">
                 <!-- Separator before every crumb except the first -->

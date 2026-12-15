@@ -9,6 +9,8 @@ import { cloneSdkTrigger } from '@/stock-components/lib/cloneSdkTrigger';
 import { cn } from '@/stock-components/lib/cn';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
+import { useTranslate } from '@/stock-components/lib/translations.generated';
+
 type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
 type ModalScroll = 'body' | 'page';
 /** Where the modal sits: centered over the page, or as a panel down the right edge of the page (a form that stays beside what it edits). */
@@ -68,6 +70,8 @@ const props = defineProps({
         required: true,
     },
 });
+const t = useTranslate(() => props.componentEnvironment);
+
 
 const open = defineModel<boolean>({ default: false });
 
@@ -162,7 +166,7 @@ const TriggerNode = (nodeProps: { sdkProps: Record<string, unknown> }) => render
                     <DialogDescription class="sr-only text-muted-foreground text-sm">{{
                         srOnlyDescription ?? description ?? title
                     }}</DialogDescription>
-                    <Button v-if="closeable" variant="ghost" size="icon-sm" aria-label="Close" class="inline-flex" @click="open = false">
+                    <Button v-if="closeable" variant="ghost" size="icon-sm" :aria-label="t('stock-modal-close')" class="inline-flex" @click="open = false">
                         <CircleX aria-hidden="true" class="w-5 text-white" />
                     </Button>
                 </div>

@@ -11,6 +11,8 @@ import { Pagination } from '@/stock-components/patterns/Pagination';
 import { TablePanel, TablePanelSelectionBar } from '@/stock-components/patterns/TablePanel';
 import { MOVE_KEY, type TransferListNoun, type TransferListSide } from './transferListLogic';
 
+import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+
 interface TransferListPanelModel<TRow> {
     side: TransferListSide;
     label: string;
@@ -47,6 +49,8 @@ const props = defineProps<{
     icon: Component;
     searchPlaceholder: string;
 }>();
+const t = useInjectedTranslate();
+
 
 const emit = defineEmits<{
     bulk: [];
@@ -129,23 +133,23 @@ function nameOf(row: TRow): string {
             <div :data-testid="`transfer-list--${side}--selection`">
                 <TablePanelSelectionBar :count="ticked.length" @clear="() => emit('update:ticked', [])">
                     <Button size="sm" :data-testid="`transfer-list--${side}--selection-action`" @click="() => emit('moveTicked')">
-                        {{ side === 'directory' ? 'Add' : 'Remove' }} {{ ticked.length }}
+                        {{ side === 'directory' ? t('stock-transfer-list-panel-add-count', { count: ticked.length }) : t('stock-transfer-list-panel-remove-count', { count: ticked.length }) }}
                     </Button>
                 </TablePanelSelectionBar>
             </div>
         </template>
 
         <div v-if="panel.errorOnly" :data-testid="`transfer-list--${side}--empty`">
-            <EmptyState :icon="icon" :title="`Couldn't load ${noun.many}`" :description="panel.error ?? undefined">
-                <Button variant="outline" @click="() => emit('retry')">Try again</Button>
+            <EmptyState :icon="icon" :title="t('stock-transfer-list-panel-couldnt-load', { things: noun.many })" :description="panel.error ?? undefined">
+                <Button variant="outline" @click="() => emit('retry')">{{ t('stock-transfer-list-panel-try-again') }}</Button>
             </EmptyState>
         </div>
 
         <template v-else>
-            <Callout v-if="panel.error" intent="destructive" :title="`Couldn't load ${noun.many}.`" live="polite" class="m-3">
+            <Callout v-if="panel.error" intent="destructive" :title="t('stock-transfer-list-panel-couldnt-load-stop', { things: noun.many })" live="polite" class="m-3">
                 {{ panel.error }}
                 <template #action>
-                    <Button variant="outline" size="sm" @click="() => emit('retry')">Try again</Button>
+                    <Button variant="outline" size="sm" @click="() => emit('retry')">{{ t('stock-transfer-list-panel-try-again') }}</Button>
                 </template>
             </Callout>
             <div
@@ -172,7 +176,7 @@ function nameOf(row: TRow): string {
                             <div class="min-w-0 flex-1">
                                 <slot :name="cell.name" v-bind="slotProps">{{ slotProps.value }}</slot>
                             </div>
-                            <Badge intent="info" data-testid="transfer-list--new">New</Badge>
+                            <Badge intent="info" data-testid="transfer-list--new">{{ t('stock-transfer-list-panel-new') }}</Badge>
                         </div>
                         <slot v-else :name="cell.name" v-bind="slotProps">{{ slotProps.value }}</slot>
                     </template>
@@ -182,12 +186,12 @@ function nameOf(row: TRow): string {
                             variant="ghost"
                             size="icon-sm"
                             :disabled="isSelectable ? !isSelectable(row) : false"
-                            :aria-label="`Add ${nameOf(row)}`"
+                            :aria-label="t('stock-transfer-list-panel-add-one', { name: nameOf(row) })"
                             @click="() => emit('add', row)"
                         >
                             <Plus class="size-4" aria-hidden="true" />
                         </Button>
-                        <Button v-else variant="ghost" size="icon-sm" :aria-label="`Remove ${nameOf(row)}`" @click="() => emit('remove', row)">
+                        <Button v-else variant="ghost" size="icon-sm" :aria-label="t('stock-transfer-list-panel-remove-one', { name: nameOf(row) })" @click="() => emit('remove', row)">
                             <X class="size-4" aria-hidden="true" />
                         </Button>
                     </template>

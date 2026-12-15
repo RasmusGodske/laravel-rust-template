@@ -36,9 +36,11 @@ import AppShellBreadcrumbs, { type Breadcrumb } from './AppShellBreadcrumbs.vue'
 import AppShellSidebarToggle from './AppShellSidebarToggle.vue';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
+import { useTranslate } from '@/stock-components/lib/translations.generated';
+
 export type { Breadcrumb } from './AppShellBreadcrumbs.vue';
 
-defineProps({
+const props = defineProps({
     /** The environment this component is shown in (viewport, input, clock, locale): everything it would otherwise ask the browser. */
     componentEnvironment: {
         type: Object as PropType<ComponentEnvironment>,
@@ -69,6 +71,8 @@ defineProps({
         default: false,
     },
 });
+const t = useTranslate(() => props.componentEnvironment);
+
 </script>
 
 <template>
@@ -100,7 +104,7 @@ defineProps({
                         <slot name="logo" />
                     </SidebarHeader>
                     <SidebarContent class="ms-2">
-                        <nav aria-label="Main navigation">
+                        <nav :aria-label="t('stock-app-shell-main-navigation')">
                             <slot name="nav" />
                         </nav>
                     </SidebarContent>
@@ -121,7 +125,7 @@ defineProps({
                                             <AppShellSidebarToggle />
                                         </TooltipTrigger>
                                         <TooltipContent :componentEnvironment="componentEnvironment" side="bottom">
-                                            <span>Toggle sidebar</span>
+                                            <span>{{ t('stock-app-shell-toggle-sidebar') }}</span>
                                         </TooltipContent>
                                     </Tooltip>
                                     <AppShellBreadcrumbs :crumbs="breadcrumbs" :fallbackTitle="title" class="flex-1 min-w-0" />

@@ -15,6 +15,8 @@ import type {
 } from './queryBuilderTypes';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
+import { useTranslate } from '@/stock-components/lib/translations.generated';
+
 const props = defineProps<{
     componentEnvironment: ComponentEnvironment;
     fields: QueryBuilderField[];
@@ -25,6 +27,8 @@ const props = defineProps<{
     lastGroup: boolean;
     groupIndex: number;
 }>();
+const t = useTranslate(() => props.componentEnvironment);
+
 
 const group = defineModel<QueryBuilderGroup>({ required: true });
 
@@ -118,7 +122,7 @@ onMounted(() => {
         </div>
         <div ref="panel" class="relative w-full rounded-md bg-muted p-2">
             <div v-if="group.sentences.length === 0">
-                <Button @click="addSentence">+ Add condition</Button>
+                <Button @click="addSentence">{{ t('stock-query-builder-group-add-condition') }}</Button>
             </div>
             <Sortable
                 v-else
@@ -159,7 +163,7 @@ onMounted(() => {
             </Sortable>
         </div>
         <div v-if="lastGroup" class="mt-5 flex w-full justify-center">
-            <Button type="button" variant="outline" @click="() => emit('addGroup')">+ Add</Button>
+            <Button type="button" variant="outline" @click="() => emit('addGroup')">{{ t('stock-query-builder-group-add') }}</Button>
         </div>
     </div>
 </template>

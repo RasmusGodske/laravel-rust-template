@@ -1,0 +1,9 @@
+identity-service-account-service-accounts-service-accounts = Service accounts
+identity-service-account-service-accounts-machines-that-act-on-their = Machines that act on their own, with API tokens. They have no email.
+identity-service-account-service-accounts-copy-this-token-now-it = Copy this token now, it is shown once:
+identity-service-account-service-accounts-make-a-token = Make a token
+identity-service-account-service-accounts-enable = Enable
+identity-service-account-service-accounts-disable = Disable
+identity-service-account-service-accounts-new-service-account = New service account
+identity-service-account-service-accounts-create = Create
+identity-service-account-service-accounts-name-disabled = { $name } (disabled)

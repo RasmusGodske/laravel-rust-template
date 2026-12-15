@@ -30,6 +30,8 @@ import type { EntityFrameAction, EntityFrameMetaItem, EntityFrameTab, EntityFram
 import { countVisibleTabs } from './visibleTabCount';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
+import { useTranslate } from '@/stock-components/lib/translations.generated';
+
 const props = defineProps({
     componentEnvironment: { type: Object as PropType<ComponentEnvironment>, required: true },
     /** The page h1. Wraps; never truncated. */
@@ -62,6 +64,8 @@ const props = defineProps({
      */
     flushBody: { type: Boolean, default: false },
 });
+const t = useTranslate(() => props.componentEnvironment);
+
 
 const slots = defineSlots<{
     avatar?: () => unknown;
@@ -303,7 +307,7 @@ function followLink(value: string): void {
                 >
                     {{ tab.label }}
                 </HorizontalNavigationOption>
-                <EntityFrameMoreTrigger label="More" tabindex="-1" data-measure="more" />
+                <EntityFrameMoreTrigger :label="t('stock-entity-frame-more')" tabindex="-1" data-measure="more" />
                 <EntityFrameMoreTrigger v-if="activeIndex >= 0" :label="tabs[activeIndex].label" tabindex="-1" data-measure="active-more" />
             </div>
         </div>

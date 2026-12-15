@@ -27,6 +27,8 @@ import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvir
 import { overlayContainer } from '@/stock-components/lib/overlayContainer';
 import { cloneSdkTrigger } from '@/stock-components/lib/cloneSdkTrigger';
 
+import { useTranslate } from '@/stock-components/lib/translations.generated';
+
 /** What a page's change handler looks like; a prop holds a list of them when a parent merges its own listener in. */
 
 const props = defineProps({
@@ -88,6 +90,8 @@ const props = defineProps({
         default: undefined,
     },
 });
+const t = useTranslate(() => props.componentEnvironment);
+
 
 const model = defineModel<string | null>({ default: null });
 
@@ -226,7 +230,7 @@ const dayClass =
         <DatePickerContent inline align="start" :class="contentClass" :data-testid="dataTestId">
             <div class="p-3">
                 <div class="flex items-center justify-between mb-4 relative pt-1">
-                    <CalendarPrevious :class="navButtonClass" aria-label="Go to previous month">
+                    <CalendarPrevious :class="navButtonClass" :aria-label="t('stock-date-input-go-to-previous-month')">
                         <ChevronLeft aria-hidden="true" class="size-4" />
                     </CalendarPrevious>
 
@@ -235,7 +239,7 @@ const dayClass =
                         <CalendarYearSelect :class="selectClass" />
                     </div>
 
-                    <CalendarNext :class="navButtonClass" aria-label="Go to next month">
+                    <CalendarNext :class="navButtonClass" :aria-label="t('stock-date-input-go-to-next-month')">
                         <ChevronRight aria-hidden="true" class="size-4" />
                     </CalendarNext>
                 </div>
@@ -255,8 +259,8 @@ const dayClass =
 
             <!-- Footer: "Clear" (clearable + value set) and the "Today" shortcut, which picks today as a grid day click does -->
             <div class="flex justify-end gap-1 border-t border-border p-2">
-                <Button v-if="clearable && model" type="button" variant="ghost" size="sm" aria-label="Clear date" @click="clearDate">Clear</Button>
-                <Button type="button" variant="ghost" size="sm" :disabled="isTodayDisabled" @click="selectToday">Today</Button>
+                <Button v-if="clearable && model" type="button" variant="ghost" size="sm" :aria-label="t('stock-date-input-clear-date')" @click="clearDate">{{ t('stock-date-input-clear') }}</Button>
+                <Button type="button" variant="ghost" size="sm" :disabled="isTodayDisabled" @click="selectToday">{{ t('stock-date-input-today') }}</Button>
             </div>
         </DatePickerContent>
     </DatePicker>

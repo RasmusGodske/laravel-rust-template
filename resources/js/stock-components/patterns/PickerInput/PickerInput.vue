@@ -29,6 +29,8 @@ import { Button } from '@/stock-components/primitives/Button';
 import { Popover } from '@/stock-components/primitives/Popover';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
+import { useTranslate } from '@/stock-components/lib/translations.generated';
+
 defineOptions({ inheritAttrs: false });
 
 const props = defineProps({
@@ -42,6 +44,8 @@ const props = defineProps({
     disabled: { type: Boolean, default: false },
     id: { type: String, default: undefined },
 });
+const t = useTranslate(() => props.componentEnvironment);
+
 
 const open = defineModel<boolean>('open', { default: false });
 
@@ -152,7 +156,7 @@ function clear(): unknown {
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label="Clear selection"
+            :aria-label="t('stock-picker-input-clear-selection')"
             class="absolute end-8 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground hover:bg-transparent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring/50"
             @click="clear"
         >

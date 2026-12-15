@@ -62,6 +62,8 @@ import {
     chatWindowScrollerBase,
 } from './chat-window.styles';
 
+import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+
 /**
  * @public — the package's OWN `messages` item shape (no generated app types: a stock
  * component defines its own). Typed against `ChatMessage`'s actual props; a
@@ -131,6 +133,8 @@ const ChatWindowLoadMoreWatcher = defineComponent({
         return () => null;
     },
 });
+
+const t = useInjectedTranslate();
 </script>
 
 <template>
@@ -148,7 +152,7 @@ const ChatWindowLoadMoreWatcher = defineComponent({
             <MessageScroller :class="chatWindowScrollerBase">
                 <div v-if="loadingOlder" role="status" data-slot="chat-window-loading-older" :class="chatWindowLoadingOlderBase">
                     <Spinner size="sm" aria-hidden="true" />
-                    <span>Loading earlier messages…</span>
+                    <span>{{ t('stock-chat-window-loading-earlier-messages') }}</span>
                 </div>
                 <MessageScrollerViewport>
                     <MessageScrollerContent>

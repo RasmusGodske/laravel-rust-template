@@ -7,7 +7,10 @@ import { PageHeader } from '@/stock-components/patterns/PageHeader';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import type { IdentityAuthenticationSignInMethodSignIn } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/generated/pages';
 
-defineProps<IdentityAuthenticationSignInMethodSignIn & { componentEnvironment: ComponentEnvironment }>();
+import { useTranslate } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/generated/translations';
+
+const props = defineProps<IdentityAuthenticationSignInMethodSignIn & { componentEnvironment: ComponentEnvironment }>();
+const t = useTranslate(() => props.componentEnvironment);
 
 const emit = defineEmits<{
     password: [email: string, password: string];
@@ -23,25 +26,33 @@ const form = reactive({ email: '', password: '' });
 
 <template>
     <section class="mx-auto flex max-w-md flex-col gap-6">
-        <PageHeader title="Sign in" />
+        <PageHeader :title="t('identity-authentication-sign-in-method-sign-in-sign-in')" />
         <form v-if="password" class="flex flex-col gap-4" @submit.prevent="emit('password', form.email, form.password)">
-            <FormField label="Email" required>
+            <FormField :label="t('identity-authentication-sign-in-method-sign-in-email')" required>
                 <TextInput v-model="form.email" />
             </FormField>
-            <FormField label="Password" required>
+            <FormField :label="t('identity-authentication-sign-in-method-sign-in-password')" required>
                 <TextInput v-model="form.password" />
             </FormField>
             <div class="flex items-center gap-2">
-                <Button type="submit">Sign in</Button>
-                <Button variant="ghost" @click="emit('forgotPassword', form.email)">Forgot password</Button>
+                <Button type="submit">{{ t('identity-authentication-sign-in-method-sign-in-sign-in') }}</Button>
+                <Button variant="ghost" @click="emit('forgotPassword', form.email)">{{
+                    t('identity-authentication-sign-in-method-sign-in-forgot-password')
+                }}</Button>
             </div>
         </form>
         <div v-if="magic_link" class="flex flex-col gap-2">
-            <p class="text-sm text-muted-foreground">Or get a link by email.</p>
-            <Button variant="outline" @click="emit('magicLink', form.email)">Email me a sign-in link</Button>
+            <p class="text-sm text-muted-foreground">
+                {{ t('identity-authentication-sign-in-method-sign-in-or-get-a-link-by') }}
+            </p>
+            <Button variant="outline" @click="emit('magicLink', form.email)">{{
+                t('identity-authentication-sign-in-method-sign-in-email-me-a-sign-in')
+            }}</Button>
         </div>
         <div v-if="passkey" class="flex flex-col gap-2">
-            <Button variant="outline" @click="emit('passkey')">Sign in with a passkey</Button>
+            <Button variant="outline" @click="emit('passkey')">{{
+                t('identity-authentication-sign-in-method-sign-in-sign-in-with-a-passkey')
+            }}</Button>
         </div>
         <div v-if="oidc_providers.length > 0" class="flex flex-col gap-2">
             <Button
@@ -50,9 +61,11 @@ const form = reactive({ email: '', password: '' });
                 variant="outline"
                 @click="emit('oidc', provider)"
             >
-                Continue with {{ provider }}
+                {{ t('identity-authentication-sign-in-method-sign-in-continue-with', { provider }) }}
             </Button>
         </div>
-        <Button v-if="sign_up_check.refusal === null" variant="ghost" @click="emit('signUp')">Create an account</Button>
+        <Button v-if="sign_up_check.refusal === null" variant="ghost" @click="emit('signUp')">{{
+            t('identity-authentication-sign-in-method-sign-in-create-an-account')
+        }}</Button>
     </section>
 </template>

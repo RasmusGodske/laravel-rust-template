@@ -7,6 +7,8 @@ import { computed } from 'vue';
 import { cn } from '@/stock-components/lib/cn';
 import { Button } from '@/stock-components/ui/button';
 import { useMessageScroller, useMessageScrollerScrollable } from './useMessageScroller';
+import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+
 
 const props = withDefaults(
     defineProps<{
@@ -23,6 +25,7 @@ const props = withDefaults(
         size: 'icon-sm',
     },
 );
+const t = useInjectedTranslate();
 
 const { scrollToEnd, scrollToStart } = useMessageScroller();
 const scrollable = useMessageScrollerScrollable();
@@ -58,7 +61,7 @@ function onClick(event: MouseEvent) {
     >
         <slot>
             <ArrowDown />
-            <span class="sr-only">{{ direction === 'end' ? 'Scroll to end' : 'Scroll to start' }}</span>
+            <span class="sr-only">{{ direction === 'end' ? t('stock-message-scroller-button-scroll-to-end') : t('stock-message-scroller-button-scroll-to-start') }}</span>
         </slot>
     </Button>
 </template>

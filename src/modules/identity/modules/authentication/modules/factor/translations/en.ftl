@@ -1,0 +1,15 @@
+identity-authentication-factor-person-factors-two-factor = Two-factor
+identity-authentication-factor-person-factors-the-ways-this-person-proves = The ways this person proves it is them. Retiring one signs them out everywhere and tells them by email.
+identity-authentication-factor-person-factors-factors = Factors
+identity-authentication-factor-person-factors-retire = Retire
+identity-authentication-factor-person-factors-they-have-no-factors-set = They have no factors set up.
+identity-authentication-factor-person-factors-reset-all-two-factor = Reset all two-factor
+identity-authentication-factor-person-factors-recent-security-activity = Recent security activity
+identity-authentication-factor-person-factors-line = { $kind }, { $name }, added { $added }, last used { $lastUsed }
+identity-authentication-factor-person-factors-never = never
+identity-authentication-factor-person-factors-activity = { $at }: { $what } ({ $kind })
+identity-authentication-factor-person-factors-activity-by-other = { $at }: { $what } ({ $kind }), by someone else
+identity-authentication-factor-kind-passkey = Passkey
+identity-authentication-factor-kind-authenticator-code = Authenticator app
+identity-authentication-factor-kind-email-code = Email code
+identity-authentication-factor-kind-email-link = Email link

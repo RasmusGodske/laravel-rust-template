@@ -18,6 +18,7 @@ export default [
             'bootstrap/**',
             'harness/fixtures/**',
             '**/generated/**',
+            '**/*.generated.ts',
         ],
     },
     // The project's own style rules; the stock components are held to theirs by the folder's own config below.

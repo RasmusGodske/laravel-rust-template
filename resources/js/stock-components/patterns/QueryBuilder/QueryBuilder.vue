@@ -17,6 +17,8 @@ import { defaultQueryBuilderConditions } from './queryBuilderConditions';
 import type { QueryBuilderConditions, QueryBuilderCriteriaSlotProps, QueryBuilderField, QueryBuilderGroup as Group } from './queryBuilderTypes';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
+import { useTranslate } from '@/stock-components/lib/translations.generated';
+
 const props = withDefaults(
     defineProps<{
         componentEnvironment: ComponentEnvironment;
@@ -30,6 +32,8 @@ const props = withDefaults(
     }>(),
     { conditions: () => ({}), currencies: () => [], defaultCurrency: 'EUR' },
 );
+const t = useTranslate(() => props.componentEnvironment);
+
 
 const modelValue = defineModel<Group[]>({ default: () => [] });
 
@@ -86,9 +90,9 @@ watch(value, emitValue, { deep: true });
 </script>
 
 <template>
-    <div data-testid="query-builder" data-slot="query-builder" role="group" aria-label="Query builder">
+    <div data-testid="query-builder" data-slot="query-builder" role="group" :aria-label="t('stock-query-builder-query-builder')">
         <div v-if="value.length === 0" class="flex w-full justify-start">
-            <Button variant="link" @click="addGroup">+ Add filter</Button>
+            <Button variant="link" @click="addGroup">{{ t('stock-query-builder-add-filter') }}</Button>
         </div>
 
         <div v-else>

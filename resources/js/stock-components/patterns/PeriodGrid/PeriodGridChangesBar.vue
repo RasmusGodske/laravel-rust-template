@@ -13,6 +13,8 @@ import { SegmentedControl } from '@/stock-components/primitives/SegmentedControl
 import { periodGridChangesBar, periodGridStepper } from './periodGrid.styles';
 import { periodGridEditingKey } from './usePeriodGridEditing';
 
+import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+
 const emit = defineEmits<{
     review: [];
 }>();
@@ -35,18 +37,20 @@ const label = computed(() => {
 
     return step ? `Change ${step.position + 1} of ${count.value}` : `${count.value} change${count.value === 1 ? '' : 's'}`;
 });
+
+const t = useInjectedTranslate();
 </script>
 
 <template>
-    <div :class="periodGridChangesBar" role="group" aria-label="Unsaved changes">
+    <div :class="periodGridChangesBar" role="group" :aria-label="t('stock-period-grid-changes-bar-unsaved-changes')">
         <div :class="periodGridStepper">
-            <Button variant="ghost" size="icon-sm" aria-label="Previous change" @click="editing.stepBy(-1)">
+            <Button variant="ghost" size="icon-sm" :aria-label="t('stock-period-grid-changes-bar-previous-change')" @click="editing.stepBy(-1)">
                 <ChevronLeft aria-hidden="true" />
             </Button>
             <Badge intent="warning" aria-live="polite">
                 {{ label }}
             </Badge>
-            <Button variant="ghost" size="icon-sm" aria-label="Next change" @click="editing.stepBy(1)">
+            <Button variant="ghost" size="icon-sm" :aria-label="t('stock-period-grid-changes-bar-next-change')" @click="editing.stepBy(1)">
                 <ChevronRight aria-hidden="true" />
             </Button>
         </div>
@@ -54,9 +58,9 @@ const label = computed(() => {
         <Button variant="ghost" size="sm" @click="editing.copyLink()">
             <Check v-if="editing.copied.value" aria-hidden="true" />
             <Link v-else aria-hidden="true" />
-            {{ editing.copied.value ? 'Link copied' : 'Copy link' }}
+            {{ editing.copied.value ? t('stock-period-grid-changes-bar-link-copied') : t('stock-period-grid-changes-bar-copy-link') }}
         </Button>
-        <Button variant="outline" size="sm" @click="editing.discard()"> Discard </Button>
-        <Button size="sm" @click="emit('review')"> Review &amp; save </Button>
+        <Button variant="outline" size="sm" @click="editing.discard()"> {{ t('stock-period-grid-changes-bar-discard') }} </Button>
+        <Button size="sm" @click="emit('review')"> {{ t('stock-period-grid-changes-bar-review-save') }} </Button>
     </div>
 </template>

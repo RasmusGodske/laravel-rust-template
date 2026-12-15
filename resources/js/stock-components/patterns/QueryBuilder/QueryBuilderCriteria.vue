@@ -14,6 +14,8 @@ import { emptyMoney, MONEY_IN_CONDITION } from './queryBuilderConditions';
 import type { QueryBuilderChoice, QueryBuilderCriteriaSlotProps, QueryBuilderField, QueryBuilderMoney } from './queryBuilderTypes';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
+import { useTranslate } from '@/stock-components/lib/translations.generated';
+
 const props = defineProps<{
     componentEnvironment: ComponentEnvironment;
     kind: string | null;
@@ -23,6 +25,8 @@ const props = defineProps<{
     currencies: string[];
     defaultCurrency: string;
 }>();
+const t = useTranslate(() => props.componentEnvironment);
+
 
 const criteria = defineModel<unknown>('criteria');
 
@@ -103,23 +107,23 @@ if (props.kind === 'money' && !criteria.value) {
 </script>
 
 <template>
-    <TextInput v-if="kind === 'text'" v-model="textValue" type="text" placeholder="Enter text" aria-label="Filter value" />
+    <TextInput v-if="kind === 'text'" v-model="textValue" type="text" :placeholder="t('stock-query-builder-criteria-enter-text')" :aria-label="t('stock-query-builder-criteria-filter-value')" />
     <NumberInput
         v-else-if="kind === 'integer'"
         v-model="integerValue"
-        aria-label="Filter value"
-        placeholder="Enter integer"
+        :aria-label="t('stock-query-builder-criteria-filter-value')"
+        :placeholder="t('stock-query-builder-criteria-enter-integer')"
         :formatOptions="{ maximumFractionDigits: 0 }"
         class="w-full"
     />
-    <NumberInput v-else-if="kind === 'number'" v-model="decimalValue" aria-label="Filter value" placeholder="Enter decimal" class="w-full" />
+    <NumberInput v-else-if="kind === 'number'" v-model="decimalValue" :aria-label="t('stock-query-builder-criteria-filter-value')" :placeholder="t('stock-query-builder-criteria-enter-decimal')" class="w-full" />
     <Select
         :componentEnvironment="componentEnvironment"
         v-else-if="kind === 'boolean'"
         v-model="booleanValue"
         v-model:open="open"
-        placeholder="Select value"
-        aria-label="Filter value"
+        :placeholder="t('stock-query-builder-criteria-select-value')"
+        :aria-label="t('stock-query-builder-criteria-filter-value')"
         :options="booleanOptions"
     />
     <Select
@@ -127,8 +131,8 @@ if (props.kind === 'money' && !criteria.value) {
         v-else-if="kind === 'select_option'"
         v-model="choiceValue"
         v-model:open="open"
-        placeholder="Select option"
-        aria-label="Filter value"
+        :placeholder="t('stock-query-builder-criteria-select-option')"
+        :aria-label="t('stock-query-builder-criteria-filter-value')"
         :options="choices"
     />
     <template v-else-if="kind === 'money'">
@@ -136,21 +140,21 @@ if (props.kind === 'money' && !criteria.value) {
             :componentEnvironment="componentEnvironment"
             v-if="isMoneyIn"
             v-model="moneyCurrencies"
-            placeholder="Select currencies"
+            :placeholder="t('stock-query-builder-criteria-select-currencies')"
             :options="currencyOptions"
             multiple
             clearable
         />
         <div v-else class="grid grid-cols-12 gap-1.5">
             <div class="col-span-7">
-                <NumberInput v-model="moneyAmount" aria-label="Amount" placeholder="Enter amount" class="w-full" />
+                <NumberInput v-model="moneyAmount" :aria-label="t('stock-query-builder-criteria-amount')" :placeholder="t('stock-query-builder-criteria-enter-amount')" class="w-full" />
             </div>
             <div class="col-span-5">
                 <Select
                     :componentEnvironment="componentEnvironment"
                     v-model="moneyCurrency"
-                    placeholder="Currency"
-                    aria-label="Currency"
+                    :placeholder="t('stock-query-builder-criteria-currency')"
+                    :aria-label="t('stock-query-builder-criteria-currency')"
                     :options="currencyOptions"
                 />
             </div>
@@ -166,5 +170,5 @@ if (props.kind === 'money' && !criteria.value) {
         :modelValue="criteria"
         :update="(next: unknown) => (criteria = next)"
     />
-    <TextInput v-else placeholder="Criteria" aria-label="Filter value" disabled />
+    <TextInput v-else :placeholder="t('stock-query-builder-criteria-criteria')" :aria-label="t('stock-query-builder-criteria-filter-value')" disabled />
 </template>

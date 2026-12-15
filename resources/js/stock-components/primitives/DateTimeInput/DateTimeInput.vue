@@ -34,6 +34,8 @@ import { cn } from '@/stock-components/lib/cn';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import { overlayContainer } from '@/stock-components/lib/overlayContainer';
 
+import { useTranslate } from '@/stock-components/lib/translations.generated';
+
 /** What a page's change handler looks like; a prop holds a list of them when a parent merges its own listener in. */
 
 const props = defineProps({
@@ -52,6 +54,8 @@ const props = defineProps({
     dataTestId: { type: String, default: undefined },
     triggerDataTestId: { type: String, default: undefined },
 });
+const t = useTranslate(() => props.componentEnvironment);
+
 
 /** Always a `YYYY-MM-DDTHH:mm` string or null. */
 const model = defineModel<string | null>({ default: null });
@@ -188,11 +192,11 @@ const dayClass =
         <DatePickerContent inline align="start" :class="contentClass" :data-testid="dataTestId">
             <div class="p-3">
                 <div class="flex items-center justify-center pt-1 relative w-full">
-                    <CalendarPrevious :class="cn(navButtonClass, 'start-1')" aria-label="Go to previous month">
+                    <CalendarPrevious :class="cn(navButtonClass, 'start-1')" :aria-label="t('stock-date-time-input-go-to-previous-month')">
                         <ChevronLeft aria-hidden="true" class="size-4" />
                     </CalendarPrevious>
                     <CalendarHeading class="text-sm font-medium" />
-                    <CalendarNext :class="cn(navButtonClass, 'end-1')" aria-label="Go to next month">
+                    <CalendarNext :class="cn(navButtonClass, 'end-1')" :aria-label="t('stock-date-time-input-go-to-next-month')">
                         <ChevronRight aria-hidden="true" class="size-4" />
                     </CalendarNext>
                 </div>
@@ -211,7 +215,7 @@ const dayClass =
             </div>
 
             <div class="flex items-center justify-between gap-3 border-t border-border p-3">
-                <span class="text-sm text-muted-foreground">Time</span>
+                <span class="text-sm text-muted-foreground">{{ t('stock-date-time-input-time') }}</span>
                 <TimeInput
                     v-slot="{ state }"
                     :value="timePart"
@@ -237,9 +241,9 @@ const dayClass =
                     variant="ghost"
                     size="sm"
                     class="me-1"
-                    aria-label="Clear date and time"
+                    :aria-label="t('stock-date-time-input-clear-date-and-time')"
                     @click="clearValue"
-                    >Clear</Button
+                    >{{ t('stock-date-time-input-clear') }}</Button
                 >
                 <Button
                     type="button"
@@ -249,7 +253,7 @@ const dayClass =
                     :data-testid="triggerDataTestId ? `${triggerDataTestId}--now` : undefined"
                     @click="setNow"
                 >
-                    Now
+                    {{ t('stock-date-time-input-now') }}
                 </Button>
             </div>
         </DatePickerContent>

@@ -39,6 +39,8 @@ import { periodGridRangeLabel, periodGridValuesOver, type PeriodGridChange } fro
 import type { PeriodGridRow } from './periodGridLayout';
 import { formatPeriodGridValue, type PeriodGridValueFormatter } from './periodGridText';
 
+import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+
 const props = defineProps({
     /** The saved rows — the same rows the grid shows. */
     rows: {
@@ -61,6 +63,8 @@ const props = defineProps({
         default: undefined,
     },
 });
+const t = useInjectedTranslate();
+
 
 const emit = defineEmits<{
     remove: [index: number];
@@ -112,10 +116,10 @@ const groups = computed(() =>
                     <span :class="periodGridBeforeAfter">
                         <span :class="periodGridBefore">{{ item.before }}</span>
                         <span :class="periodGridArrow" aria-hidden="true">→</span>
-                        <span class="sr-only">becomes</span>
+                        <span class="sr-only">{{ t('stock-period-grid-change-list-becomes') }}</span>
                         <span :class="periodGridAfter">{{ item.after }}</span>
                     </span>
-                    <Button variant="ghost" size="icon-sm" aria-label="Remove this change" @click="() => removeChange(item.index)">
+                    <Button variant="ghost" size="icon-sm" :aria-label="t('stock-period-grid-change-list-remove-this-change')" @click="() => removeChange(item.index)">
                         <X aria-hidden="true" />
                     </Button>
                     <span v-if="item.problems.length > 0" :class="periodGridChangeProblems" role="alert">

@@ -5,10 +5,14 @@ import { Combobox } from '@/stock-components/primitives/Combobox';
 import type { QueryBuilderField } from './queryBuilderTypes';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
+import { useTranslate } from '@/stock-components/lib/translations.generated';
+
 const props = defineProps<{
     componentEnvironment: ComponentEnvironment;
     fields: QueryBuilderField[];
 }>();
+const t = useTranslate(() => props.componentEnvironment);
+
 
 const field = defineModel<string>({ default: '' });
 const open = defineModel<boolean>('open', { default: false });
@@ -30,7 +34,7 @@ const selected = computed<string | null>({
         v-model="selected"
         v-model:open="open"
         :options="options"
-        placeholder="Select field..."
+        :placeholder="t('stock-query-builder-field-picker-select-field')"
         searchable
         filterLocally
         data-testid="query-builder-field"

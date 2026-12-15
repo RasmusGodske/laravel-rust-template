@@ -1,6 +1,7 @@
 import { render } from '@testing-library/vue';
 import { defineComponent, h } from 'vue';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
+import { createTranslator } from '@/stock-components/lib/translate';
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import ComponentEnvironmentRoot from './ComponentEnvironmentRoot.vue';
 import { settings } from './ComponentEnvironmentRoot.fixtures';
@@ -16,7 +17,7 @@ export function renderComponentEnvironmentRoot(changes: Partial<ComponentEnviron
         },
     });
     const view = render(ComponentEnvironmentRoot, {
-        props: { ...settings('Fixed clock', changes) },
+        props: { ...settings('Fixed clock', changes), translate: createTranslator('en', {}) },
         slots: { default: () => h(Probe) },
     });
 

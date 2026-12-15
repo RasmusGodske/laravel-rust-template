@@ -44,7 +44,7 @@ export function translationPlaces(root) {
 
 /** The folder of the generated TypeScript of a place. */
 export function generatedDir(place) {
-    if (place.path === STOCK.path) return `${STOCK.dir}/generated`;
+    if (place.path === STOCK.path) return `${STOCK.dir}/lib`;
     return `resources/js/domain-components/modules/${place.path.split('/').join('/modules/')}/generated`;
 }
 

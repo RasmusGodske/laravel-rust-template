@@ -22,6 +22,8 @@ import { FilterAction } from '@/stock-components/patterns/FilterTrigger';
 import { filterBarContextKey, type FilterBarContext } from '@/stock-components/patterns/FilterTrigger';
 import { filterBarRoot, filterBarIcon, filterBarSearch, filterBarClearAll, filterBarBadge } from './filter-bar.styles';
 
+import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+
 /** The page's search handler; a prop holds a list of them when a parent merges its own listener in. */
 /** The page's Clear all handler. */
 
@@ -93,6 +95,8 @@ function onClearAll(): unknown {
 
     return answer;
 }
+
+const t = useInjectedTranslate();
 </script>
 
 <template>
@@ -120,7 +124,7 @@ function onClearAll(): unknown {
             :data-testid="testid ? `${testid}--clear-all` : undefined"
             @click="onClearAll"
         >
-            Clear all
+            {{ t('stock-filter-bar-clear-all') }}
             <span :class="filterBarBadge">{{ props.activeCount }}</span>
         </FilterAction>
     </div>

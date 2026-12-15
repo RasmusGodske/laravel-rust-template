@@ -40,6 +40,8 @@ import {
 } from './multi-select-filter.styles';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
+import { useTranslate } from '@/stock-components/lib/translations.generated';
+
 export interface FilterOption<V extends string | number = string | number> {
     value: V;
     label: string;
@@ -81,6 +83,8 @@ const props = withDefaults(
         contentClass: 'w-72',
     },
 );
+const t = useTranslate(() => props.componentEnvironment);
+
 
 const modelValue = defineModel<T[]>({ default: () => [] });
 
@@ -221,7 +225,7 @@ function clearAll(): unknown {
 
             <CheckboxGroup :class="filterList" :aria-label="label" :value="modelValue.map(String)" @value-change="onValueChange">
                 <template v-if="selectedRows.length">
-                    <div :class="filterSelectedHeader">Selected</div>
+                    <div :class="filterSelectedHeader">{{ t('stock-multi-select-filter-selected') }}</div>
                     <Checkbox
                         v-for="o in selectedRows"
                         :key="`sel-${o.value}`"
@@ -238,7 +242,7 @@ function clearAll(): unknown {
                     </Checkbox>
                 </template>
 
-                <div v-if="loading" :class="filterLoading"><Spinner size="sm" aria-hidden="true" /> Searching…</div>
+                <div v-if="loading" :class="filterLoading"><Spinner size="sm" aria-hidden="true" /> {{ t('stock-multi-select-filter-searching') }}</div>
 
                 <template v-else>
                     <template v-for="group in groups" :key="group.name || '_ungrouped'">
@@ -261,13 +265,13 @@ function clearAll(): unknown {
                         </Checkbox>
                     </template>
 
-                    <div v-if="isEmpty" :class="filterEmpty">No matches</div>
+                    <div v-if="isEmpty" :class="filterEmpty">{{ t('stock-multi-select-filter-no-matches') }}</div>
                 </template>
             </CheckboxGroup>
 
             <div :class="filterFooter">
                 <span :class="filterFooterCount">{{ selectedCountLabel }}</span>
-                <FilterAction :class="filterFooterClear" :data-testid="`${testid}--clear-all`" @click="clearAll"> Clear </FilterAction>
+                <FilterAction :class="filterFooterClear" :data-testid="`${testid}--clear-all`" @click="clearAll"> {{ t('stock-multi-select-filter-clear') }} </FilterAction>
             </div>
         </div>
     </FilterTrigger>

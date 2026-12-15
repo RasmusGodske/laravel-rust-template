@@ -3,6 +3,9 @@ import type { PropType } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';
 import GoogleMark from './_components/GoogleMark.vue';
 import MicrosoftMark from './_components/MicrosoftMark.vue';
+import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+
+const t = useInjectedTranslate();
 
 defineProps({
     /** The identity provider the person signs in with. */
@@ -17,7 +20,7 @@ defineProps({
         <a :href="href">
             <GoogleMark v-if="provider === 'google'" class="size-[18px] shrink-0" />
             <MicrosoftMark v-else class="size-[18px] shrink-0" />
-            <span>{{ provider === 'google' ? 'Continue with Google' : 'Continue with Microsoft' }}</span>
+            <span>{{ provider === 'google' ? t('stock-provider-sign-in-button-google') : t('stock-provider-sign-in-button-microsoft') }}</span>
         </a>
     </Button>
 </template>

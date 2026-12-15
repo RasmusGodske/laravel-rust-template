@@ -46,6 +46,8 @@ import { useFormFieldContext } from '@/stock-components/lib/useFormField';
 import { inputBase, inputFocus, inputInvalid } from '@/stock-components/lib/inputStyles';
 import { useDesignSystemLocale } from '@/stock-components/lib/locale';
 
+import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+
 /** What a page's handler for this control's event looks like; a prop holds a list of them when a parent merges its own listener in. */
 
 defineOptions({ inheritAttrs: false });
@@ -83,6 +85,8 @@ const props = defineProps({
      */
     steppers: { type: Boolean, default: false },
 });
+const t = useInjectedTranslate();
+
 
 // Model contract: number | null. Reka emits undefined on clear; we normalise below.
 const model = defineModel<number | null>({ default: null });
@@ -141,7 +145,7 @@ function changeModel(value: number | null): void {
         @value-change="changeModel($event)"
     >
         <NumberInputGroup class="relative">
-            <NumberInputDecrement v-if="steppers" aria-label="Decrease" class="absolute start-0 top-0 z-10 flex h-full w-9 items-center justify-center"
+            <NumberInputDecrement v-if="steppers" :aria-label="t('stock-number-input-decrease')" class="absolute start-0 top-0 z-10 flex h-full w-9 items-center justify-center"
                 ><Minus aria-hidden="true" class="size-4"
             /></NumberInputDecrement>
 
@@ -156,7 +160,7 @@ function changeModel(value: number | null): void {
 
             <NumberInputIncrement
                 v-if="steppers"
-                aria-label="Increase"
+                :aria-label="t('stock-number-input-increase')"
                 class="absolute end-0 top-0 z-10 flex h-full w-9 items-center justify-center"
                 ><Plus aria-hidden="true" class="size-4"
             /></NumberInputIncrement>

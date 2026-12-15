@@ -5,6 +5,7 @@ import { reactiveOmit } from '@vueuse/core';
 import { X } from 'lucide-vue-next';
 import { DialogClose, DialogContent, DialogPortal, useForwardPropsEmits } from 'reka-ui';
 import { cn } from '@/stock-components/lib/cn';
+import { useTranslate } from '@/stock-components/lib/translations.generated';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import SheetOverlay from './SheetOverlay.vue';
 
@@ -22,6 +23,7 @@ defineOptions({
 const props = withDefaults(defineProps<SheetContentProps>(), {
     side: 'right',
 });
+const t = useTranslate(() => props.componentEnvironment);
 const emits = defineEmits<DialogContentEmits>();
 
 const delegatedProps = reactiveOmit(props, 'class', 'side', 'componentEnvironment');
@@ -55,7 +57,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
                 class="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 end-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none"
             >
                 <X class="size-4" />
-                <span class="sr-only">Close</span>
+                <span class="sr-only">{{ t('stock-sheet-content-close') }}</span>
             </DialogClose>
         </DialogContent>
     </DialogPortal>

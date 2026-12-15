@@ -28,6 +28,8 @@ import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvir
 import { overlayContainer } from '@/stock-components/lib/overlayContainer';
 import { cloneSdkTrigger } from '@/stock-components/lib/cloneSdkTrigger';
 
+import { useTranslate } from '@/stock-components/lib/translations.generated';
+
 /** What a page's handler for this control's event looks like; a prop holds a list of them when a parent merges its own listener in. */
 /** The page's search handler. */
 
@@ -61,6 +63,8 @@ const props = defineProps({
     disabled: { type: Boolean, default: false },
     id: { type: String, default: undefined },
 });
+const t = useTranslate(() => props.componentEnvironment);
+
 
 // v-model: single value (string|number|null) for single-select,
 // array (string[]|number[]) for multi-select.
@@ -291,7 +295,7 @@ const itemClass =
             <ComboboxClear
                 v-if="clearable && hasValue"
                 class="absolute end-8 top-1/2 -translate-y-1/2 rounded-sm opacity-50 hover:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring/50"
-                aria-label="Clear selection"
+                :aria-label="t('stock-combobox-clear-selection')"
                 @click.stop="clearValue"
             >
                 <X aria-hidden="true" class="size-3.5" />
@@ -304,17 +308,17 @@ const itemClass =
             <div v-if="searchable" class="flex h-9 items-center gap-2 border-b px-3" data-slot="command-input-wrapper">
                 <Search aria-hidden="true" class="size-4 shrink-0 opacity-50" />
                 <ComboboxInput
-                    aria-label="Search options"
+                    :aria-label="t('stock-combobox-search-options')"
                     class="flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                    placeholder="Search…"
+                    :placeholder="t('stock-combobox-search')"
                     autofocus
                 />
             </div>
             <!-- Without `searchable` there is no field to see; the input is there only for the keyboard (type to jump, arrows). -->
-            <ComboboxInput v-else aria-label="Choose an option" class="sr-only" autofocus />
+            <ComboboxInput v-else :aria-label="t('stock-combobox-choose-an-option')" class="sr-only" autofocus />
 
             <div class="max-h-[300px] scroll-py-1 overflow-y-auto overflow-x-hidden" data-slot="combobox-viewport">
-                <ComboboxEmpty class="py-6 text-center text-sm empty:hidden">No options</ComboboxEmpty>
+                <ComboboxEmpty class="py-6 text-center text-sm empty:hidden">{{ t('stock-combobox-no-options') }}</ComboboxEmpty>
                 <ComboboxList>
                     <ComboboxItem
                         v-for="option in ungroupedOptions"

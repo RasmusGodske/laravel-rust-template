@@ -7,6 +7,8 @@ import { PageHeader } from '@/stock-components/patterns/PageHeader';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import type { CarForm, CarFormValues } from '../../generated/pages';
 
+import { useTranslate } from '@/domain-components/modules/car/generated/translations';
+
 const props = defineProps<
     CarForm & {
         errors: Partial<Record<keyof CarFormValues, string>>;
@@ -14,6 +16,7 @@ const props = defineProps<
         componentEnvironment: ComponentEnvironment;
     }
 >();
+const t = useTranslate(() => props.componentEnvironment);
 
 const emit = defineEmits<{
     submit: [values: CarFormValues];
@@ -25,20 +28,20 @@ const values = reactive<CarFormValues>({ ...props.values });
 
 <template>
     <section class="flex max-w-xl flex-col gap-6">
-        <PageHeader :title="car_id === null ? 'New car' : 'Edit car'" />
+        <PageHeader :title="car_id === null ? t('car-form-new-car') : t('car-form-edit-car')" />
         <form class="flex flex-col gap-4" @submit.prevent="emit('submit', { ...values })">
-            <FormField label="Name" :error="errors.name" required>
+            <FormField :label="t('car-form-name')" :error="errors.name" required>
                 <TextInput v-model="values.name" />
             </FormField>
-            <FormField label="Make" :error="errors.make" required>
+            <FormField :label="t('car-form-make')" :error="errors.make" required>
                 <TextInput v-model="values.make" />
             </FormField>
-            <FormField label="Model year" :error="errors.model_year" required>
+            <FormField :label="t('car-form-model-year')" :error="errors.model_year" required>
                 <TextInput v-model="values.model_year" />
             </FormField>
             <div class="flex gap-2">
-                <Button type="submit" :loading="processing">Save</Button>
-                <Button variant="outline" @click="emit('cancel')">Cancel</Button>
+                <Button type="submit" :loading="processing">{{ t('car-form-save') }}</Button>
+                <Button variant="outline" @click="emit('cancel')">{{ t('car-form-cancel') }}</Button>
             </div>
         </form>
     </section>

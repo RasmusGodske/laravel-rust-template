@@ -28,6 +28,11 @@ export const PACKAGES = {
         layers: { shells: true, patterns: true, primitives: true, ui: true, lib: true },
         components: {},
     },
+    '@fluent/bundle': {
+        reason: 'Formats the app\'s own text (Fluent messages, with each language\'s plural forms) for the environment\'s translate function.',
+        layers: { lib: true },
+        components: {},
+    },
     '@ui-sdk/vue': {
         reason: 'The headless parts and the component environment the components are built on.',
         layers: { shells: true, patterns: true, primitives: true },

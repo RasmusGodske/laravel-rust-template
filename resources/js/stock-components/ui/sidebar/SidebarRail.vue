@@ -3,9 +3,13 @@ import type { HTMLAttributes } from 'vue';
 import { cn } from '@/stock-components/lib/cn';
 import { useSidebar } from './utils';
 
+import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+
 const props = defineProps<{
     class?: HTMLAttributes['class'];
 }>();
+const t = useInjectedTranslate();
+
 
 const { toggleSidebar } = useSidebar();
 </script>
@@ -14,9 +18,9 @@ const { toggleSidebar } = useSidebar();
     <button
         data-sidebar="rail"
         data-slot="sidebar-rail"
-        aria-label="Toggle Sidebar"
+        :aria-label="t('stock-sidebar-rail-toggle-sidebar')"
         :tabindex="-1"
-        title="Toggle Sidebar"
+        :title="t('stock-sidebar-rail-toggle-sidebar')"
         :class="
             cn(
                 'hover:after:bg-sidebar-border absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] sm:flex',

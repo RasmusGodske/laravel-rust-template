@@ -20,6 +20,8 @@ import { paginationBase, paginationItemBase, paginationLink, paginationActive, p
 import { paginationWindow } from './paginationWindow';
 import PaginationPageLink from './PaginationPageLink.vue';
 
+import { useInjectedTranslate } from '@/stock-components/lib/translations.generated';
+
 /** The page's handler for a chosen page; a prop holds a list of them when a parent merges its own listener in. */
 
 export interface PaginationLink {
@@ -85,6 +87,8 @@ const props = defineProps({
         default: undefined,
     },
 });
+const t = useInjectedTranslate();
+
 
 const emit = defineEmits<{
     page: [page: number];
@@ -168,16 +172,16 @@ function isEllipsis(link: PaginationLink): boolean {
         :class="cn(paginationBase, props.class)"
     >
         <span v-if="currentPage === 1" :class="cn(paginationItemBase, paginationDisabled)" aria-disabled="true">
-            {{ compact ? '«' : '« Previous' }}
+            {{ compact ? '«' : t('stock-pagination-previous') }}
         </span>
         <Button
             v-else
             variant="ghost"
-            aria-label="Previous page"
+            :aria-label="t('stock-pagination-previous-page')"
             :class="cn(paginationItemBase, paginationLink)"
             @click="choosePage(currentPage - 1)"
         >
-            {{ compact ? '«' : '« Previous' }}
+            {{ compact ? '«' : t('stock-pagination-previous') }}
         </Button>
 
         <template v-for="(item, index) in windowItems" :key="index">
@@ -188,7 +192,7 @@ function isEllipsis(link: PaginationLink): boolean {
             <Button
                 v-else
                 variant="ghost"
-                :aria-label="`Go to page ${item}`"
+                :aria-label="t('stock-pagination-go-to-page', { page: item })"
                 :class="cn(paginationItemBase, paginationLink)"
                 @click="choosePage(item)"
             >
@@ -197,10 +201,10 @@ function isEllipsis(link: PaginationLink): boolean {
         </template>
 
         <span v-if="currentPage === lastPage" :class="cn(paginationItemBase, paginationDisabled)" aria-disabled="true">
-            {{ compact ? '»' : 'Next »' }}
+            {{ compact ? '»' : t('stock-pagination-next') }}
         </span>
-        <Button v-else variant="ghost" aria-label="Next page" :class="cn(paginationItemBase, paginationLink)" @click="choosePage(currentPage + 1)">
-            {{ compact ? '»' : 'Next »' }}
+        <Button v-else variant="ghost" :aria-label="t('stock-pagination-next-page')" :class="cn(paginationItemBase, paginationLink)" @click="choosePage(currentPage + 1)">
+            {{ compact ? '»' : t('stock-pagination-next') }}
         </Button>
     </nav>
 </template>
