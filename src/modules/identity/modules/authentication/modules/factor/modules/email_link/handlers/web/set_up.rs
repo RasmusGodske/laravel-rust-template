@@ -1,8 +1,8 @@
 use laravel::prelude::*;
 
-use crate::modules::identity::modules::authentication::modules::factor::modules::email_link::services::on_behalf::EmailLinkSetupCreationOnBehalfService;
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::factor::FactorContext;
+use crate::modules::identity::modules::authentication::modules::factor::modules::email_link::services::on_behalf::EmailLinkSetupCreationOnBehalfService;
 use crate::modules::identity::modules::authentication::public::handlers::web::security;
 use crate::modules::identity::modules::authentication::{CurrentSessionQueryService, Visitor};
 

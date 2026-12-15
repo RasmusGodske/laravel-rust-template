@@ -3,9 +3,9 @@ use laravel::str::Uuid;
 use laravel::time::{Timestamp, ToSpan};
 
 use super::EmailCodeChallengeQueryService;
+use crate::modules::identity::modules::authentication::AuthenticationConfig;
 use crate::modules::identity::modules::authentication::modules::factor::modules::email_code::data::EmailCodePurpose;
 use crate::modules::identity::modules::authentication::modules::factor::modules::email_code::models::EmailCodeChallenge;
-use crate::modules::identity::modules::authentication::AuthenticationConfig;
 use crate::modules::identity::modules::user::UserIdentityService;
 use crate::modules::support::modules::runtime::modules::outbound_mail::OutboundMailService;
 
@@ -14,7 +14,10 @@ pub(in crate::modules::identity::modules::authentication::modules::factor::modul
 
 impl EmailCodeChallengeCreationService {
     /// Makes a six-digit code for the user, keeps only its hash and mails it. A disabled or unknown user gets nothing.
-    pub(in crate::modules::identity::modules::authentication::modules::factor::modules::email_code) async fn send(user_id: Uuid, purpose: EmailCodePurpose) -> laravel::Result<()> {
+    pub(in crate::modules::identity::modules::authentication::modules::factor::modules::email_code) async fn send(
+        user_id: Uuid,
+        purpose: EmailCodePurpose,
+    ) -> laravel::Result<()> {
         let Some(identity) = UserIdentityService::find(user_id).await? else {
             return Ok(());
         };

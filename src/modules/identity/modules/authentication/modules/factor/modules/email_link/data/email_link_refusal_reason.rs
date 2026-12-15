@@ -2,7 +2,8 @@ use crate::modules::support::modules::runtime::modules::action_check::RefusalRea
 
 /// Every way an action of this module can be refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(in crate::modules::identity::modules::authentication::modules::factor::modules::email_link) enum EmailLinkRefusalReason {
+pub(in crate::modules::identity::modules::authentication::modules::factor::modules::email_link) enum EmailLinkRefusalReason
+{
     /// Authorization: only a person uses email links.
     PersonOnly,
 }

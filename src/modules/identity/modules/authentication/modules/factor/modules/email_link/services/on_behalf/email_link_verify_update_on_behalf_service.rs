@@ -1,20 +1,20 @@
 use laravel::str::Uuid;
 
 use super::super::EmailLinkAuthorizationService;
-use crate::modules::identity::modules::authentication::{LinkPurpose, LinkTokenConsumeUpdateService};
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::factor::{
     FactorContext, FactorError, FactorKind, FactorQueryService, FactorRefusalReason, FactorUseCreationService,
     FactorUseQueryService,
 };
+use crate::modules::identity::modules::authentication::{LinkPurpose, LinkTokenConsumeUpdateService};
 
 /// Using an email link as a factor: the link was mailed by `EmailLinkRequestCreationOnBehalfService`; opening and confirming it,
 /// in the browser that holds the sign-in, proves it.
-pub struct EmailLinkVerifyQueryOnBehalfService<'a> {
+pub struct EmailLinkVerifyUpdateOnBehalfService<'a> {
     actor: &'a Actor,
 }
 
-impl<'a> EmailLinkVerifyQueryOnBehalfService<'a> {
+impl<'a> EmailLinkVerifyUpdateOnBehalfService<'a> {
     pub fn new(actor: &'a Actor) -> Self {
         Self { actor }
     }

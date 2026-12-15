@@ -3,8 +3,8 @@ use laravel::str::Uuid;
 use super::super::{FactorAuthorizationService, FactorQueryService, FactorUpdateService};
 use super::FactorStepUpQueryOnBehalfService;
 use crate::modules::identity::modules::actor::Actor;
-use crate::modules::identity::modules::authentication::{CurrentSession, StepUpAction};
 use crate::modules::identity::modules::authentication::modules::factor::data::FactorError;
+use crate::modules::identity::modules::authentication::{CurrentSession, StepUpAction};
 
 /// A person renaming or removing one of their own factors. Both ask them to verify first.
 pub struct FactorUpdateOnBehalfService<'a> {
@@ -33,7 +33,13 @@ impl<'a> FactorUpdateOnBehalfService<'a> {
         &self,
         session: &CurrentSession,
         factor_id: Uuid,
-    ) -> Result<(Uuid, crate::modules::identity::modules::authentication::modules::factor::models::Factor), FactorError> {
+    ) -> Result<
+        (
+            Uuid,
+            crate::modules::identity::modules::authentication::modules::factor::models::Factor,
+        ),
+        FactorError,
+    > {
         if let Some(refusal) = FactorAuthorizationService::may_manage_any_own_factor(self.actor).refusal {
             return Err(FactorError::Refused(refusal));
         }

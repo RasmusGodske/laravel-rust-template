@@ -1,10 +1,10 @@
 use laravel::str::Uuid;
 
 use super::super::EmailLinkAuthorizationService;
+use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::factor::{
     FactorContext, FactorCreationService, FactorError, FactorKind, FactorQueryService, FactorStepUpQueryOnBehalfService,
 };
-use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::{CurrentSession, StepUpAction};
 
 /// Setting up email links as a factor. Nothing is proven at set-up: every later use mails the link to the address on the account,

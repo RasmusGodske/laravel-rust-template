@@ -1,8 +1,8 @@
 use laravel::prelude::*;
 
+use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::factor::modules::email_code::data::EmailCodeInput;
 use crate::modules::identity::modules::authentication::modules::factor::modules::email_code::services::on_behalf::EmailCodeSetupCreationOnBehalfService;
-use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::factor::{FactorContext, FactorError};
 use crate::modules::identity::modules::authentication::public::handlers::web::security;
 use crate::modules::identity::modules::authentication::{CurrentSessionQueryService, Visitor};

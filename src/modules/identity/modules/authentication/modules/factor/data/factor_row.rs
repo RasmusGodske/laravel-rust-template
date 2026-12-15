@@ -16,7 +16,9 @@ pub struct FactorRow {
 
 impl FactorRow {
     /// None for a factor whose kind this version does not know: it is not shown rather than shown wrongly.
-    pub(in crate::modules::identity::modules::authentication::modules::factor) fn from_model(factor: &Factor) -> Option<Self> {
+    pub(in crate::modules::identity::modules::authentication::modules::factor) fn from_model(
+        factor: &Factor,
+    ) -> Option<Self> {
         Some(Self {
             id: factor.id.to_string(),
             kind: FactorKind::parse(&factor.kind)?,

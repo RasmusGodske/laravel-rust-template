@@ -22,8 +22,12 @@ pub async fn sign_up(
         .await?
     {
         RegistrationOutcome::Created(user_id) => {
-            let next = SignInDoorService::complete(&session, user_id, AuthenticationSignInMethodKind::Password, &visitor).await?;
-            Ok(Redirect::to(&next.destination().unwrap_or_else(|| WebArea::App.path().to_owned())))
+            let next =
+                SignInDoorService::complete(&session, user_id, AuthenticationSignInMethodKind::Password, &visitor)
+                    .await?;
+            Ok(Redirect::to(
+                &next.destination().unwrap_or_else(|| WebArea::App.path().to_owned()),
+            ))
         }
         // Whether the email is taken is not revealed.
         RegistrationOutcome::Refused => Ok(Redirect::route(super::sign_in_page, ())

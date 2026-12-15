@@ -2,7 +2,9 @@ use laravel::str::Uuid;
 
 use super::super::{FactorAuthorizationService, FactorQueryService, FactorUseQueryService};
 use crate::modules::identity::modules::actor::Actor;
-use crate::modules::identity::modules::authentication::modules::factor::data::{FactorActivityRow, FactorError, FactorKind, FactorRow};
+use crate::modules::identity::modules::authentication::modules::factor::data::{
+    FactorActivityRow, FactorError, FactorKind, FactorRow,
+};
 use crate::modules::identity::modules::authentication::modules::factor::models::FactorChange;
 
 /// Reading factors for an actor: a person their own, an admin anyone's.

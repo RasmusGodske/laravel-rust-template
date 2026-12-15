@@ -12,7 +12,11 @@ pub(in crate::modules::identity::modules::authentication::modules::factor::modul
 
 impl EmailCodeChallengeUpdateService {
     /// Checks a typed code against the newest live one. A right code is used up; a wrong one counts, and the fifth burns the code.
-    pub(in crate::modules::identity::modules::authentication::modules::factor::modules::email_code) async fn consume(user_id: Uuid, purpose: EmailCodePurpose, code: &str) -> laravel::Result<bool> {
+    pub(in crate::modules::identity::modules::authentication::modules::factor::modules::email_code) async fn consume(
+        user_id: Uuid,
+        purpose: EmailCodePurpose,
+        code: &str,
+    ) -> laravel::Result<bool> {
         let Some(mut challenge) = EmailCodeChallengeQueryService::live(user_id, purpose).await? else {
             return Ok(false);
         };
@@ -31,4 +35,3 @@ impl EmailCodeChallengeUpdateService {
         Ok(false)
     }
 }
-

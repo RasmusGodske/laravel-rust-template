@@ -1,9 +1,9 @@
 use laravel::str::Uuid;
 
-use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::magic_link::data::MagicLinkRefusalReason;
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::AuthenticationConfig;
 use crate::modules::identity::modules::authentication::modules::factor::modules::email_link::EmailLinkConsumeUpdateOnBehalfService;
+use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::magic_link::data::MagicLinkRefusalReason;
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
 
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::magic_link) struct MagicLinkConsumeUpdateService;

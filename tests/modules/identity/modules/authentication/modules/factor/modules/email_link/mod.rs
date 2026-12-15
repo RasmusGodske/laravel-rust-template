@@ -1,6 +1,7 @@
 use app::modules::identity::modules::actor::Actor;
 use app::modules::identity::modules::authentication::modules::factor::modules::email_link::{
-    EmailLinkRequestCreationOnBehalfService, EmailLinkSetupCreationOnBehalfService, EmailLinkVerifyQueryOnBehalfService,
+    EmailLinkRequestCreationOnBehalfService, EmailLinkSetupCreationOnBehalfService,
+    EmailLinkVerifyUpdateOnBehalfService,
 };
 use app::modules::identity::modules::authentication::modules::factor::{FactorContext, FactorKind, FactorQueryService};
 use app::modules::identity::modules::testing::{sign_in, user_with_password};
@@ -9,7 +10,12 @@ use laravel::testing::prelude::*;
 
 /// The secret in the newest link mailed to the address.
 async fn secret_sent_to(email: &str) -> String {
-    let mail = OutboundMailService::sent_to(email).await.unwrap().into_iter().next().expect("no mail was sent");
+    let mail = OutboundMailService::sent_to(email)
+        .await
+        .unwrap()
+        .into_iter()
+        .next()
+        .expect("no mail was sent");
     mail.body
         .split_whitespace()
         .find(|word| word.contains("/confirm/"))
@@ -30,7 +36,11 @@ async fn email_links_are_set_up_with_one_click(app: Application) -> laravel::Res
         .with_cookies_from(&response)
         .await
         .assert_redirect_to("/app/settings/security");
-    assert!(FactorQueryService::active_of_kind(user_id, FactorKind::EmailLink).await?.is_some());
+    assert!(
+        FactorQueryService::active_of_kind(user_id, FactorKind::EmailLink)
+            .await?
+            .is_some()
+    );
     Ok(())
 }
 
@@ -53,9 +63,14 @@ async fn a_link_proves_the_factor_once_and_only_for_its_person(app: Application)
     let secret = secret_sent_to("ada@example.com").await;
 
     // Someone else's browser cannot use it up.
-    assert!(!EmailLinkVerifyQueryOnBehalfService::new(&Actor::user(bob)).verify(&ctx, &secret).await.unwrap());
+    assert!(
+        !EmailLinkVerifyUpdateOnBehalfService::new(&Actor::user(bob))
+            .verify(&ctx, &secret)
+            .await
+            .unwrap()
+    );
     let ada_actor = Actor::user(ada);
-    let verify = EmailLinkVerifyQueryOnBehalfService::new(&ada_actor);
+    let verify = EmailLinkVerifyUpdateOnBehalfService::new(&ada_actor);
     assert!(verify.verify(&ctx, &secret).await.unwrap());
     assert!(!verify.verify(&ctx, &secret).await.unwrap(), "a link works once");
     Ok(())
@@ -70,9 +85,11 @@ async fn without_the_factor_a_link_proves_nothing(app: Application) -> laravel::
         .await
         .unwrap();
     let secret = secret_sent_to("ada@example.com").await;
-    assert!(!EmailLinkVerifyQueryOnBehalfService::new(&Actor::user(ada))
-        .verify(&FactorContext::default(), &secret)
-        .await
-        .unwrap());
+    assert!(
+        !EmailLinkVerifyUpdateOnBehalfService::new(&Actor::user(ada))
+            .verify(&FactorContext::default(), &secret)
+            .await
+            .unwrap()
+    );
     Ok(())
 }

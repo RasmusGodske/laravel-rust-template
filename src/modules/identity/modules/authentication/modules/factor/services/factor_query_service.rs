@@ -7,12 +7,16 @@ use crate::modules::identity::modules::authentication::modules::factor::models::
 pub struct FactorQueryService;
 
 impl FactorQueryService {
-    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn find(id: Uuid) -> laravel::Result<Option<Factor>> {
+    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn find(
+        id: Uuid,
+    ) -> laravel::Result<Option<Factor>> {
         Factor::find(id).await
     }
 
     /// What a person has set up and not retired, oldest first.
-    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn active_of_user(user_id: Uuid) -> laravel::Result<Vec<Factor>> {
+    pub(in crate::modules::identity::modules::authentication::modules::factor) async fn active_of_user(
+        user_id: Uuid,
+    ) -> laravel::Result<Vec<Factor>> {
         Factor::query()
             .filter(Factor::user_id.eq(user_id) & Factor::retired_at.is_null())
             .order_by(Factor::created_at.asc())

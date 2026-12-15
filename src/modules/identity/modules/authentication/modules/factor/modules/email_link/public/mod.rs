@@ -2,7 +2,8 @@
 
 pub use crate::modules::identity::modules::authentication::modules::factor::modules::email_link::services::on_behalf::{
     EmailLinkConsumeUpdateOnBehalfService, EmailLinkRequestCreationOnBehalfService, EmailLinkSetupCreationOnBehalfService,
-    EmailLinkVerifyQueryOnBehalfService,
+    EmailLinkUsabilityQueryOnBehalfService,
+    EmailLinkVerifyUpdateOnBehalfService,
 };
 
 /// The entry points the routes tree mounts, by kind.

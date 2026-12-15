@@ -1,19 +1,19 @@
 use laravel::str::Uuid;
 
 use super::super::{EmailCodeAuthorizationService, EmailCodeChallengeCreationService, EmailCodeChallengeUpdateService};
+use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::factor::modules::email_code::data::EmailCodePurpose;
 use crate::modules::identity::modules::authentication::modules::factor::{
     FactorContext, FactorError, FactorKind, FactorQueryService, FactorRefusalReason, FactorUseCreationService,
     FactorUseQueryService,
 };
-use crate::modules::identity::modules::actor::Actor;
 
 /// Using email codes as a factor: a fresh code is sent, then the typed one is checked.
-pub struct EmailCodeVerifyQueryOnBehalfService<'a> {
+pub struct EmailCodeVerifyUpdateOnBehalfService<'a> {
     actor: &'a Actor,
 }
 
-impl<'a> EmailCodeVerifyQueryOnBehalfService<'a> {
+impl<'a> EmailCodeVerifyUpdateOnBehalfService<'a> {
     pub fn new(actor: &'a Actor) -> Self {
         Self { actor }
     }
@@ -22,7 +22,9 @@ impl<'a> EmailCodeVerifyQueryOnBehalfService<'a> {
     pub async fn challenge(&self, _ctx: &FactorContext) -> Result<(), FactorError> {
         let user_id = self.user()?;
         if FactorUseQueryService::locked(user_id).await?
-            || FactorQueryService::active_of_kind(user_id, FactorKind::EmailCode).await?.is_none()
+            || FactorQueryService::active_of_kind(user_id, FactorKind::EmailCode)
+                .await?
+                .is_none()
         {
             return Ok(());
         }

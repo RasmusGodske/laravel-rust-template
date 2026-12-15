@@ -1,6 +1,6 @@
 use app::modules::identity::modules::actor::Actor;
 use app::modules::identity::modules::authentication::modules::factor::modules::email_code::{
-    EmailCodeSetupCreationOnBehalfService, EmailCodeVerifyQueryOnBehalfService,
+    EmailCodeSetupCreationOnBehalfService, EmailCodeVerifyUpdateOnBehalfService,
 };
 use app::modules::identity::modules::authentication::modules::factor::{
     FactorContext, FactorError, FactorKind, FactorQueryService,
@@ -12,10 +12,17 @@ use laravel::time::ToSpan;
 
 /// The newest six-digit code mailed to the address.
 async fn code_sent_to(email: &str) -> String {
-    let mail = OutboundMailService::sent_to(email).await.unwrap().into_iter().next().expect("no mail was sent");
+    let mail = OutboundMailService::sent_to(email)
+        .await
+        .unwrap()
+        .into_iter()
+        .next()
+        .expect("no mail was sent");
     mail.body
         .split_whitespace()
-        .find(|word| word.trim_end_matches('.').len() == 6 && word.trim_end_matches('.').chars().all(|c| c.is_ascii_digit()))
+        .find(|word| {
+            word.trim_end_matches('.').len() == 6 && word.trim_end_matches('.').chars().all(|c| c.is_ascii_digit())
+        })
         .expect("the mail has no code")
         .trim_end_matches('.')
         .to_owned()
@@ -37,14 +44,28 @@ async fn setting_up_email_codes_needs_the_code_that_was_mailed(app: Application)
         .with_cookies_from(&response)
         .form([("code", "000000")])
         .await;
-    assert!(FactorQueryService::active_of_kind(user_id, FactorKind::EmailCode).await?.is_none());
-    assert_eq!(laravel::db::table("factor_uses").filter(laravel::db::col("outcome").eq("failed")).count().await?, 1);
+    assert!(
+        FactorQueryService::active_of_kind(user_id, FactorKind::EmailCode)
+            .await?
+            .is_none()
+    );
+    assert_eq!(
+        laravel::db::table("factor_uses")
+            .filter(laravel::db::col("outcome").eq("failed"))
+            .count()
+            .await?,
+        1
+    );
 
     app.post("/app/settings/security/factors/email-code/confirm")
         .with_cookies_from(&response)
         .form([("code", code.as_str())])
         .await;
-    assert!(FactorQueryService::active_of_kind(user_id, FactorKind::EmailCode).await?.is_some());
+    assert!(
+        FactorQueryService::active_of_kind(user_id, FactorKind::EmailCode)
+            .await?
+            .is_some()
+    );
     Ok(())
 }
 
@@ -56,14 +77,23 @@ async fn a_code_proves_the_factor_once(app: Application) -> laravel::Result<()> 
     let ctx = FactorContext::default();
     let setup = EmailCodeSetupCreationOnBehalfService::new(&actor);
     setup.begin().await.unwrap();
-    setup.confirm(None, &ctx, &code_sent_to("ada@example.com").await).await.unwrap();
+    setup
+        .confirm(None, &ctx, &code_sent_to("ada@example.com").await)
+        .await
+        .unwrap();
 
-    let verify = EmailCodeVerifyQueryOnBehalfService::new(&actor);
+    let verify = EmailCodeVerifyUpdateOnBehalfService::new(&actor);
     verify.challenge(&ctx).await.unwrap();
     let code = code_sent_to("ada@example.com").await;
     assert!(verify.verify(&ctx, &code).await.unwrap());
     assert!(!verify.verify(&ctx, &code).await.unwrap(), "a code works once");
-    assert_eq!(laravel::db::table("factor_uses").filter(laravel::db::col("outcome").eq("succeeded")).count().await?, 1);
+    assert_eq!(
+        laravel::db::table("factor_uses")
+            .filter(laravel::db::col("outcome").eq("succeeded"))
+            .count()
+            .await?,
+        1
+    );
     Ok(())
 }
 
@@ -72,14 +102,20 @@ async fn a_code_expires_and_nothing_is_sent_without_the_factor(app: Application)
     let user_id = user_with_password("ada@example.com", false).await;
     let actor = Actor::user(user_id);
     let ctx = FactorContext::default();
-    let verify = EmailCodeVerifyQueryOnBehalfService::new(&actor);
+    let verify = EmailCodeVerifyUpdateOnBehalfService::new(&actor);
 
     verify.challenge(&ctx).await.unwrap();
-    assert!(OutboundMailService::sent_to("ada@example.com").await?.is_empty(), "no factor, no mail");
+    assert!(
+        OutboundMailService::sent_to("ada@example.com").await?.is_empty(),
+        "no factor, no mail"
+    );
 
     let setup = EmailCodeSetupCreationOnBehalfService::new(&actor);
     setup.begin().await.unwrap();
-    setup.confirm(None, &ctx, &code_sent_to("ada@example.com").await).await.unwrap();
+    setup
+        .confirm(None, &ctx, &code_sent_to("ada@example.com").await)
+        .await
+        .unwrap();
     verify.challenge(&ctx).await.unwrap();
     let code = code_sent_to("ada@example.com").await;
     app.travel(16.minutes());
@@ -95,8 +131,11 @@ async fn too_many_wrong_codes_lock_the_person_out(app: Application) -> laravel::
     let ctx = FactorContext::default();
     let setup = EmailCodeSetupCreationOnBehalfService::new(&actor);
     setup.begin().await.unwrap();
-    setup.confirm(None, &ctx, &code_sent_to("ada@example.com").await).await.unwrap();
-    let verify = EmailCodeVerifyQueryOnBehalfService::new(&actor);
+    setup
+        .confirm(None, &ctx, &code_sent_to("ada@example.com").await)
+        .await
+        .unwrap();
+    let verify = EmailCodeVerifyUpdateOnBehalfService::new(&actor);
     verify.challenge(&ctx).await.unwrap();
     let right = code_sent_to("ada@example.com").await;
 

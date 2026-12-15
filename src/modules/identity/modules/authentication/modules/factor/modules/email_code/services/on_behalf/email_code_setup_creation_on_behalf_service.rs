@@ -1,12 +1,12 @@
 use laravel::str::Uuid;
 
 use super::super::{EmailCodeAuthorizationService, EmailCodeChallengeCreationService, EmailCodeChallengeUpdateService};
+use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::factor::modules::email_code::data::EmailCodePurpose;
 use crate::modules::identity::modules::authentication::modules::factor::{
-    FactorContext, FactorCreationService, FactorError, FactorKind, FactorQueryService, FactorStepUpQueryOnBehalfService,
-    FactorUseCreationService, FactorUseQueryService, FactorRefusalReason,
+    FactorContext, FactorCreationService, FactorError, FactorKind, FactorQueryService, FactorRefusalReason,
+    FactorStepUpQueryOnBehalfService, FactorUseCreationService, FactorUseQueryService,
 };
-use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::{CurrentSession, StepUpAction};
 
 /// Setting up email codes: a code is sent to the person's address, and typing it back proves the inbox.

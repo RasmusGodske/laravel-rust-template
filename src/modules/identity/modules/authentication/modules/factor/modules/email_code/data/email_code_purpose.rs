@@ -6,7 +6,9 @@ pub(in crate::modules::identity::modules::authentication::modules::factor::modul
 }
 
 impl EmailCodePurpose {
-    pub(in crate::modules::identity::modules::authentication::modules::factor::modules::email_code) fn as_str(self) -> &'static str {
+    pub(in crate::modules::identity::modules::authentication::modules::factor::modules::email_code) fn as_str(
+        self,
+    ) -> &'static str {
         match self {
             Self::Setup => "setup",
             Self::Verify => "verify",

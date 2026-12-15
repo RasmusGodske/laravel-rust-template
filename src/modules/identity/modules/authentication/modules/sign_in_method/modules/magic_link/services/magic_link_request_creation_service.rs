@@ -24,9 +24,7 @@ impl MagicLinkRequestCreationService {
         }
         // The link itself (made once, mailed, used once) is the email link factor's; this method only says who may use it.
         EmailLinkRequestCreationOnBehalfService::new(&Actor::anonymous())
-            .send_sign_in_link(identity.id, &|secret| {
-                RoutePathQueryService::of(confirm_page, secret)
-            })
+            .send_sign_in_link(identity.id, &|secret| RoutePathQueryService::of(confirm_page, secret))
             .await
     }
 }

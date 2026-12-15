@@ -49,6 +49,9 @@ identity
   actor
   api_token
   authentication
+    factor
+      email_code
+      email_link
     sign_in_method
       magic_link
       oidc
@@ -105,6 +108,8 @@ Every module README names its `level`; dependencies point down the levels, never
 | [identity](../src/modules/identity/README.md) | Who someone is and how they get in | nothing |
 | [identity/api_token](../src/modules/identity/modules/api_token/README.md) | API tokens, one of the ways a person lends out their access | activity, identity/actor, identity/user, identity/service_account |
 | [identity/authentication](../src/modules/identity/modules/authentication/README.md) | Proving who someone is and starting a session | identity/actor, identity/user, identity/api_token, mcp/app, activity, support/runtime/jobs, web_shell/breadcrumb, support/runtime/action_check |
+| [identity/authentication/factor/email_code](../src/modules/identity/modules/authentication/modules/factor/modules/email_code/README.md) | Six-digit codes sent to the person's email as a factor | identity/actor, identity/user, identity/authentication, identity/authentication/factor, support/runtime/outbound_mail, support/runtime/action_check |
+| [identity/authentication/factor/email_link](../src/modules/identity/modules/authentication/modules/factor/modules/email_link/README.md) | A single-use link sent to the person's email, as a factor and as what the magic-link method is built on | identity/actor, identity/user, identity/authentication, identity/authentication/factor, support/runtime/outbound_mail, support/runtime/action_check |
 | [identity/authentication/sign_in_method](../src/modules/identity/modules/authentication/modules/sign_in_method/README.md) | The family of ways to prove who you are - password, magic link and OIDC | identity/authentication/sign_in_method/password, identity/authentication/sign_in_method/magic_link, identity/authentication/sign_in_method/oidc, identity/actor, identity/user, web_shell/breadcrumb, support/runtime/action_check |
 | [identity/authentication/sign_in_method/magic_link](../src/modules/identity/modules/authentication/modules/sign_in_method/modules/magic_link/README.md) | Signing in with a single-use link sent to the person's email | identity/actor, identity/user, support/runtime/outbound_mail, web_shell/breadcrumb, support/runtime/action_check |
 | [identity/authentication/sign_in_method/oidc](../src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/README.md) | Signing in with an OpenID Connect provider (Google, Authentik or any other OAuth server set in config) | identity/actor, identity/user, support/runtime/action_check |
