@@ -46,9 +46,7 @@ export const useInjectedTranslate = () => injectedTranslator<${type}>({ ${SOURCE
 let stale = 0;
 for (const place of translationPlaces(root)) {
     const file =
-        place.path === 'stock'
-            ? `${generatedDir(place)}/index.ts`
-            : join(generatedDir(place), 'translations.ts');
+        place.path === 'stock' ? `${generatedDir(place)}/index.ts` : join(generatedDir(place), 'translations.ts');
     const text = render(place);
     if (check) {
         const current = existsSync(join(root, file)) ? readFileSync(join(root, file), 'utf8') : '';

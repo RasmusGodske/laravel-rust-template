@@ -11,7 +11,7 @@ const props = defineProps<IdentityAuthenticationFactorPersonFactors>();
 defineOptions({
     layout: (props: IdentityAuthenticationFactorPersonFactors) => [
         AdminLayout,
-        { title: 'Two-factor', breadcrumbs: props.breadcrumbs },
+        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs },
     ],
 });
 </script>

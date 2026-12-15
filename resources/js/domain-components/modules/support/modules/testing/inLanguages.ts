@@ -9,7 +9,9 @@ import { desktopEnvironment } from './componentEnvironment';
 export function inLanguages(page: Component, props: Record<string, unknown>, languages: string[]) {
     const containers: Record<string, HTMLElement> = {};
     for (const locale of languages) {
-        const { container } = render(page, { props: { ...props, componentEnvironment: desktopEnvironment({ locale }) } });
+        const { container } = render(page, {
+            props: { ...props, componentEnvironment: desktopEnvironment({ locale }) },
+        });
         containers[locale] = container as HTMLElement;
     }
     return containers;

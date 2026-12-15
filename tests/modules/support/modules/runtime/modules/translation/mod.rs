@@ -35,7 +35,10 @@ async fn a_language_the_app_does_not_have_gets_the_default(app: Application) {
 
 #[laravel::test(app = ::app::modules::support::modules::testing::create)]
 async fn a_key_nobody_has_is_shown_as_itself_and_a_missing_translation_falls_back_to_english(_app: Application) {
-    assert_eq!(TranslationQueryService::text("da", "no-such-key-anywhere", &[]), "no-such-key-anywhere");
+    assert_eq!(
+        TranslationQueryService::text("da", "no-such-key-anywhere", &[]),
+        "no-such-key-anywhere"
+    );
     // A regional tag is read as its language.
     assert_eq!(
         TranslationQueryService::text("da-DK", "car-form-save", &[]),

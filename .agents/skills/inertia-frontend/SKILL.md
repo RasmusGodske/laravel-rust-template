@@ -27,3 +27,11 @@ This project has its own frontend layout: read [docs/modules.md](../../../docs/m
 2. `npm run types:generate`.
 3. A connected twin file `connected-components/modules/<module>/<Name>.vue` (the page component name is its path), and the pure page with its fixtures and test.
 4. `npm run qa`, then `npm run screenshot -- /the/path out.png` to look at it.
+
+## Text and direction
+
+- Every word a person reads is a key in the module's `translations/en.ftl` **and every other language file** (write them in the same run), used as `t('<key>')`:
+  `const t = useTranslate(() => props.componentEnvironment)` from the module's `generated/translations`. Run `npm run types:generate` after adding keys.
+  A number that changes the wording (`{ $count -> [one] ... *[other] ... }`) is passed, never compared in the page. The lint `template/no-plain-text` lists any text left in a template.
+- Layout uses start and end (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `rounded-s`, `border-e`), never left and right; an arrow or chevron that means a direction gets `directionalIcon` (`@/stock-components/lib/directionalIcon`). Numbers, charts and phone numbers keep `dir="ltr"`.
+- The language and direction come from the environment (`componentEnvironment.locale`, `.direction`), which the root sets from the server's choice. See [translations](../../../docs/translations.md).

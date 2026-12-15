@@ -21,7 +21,10 @@ function decideNow(approve: boolean) {
     });
 }
 defineOptions({
-    layout: (props: McpAppConsent) => [AppLayout, { title: 'Connect an app', breadcrumbs: props.breadcrumbs }],
+    layout: (props: McpAppConsent) => [
+        AppLayout,
+        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs },
+    ],
 });
 </script>
 

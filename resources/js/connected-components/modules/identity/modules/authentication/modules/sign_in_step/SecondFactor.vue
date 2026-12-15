@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
+import { useTranslate } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_step/modules/second_factor/generated/translations';
 import PublicLayout from '@/connected-components/modules/web_shell/modules/public/components/PublicLayout.vue';
 import {
     makeAPasskey,
@@ -22,6 +23,7 @@ import type { FactorKind } from '@/domain-components/modules/identity/modules/au
 import type { IdentityAuthenticationSignInStepSecondFactor } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_step/generated/pages';
 
 const environment = useComponentEnvironment();
+const t = useTranslate(() => environment);
 const props = defineProps<IdentityAuthenticationSignInStepSecondFactor>();
 defineOptions({ layout: [PublicLayout] });
 
@@ -34,14 +36,16 @@ async function finish(answer: { ok: boolean; data: { to?: string } | null }) {
         router.visit(answer.data.to);
         return;
     }
-    message.value = 'That did not work. Try again.';
+    message.value = t('identity-authentication-sign-in-step-second-factor-second-factor-verify-that-did-not-work-try');
 }
 
 async function beginSetup(kind: FactorKind) {
     if (kind === 'authenticator_code') {
         const answer = await postJson<AuthenticatorSetupShown>(secondFactorSetup().url, { kind });
         authenticatorSetup.value = answer.data;
-        message.value = answer.ok ? null : 'That cannot be set up now.';
+        message.value = answer.ok
+            ? null
+            : t('identity-authentication-sign-in-step-second-factor-second-factor-setup-that-cannot-be-set-up');
     } else {
         const answer = await postJson(secondFactorSetup().url, { kind });
         emailCodeSent.value = answer.ok;

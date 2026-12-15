@@ -9,7 +9,12 @@ import type { IdentityAuthenticationSignInMethodMobileSignIn } from '@/domain-co
 const environment = useComponentEnvironment();
 const props = defineProps<IdentityAuthenticationSignInMethodMobileSignIn>();
 
-defineOptions({ layout: [MobileLayout, { title: 'Sign in' }] });
+defineOptions({
+    layout: (props: IdentityAuthenticationSignInMethodMobileSignIn) => [
+        MobileLayout,
+        { title: props.breadcrumbs.at(-1)?.label ?? '' },
+    ],
+});
 </script>
 
 <template>

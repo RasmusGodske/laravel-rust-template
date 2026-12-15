@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
+import { useTranslate } from '@/domain-components/modules/identity/modules/authentication/generated/translations';
 import { router } from '@inertiajs/vue3';
 import AppLayout from '@/connected-components/modules/web_shell/modules/app/components/AppLayout.vue';
 import {
@@ -42,11 +43,12 @@ import type { IdentityAuthenticationSecurity } from '@/domain-components/modules
 type AuthenticatorSetup = { otpauth_uri: string; secret: string; qr_svg: string };
 
 const environment = useComponentEnvironment();
+const t = useTranslate(() => environment);
 const props = defineProps<IdentityAuthenticationSecurity>();
 defineOptions({
     layout: (props: IdentityAuthenticationSecurity) => [
         AppLayout,
-        { title: 'Sign-in and security', breadcrumbs: props.breadcrumbs },
+        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs },
     ],
 });
 
@@ -58,7 +60,7 @@ async function beginSetup(kind: FactorKind) {
     if (kind === 'authenticator_code') {
         const answer = await postJson<AuthenticatorSetup>(beginAuthenticatorSetup().url);
         authenticatorSetup.value = answer.data;
-        message.value = answer.ok ? null : "Verify it's you first.";
+        message.value = answer.ok ? null : t('identity-authentication-security-verify-first');
     } else if (kind === 'email_code') {
         emailCodeSent.value = (await postJson(beginEmailCodeSetup().url)).ok;
     }
@@ -75,7 +77,7 @@ async function addPasskey(name: string) {
         {},
         (registration) => ({ name, credential: registration }),
     );
-    message.value = answer.ok ? null : 'That did not work. Try again.';
+    message.value = answer.ok ? null : t('identity-authentication-security-did-not-work');
     if (answer.ok) router.reload();
 }
 
@@ -85,7 +87,7 @@ async function verifyWithPasskey() {
         {},
         (assertion) => assertion,
     );
-    message.value = answer.ok ? null : 'That did not work. Try again.';
+    message.value = answer.ok ? null : t('identity-authentication-security-did-not-work');
     if (answer.ok) router.reload();
 }
 </script>

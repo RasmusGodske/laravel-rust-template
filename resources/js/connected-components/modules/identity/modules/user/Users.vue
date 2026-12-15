@@ -17,7 +17,10 @@ import type { IdentityUserUsers } from '@/domain-components/modules/identity/mod
 const environment = useComponentEnvironment();
 const props = defineProps<IdentityUserUsers>();
 defineOptions({
-    layout: (props: IdentityUserUsers) => [AdminLayout, { title: 'Users', breadcrumbs: props.breadcrumbs }],
+    layout: (props: IdentityUserUsers) => [
+        AdminLayout,
+        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs },
+    ],
 });
 </script>
 

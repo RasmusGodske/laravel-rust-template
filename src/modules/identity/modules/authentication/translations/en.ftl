@@ -48,3 +48,9 @@ identity-authentication-authentication-refusal-reason-only-a-person-has-sessions
 identity-authentication-authentication-refusal-reason-only-the-owner-or-an = Only the owner, or an admin, can revoke this.
 identity-authentication-authentication-refusal-reason-you-may-not-do-this = You may not do this.
 identity-authentication-authentication-security-data-view-security = Security
+identity-authentication-security-did-not-work = That did not work. Try again.
+identity-authentication-security-verify-first = Verify it's you first.
+identity-authentication-security-method-password = Password
+identity-authentication-security-method-magic-link = Email link
+identity-authentication-security-method-passkey = Passkey
+identity-authentication-security-method-oidc = Single sign-on

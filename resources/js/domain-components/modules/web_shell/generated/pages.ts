@@ -12,6 +12,8 @@ import type { WebShellPublicLayout } from '../modules/public/generated/pages';
 export type SharedData = {
     /** A one-time message from the last request, such as "Saved.". */
     status: string | null;
+    /** The language of this request, a tag the translation files have (`en`, `da`): the frontend picks its texts by it. */
+    locale: string;
     shell: WebShellLayout | null;
 };
 

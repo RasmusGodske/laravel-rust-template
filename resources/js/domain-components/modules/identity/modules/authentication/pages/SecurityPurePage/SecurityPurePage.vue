@@ -49,12 +49,12 @@ const emit = defineEmits<{
     verifyWithPasskey: [];
 }>();
 
-const methodLabels: Record<string, string> = {
-    password: 'Password',
-    magic_link: 'Email link',
-    passkey: 'Passkey',
-    oidc: 'Single sign-on',
-};
+const methodLabels = computed<Record<string, string>>(() => ({
+    password: t('identity-authentication-security-method-password'),
+    magic_link: t('identity-authentication-security-method-magic-link'),
+    passkey: t('identity-authentication-security-method-passkey'),
+    oidc: t('identity-authentication-security-method-oidc'),
+}));
 
 const form = reactive({ name: '', days: '30' });
 const codes = reactive<Record<string, string>>({});

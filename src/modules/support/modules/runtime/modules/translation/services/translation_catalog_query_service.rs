@@ -105,6 +105,9 @@ mod tests {
 
     #[test]
     fn a_message_nobody_has_is_none_so_the_caller_can_fall_back() {
-        assert_eq!(TranslationCatalogQueryService::format_source("pl", PLURAL, "nothing", &[]), None);
+        assert_eq!(
+            TranslationCatalogQueryService::format_source("pl", PLURAL, "nothing", &[]),
+            None
+        );
     }
 }

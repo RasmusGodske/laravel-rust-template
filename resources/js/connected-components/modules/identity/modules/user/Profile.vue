@@ -9,7 +9,10 @@ import type { IdentityUserProfile } from '@/domain-components/modules/identity/m
 const environment = useComponentEnvironment();
 const props = defineProps<IdentityUserProfile>();
 defineOptions({
-    layout: (props: IdentityUserProfile) => [AppLayout, { title: 'Personal settings', breadcrumbs: props.breadcrumbs }],
+    layout: (props: IdentityUserProfile) => [
+        AppLayout,
+        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs },
+    ],
 });
 </script>
 

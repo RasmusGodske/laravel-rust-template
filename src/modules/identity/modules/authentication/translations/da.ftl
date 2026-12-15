@@ -48,3 +48,9 @@ identity-authentication-authentication-refusal-reason-only-a-person-has-sessions
 identity-authentication-authentication-refusal-reason-only-the-owner-or-an = Kun ejeren eller en administrator kan trække dette tilbage.
 identity-authentication-authentication-refusal-reason-you-may-not-do-this = Du må ikke gøre dette.
 identity-authentication-authentication-security-data-view-security = Sikkerhed
+identity-authentication-security-did-not-work = Det virkede ikke. Prøv igen.
+identity-authentication-security-verify-first = Bekræft først, at det er dig.
+identity-authentication-security-method-password = Adgangskode
+identity-authentication-security-method-magic-link = Maillink
+identity-authentication-security-method-passkey = Adgangsnøgle
+identity-authentication-security-method-oidc = Single sign-on
