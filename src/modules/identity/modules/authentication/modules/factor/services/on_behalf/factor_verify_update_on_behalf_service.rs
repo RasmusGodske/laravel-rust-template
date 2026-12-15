@@ -1,9 +1,15 @@
-use crate::modules::identity::modules::authentication::modules::factor::data::{FactorContext, FactorError, FactorKind};
+use crate::modules::identity::modules::actor::Actor;
+use crate::modules::identity::modules::authentication::modules::factor::data::{
+    FactorContext, FactorError, FactorKind,
+};
 use crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code::AuthenticatorCodeVerifyUpdateOnBehalfService;
 use crate::modules::identity::modules::authentication::modules::factor::modules::email_code::EmailCodeVerifyUpdateOnBehalfService;
-use crate::modules::identity::modules::authentication::modules::factor::modules::email_link::{EmailLinkRequestCreationOnBehalfService, EmailLinkVerifyUpdateOnBehalfService};
-use crate::modules::identity::modules::authentication::modules::factor::modules::passkey::{PasskeyAssertionResponse, PasskeyVerifyUpdateOnBehalfService};
-use crate::modules::identity::modules::actor::Actor;
+use crate::modules::identity::modules::authentication::modules::factor::modules::email_link::{
+    EmailLinkRequestCreationOnBehalfService, EmailLinkVerifyUpdateOnBehalfService,
+};
+use crate::modules::identity::modules::authentication::modules::factor::modules::passkey::{
+    PasskeyAssertionResponse, PasskeyVerifyUpdateOnBehalfService,
+};
 
 /// Proving a factor the person already has, whichever kind, wherever it is asked: at sign-in (the second-factor step) or as a
 /// step-up in a session. The kind decides how; this only picks the kind. Every use and failure is written down by the kind.
@@ -25,7 +31,9 @@ impl<'a> FactorVerifyUpdateOnBehalfService<'a> {
     ) -> Result<bool, FactorError> {
         match kind {
             FactorKind::EmailCode => {
-                EmailCodeVerifyUpdateOnBehalfService::new(self.actor).challenge(ctx).await?;
+                EmailCodeVerifyUpdateOnBehalfService::new(self.actor)
+                    .challenge(ctx)
+                    .await?;
             }
             FactorKind::EmailLink => {
                 EmailLinkRequestCreationOnBehalfService::new(self.actor)
@@ -45,8 +53,16 @@ impl<'a> FactorVerifyUpdateOnBehalfService<'a> {
                     .verify(ctx, code)
                     .await
             }
-            FactorKind::EmailCode => EmailCodeVerifyUpdateOnBehalfService::new(self.actor).verify(ctx, code).await,
-            FactorKind::EmailLink => EmailLinkVerifyUpdateOnBehalfService::new(self.actor).verify(ctx, code).await,
+            FactorKind::EmailCode => {
+                EmailCodeVerifyUpdateOnBehalfService::new(self.actor)
+                    .verify(ctx, code)
+                    .await
+            }
+            FactorKind::EmailLink => {
+                EmailLinkVerifyUpdateOnBehalfService::new(self.actor)
+                    .verify(ctx, code)
+                    .await
+            }
             FactorKind::Passkey => Ok(false),
         }
     }
@@ -62,6 +78,8 @@ impl<'a> FactorVerifyUpdateOnBehalfService<'a> {
         ctx: &FactorContext,
         assertion: &PasskeyAssertionResponse,
     ) -> Result<bool, FactorError> {
-        PasskeyVerifyUpdateOnBehalfService::new(self.actor).verify(ctx, assertion).await
+        PasskeyVerifyUpdateOnBehalfService::new(self.actor)
+            .verify(ctx, assertion)
+            .await
     }
 }

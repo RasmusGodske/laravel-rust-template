@@ -4,23 +4,29 @@ use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::CurrentSession;
 use crate::modules::identity::modules::authentication::StepUpAction;
 use crate::modules::identity::modules::authentication::modules::factor::data::FactorError;
-use crate::modules::identity::modules::authentication::modules::factor::services::on_behalf::{FactorQueryOnBehalfService, FactorStepUpQueryOnBehalfService};
-use crate::modules::identity::modules::authentication::modules::factor::views::PersonFactorsViewData;
+use crate::modules::identity::modules::authentication::modules::factor::services::on_behalf::{
+    FactorQueryOnBehalfService, FactorStepUpQueryOnBehalfService,
+};
+use crate::modules::identity::modules::authentication::modules::factor::views::FactorPersonFactorsViewData;
 use crate::modules::web_shell::modules::breadcrumb::Breadcrumb;
 
 /// One person's factors for an admin: it composes the on-behalf services' answers and decides nothing.
-pub struct PersonFactorsDataView<'a> {
+pub struct FactorPersonFactorsDataView<'a> {
     actor: &'a Actor,
 }
 
-impl<'a> PersonFactorsDataView<'a> {
+impl<'a> FactorPersonFactorsDataView<'a> {
     pub fn new(actor: &'a Actor) -> Self {
         Self { actor }
     }
 
-    pub async fn view(&self, session: &CurrentSession, user_id: Uuid) -> Result<PersonFactorsViewData, FactorError> {
+    pub async fn view(
+        &self,
+        session: &CurrentSession,
+        user_id: Uuid,
+    ) -> Result<FactorPersonFactorsViewData, FactorError> {
         let query = FactorQueryOnBehalfService::new(self.actor);
-        Ok(PersonFactorsViewData {
+        Ok(FactorPersonFactorsViewData {
             breadcrumbs: vec![Breadcrumb::current("Two-factor")],
             user_id: user_id.to_string(),
             factors: query.rows_of_user(user_id).await?,

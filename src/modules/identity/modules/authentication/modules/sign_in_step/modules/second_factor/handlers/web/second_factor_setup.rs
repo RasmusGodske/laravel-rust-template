@@ -25,6 +25,8 @@ pub async fn second_factor_setup(
         SecondFactorOutcome::Sent => Redirect::route(second_factor_page, ())
             .with("status", "We sent you a code.")
             .into_response(),
-        _ => Redirect::route(second_factor_page, ()).with("status", "That cannot be set up now.").into_response(),
+        _ => Redirect::route(second_factor_page, ())
+            .with("status", "That cannot be set up now.")
+            .into_response(),
     })
 }

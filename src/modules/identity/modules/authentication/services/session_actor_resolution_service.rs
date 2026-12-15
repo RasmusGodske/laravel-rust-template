@@ -6,8 +6,8 @@ use laravel::str::Uuid;
 use laravel::time::ToSpan;
 
 use super::{UserSessionQueryService, UserSessionUpdateService};
-use crate::modules::identity::modules::authentication::config::SignInRules;
 use crate::modules::identity::modules::actor::Actor;
+use crate::modules::identity::modules::authentication::config::SignInRules;
 use crate::modules::identity::modules::user::UserIdentityService;
 
 /// How stale `last_seen_at` may get before a request refreshes it.

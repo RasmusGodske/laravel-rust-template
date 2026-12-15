@@ -3,8 +3,8 @@ use laravel::str::Uuid;
 use super::super::{FactorAuthorizationService, FactorResetUpdateService};
 use super::FactorStepUpQueryOnBehalfService;
 use crate::modules::identity::modules::actor::Actor;
-use crate::modules::identity::modules::authentication::{CurrentSession, StepUpAction};
 use crate::modules::identity::modules::authentication::modules::factor::data::{FactorError, FactorsResetOutcome};
+use crate::modules::identity::modules::authentication::{CurrentSession, StepUpAction};
 
 /// An admin resetting a person's factors: one, some or all. The admin must have verified it is them recently.
 pub struct FactorResetUpdateOnBehalfService<'a> {
@@ -23,7 +23,10 @@ impl<'a> FactorResetUpdateOnBehalfService<'a> {
         user_id: Uuid,
         factor_ids: &[Uuid],
     ) -> Result<FactorsResetOutcome, FactorError> {
-        if let Some(refusal) = FactorAuthorizationService::may_reset_any_factor(self.actor).await.refusal {
+        if let Some(refusal) = FactorAuthorizationService::may_reset_any_factor(self.actor)
+            .await
+            .refusal
+        {
             return Err(FactorError::Refused(refusal));
         }
         if let Some(refusal) = FactorStepUpQueryOnBehalfService::new(self.actor)

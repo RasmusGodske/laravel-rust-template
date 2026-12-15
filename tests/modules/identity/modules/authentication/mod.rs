@@ -1,7 +1,7 @@
 mod modules;
 mod revocation;
-mod sign_in_steps;
 mod security;
+mod sign_in_steps;
 
 use laravel::testing::prelude::*;
 

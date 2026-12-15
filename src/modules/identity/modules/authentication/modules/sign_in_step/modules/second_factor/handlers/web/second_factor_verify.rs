@@ -18,7 +18,12 @@ pub async fn second_factor_verify(
         return Ok(Redirect::route(sign_in_page, ()));
     };
     let outcome = SecondFactorUpdateOnBehalfService::new(&attempt)
-        .verify(&session, &visitor, &input.kind, input.code.as_deref().unwrap_or_default())
+        .verify(
+            &session,
+            &visitor,
+            &input.kind,
+            input.code.as_deref().unwrap_or_default(),
+        )
         .await
         .map_err(laravel::Error::from)?;
     Ok(match outcome {

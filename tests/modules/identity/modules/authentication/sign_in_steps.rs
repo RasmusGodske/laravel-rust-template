@@ -1,5 +1,6 @@
 use app::modules::identity::modules::testing::{sign_in, user_with_password};
 use laravel::testing::prelude::*;
+use laravel::time::ToSpan;
 
 fn app_with_admin_second_factor() -> Application {
     app::modules::support::modules::testing::configure()
@@ -58,9 +59,7 @@ async fn a_session_ends_when_the_project_says_it_lasts_no_longer(app: Applicatio
     let response = sign_in(&app, "ada@example.com").await;
     app.get("/app/cars").with_cookies_from(&response).await.assert_ok();
 
-    laravel::db::table("user_sessions")
-        .update(laravel::db::values! { created_at: "2000-01-01 00:00:00" })
-        .await?;
+    app.travel(2.days());
     app.get("/app/cars")
         .with_cookies_from(&response)
         .await
@@ -89,7 +88,10 @@ async fn an_admin_with_no_factor_sets_one_up_then_proves_it_at_every_sign_in(app
     user_with_password("root@example.com", true).await;
     let first = sign_in(&app, "root@example.com").await;
     first.assert_redirect_to("/auth/second-factor");
-    app.get("/auth/second-factor").with_cookies_from(&first).await.assert_ok();
+    app.get("/auth/second-factor")
+        .with_cookies_from(&first)
+        .await
+        .assert_ok();
 
     // With nothing to use, a factor is set up here, proven by its first code.
     app.post("/auth/second-factor/setup")

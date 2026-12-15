@@ -5,7 +5,7 @@ use laravel::config::Section;
 /// person need me?") and the step-up check ("verified within N minutes?"). A project changes the settings, or the two
 /// functions below when a setting is not enough.
 #[derive(Clone, Debug, Section)]
-pub struct SignInRulesConfig {
+pub(in crate::modules::identity::modules::authentication) struct SignInRulesConfig {
     /// Who must prove a second factor: `off`, `admins` or `everyone`.
     #[env("AUTH_SECOND_FACTOR", default = "off")]
     pub(super) second_factor: String,
