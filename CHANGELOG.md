@@ -62,7 +62,7 @@ The template moved to `RasmusGodske/laravel-rust-template` (`template-origin.jso
 The first versioned release. Everything below existed before it; a project made from the template at this version needs nothing.
 A project that began earlier and wants these in: take what you want from the list, each point says where to look.
 
-- **Design principles adopted** (`@rasmusgodske/design-principles` 7.2.0): `design-principle-coverage/` says how each rule stands,
+- **Design principles adopted** (`@rasmusgodske/design-principles` 7.2.0, now 7.5.0): `design-principle-coverage/` says how each rule stands,
   `npm run qa` checks it with `--strict`, `docs/design-principles.md` explains. *Catch up:* add the package, run
   `npx design-principles coverage init`, and write each file honestly.
 - **Watched dependencies:** everything pinned (images and workflow steps by digest, npm packages exactly), `renovate.json`
