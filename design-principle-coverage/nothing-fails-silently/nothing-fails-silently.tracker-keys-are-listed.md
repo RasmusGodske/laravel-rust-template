@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: checked
+check: secrets-list
 version: 1.0.0
 ---
 
-The project's list of secrets and setup values is written by the secrets work (self-describing-secrets); when it exists `SENTRY_DSN`, `MONITOR_CHECK_IN_URL` and `PRODUCTION_URL` must be on it. Closing it: add those three entries and flip this to checked with the list's check.
+`SENTRY_DSN`, `MONITOR_CHECK_IN_URL` and `PRODUCTION_URL` are on `secrets.json`; the `secrets-list` check fails the build when the configuration or a workflow asks for a name that is not on it, so a new tracker key cannot arrive unlisted.
