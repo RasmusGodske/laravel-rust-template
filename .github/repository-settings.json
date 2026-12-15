@@ -1,0 +1,21 @@
+{
+    "repository": {
+        "allow_auto_merge": true,
+        "delete_branch_on_merge": true,
+        "allow_squash_merge": true,
+        "allow_merge_commit": false,
+        "allow_rebase_merge": false
+    },
+    "ruleset": {
+        "name": "main",
+        "required_checks": [
+            "qa",
+            "tests on postgres",
+            "security",
+            "image starts healthy",
+            "frontend follows the backend data",
+            "browser tests on the built app",
+            "review"
+        ]
+    }
+}

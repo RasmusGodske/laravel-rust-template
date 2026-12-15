@@ -21,6 +21,19 @@ the app, and prints the URL and the dev login.
 - [Framework gaps](docs/framework-gaps.md): what Laravel for Rust could not do, and the workarounds.
 - The sample module, [Car](src/modules/car/README.md), shows a module end to end.
 
+## Setting up a new repository
+
+A repository made from the template needs a one-time setup by an administrator: auto-merge, a ruleset on the default branch (the checks it
+requires are written in [`.github/repository-settings.json`](.github/repository-settings.json) and kept in step with the workflows by a check),
+Renovate, the review token and the first release. With your own `gh` login, no clone needed (it checks each step first, skips what is
+already right, waits for what you do elsewhere, and can be run again after stopping):
+
+```sh
+gh api repos/<owner>/<repo>/contents/scripts/setup-repository.sh -H "Accept: application/vnd.github.raw" | bash -s -- <owner>/<repo>
+```
+
+It is safe to run twice. Open Claude Code in the project and ask for the skill `first-time-setup` to be walked through the rest.
+
 ## Recipes and staying current
 
 The template is a starting point, not a framework: a project keeps nothing of it that it does not want. Optional extras (more

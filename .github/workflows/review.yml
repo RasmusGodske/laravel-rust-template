@@ -5,7 +5,8 @@ name: Review
 #
 # - Only for pull requests opened by the owner or by the workspace agents' GitHub App, and only from a branch of this
 #   repository. The author is checked by numeric user id, never by name, so a renamed or look-alike account does not
-#   pass; for anyone else the job is skipped and the secret is never read.
+#   pass; for anyone else the job is skipped and the secret is never read. The ids are the owner's, and the two workspace
+#   agents' apps' (a skipped required check counts as passing, so an app missing here would go unreviewed without a word).
 # - `pull_request` only, never `pull_request_target`, so a pull request from a fork never gets the secret.
 # - It runs through Claude Code (`claude -p`) with the repository secret CLAUDE_CODE_OAUTH_TOKEN, a subscription token
 #   from `claude setup-token`. The reviewer has Read, Grep and Glob inside the checkout: no shell, no network, no edit
@@ -26,7 +27,7 @@ jobs:
         if: >-
             !github.event.pull_request.draft &&
             github.event.pull_request.head.repo.full_name == github.repository &&
-            (github.event.pull_request.user.id == 8774823 || github.event.pull_request.user.id == 343437892)
+            (github.event.pull_request.user.id == 8774823 || github.event.pull_request.user.id == 343437892 || github.event.pull_request.user.id == 368645745)
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
