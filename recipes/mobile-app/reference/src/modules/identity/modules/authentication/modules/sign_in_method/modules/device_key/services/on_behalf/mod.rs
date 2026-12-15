@@ -1,0 +1,11 @@
+mod device_key_creation_on_behalf_service;
+mod device_key_deletion_on_behalf_service;
+mod device_key_query_on_behalf_service;
+mod device_key_sign_in_creation_on_behalf_service;
+mod device_key_update_on_behalf_service;
+
+pub use device_key_creation_on_behalf_service::DeviceKeyCreationOnBehalfService;
+pub use device_key_deletion_on_behalf_service::DeviceKeyDeletionOnBehalfService;
+pub use device_key_query_on_behalf_service::DeviceKeyQueryOnBehalfService;
+pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::device_key) use device_key_sign_in_creation_on_behalf_service::DeviceKeySignInCreationOnBehalfService;
+pub use device_key_update_on_behalf_service::DeviceKeyUpdateOnBehalfService;
