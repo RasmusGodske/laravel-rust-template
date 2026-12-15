@@ -9,7 +9,7 @@ pub use crate::modules::identity::modules::user::data_views::{
     UserActivityDataView, UserIndexDataView, UserProfileDataView,
 };
 pub use crate::modules::identity::modules::user::middleware::require_admin::require_admin;
-pub use crate::modules::identity::modules::user::services::UserIdentityService;
+pub use crate::modules::identity::modules::user::services::{UserErasureUpdateService, UserIdentityService};
 pub use crate::modules::identity::modules::user::services::on_behalf::{
     UserCreationOnBehalfService, UserDeletionOnBehalfService, UserQueryOnBehalfService, UserUpdateOnBehalfService,
 };
