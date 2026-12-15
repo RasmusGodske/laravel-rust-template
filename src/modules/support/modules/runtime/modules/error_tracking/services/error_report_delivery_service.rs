@@ -13,6 +13,9 @@ impl ErrorReportDeliveryService {
         let sent = laravel::http::client::post(dsn.store_url.as_str())
             .header("X-Sentry-Auth", auth)
             .json(serde_json::json!(report))
+            .configure_transport(|transport| {
+                transport.redirect(laravel::http::client::reqwest::redirect::Policy::none())
+            })
             .await;
         if let Err(error) = sent {
             tracing::warn!(%error, "the error tracker could not be reached");

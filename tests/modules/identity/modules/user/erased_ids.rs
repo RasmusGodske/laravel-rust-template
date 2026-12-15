@@ -1,6 +1,6 @@
 use app::modules::identity::modules::actor::Actor;
 use app::modules::identity::modules::testing::{sign_in, user_with_password};
-use app::modules::identity::modules::user::UserErasureUpdateService;
+use app::modules::identity::modules::user::UserDeletionOnBehalfService;
 use laravel::testing::prelude::*;
 
 fn list_path() -> String {
@@ -36,12 +36,22 @@ async fn an_erasure_goes_on_the_list_and_a_restore_that_brings_the_person_back_i
     assert!(!listed.contains("ada"), "the list holds ids and dates, never a name");
 
     // Nothing to do while the database agrees with the list.
-    assert_eq!(UserErasureUpdateService::reapply(&Actor::user(admin)).await?, 0);
+    assert_eq!(
+        UserDeletionOnBehalfService::new(&Actor::user(admin))
+            .reapply_erasures()
+            .await?,
+        0
+    );
 
     // A person on the list who is not erased in the database (a restore brought them back) is erased again.
     let back = user_with_password("grace@example.com", false).await;
     std::fs::write(list_path(), format!("{listed}{back} 2026-12-16\n")).unwrap();
-    assert_eq!(UserErasureUpdateService::reapply(&Actor::user(admin)).await?, 1);
+    assert_eq!(
+        UserDeletionOnBehalfService::new(&Actor::user(admin))
+            .reapply_erasures()
+            .await?,
+        1
+    );
     assert_eq!(
         laravel::db::table("users")
             .filter(laravel::db::col("email").eq("grace@example.com"))

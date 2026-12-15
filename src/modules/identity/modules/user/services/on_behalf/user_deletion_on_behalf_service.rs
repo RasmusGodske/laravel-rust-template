@@ -3,7 +3,7 @@ use laravel::str::Uuid;
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::user::data::{UserError, UserRemovalHook};
 use crate::modules::identity::modules::user::services::{
-    UserAuthorizationService, UserDeletionService, UserQueryService,
+    UserAuthorizationService, UserDeletionService, UserErasureUpdateService, UserQueryService,
 };
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
 use crate::modules::support::modules::runtime::modules::outbound_mail::OutboundMailService;
@@ -45,6 +45,14 @@ impl<'a> UserDeletionOnBehalfService<'a> {
             UserAuthorizationService::may_erase_this_user(self.actor, &user).await,
             UserDeletionService::can_erase(&user).await?,
         ]))
+    }
+
+    /// After a restore: erases again whoever the list of erased people names and the database has back. Answers how many.
+    pub async fn reapply_erasures(&self) -> Result<usize, UserError> {
+        if let Some(refusal) = self.erase_any_check().await.refusal {
+            return Err(UserError::Refused(refusal));
+        }
+        Ok(UserErasureUpdateService::reapply(self.actor).await?)
     }
 
     /// Disables a user and revokes every session and token they have, so access stops at once.

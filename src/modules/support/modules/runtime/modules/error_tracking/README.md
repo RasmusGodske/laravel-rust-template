@@ -8,6 +8,8 @@ depends_on:
 
 # Error tracking
 
+Two things leave the app from here, both off until their setting is set: error reports (`SENTRY_DSN`) and the check-in of a watched scheduled job (`MonitorCheckInService`, `MONITOR_CHECK_IN_URL`: at the end of a run the job asks `<url>/<job key>`, and the monitor alerts when one is missing; see [scheduled jobs](../../../../../../../docs/errors.md)). Neither follows a redirect and neither can fail the request or the job that causes it.
+
 `ErrorTrackingService::report` is registered once, in `src/app.rs`, as the framework's reporter for every failure. The framework reports only
 failures (a `5xx` status) and what code passes to `laravel::report`; expected outcomes (an expired link, a wrong password, invalid input)
 are returned as `4xx` and never get here.

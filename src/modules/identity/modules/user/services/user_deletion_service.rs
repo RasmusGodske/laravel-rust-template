@@ -97,7 +97,7 @@ impl UserDeletionService {
             name: "Erased user",
             email: placeholder_email,
             is_admin: false,
-            disabled_at: now.clone(),
+            disabled_at: now,
             erased_at: now,
         })
         .await?;

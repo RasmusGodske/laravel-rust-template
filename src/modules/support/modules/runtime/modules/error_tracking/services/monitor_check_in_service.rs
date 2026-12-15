@@ -12,7 +12,12 @@ impl MonitorCheckInService {
             return;
         };
         let url = format!("{}/{job_key}", base.trim_end_matches('/'));
-        if let Err(error) = laravel::http::client::get(url).await {
+        if let Err(error) = laravel::http::client::get(url)
+            .configure_transport(|transport| {
+                transport.redirect(laravel::http::client::reqwest::redirect::Policy::none())
+            })
+            .await
+        {
             tracing::warn!(%error, job = job_key, "the monitor could not be reached");
         }
     }
