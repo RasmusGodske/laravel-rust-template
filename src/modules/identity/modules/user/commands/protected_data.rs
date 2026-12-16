@@ -43,7 +43,7 @@ pub(in crate::modules::identity::modules::user) async fn status(
         return Ok(());
     };
     let mut remaining = 0;
-    for column in ProtectedDataQueryOnBehalfService::new(&actor).status().await? {
+    for column in ProtectedDataQueryOnBehalfService::new(&actor).column_statuses().await? {
         console.info(format!(
             "{}: {} on a previous key",
             column.name, column.count_on_previous_key

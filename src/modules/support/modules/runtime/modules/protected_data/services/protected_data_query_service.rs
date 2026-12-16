@@ -7,7 +7,7 @@ pub struct ProtectedDataQueryService;
 
 impl ProtectedDataQueryService {
     /// One line per registered column. A previous key may be retired when every count is 0.
-    pub async fn status() -> laravel::Result<Vec<ProtectedColumnStatus>> {
+    pub async fn column_statuses() -> laravel::Result<Vec<ProtectedColumnStatus>> {
         let mut columns: Vec<_> = inventory::iter::<ProtectedColumn>.into_iter().collect();
         columns.sort_by_key(|column| column.name);
         let mut status = Vec::new();

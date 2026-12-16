@@ -102,7 +102,7 @@ fn rotated_app(file: &std::path::Path) -> Application {
 }
 
 async fn count_on_previous_key() -> u64 {
-    ProtectedDataQueryService::status()
+    ProtectedDataQueryService::column_statuses()
         .await
         .unwrap()
         .iter()
@@ -189,7 +189,7 @@ async fn only_an_administrator_may_look_after_the_encrypted_values(_app: Applica
     let user_id = app::modules::identity::modules::testing::user_with_password("plain@example.com", false).await;
     assert!(
         ProtectedDataQueryOnBehalfService::new(&Actor::user(user_id))
-            .status()
+            .column_statuses()
             .await
             .is_err()
     );

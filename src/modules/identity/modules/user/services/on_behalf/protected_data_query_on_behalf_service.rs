@@ -18,15 +18,15 @@ impl<'a> ProtectedDataQueryOnBehalfService<'a> {
     }
 
     /// May this actor read the status of the encrypted values?
-    pub async fn status_check(&self) -> ActionCheck {
+    pub async fn column_statuses_check(&self) -> ActionCheck {
         UserAuthorizationService::may_manage_any_user(self.actor).await
     }
 
     /// How many encrypted values of each column still use a previous key.
-    pub async fn status(&self) -> Result<Vec<ProtectedColumnStatus>, UserError> {
-        if let Some(refusal) = self.status_check().await.refusal {
+    pub async fn column_statuses(&self) -> Result<Vec<ProtectedColumnStatus>, UserError> {
+        if let Some(refusal) = self.column_statuses_check().await.refusal {
             return Err(UserError::Refused(refusal));
         }
-        Ok(ProtectedDataQueryService::status().await?)
+        Ok(ProtectedDataQueryService::column_statuses().await?)
     }
 }
