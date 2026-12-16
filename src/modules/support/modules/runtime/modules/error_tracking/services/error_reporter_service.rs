@@ -5,9 +5,9 @@ use crate::modules::support::modules::runtime::modules::error_tracking::config::
 use crate::modules::support::modules::runtime::modules::error_tracking::data::{ErrorDsn, ErrorReportInput};
 
 /// What `src/app.rs` registers as the reporter of every failure.
-pub struct ErrorTrackingService;
+pub struct ErrorReporterService;
 
-impl ErrorTrackingService {
+impl ErrorReporterService {
     /// The framework's reporter: reports in the background, and only when a key is set and the error is not a known one.
     pub fn report(error: &laravel::Error) {
         let settings = laravel::config();

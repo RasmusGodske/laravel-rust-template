@@ -23,7 +23,7 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_errors(|errors, _| {
             errors.report_all(
-                crate::modules::support::modules::runtime::modules::error_tracking::ErrorTrackingService::report,
+                crate::modules::support::modules::runtime::modules::error_tracking::ErrorReporterService::report,
             );
         })
         .with_middleware(routes::middleware)

@@ -10,7 +10,7 @@ depends_on:
 
 Error reports leave the app from here, off until `SENTRY_DSN` is set; a failing tracker never fails the request that caused the report. (The check-in of a watched scheduled job is the [job monitor](../job_monitor/README.md).)
 
-`ErrorTrackingService::report` is registered once, in `src/app.rs`, as the framework's reporter for every failure. The framework reports only
+`ErrorReporterService::report` is registered once, in `src/app.rs`, as the framework's reporter for every failure. The framework reports only
 failures (a `5xx` status) and what code passes to `laravel::report`; expected outcomes (an expired link, a wrong password, invalid input)
 are returned as `4xx` and never get here.
 

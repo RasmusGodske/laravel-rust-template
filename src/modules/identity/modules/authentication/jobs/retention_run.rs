@@ -11,7 +11,7 @@ use crate::modules::identity::modules::authentication::services::{
     SignInLogUpdateService, UserSessionUpdateService,
 };
 
-/// What a run blanked.
+/// What a run changed: rows blanked and rows deleted.
 #[derive(Debug, PartialEq, Eq)]
 pub struct RetentionRun {
     pub sessions: u64,
@@ -43,7 +43,7 @@ impl RetentionRun {
                 + FactorRetentionService::delete_older_than(record_days).await?;
             if sessions + log_rows + deleted > 0 {
                 let event = Retained {
-                    blanked: sessions + log_rows + deleted,
+                    changed: sessions + log_rows + deleted,
                 };
                 match started_by {
                     Some(actor) => ActivityCreationService::record(actor, &event).await?,

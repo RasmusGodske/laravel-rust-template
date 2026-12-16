@@ -205,7 +205,7 @@
         "error-tracking-tests": {
             "files": {
                 "test": "tests/modules/support/modules/runtime/modules/error_tracking/mod.rs",
-                "reporter": "src/modules/support/modules/runtime/modules/error_tracking/services/error_tracking_service.rs"
+                "reporter": "src/modules/support/modules/runtime/modules/error_tracking/services/error_reporter_service.rs"
             },
             "note": "Rust tests: what a report carries and does not, nothing sent without a key, expected outcomes never reported, the check-in"
         },

@@ -3,7 +3,7 @@ use crate::modules::activity::{ActivityEvent, SubjectRef};
 use crate::modules::identity::modules::authentication::jobs::RETENTION_JOB;
 
 pub(in crate::modules::identity::modules::authentication) struct Retained {
-    pub blanked: u64,
+    pub changed: u64,
 }
 
 impl ActivityEvent for Retained {
@@ -15,7 +15,7 @@ impl ActivityEvent for Retained {
     }
 
     fn payload(&self) -> Self::Payload {
-        RetainedPayload { blanked: self.blanked }
+        RetainedPayload { changed: self.changed }
     }
 
     fn description(&self) -> String {

@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use app::modules::support::modules::runtime::modules::app_version::AppVersion;
 use app::modules::support::modules::runtime::modules::error_tracking::{
-    ErrorDsn, ErrorReportCreationService, ErrorReportInput, ErrorTrackingService, KnownError, KnownErrorQueryService,
+    ErrorDsn, ErrorReportCreationService, ErrorReportInput, ErrorReporterService, KnownError, KnownErrorQueryService,
 };
 use laravel::http::client;
 use laravel::testing::prelude::*;
@@ -50,7 +50,7 @@ async fn a_report_is_posted_to_the_tracker_with_the_key_and_no_personal_data(_ap
     let http = client::fake();
     let dsn = ErrorDsn::parse("https://abc123@tracker.example.com/42").unwrap();
 
-    ErrorTrackingService::send(&failure(), "production", &dsn).await;
+    ErrorReporterService::send(&failure(), "production", &dsn).await;
 
     http.assert_sent_count(1);
     http.assert_sent(|request| {
@@ -66,7 +66,7 @@ async fn a_report_is_posted_to_the_tracker_with_the_key_and_no_personal_data(_ap
 async fn without_a_key_nothing_leaves_the_app(_app: Application) {
     let http = client::fake();
 
-    ErrorTrackingService::report(&laravel::abort(500));
+    ErrorReporterService::report(&laravel::abort(500));
     tokio::task::yield_now().await;
 
     http.assert_nothing_sent();
