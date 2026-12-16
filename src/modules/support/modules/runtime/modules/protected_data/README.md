@@ -18,7 +18,7 @@ until the last backup made with it has expired.
   how to re-encrypt one batch after a position). Nothing else here knows what the column is.
 - `ProtectedDataReencryptJob` re-encrypts a batch of every column and records where it got to in `protected_data_rotations`, so it
   can be stopped and resumed. It is on the schedule (daily) with no actor: with nothing on a previous key it does nothing.
-- `support` knows no actor, so the commands for a person (`protected-data:reencrypt <admin email>` and `protected-data:status <admin email>`)
+- `support` knows no actor, so the commands for a person (`protected-data:reencrypt <administrator email>` and `protected-data:status <administrator email>`)
   live in `identity/user`, behind `ProtectedDataQueryOnBehalfService` and `ProtectedDataUpdateOnBehalfService`: the administrator is named, built in one place
   (`UserAdministratorResolutionService`) and asked like any actor. Status prints how many values of each column use a previous key and
   **fails while any does**: that is the check that ends a rotation, not a date.

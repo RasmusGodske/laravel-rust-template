@@ -25,11 +25,6 @@ impl<'a> ProtectedDataUpdateOnBehalfService<'a> {
         if let Some(refusal) = self.reencrypt_check().await.refusal {
             return Err(UserError::Refused(refusal));
         }
-        for _ in 0..batches {
-            if !ProtectedDataUpdateService::reencrypt_batch(200).await? {
-                return Ok(false);
-            }
-        }
-        Ok(true)
+        Ok(ProtectedDataUpdateService::reencrypt_batches(batches).await?)
     }
 }

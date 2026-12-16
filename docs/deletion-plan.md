@@ -106,4 +106,4 @@ Lines hold request and actor ids only. Let them expire with the log store's rete
 
 ## `backups.database`
 
-Never edit a backup. The deletion is complete when the last backup that held the person expires (see the register entry for the lifetime). After any restore run `users:reapply-erasures <admin email>` so erased people stay erased.
+Never edit a backup. The deletion is complete when the last backup that held the person expires (see the register entry for the lifetime). After any restore run `users:reapply-erasures <administrator email>` so erased people stay erased.

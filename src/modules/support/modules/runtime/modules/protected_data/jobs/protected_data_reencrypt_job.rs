@@ -40,21 +40,13 @@ impl ContextJob for ProtectedDataReencryptJob {
 #[job]
 impl ProtectedDataReencryptJob {
     async fn handle(self) -> laravel::Result<()> {
-        let mut batches = 0;
-        for _ in 0..BATCHES_PER_RUN {
-            if !ProtectedDataUpdateService::reencrypt_batch(200).await? {
-                break;
-            }
-            batches += 1;
-        }
-        if batches > 0 {
-            tracing::info!(
-                job = REENCRYPT_JOB,
-                started_by = self.context.started_by(),
-                batches,
-                "values moved to the current key"
-            );
-        }
+        let more = ProtectedDataUpdateService::reencrypt_batches(BATCHES_PER_RUN).await?;
+        tracing::info!(
+            job = REENCRYPT_JOB,
+            started_by = self.context.started_by(),
+            more,
+            "values moved to the current key"
+        );
         Ok(())
     }
 }

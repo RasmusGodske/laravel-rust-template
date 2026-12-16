@@ -31,8 +31,8 @@ A decrypted value is never cached or logged; a project that stores more reads it
 ### Rotating it, with the app running
 
 1. Copy the current `APP_KEY` into `APP_PREVIOUS_KEYS`, then generate a new `APP_KEY` (`laravel key:generate --force`). New writes use the new key; reads accept both.
-2. Re-encrypt in the background: `protected-data:reencrypt <admin email>` (and a daily scheduled job that does the same with no person behind it) walks every registered column and records its position, so it can be stopped and resumed.
-3. Check nothing uses the old key: `protected-data:status <admin email>` lists, for each encrypted column, how many values are still on a previous key and **fails while any is**. The check, not a date, ends the rotation.
+2. Re-encrypt in the background: `protected-data:reencrypt <administrator email>` (and a daily scheduled job that does the same with no person behind it) walks every registered column and records its position, so it can be stopped and resumed.
+3. Check nothing uses the old key: `protected-data:status <administrator email>` lists, for each encrypted column, how many values are still on a previous key and **fails while any is**. The check, not a date, ends the rotation.
 4. Retire the old key: remove it from `APP_PREVIOUS_KEYS`.
 5. Keep it, out of use, until the last backup made with it has expired, then destroy it.
 

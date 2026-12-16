@@ -27,7 +27,7 @@ that table. The test treats it as sorted like any other column.
 
 ## Expiry
 
-Where a retention period exists, a job applies it: `auth:retention` (daily on the schedule; by hand: `auth:retention <admin email>`) blanks IP addresses and browser info after `AUTH_RETENTION_DAYS` (90)
+Where a retention period exists, a job applies it: `auth:retention` (daily on the schedule; by hand: `auth:retention <administrator email>`) blanks IP addresses and browser info after `AUTH_RETENTION_DAYS` (90)
 and deletes the sign-in log, sign-in attempts, factor uses and changes, spent links, old codes and challenges, and factors retired that long ago
 after `AUTH_RECORD_DAYS` (365). A test sets the clock past each period and sees the data gone. The activity log is kept as the audit trail and holds
 ids only: that is a decision a person owns (`not-yet` in the coverage files).
@@ -36,7 +36,7 @@ ids only: that is a decision a person owns (`not-yet` in the coverage files).
 
 Erasing a person (Users, Erase) replaces their name and email, deletes their sign-in methods and factors and revokes everything they hold, and adds their
 id and the date to `ERASED_USER_IDS_FILE` (ids, never names). A backup is **never edited** to remove a person. Backups are short-lived instead, and
-after a restore `users:reapply-erasures <admin email>` erases again everyone on the list whom the restored database has back. The list must live outside the
+after a restore `users:reapply-erasures <administrator email>` erases again everyone on the list whom the restored database has back. The list must live outside the
 database and its backups.
 
 ## Backups

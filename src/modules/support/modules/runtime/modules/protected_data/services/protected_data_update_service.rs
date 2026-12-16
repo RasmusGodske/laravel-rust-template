@@ -6,7 +6,20 @@ use crate::modules::support::modules::runtime::modules::protected_data::data::Pr
 /// Re-encrypting with the current key, a batch at a time. Stopping between batches loses nothing: the position is stored.
 pub struct ProtectedDataUpdateService;
 
+/// How many values one batch moves.
+const BATCH_SIZE: usize = 200;
+
 impl ProtectedDataUpdateService {
+    /// Up to `batches` batches. Answers whether more is left (false: every column is on the current key).
+    pub async fn reencrypt_batches(batches: u32) -> laravel::Result<bool> {
+        for _ in 0..batches {
+            if !Self::reencrypt_batch(BATCH_SIZE).await? {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
     /// One batch of every registered column. Answers whether any column has more to do.
     pub async fn reencrypt_batch(limit: usize) -> laravel::Result<bool> {
         let mut more = false;
