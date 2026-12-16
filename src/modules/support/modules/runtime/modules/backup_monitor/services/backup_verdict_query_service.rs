@@ -27,9 +27,4 @@ impl BackupVerdictQueryService {
             }
         }
     }
-
-    /// How many days a backup is kept: what the personal data register says.
-    pub fn retention_days() -> i64 {
-        laravel::config().section::<BackupMonitorConfig>().retention_days
-    }
 }

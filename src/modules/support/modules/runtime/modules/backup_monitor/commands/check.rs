@@ -2,7 +2,7 @@ use laravel::console::{Console, command};
 
 use crate::modules::support::modules::runtime::modules::backup_monitor::data::BackupVerdict;
 use crate::modules::support::modules::runtime::modules::backup_monitor::services::{
-    BackupCheckService, BackupVerdictQueryService,
+    BackupCheckService, BackupRetentionQueryService,
 };
 
 /// Say how old the newest restore point is and fail loudly when it is older than `BACKUP_MAX_AGE_MINUTES`, missing, or unknowable with
@@ -16,7 +16,7 @@ pub(in crate::modules::support::modules::runtime::modules::backup_monitor) async
         BackupVerdict::LeftToProvider => console.info("The database cannot say how old its newest restore point is; the provider's own alert watches it (BACKUP_MONITORED_BY_PROVIDER=true)."),
         BackupVerdict::Fresh { age_minutes } => console.success(format!(
             "The newest restore point is {age_minutes} minutes old. Backups are kept {} days.",
-            BackupVerdictQueryService::retention_days()
+            BackupRetentionQueryService::days()
         )),
         _ => {}
     }
