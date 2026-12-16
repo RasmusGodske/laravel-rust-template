@@ -30,29 +30,32 @@ impl RetentionRun {
     pub(in crate::modules::identity::modules::authentication) async fn now(
         started_by: Option<&Actor>,
     ) -> laravel::Result<Self> {
-        let days = laravel::config().section::<AuthenticationConfig>().retention_days;
-        let sessions = UserSessionUpdateService::blank_older_than(days).await?;
-        let log_rows = SignInLogUpdateService::blank_older_than(days).await?
-            + SignInAttemptUpdateService::blank_older_than(days).await?
-            + FactorUseUpdateService::blank_older_than(days).await?;
-        let record_days = laravel::config().section::<AuthenticationConfig>().record_days;
-        let deleted = SignInLogDeletionService::delete_older_than(record_days).await?
-            + SignInAttemptDeletionService::delete_older_than(record_days).await?
-            + LinkTokenDeletionService::delete_expired_older_than(record_days).await?
-            + FactorRetentionService::delete_older_than(record_days).await?;
-        if sessions + log_rows + deleted > 0 {
-            let event = Retained {
-                blanked: sessions + log_rows + deleted,
-            };
-            match started_by {
-                Some(actor) => ActivityCreationService::record(actor, &event).await?,
-                None => ActivityCreationService::record_by_schedule(RETENTION_JOB, &event).await?,
+        laravel::db::transaction(async |_| {
+            let days = laravel::config().section::<AuthenticationConfig>().retention_days;
+            let sessions = UserSessionUpdateService::blank_older_than(days).await?;
+            let log_rows = SignInLogUpdateService::blank_older_than(days).await?
+                + SignInAttemptUpdateService::blank_older_than(days).await?
+                + FactorUseUpdateService::blank_older_than(days).await?;
+            let record_days = laravel::config().section::<AuthenticationConfig>().record_days;
+            let deleted = SignInLogDeletionService::delete_older_than(record_days).await?
+                + SignInAttemptDeletionService::delete_older_than(record_days).await?
+                + LinkTokenDeletionService::delete_expired_older_than(record_days).await?
+                + FactorRetentionService::delete_older_than(record_days).await?;
+            if sessions + log_rows + deleted > 0 {
+                let event = Retained {
+                    blanked: sessions + log_rows + deleted,
+                };
+                match started_by {
+                    Some(actor) => ActivityCreationService::record(actor, &event).await?,
+                    None => ActivityCreationService::record_by_schedule(RETENTION_JOB, &event).await?,
+                }
             }
-        }
-        Ok(Self {
-            sessions,
-            log_rows,
-            deleted,
+            Ok::<_, laravel::Error>(Self {
+                sessions,
+                log_rows,
+                deleted,
+            })
         })
+        .await
     }
 }

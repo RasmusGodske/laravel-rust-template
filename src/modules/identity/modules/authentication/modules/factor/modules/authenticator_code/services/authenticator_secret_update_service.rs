@@ -1,6 +1,7 @@
 use laravel::model::update;
 use laravel::str::Uuid;
 
+use super::AuthenticatorSecretQueryService;
 use crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code::models::AuthenticatorSecret;
 
 /// Every change to a secret: confirmed, a code used, cleared when its factor is retired.
@@ -59,5 +60,20 @@ impl AuthenticatorSecretUpdateService {
         })
         .await?;
         Ok(true)
+    }
+
+    /// Re-encrypts up to `limit` secrets after `after`; answers where to resume, or nothing at the end.
+    pub(in crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code) async fn reencrypt_from(
+        after: Option<String>,
+        limit: usize,
+    ) -> laravel::Result<Option<String>> {
+        let after = after.and_then(|position| position.parse::<Uuid>().ok());
+        let page = AuthenticatorSecretQueryService::page_after(after, limit).await?;
+        let last = page.last().map(|secret| secret.id);
+        let full = page.len() == limit;
+        for secret in page {
+            Self::reencrypt(secret).await?;
+        }
+        Ok(if full { last.map(|id| id.to_string()) } else { None })
     }
 }
