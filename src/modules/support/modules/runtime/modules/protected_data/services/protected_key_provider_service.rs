@@ -8,6 +8,10 @@ pub struct ProtectedKeyProviderService;
 
 impl ServiceProvider for ProtectedKeyProviderService {
     async fn boot(&self, _app: &Container) -> laravel::Result<()> {
+        // The command that makes the key must be able to run before there is one.
+        if std::env::args().nth(1).as_deref() == Some("key:generate") {
+            return Ok(());
+        }
         Encrypter::from_config(&laravel::config().app)
             .map(|_| ())
             .map_err(|error| laravel::abort_with(500, format!("the app has no usable key: {error}. Set a valid APP_KEY (and keep earlier ones in APP_PREVIOUS_KEYS); see docs/protected-data.md")))

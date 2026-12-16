@@ -10,6 +10,10 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.9.1
+
+- **`key:generate` runs before there is a key.** Since 0.9.0 the app refuses to start without `APP_KEY`, which also stopped the command that makes one (`dev:start` could not create a first `.env`). The start check now steps aside for that one command. *Catch up:* in `ProtectedKeyProviderService::boot`, return early when the command is `key:generate`.
+
 ## 0.9.0
 
 Design principles 7.5.0 (`@rasmusgodske/design-principles`): four new principles, followed as far as the template can alone. Each rule has a coverage file; what needs a person or a real deployment says `not-yet` and what would close it.
