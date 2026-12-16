@@ -6,10 +6,13 @@ use laravel::foundation::ServiceProvider;
 /// boot, not a night of values that cannot be read.
 pub struct ProtectedKeyProviderService;
 
+/// The one command that runs before there is a key, because it makes one. It is the framework's command; this is the only fact about
+/// it that the key check needs.
+const KEY_COMMAND: &str = "key:generate";
+
 impl ServiceProvider for ProtectedKeyProviderService {
     async fn boot(&self, _app: &Container) -> laravel::Result<()> {
-        // The command that makes the key must be able to run before there is one (`key:generate` is the framework's command; its name is the one fixed fact here).
-        if std::env::args().nth(1).as_deref() == Some("key:generate") {
+        if std::env::args().nth(1).as_deref() == Some(KEY_COMMAND) {
             return Ok(());
         }
         Encrypter::from_config(&laravel::config().app)
