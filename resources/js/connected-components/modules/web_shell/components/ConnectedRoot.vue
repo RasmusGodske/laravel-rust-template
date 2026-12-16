@@ -27,7 +27,7 @@ const page = usePage();
 const now = useClock();
 // The server decides the language of the request (the person's setting, then the browser's, then the app's default).
 const locale = computed(
-    () => (page.props as { locale?: string } | undefined)?.locale ?? props.initialLocale ?? browserLocale(),
+    () => (page.props as { language?: string } | undefined)?.language ?? props.initialLocale ?? browserLocale(),
 );
 const translate = computed(() => createTranslator(locale.value, sources));
 const location = computed(() => {

@@ -20,7 +20,7 @@ impl<'a> UserIndexDataView<'a> {
     pub async fn view(&self) -> Result<UserIndexViewData, UserError> {
         Ok(UserIndexViewData {
             breadcrumbs: vec![Breadcrumb::current(&TranslationQueryService::text_now(
-                "identity-user-user-index-data-view-users",
+                "identity-user-users-users",
                 &[],
             ))],
             users: UserQueryOnBehalfService::new(self.actor).rows().await?,

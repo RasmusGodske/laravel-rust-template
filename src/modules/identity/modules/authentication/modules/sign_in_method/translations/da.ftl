@@ -20,6 +20,4 @@ identity-authentication-sign-in-method-sign-in-continue-with = Fortsæt med { $p
 identity-authentication-sign-in-method-sign-up-if-that-was-possible-your = Hvis det var muligt, er din konto klar: log ind.
 identity-authentication-sign-in-method-sign-in-method-refusal-reason-sign-up-is-closed-here = Tilmelding er lukket her.
 identity-authentication-sign-in-method-sign-in-method-refusal-reason-creating-users-is-not-switched = Oprettelse af brugere er ikke slået til her.
-identity-authentication-sign-in-method-sign-in-method-mobile-sign-in-data-view-sign-in = Log ind
-identity-authentication-sign-in-method-sign-in-method-sign-in-data-view-sign-in = Log ind
 identity-authentication-sign-in-method-sign-in-method-sign-up-data-view-sign-up = Tilmeld dig

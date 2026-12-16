@@ -15,7 +15,7 @@ depends_on:
   - module: web_shell/breadcrumb
     reason: Its page carries the breadcrumb trail type.
   - module: support/runtime/translation
-    reason: Its messages, labels and refusals are translated into the language of the request.
+    reason: The service accounts pages, including the one-time token text, are translated.
 ---
 
 # Service account

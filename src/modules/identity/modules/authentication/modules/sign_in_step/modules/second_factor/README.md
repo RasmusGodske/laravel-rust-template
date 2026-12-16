@@ -21,7 +21,7 @@ depends_on:
   - module: identity/user
     reason: Whoever may manage actors is an administrator for the project rule.
   - module: support/runtime/translation
-    reason: Its messages, labels and refusals are translated into the language of the request.
+    reason: The second-factor step's headings and buttons are translated.
 ---
 
 # Second factor

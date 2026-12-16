@@ -17,7 +17,7 @@ depends_on:
   - module: web_shell/breadcrumb
     reason: Its pages carry the breadcrumb trail type.
   - module: support/runtime/translation
-    reason: Its messages, labels and refusals are translated into the language of the request.
+    reason: The user pages and the activity page's headings and empty states are translated.
 ---
 
 # User

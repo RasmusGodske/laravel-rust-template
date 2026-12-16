@@ -24,7 +24,7 @@ impl<'a> CarShowDataView<'a> {
         Ok(CarShowViewData {
             breadcrumbs: vec![
                 Breadcrumb::link(
-                    &TranslationQueryService::text_now("car-car-show-data-view-cars", &[]),
+                    &TranslationQueryService::text_now("car-index-cars", &[]),
                     &RoutePathQueryService::of(index, ())?,
                 ),
                 Breadcrumb::current(&car.name),

@@ -13,7 +13,7 @@ depends_on:
   - module: identity/service_account
     reason: The navigation links to the service accounts list, found from its handler.
   - module: support/runtime/translation
-    reason: Its messages, labels and refusals are translated into the language of the request.
+    reason: The admin layout's labels and navigation entries are translated.
 ---
 
 # Admin shell

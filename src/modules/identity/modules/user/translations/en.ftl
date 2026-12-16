@@ -28,6 +28,4 @@ identity-user-user-refusal-reason-you-can-only-change-your = You can only change
 identity-user-user-refusal-reason-invitations-are-closed = Invitations are closed.
 identity-user-user-refusal-reason-the-last-admin-cannot-lose = The last admin cannot lose admin rights, be disabled or be erased.
 identity-user-user-profile-data-view-personal-settings = Personal settings
-identity-user-user-index-data-view-users = Users
-identity-user-user-activity-data-view-users = Users
 identity-user-user-activity-data-view-activity = Activity

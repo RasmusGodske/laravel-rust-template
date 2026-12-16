@@ -15,7 +15,7 @@ depends_on:
   - crate: hex
     reason: The hash is stored as text.
   - module: support/runtime/translation
-    reason: Its messages, labels and refusals are translated into the language of the request.
+    reason: The email-code setup messages and the refusal reason are translated.
 ---
 
 # Email code

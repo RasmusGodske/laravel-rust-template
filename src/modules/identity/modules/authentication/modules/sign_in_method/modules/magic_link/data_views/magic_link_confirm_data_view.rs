@@ -10,7 +10,7 @@ impl MagicLinkConfirmDataView {
     pub async fn view(token: String) -> laravel::Result<MagicLinkConfirmViewData> {
         Ok(MagicLinkConfirmViewData {
             breadcrumbs: vec![Breadcrumb::current(&TranslationQueryService::text_now(
-                "identity-authentication-sign-in-method-magic-link-magic-link-confirm-data-view-sign-in",
+                "identity-authentication-sign-in-method-magic-link-magic-link-sign-in",
                 &[],
             ))],
             usable: MagicLinkUsabilityQueryService::link_is_usable(&token).await?,

@@ -3,13 +3,13 @@ use super::translation_query_service::SOURCE_LANGUAGE;
 use crate::modules::support::modules::runtime::modules::translation::config::TranslationConfig;
 
 /// The context key that holds the language of the request being served.
-pub(in crate::modules::support::modules::runtime::modules::translation) const CONTEXT_KEY: &str = "locale";
+pub(in crate::modules::support::modules::runtime::modules::translation) const CONTEXT_KEY: &str = "language";
 
 /// Which language a person is spoken to in.
 pub struct TranslationLanguageQueryService;
 
 impl TranslationLanguageQueryService {
-    /// A person's own setting wins, then what their browser asks for (`Accept-Language`, best first), then `APP_LOCALE`. Only
+    /// A person's own setting wins, then what their browser asks for (`Accept-Language`, best first), then `APP_LANGUAGE`. Only
     /// languages the app has texts for are chosen.
     #[must_use]
     pub fn choose(preferred: Option<&str>, accept_language: Option<&str>) -> String {
@@ -35,7 +35,7 @@ impl TranslationLanguageQueryService {
         if let Some((_, tag)) = asked.into_iter().find(|(_, tag)| has(tag)) {
             return tag;
         }
-        let default = laravel::config().section::<TranslationConfig>().locale.clone();
+        let default = laravel::config().section::<TranslationConfig>().language.clone();
         if has(&default) {
             default
         } else {

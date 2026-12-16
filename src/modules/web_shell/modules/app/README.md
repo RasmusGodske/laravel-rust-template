@@ -9,7 +9,7 @@ depends_on:
   - module: car
     reason: The navigation links to the cars list, found from its handler.
   - module: support/runtime/translation
-    reason: Its messages, labels and refusals are translated into the language of the request.
+    reason: The app layout's menu entries (personal settings, security, administration, sign out) are translated.
 ---
 
 # App shell

@@ -28,7 +28,7 @@ The template translates **its own text**: buttons, menus, labels, headings, emai
   ```
 
 - **Which language.** The server decides once per request: a person's own setting when a project has one, then the browser's
-  `Accept-Language`, then `APP_LOCALE` (default `en`). It sends the language as the shared prop `locale`, and `ComponentEnvironmentRoot`
+  `Accept-Language`, then `APP_LANGUAGE` (default `en`). It sends the language as the shared prop `language`, and `ComponentEnvironmentRoot`
   puts it on the page: `lang` and `dir` on its own container, and `environment.translate` for every component.
 - **Never fails.** A message missing in a language shows English; a key missing everywhere shows as the key (and the backend logs it).
 

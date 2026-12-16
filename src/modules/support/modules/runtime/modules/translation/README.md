@@ -20,7 +20,7 @@ own topic.
 - **Plurals** are each language's own (CLDR), written in the message with a selector; code only passes the number:
   `cars-count = { $count -> [one] { $count } car *[other] { $count } cars }`.
 - **Which language.** In this order: a person's own setting (the template has no such setting yet: a project that adds one passes it
-  to `TranslationLanguageQueryService::choose`), then the browser's `Accept-Language`, then `APP_LOCALE` (default `en`). The middleware
+  to `TranslationLanguageQueryService::choose`), then the browser's `Accept-Language`, then `APP_LANGUAGE` (default `en`). The middleware
   `set_translation_language` decides once per request, puts it on the request's context and answers `Content-Language`.
 - **Never fails.** A message missing in the wanted language is shown in English; a key missing everywhere is shown as the key (and
   logged); formatting never panics. The checks make both cases impossible to merge: see [translations](../../../../../../../docs/translations.md).

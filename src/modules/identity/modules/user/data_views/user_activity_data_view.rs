@@ -21,7 +21,7 @@ impl<'a> UserActivityDataView<'a> {
         Ok(UserActivityViewData {
             breadcrumbs: vec![
                 Breadcrumb::link(
-                    &TranslationQueryService::text_now("identity-user-user-activity-data-view-users", &[]),
+                    &TranslationQueryService::text_now("identity-user-users-users", &[]),
                     "/adm/users",
                 ),
                 Breadcrumb::current(&TranslationQueryService::text_now(

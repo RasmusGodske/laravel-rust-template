@@ -18,7 +18,7 @@ impl<'a> CarMobileIndexDataView<'a> {
     pub async fn view(&self) -> Result<CarMobileIndexViewData, CarError> {
         Ok(CarMobileIndexViewData {
             breadcrumbs: vec![Breadcrumb::current(&TranslationQueryService::text_now(
-                "car-car-mobile-index-data-view-cars",
+                "car-index-cars",
                 &[],
             ))],
             cars: CarQueryOnBehalfService::new(self.actor).rows().await?,

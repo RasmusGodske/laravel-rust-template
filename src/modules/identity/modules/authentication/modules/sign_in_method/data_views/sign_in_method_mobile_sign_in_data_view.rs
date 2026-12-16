@@ -11,7 +11,7 @@ impl SignInMethodMobileSignInDataView {
         let settings = laravel::config();
         SignInMethodMobileSignInViewData {
             breadcrumbs: vec![Breadcrumb::current(&TranslationQueryService::text_now(
-                "identity-authentication-sign-in-method-sign-in-method-mobile-sign-in-data-view-sign-in",
+                "identity-authentication-sign-in-method-mobile-sign-in-sign-in",
                 &[],
             ))],
             password: settings.section::<AuthenticationConfig>().method_enabled("password"),

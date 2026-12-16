@@ -17,7 +17,7 @@ depends_on:
   - crate: base64
     reason: Everything binary crosses to the browser as base64url.
   - module: support/runtime/translation
-    reason: Its messages, labels and refusals are translated into the language of the request.
+    reason: The refusal reason for passkeys is translated.
 ---
 
 # Passkey

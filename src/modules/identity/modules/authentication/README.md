@@ -33,7 +33,7 @@ depends_on:
   - module: identity/authentication/sign_in_method
     reason: The sign-in page a person is sent to when they are not signed in belongs to the sign-in methods.
   - module: support/runtime/translation
-    reason: Its messages, labels and refusals are translated into the language of the request.
+    reason: The sign-in and security page's texts are translated.
 ---
 
 # Authentication

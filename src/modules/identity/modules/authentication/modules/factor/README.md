@@ -25,7 +25,7 @@ depends_on:
   - module: identity/authentication/factor/passkey
     reason: Verifying passkeys is done by its kind.
   - module: support/runtime/translation
-    reason: Its messages, labels and refusals are translated into the language of the request.
+    reason: The page that lists a person's factors and the retire action are translated.
 ---
 
 # Factor

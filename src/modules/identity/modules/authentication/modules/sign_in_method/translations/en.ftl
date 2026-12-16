@@ -20,6 +20,4 @@ identity-authentication-sign-in-method-sign-in-continue-with = Continue with { $
 identity-authentication-sign-in-method-sign-up-if-that-was-possible-your = If that was possible, your account is ready: sign in.
 identity-authentication-sign-in-method-sign-in-method-refusal-reason-sign-up-is-closed-here = Sign-up is closed here.
 identity-authentication-sign-in-method-sign-in-method-refusal-reason-creating-users-is-not-switched = Creating users is not switched on here.
-identity-authentication-sign-in-method-sign-in-method-mobile-sign-in-data-view-sign-in = Sign in
-identity-authentication-sign-in-method-sign-in-method-sign-in-data-view-sign-in = Sign in
 identity-authentication-sign-in-method-sign-in-method-sign-up-data-view-sign-up = Sign up

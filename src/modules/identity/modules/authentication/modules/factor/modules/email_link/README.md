@@ -11,7 +11,7 @@ depends_on:
   - module: support/runtime/action_check
     reason: Its authorization answers are action checks.
   - module: support/runtime/translation
-    reason: Its messages, labels and refusals are translated into the language of the request.
+    reason: The email-link setup messages and the sign-in email's subject and intro are translated.
 ---
 
 # Email link

@@ -31,7 +31,7 @@ impl<'a> CarEditFormDataView<'a> {
         Ok(CarFormViewData {
             breadcrumbs: vec![
                 Breadcrumb::link(
-                    &TranslationQueryService::text_now("car-car-edit-form-data-view-cars", &[]),
+                    &TranslationQueryService::text_now("car-index-cars", &[]),
                     &RoutePathQueryService::of(index, ())?,
                 ),
                 Breadcrumb::link(&car.name, &RoutePathQueryService::of(show, car.id.as_str())?),

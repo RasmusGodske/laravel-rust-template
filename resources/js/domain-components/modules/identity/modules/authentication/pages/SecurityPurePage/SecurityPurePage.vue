@@ -27,10 +27,17 @@ const props = defineProps<
         /** Set once a code was sent to start setting up email codes. */
         emailCodeSent?: boolean;
         /** Why the last try did not work, or that it did. */
-        message?: string | null;
+        problem?: 'verify_first' | 'did_not_work' | null;
     }
 >();
 const t = useTranslate(() => props.componentEnvironment);
+const problemText = computed(() =>
+    props.problem === 'verify_first'
+        ? t('identity-authentication-security-verify-first')
+        : props.problem === 'did_not_work'
+          ? t('identity-authentication-security-did-not-work')
+          : null,
+);
 const kindLabels = computed(() => factorKindLabelsOf(() => props.componentEnvironment));
 
 const emit = defineEmits<{
@@ -82,7 +89,7 @@ function openSetup(kind: FactorKind) {
             :title="t('identity-authentication-security-sign-in-and-security')"
             :description="t('identity-authentication-security-how-you-sign-in-how')"
         />
-        <Banner v-if="message" intent="info">{{ message }}</Banner>
+        <Banner v-if="problemText" intent="info">{{ problemText }}</Banner>
 
         <div class="flex flex-col gap-3">
             <h2 class="text-lg font-semibold text-foreground">

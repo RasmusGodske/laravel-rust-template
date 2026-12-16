@@ -9,7 +9,7 @@ depends_on:
   - module: support/runtime/action_check
     reason: Its authorization answers and rules about the thing itself are action checks.
   - module: support/runtime/translation
-    reason: Its messages, labels and refusals are translated into the language of the request.
+    reason: The reason shown when a person may not see what an activity entry is about is translated.
 ---
 
 # Activity

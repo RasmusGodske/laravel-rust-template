@@ -19,7 +19,7 @@ Translations: the app's own text in several languages, with layout that follows 
   `resources/js/stock-components/translations/`. Keys start with the owner's path (`car-index-new-car`, `stock-pagination-next`).
   `docs/translations.md` has the rules, how to add a key and how to add a language in one run.
 - **One source.** The backend compiles the files in (`build.rs`, the new `support/runtime/translation` module: `TranslationQueryService`,
-  language chosen from a person's setting, then `Accept-Language`, then `APP_LOCALE`; `Content-Language` on the response; plurals
+  language chosen from a person's setting, then `Accept-Language`, then `APP_LANGUAGE`; `Content-Language` on the response; plurals
   per language). `npm run types:generate` copies them to each module's frontend `generated/translations.ts` with the keys as a type,
   and `types:verify` fails when the copy is stale. `@fluent/bundle` is the browser half.
 - **The environment speaks and reads.** `ComponentEnvironment` gained `direction` and `translate`; `ComponentEnvironmentRoot` takes the

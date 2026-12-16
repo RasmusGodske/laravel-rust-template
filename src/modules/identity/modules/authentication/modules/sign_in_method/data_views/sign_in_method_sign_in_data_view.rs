@@ -14,7 +14,7 @@ impl SignInMethodSignInDataView {
         let config = settings.section::<AuthenticationConfig>();
         SignInMethodSignInViewData {
             breadcrumbs: vec![Breadcrumb::current(&TranslationQueryService::text_now(
-                "identity-authentication-sign-in-method-sign-in-method-sign-in-data-view-sign-in",
+                "identity-authentication-sign-in-method-sign-in-sign-in",
                 &[],
             ))],
             password: config.method_enabled("password"),

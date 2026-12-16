@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
-import { useTranslate } from '@/domain-components/modules/identity/modules/authentication/generated/translations';
 import { router } from '@inertiajs/vue3';
 import AppLayout from '@/connected-components/modules/web_shell/modules/app/components/AppLayout.vue';
 import {
@@ -43,7 +42,6 @@ import type { IdentityAuthenticationSecurity } from '@/domain-components/modules
 type AuthenticatorSetup = { otpauth_uri: string; secret: string; qr_svg: string };
 
 const environment = useComponentEnvironment();
-const t = useTranslate(() => environment);
 const props = defineProps<IdentityAuthenticationSecurity>();
 defineOptions({
     layout: (props: IdentityAuthenticationSecurity) => [
@@ -54,13 +52,13 @@ defineOptions({
 
 const authenticatorSetup = ref<AuthenticatorSetup | null>(null);
 const emailCodeSent = ref(false);
-const message = ref<string | null>(null);
+const problem = ref<'verify_first' | 'did_not_work' | null>(null);
 
 async function beginSetup(kind: FactorKind) {
     if (kind === 'authenticator_code') {
         const answer = await postJson<AuthenticatorSetup>(beginAuthenticatorSetup().url);
         authenticatorSetup.value = answer.data;
-        message.value = answer.ok ? null : t('identity-authentication-security-verify-first');
+        problem.value = answer.ok ? null : 'verify_first';
     } else if (kind === 'email_code') {
         emailCodeSent.value = (await postJson(beginEmailCodeSetup().url)).ok;
     }
@@ -77,7 +75,7 @@ async function addPasskey(name: string) {
         {},
         (registration) => ({ name, credential: registration }),
     );
-    message.value = answer.ok ? null : t('identity-authentication-security-did-not-work');
+    problem.value = answer.ok ? null : 'did_not_work';
     if (answer.ok) router.reload();
 }
 
@@ -87,7 +85,7 @@ async function verifyWithPasskey() {
         {},
         (assertion) => assertion,
     );
-    message.value = answer.ok ? null : t('identity-authentication-security-did-not-work');
+    problem.value = answer.ok ? null : 'did_not_work';
     if (answer.ok) router.reload();
 }
 </script>
@@ -98,7 +96,7 @@ async function verifyWithPasskey() {
         :component-environment="environment"
         :authenticator-setup="authenticatorSetup"
         :email-code-sent="emailCodeSent"
-        :message="message"
+        :problem="problem"
         @revoke-session="(id) => router.visit(revokeSession(id))"
         @revoke-token="(id) => router.visit(revokeToken(id))"
         @revoke-mcp-app="(id) => router.visit(revokeMcpApp(id))"

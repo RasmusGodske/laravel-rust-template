@@ -11,7 +11,7 @@ depends_on:
   - module: support/runtime/action_check
     reason: Its authorization answers and rules are action checks.
   - module: support/runtime/translation
-    reason: Its messages, labels and refusals are translated into the language of the request.
+    reason: The refusal reason for signing in with a passkey is translated.
 ---
 
 # Passkey sign-in

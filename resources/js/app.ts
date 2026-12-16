@@ -21,7 +21,7 @@ void createInertiaApp({
             render: () =>
                 h(
                     ConnectedRoot,
-                    { initialLocale: (props.initialPage.props as { locale?: string }).locale },
+                    { initialLocale: (props.initialPage.props as { language?: string }).language },
                     { default: () => h(App, props) },
                 ),
         })

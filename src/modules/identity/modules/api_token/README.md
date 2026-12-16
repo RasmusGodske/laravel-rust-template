@@ -19,7 +19,7 @@ depends_on:
   - crate: hex
     reason: The hash is stored as text.
   - module: support/runtime/translation
-    reason: Its messages, labels and refusals are translated into the language of the request.
+    reason: The reasons a token may not be made or revoked are translated.
 ---
 
 # API token

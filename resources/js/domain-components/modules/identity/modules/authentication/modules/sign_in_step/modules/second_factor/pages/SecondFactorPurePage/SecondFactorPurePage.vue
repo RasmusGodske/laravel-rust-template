@@ -26,10 +26,17 @@ const props = defineProps<
         /** Set once a code was sent to start setting up email codes. */
         emailCodeSent?: boolean;
         /** Why the last try did not work, when it did not. */
-        message?: string | null;
+        problem?: 'did_not_work' | 'cannot_set_up' | null;
     }
 >();
 const t = useTranslate(() => props.componentEnvironment);
+const problemText = computed(() =>
+    props.problem === 'did_not_work'
+        ? t('identity-authentication-sign-in-step-second-factor-second-factor-verify-that-did-not-work-try')
+        : props.problem === 'cannot_set_up'
+          ? t('identity-authentication-sign-in-step-second-factor-second-factor-setup-that-cannot-be-set-up')
+          : null,
+);
 const kindLabels = computed(() => factorKindLabelsOf(() => props.componentEnvironment));
 
 const emit = defineEmits<{
@@ -56,7 +63,7 @@ const passkeyName = reactive({ value: '' });
             "
         />
 
-        <Banner v-if="message" intent="destructive">{{ message }}</Banner>
+        <Banner v-if="problemText" intent="destructive">{{ problemText }}</Banner>
 
         <div v-if="link_token && factors.length > 0" class="flex flex-col gap-2">
             <p class="text-sm text-muted-foreground">
