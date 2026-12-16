@@ -8,10 +8,10 @@ use crate::modules::identity::modules::user::UserAdministratorResolutionService;
 #[command("auth:retention")]
 pub(in crate::modules::identity::modules::authentication) async fn retention(
     /// The email of the administrator who runs it.
-    as_admin: String,
+    as_administrator: String,
     console: &mut Console,
 ) -> laravel::Result<()> {
-    let Some(actor) = UserAdministratorResolutionService::by_email(&as_admin).await? else {
+    let Some(actor) = UserAdministratorResolutionService::by_email(&as_administrator).await? else {
         console.warn("Nobody has that email: name the administrator who runs this.");
         return Ok(());
     };

@@ -8,10 +8,10 @@ use crate::modules::identity::modules::user::services::on_behalf::UserDeletionOn
 #[command("users:reapply-erasures")]
 pub(in crate::modules::identity::modules::user) async fn reapply_erasures(
     /// The email of the administrator who runs the restore: the erasure steps (ending sessions, tokens and apps) run as them.
-    as_admin: String,
+    as_administrator: String,
     console: &mut Console,
 ) -> laravel::Result<()> {
-    let Some(actor) = UserAdministratorResolutionService::by_email(&as_admin).await? else {
+    let Some(actor) = UserAdministratorResolutionService::by_email(&as_administrator).await? else {
         console.warn("Nobody has that email: name the administrator who runs the restore.");
         return Ok(());
     };

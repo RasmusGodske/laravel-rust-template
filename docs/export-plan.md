@@ -62,7 +62,7 @@ Which factor kinds they have set up; never the secret, the public keys are not a
 
 ## `db.activity`
 
-The activity log of the person, as an admin sees it (`/adm/actors/{id}/activity`), exported as JSON.
+The activity log of the person, as an administrator sees it (`/adm/actors/{id}/activity`), exported as JSON.
 
 ## `db.mcp`
 

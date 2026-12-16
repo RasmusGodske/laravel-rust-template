@@ -10,13 +10,13 @@ use crate::modules::identity::modules::user::services::on_behalf::{
 #[command("protected-data:reencrypt")]
 pub(in crate::modules::identity::modules::user) async fn reencrypt(
     /// The email of the administrator who runs it.
-    as_admin: String,
+    as_administrator: String,
     /// How many batches to run in this call.
     #[arg(long, default_value_t = 50)]
     batches: u32,
     console: &mut Console,
 ) -> laravel::Result<()> {
-    let Some(actor) = UserAdministratorResolutionService::by_email(&as_admin).await? else {
+    let Some(actor) = UserAdministratorResolutionService::by_email(&as_administrator).await? else {
         console.warn("Nobody has that email: name the administrator who runs this.");
         return Ok(());
     };
@@ -35,10 +35,10 @@ pub(in crate::modules::identity::modules::user) async fn reencrypt(
 #[command("protected-data:status")]
 pub(in crate::modules::identity::modules::user) async fn status(
     /// The email of the administrator who asks.
-    as_admin: String,
+    as_administrator: String,
     console: &mut Console,
 ) -> laravel::Result<()> {
-    let Some(actor) = UserAdministratorResolutionService::by_email(&as_admin).await? else {
+    let Some(actor) = UserAdministratorResolutionService::by_email(&as_administrator).await? else {
         console.warn("Nobody has that email: name the administrator who asks.");
         return Ok(());
     };

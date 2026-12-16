@@ -20,7 +20,7 @@ HSTS is sent), `DATABASE_URL`, and an error tracker if you use one (see [observa
 
 Also decide who must prove a second factor: `AUTH_SECOND_FACTOR` is `off` by default so a new project starts simple; set it to `admins`
 or `everyone` before real people use the app. `AUTH_SESSION_DAYS` (30) and `AUTH_STEP_UP_MINUTES` (10) are the other sign-in rules; they
-are explained in the [authentication module](../src/modules/identity/modules/authentication/README.md). The last admin who loses every
+are explained in the [authentication module](../src/modules/identity/modules/authentication/README.md). The last administrator who loses every
 factor is reset on the server with `factors:reset <email>`.
 
 ## Keeping the harness up to date

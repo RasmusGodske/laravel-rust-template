@@ -10,7 +10,7 @@ One step for each entry of the [register](personal-data.md); the `personal-data-
 
 ## `db.users`
 
-Erase through the app (an admin: Users, Erase). The name and email are replaced by a placeholder holding only the id, the person is disabled and everything they hold is revoked; it cannot be undone. The id goes on the erased-ids list (`ERASED_USER_IDS_FILE`).
+Erase through the app (an administrator: Users, Erase). The name and email are replaced by a placeholder holding only the id, the person is disabled and everything they hold is revoked; it cannot be undone. The id goes on the erased-ids list (`ERASED_USER_IDS_FILE`).
 
 ## `db.service_accounts`
 
