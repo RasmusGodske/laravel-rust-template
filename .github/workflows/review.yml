@@ -20,6 +20,7 @@ on:
 permissions:
     contents: read
     pull-requests: write
+    issues: write
 
 jobs:
     review:
@@ -42,6 +43,15 @@ jobs:
             - run: npm ci --ignore-scripts --no-audit --no-fund
             - name: Install Claude Code
               run: npm i -g @anthropic-ai/claude-code
+            # What a later round needs, read with no secret: the review this workflow posted last time and the author's skips.
+            - name: The last round and the skips
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  PR: ${{ github.event.pull_request.number }}
+                  AUTHOR: ${{ github.event.pull_request.user.login }}
+              run: |
+                  gh api --paginate "repos/${{ github.repository }}/issues/$PR/comments" | jq -s 'add // []' > comments.json
+                  node harness/review/from-comments.mjs comments.json "$AUTHOR" review-context
             - name: Review
               env:
                   CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -50,8 +60,15 @@ jobs:
                       echo "::error::The repository secret CLAUDE_CODE_OAUTH_TOKEN is not saved, so the review did not run. Save it under Settings > Secrets and variables > Actions."
                       exit 1
                   fi
+                  previous=/dev/null
+                  [ -f review-context/previous.json ] && previous=review-context/previous.json
                   status=0
-                  npm run --silent review:run -- --base "origin/${{ github.base_ref }}" > review.raw.md || status=$?
+                  npm run --silent review:run -- --base "origin/${{ github.base_ref }}" --previous "$previous" --skips review-context/skips.json > review.raw.md || status=$?
+                  # Right before merge: one pass over the whole change that reports blockers only. It runs once the round itself is clean.
+                  if [ "$status" = "0" ]; then
+                      npm run --silent review:run -- --base "origin/${{ github.base_ref }}" --final > final.raw.md || status=$?
+                      cat final.raw.md >> review.raw.md
+                  fi
                   echo "$status" > review.status
                   exit 0
             - name: Scrub the comment of anything token-shaped
@@ -61,6 +78,18 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
                   PR: ${{ github.event.pull_request.number }}
               run: gh pr comment "$PR" --body-file review.md
+            # What the round cap let through, kept in one open issue per pull request (not in a file: nothing is committed to the branch).
+            - name: Follow-ups
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  PR: ${{ github.event.pull_request.number }}
+              run: |
+                  node harness/review/follow-ups.mjs .review/report.json "$PR" | sed -E 's/sk-ant-[A-Za-z0-9_-]+/[redacted]/g' > followups.md || true
+                  [ -s followups.md ] || exit 0
+                  title="Review follow-ups from #$PR"
+                  existing=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+                  if [ -n "$existing" ]; then gh issue edit "$existing" --body-file followups.md
+                  else gh issue create --title "$title" --body-file followups.md; fi
             - name: The verdict
               run: |
                   [ "$(cat review.status)" = "0" ] || { echo "::error::The review found something to fix: see the comment."; exit 1; }
