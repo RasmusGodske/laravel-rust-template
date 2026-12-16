@@ -18,6 +18,44 @@ The five lenses: [security](review/lenses/security.md), [deep modules](review/le
 [acting on behalf](review/lenses/acting-on-behalf.md), [naming](review/lenses/naming.md) and
 [tests](review/lenses/tests.md).
 
+## Levels: what blocks and what does not
+
+Every finding names its level and one sentence on what happens if the change ships as it is:
+
+| Level | Means | What happens to it |
+| --- | --- | --- |
+| **blocker** | breaks something or is unsafe: a bug, lost data, a security hole, the rule of a checked principle broken | must be fixed, in any round; it cannot be skipped and the round cap never lets it through |
+| **should-fix** | works, but causes trouble later: a missing test, code in the wrong place, a principle broken | must be fixed, or skipped with a written reason the next round accepts or rejects |
+| **nice-to-have** | naming, wording, small tidying | never blocks; reported in the comment, and a follow-up once the cap is reached |
+
+Only a nice-to-have may pass unfixed. Every finding ends as **fixed**, **skipped** (with its reason), or **reported** (a nice-to-have);
+after the cap, the should-fixes that are left end as **follow-ups**.
+
+## Rounds: the review converges
+
+A review is a series of rounds on one pull request, and nobody has to break the tie:
+
+1. **Round 1** reviews the whole change, as above. Each finding gets an id (`<lens>-<point>:<file>`, shown in the comment).
+2. **A later round** sees the last review (the comment the workflow posted holds its state) and the diff since it. It checks that each
+   earlier blocker and should-fix is fixed or validly skipped, and may raise a **new blocker** only on a line the push added. It does
+   not review the change again from scratch.
+3. **Saying what a push fixes.** A push names the findings it fixes in its commit messages: `fixes <id>, <id>`. The reviewer checks every
+   change against those findings. Code that is not part of a claimed fix is new code: the whole change gets a full review and the
+   **round count starts over**. A push that names no finding gets the full review too. Pushing small changes early and something big in the
+   last round gains nothing.
+4. **Skipping a should-fix.** The author writes a comment on the pull request: `skip <id>: <reason>`. The next round accepts or rejects the
+   reason; a rejected skip stays open. A blocker has no skip. A skip is judged when the review job is re-run on the same commit
+   (a re-run with a skip waiting is the next round), or by the next push.
+5. **The cap.** After round 3, the should-fixes that are still open become follow-ups and no longer block; the comment lists them with the
+   nice-to-haves, and the workflow keeps them in one open issue per pull request (`Review follow-ups from #N`). An issue, not a file in the
+   repository, because nothing has to be committed to the branch and it stays open until someone does the work. Only an unresolved
+   blocker still blocks.
+6. **Right before merge** the workflow runs one more pass over the whole change that reports blockers only (`npm run review:run -- --final`).
+   It runs as soon as the round itself is clean, so the last run before the merge always has it.
+
+Locally the last run is kept in `.review/state.json`, so a second `npm run review:run` on a later commit is round 2; delete `.review` to
+start over.
+
 ## What a review does not look at
 
 Whatever a mechanical check decides: formatting, lint, types, tests, the structural checks and the
@@ -34,7 +72,7 @@ reviewer finds something a check could catch, that becomes a check**, and the le
 2. **Review**: one reviewer per lens, with read access to the repository and nothing else, answers each numbered
    point. The answers are kept by the hash of what was asked, so the same commit gives the same findings on a second run.
 3. **Fan in** (no model): the answers are merged into one report and one verdict. A point is a finding when it
-   is `not_followed`; a lens that did not answer a point counts as not followed.
+   is `not_followed`; a lens that did not answer a point counts as a should-fix. The verdict is `pass` unless a finding is still open.
 
 CI runs the same command when a pull request is opened ready or marked ready (`.github/workflows/review.yml`), on the
 `pull_request` event only, for pull requests from a branch of this repository that the owner or the workspace agents' GitHub App

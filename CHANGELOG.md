@@ -38,6 +38,19 @@ files, `resources/js/stock-components/lib/{translate,directionalIcon}.ts` and th
 `da.ftl` for each of your modules (the `no-plain-text` lint lists every text still to move) and run `npm run qa`. A page of yours that
 used `ml-`, `pr-`, `left-` or `text-left` changes to the logical class (the lint names each).
 
+## 0.9.3
+
+- **`key:generate` runs before there is a key.** Since 0.9.0 the app refuses to start without `APP_KEY`, which also stopped the command that makes one (`dev:start` could not create a first `.env`). The start check now steps aside for that one command. *Catch up:* in `ProtectedKeyProviderService::boot`, return early when the command is `key:generate`.
+
+## 0.9.2
+
+- **A skip is judged without a new push.** Re-running the review job on the same commit, after the author wrote `skip <id>: <reason>`, is now the next round (before, it returned the old answer). **How to catch up:** copy `harness/review/plan.mjs`, `run.mjs`, the test, and the sentence in `REVIEW.md`. Nothing in the application changes.
+
+## 0.9.1
+
+- **The AI review converges.** Findings now carry a level (blocker, should-fix, nice-to-have) and one sentence on what happens if the change ships. Only an open blocker or should-fix blocks. A later round sees the last review (state in the workflow's own comment) and checks only the earlier findings and new blockers on lines the push added; a push names what it fixes (`fixes <id>` in a commit message), and code beyond that gets a full review with the round count restarted. A should-fix can be skipped with a comment `skip <id>: <reason>`. After round 3 the should-fixes left become follow-ups in one issue per pull request, and a final blockers-only pass over the whole change runs once a round is clean. `REVIEW.md` has the rules.
+  **How to catch up:** copy `.github/workflows/review.yml` (it also needs `issues: write`), `harness/review/` (`rounds.mjs`, `from-comments.mjs`, `follow-ups.mjs`, and the changed `plan.mjs`, `fan-in.mjs`, `run.mjs`, tests and fixture), `REVIEW.md` and `review/README.md`. Nothing in the application changes.
+
 ## 0.9.0
 
 Design principles 7.5.0 (`@rasmusgodske/design-principles`): four new principles, followed as far as the template can alone. Each rule has a coverage file; what needs a person or a real deployment says `not-yet` and what would close it.

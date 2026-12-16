@@ -246,3 +246,26 @@ async fn the_scheduled_job_run_twice_leaves_the_same_state() -> laravel::Result<
     std::fs::remove_file(&file).ok();
     Ok(())
 }
+
+/// The command that makes the key runs before there is one (the app refuses to start without it, but not for this command).
+#[test]
+fn the_key_command_runs_when_there_is_no_key() {
+    let dir = std::env::temp_dir().join(format!("key-generate-{}", laravel::str::uuid()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join(".env"), "APP_KEY=\n").unwrap();
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_app-template"))
+        .arg("key:generate")
+        .current_dir(&dir)
+        .env("APP_ENV", "testing")
+        .env_remove("APP_KEY")
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "key:generate failed without a key: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let written = std::fs::read_to_string(dir.join(".env")).unwrap();
+    assert!(written.contains("APP_KEY=base64:"), "the key was written: {written}");
+    std::fs::remove_dir_all(&dir).ok();
+}
