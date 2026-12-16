@@ -13,10 +13,10 @@ impl FactorRetentionService {
     /// Deletes what is older than \`days\`. Answers how many rows went.
     pub async fn delete_older_than(days: i64) -> laravel::Result<u64> {
         let cutoff: Timestamp = (laravel::now() - days.days()).into();
-        let mut deleted = FactorDeletionService::delete_uses_before(cutoff).await?;
-        deleted += FactorDeletionService::delete_changes_before(cutoff).await?;
-        deleted += EmailCodeChallengeDeletionService::delete_older_than(days).await?;
-        deleted += PasskeyDeletionService::delete_challenges_older_than(days).await?;
+        let mut deleted_count = FactorDeletionService::delete_uses_before(cutoff).await?;
+        deleted_count += FactorDeletionService::delete_changes_before(cutoff).await?;
+        deleted_count += EmailCodeChallengeDeletionService::delete_older_than(days).await?;
+        deleted_count += PasskeyDeletionService::delete_challenges_older_than(days).await?;
         let retired = Factor::query()
             .filter(Factor::retired_at.is_not_null() & Factor::retired_at.lt(cutoff))
             .get()
@@ -24,8 +24,8 @@ impl FactorRetentionService {
         for factor in retired {
             AuthenticatorSecretDeletionService::forget_factor(factor.id).await?;
             PasskeyDeletionService::forget_factor(factor.id).await?;
-            deleted += FactorDeletionService::delete_factor(factor.id).await?;
+            deleted_count += FactorDeletionService::delete_factor(factor.id).await?;
         }
-        Ok(deleted)
+        Ok(deleted_count)
     }
 }
