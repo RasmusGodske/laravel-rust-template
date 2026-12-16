@@ -312,3 +312,34 @@ test('skips, claims and the state survive the comment they are written in', () =
     assert.deepEqual(readState(`text\n${embedState(state)}\nmore`), state);
     assert.equal(readState('no marker'), null);
 });
+
+import { followUps } from './follow-ups.mjs';
+import { fromComments } from './from-comments.mjs';
+
+test('the follow-ups issue lists what the cap let through, and nothing before it', () => {
+    const open = { id: 'a-1:f', severity: 'should_fix', file: 'f.rs', line: 3, text: 'x', consequence: 'c', why: 'w' };
+    assert.equal(followUps({ findings: [{ ...open, status: 'reported' }] }, 5), '');
+    const body = followUps(
+        {
+            findings: [
+                { ...open, status: 'follow_up' },
+                { ...open, id: 'b', status: 'reported' },
+            ],
+        },
+        5,
+    );
+    assert.match(body, /#5/);
+    assert.equal(body.split('\n').filter((line) => line.startsWith('- [ ]')).length, 2);
+});
+
+test("only the workflow's own comments carry the state, and only the author's carry skips", () => {
+    const state = { round: 1, head: 'h', verdict: 'changes_requested', findings: [] };
+    const comments = [
+        { user: { login: 'someone-else' }, body: `${embedState({ ...state, round: 9 })}\nskip ${ID}: nope` },
+        { user: { login: 'github-actions[bot]' }, body: embedState(state) },
+        { user: { login: 'author' }, body: `skip ${ID}: because` },
+    ];
+    const { previous, skips } = fromComments(comments, 'author');
+    assert.equal(previous.round, 1);
+    assert.deepEqual(skips, { [ID]: 'because' });
+});

@@ -84,7 +84,7 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
                   PR: ${{ github.event.pull_request.number }}
               run: |
-                  node harness/review/follow-ups.mjs .review/report.json "$PR" > followups.md || true
+                  node harness/review/follow-ups.mjs .review/report.json "$PR" | sed -E 's/sk-ant-[A-Za-z0-9_-]+/[redacted]/g' > followups.md || true
                   [ -s followups.md ] || exit 0
                   title="Review follow-ups from #$PR"
                   existing=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
