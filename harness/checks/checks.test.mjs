@@ -1882,6 +1882,26 @@ test('translations: a missing key, a stray key, a changed variable, a foreign pr
     );
 });
 
+test('translations: a key two modules both own, a bad language tag and a message that is not Fluent fail', () => {
+    catches(
+        'translations',
+        {
+            'src/modules/car/translations/en.ftl': 'car-title = Cars\n',
+            'src/modules/boat/translations/en.ftl': 'car-title = Boats\n',
+        },
+        ['keys are unique'],
+    );
+    catches(
+        'translations',
+        {
+            'src/modules/car/translations/en.ftl': 'car-title = Cars\n',
+            'src/modules/car/translations/danish.ftl': 'car-title = Biler\n',
+        },
+        ['is not a language tag'],
+    );
+    catches('translations', { 'src/modules/car/translations/en.ftl': 'car-title = { $\n' }, ['not valid Fluent']);
+});
+
 test('translations: complete languages and every key used pass', () => {
     passes('translations', {
         'src/modules/car/translations/en.ftl':

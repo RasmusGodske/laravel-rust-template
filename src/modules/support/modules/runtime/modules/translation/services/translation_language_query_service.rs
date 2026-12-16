@@ -1,4 +1,5 @@
 use super::TranslationCatalogQueryService;
+use super::translation_query_service::SOURCE_LANGUAGE;
 use crate::modules::support::modules::runtime::modules::translation::config::TranslationConfig;
 
 /// The context key that holds the language of the request being served.
@@ -35,7 +36,11 @@ impl TranslationLanguageQueryService {
             return tag;
         }
         let default = laravel::config().section::<TranslationConfig>().locale.clone();
-        if has(&default) { default } else { "en".to_owned() }
+        if has(&default) {
+            default
+        } else {
+            SOURCE_LANGUAGE.to_owned()
+        }
     }
 
     /// The language of the request being served; the default outside a request (a job, a command).
