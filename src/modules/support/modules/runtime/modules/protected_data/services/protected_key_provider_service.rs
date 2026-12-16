@@ -8,7 +8,7 @@ pub struct ProtectedKeyProviderService;
 
 impl ServiceProvider for ProtectedKeyProviderService {
     async fn boot(&self, _app: &Container) -> laravel::Result<()> {
-        // The command that makes the key must be able to run before there is one.
+        // The command that makes the key must be able to run before there is one (`key:generate` is the framework's command; its name is the one fixed fact here).
         if std::env::args().nth(1).as_deref() == Some("key:generate") {
             return Ok(());
         }
