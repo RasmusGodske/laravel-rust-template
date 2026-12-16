@@ -1,5 +1,5 @@
 ---
-description: Sends every real error (a 5xx failure or a reported one) to an error tracker with the build's version, the id of who was acting and where it was raised, and nothing personal; off until a key is set, and quiet about known errors until their end date.
+description: Sends every real error (a 5xx failure or a reported one) to an error tracker with the build's version, the id of who was acting and where it was raised, and nothing personal; off until a key is set, and quiet about known errors until their end date. It also sends the check-in of a watched scheduled job to an outside monitor, so a job that stops running is noticed.
 level: foundation
 depends_on:
   - module: support/runtime/app_version

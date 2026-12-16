@@ -1,7 +1,7 @@
 use app::modules::identity::modules::actor::Actor;
 use app::modules::identity::modules::authentication::modules::factor::modules::authenticator_code::AuthenticatorCodeSetupCreationOnBehalfService;
 use app::modules::support::modules::runtime::modules::protected_data::{
-    ProtectedDataQueryService, ProtectedDataUpdateService,
+    ProtectedDataQueryService, ProtectedDataReencryptJob, ProtectedDataUpdateService,
 };
 use base64::Engine;
 use laravel::crypt::{Cipher, Encrypter};
@@ -184,17 +184,17 @@ async fn the_app_does_not_start_without_a_key(_app: Application) {}
 #[laravel::test(app = app::modules::support::modules::testing::create)]
 async fn only_an_administrator_may_look_after_the_encrypted_values(_app: Application) -> laravel::Result<()> {
     use app::modules::identity::modules::user::{
-        ProtectedDataMaintenanceOnBehalfService, UserOperatorResolutionService,
+        ProtectedDataQueryOnBehalfService, ProtectedDataUpdateOnBehalfService, UserOperatorResolutionService,
     };
     let user_id = app::modules::identity::modules::testing::user_with_password("plain@example.com", false).await;
     assert!(
-        ProtectedDataMaintenanceOnBehalfService::new(&Actor::user(user_id))
+        ProtectedDataQueryOnBehalfService::new(&Actor::user(user_id))
             .status()
             .await
             .is_err()
     );
     assert!(
-        ProtectedDataMaintenanceOnBehalfService::new(&Actor::user(user_id))
+        ProtectedDataUpdateOnBehalfService::new(&Actor::user(user_id))
             .reencrypt(1)
             .await
             .is_err()
@@ -221,5 +221,28 @@ async fn only_an_administrator_may_run_the_retention_by_hand(_app: Application) 
             .await
             .is_err()
     );
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_scheduled_job_run_twice_leaves_the_same_state() -> laravel::Result<()> {
+    let file = database_file();
+    people_set_up_under_the_old_key(&file, 3).await;
+    rotated_app(&file)
+        .scope(async || -> laravel::Result<()> {
+            ProtectedDataReencryptJob::scheduled().dispatch().await?;
+            assert_eq!(count_on_previous_key().await, 0);
+            let after_first: Vec<String> = table("authenticator_secrets").pluck("secret_encrypted").await?;
+            ProtectedDataReencryptJob::scheduled().dispatch().await?;
+            assert_eq!(count_on_previous_key().await, 0);
+            let after_second: Vec<String> = table("authenticator_secrets").pluck("secret_encrypted").await?;
+            assert_eq!(
+                after_first, after_second,
+                "the second run found nothing to move and changed nothing"
+            );
+            Ok(())
+        })
+        .await?;
+    std::fs::remove_file(&file).ok();
     Ok(())
 }

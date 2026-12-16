@@ -19,7 +19,7 @@ until the last backup made with it has expired.
 - `ProtectedDataReencryptJob` re-encrypts a batch of every column and records where it got to in `protected_data_rotations`, so it
   can be stopped and resumed. It is on the schedule (daily) with no actor: with nothing on a previous key it does nothing.
 - `support` knows no actor, so the commands for a person (`protected-data:reencrypt <admin email>` and `protected-data:status <admin email>`)
-  live in `identity/user`, behind `ProtectedDataMaintenanceOnBehalfService`: the administrator is named, built in one place
+  live in `identity/user`, behind `ProtectedDataQueryOnBehalfService` and `ProtectedDataUpdateOnBehalfService`: the administrator is named, built in one place
   (`UserOperatorResolutionService`) and asked like any actor. Status prints how many values of each column use a previous key and
   **fails while any does**: that is the check that ends a rotation, not a date.
 - A value is never decrypted into a log: nothing here prints one.

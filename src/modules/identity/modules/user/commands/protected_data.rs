@@ -1,7 +1,9 @@
 use laravel::console::{Console, command};
 
 use crate::modules::identity::modules::user::services::UserOperatorResolutionService;
-use crate::modules::identity::modules::user::services::on_behalf::ProtectedDataMaintenanceOnBehalfService;
+use crate::modules::identity::modules::user::services::on_behalf::{
+    ProtectedDataQueryOnBehalfService, ProtectedDataUpdateOnBehalfService,
+};
 
 /// Re-encrypt every encrypted column with the current key, 200 values at a time, naming the administrator who runs it. Safe to stop
 /// and to run again: it resumes where it stopped, and does nothing when no value uses a previous key.
@@ -18,7 +20,7 @@ pub(in crate::modules::identity::modules::user) async fn reencrypt(
         console.warn("Nobody has that email: name the administrator who runs this.");
         return Ok(());
     };
-    if ProtectedDataMaintenanceOnBehalfService::new(&actor)
+    if ProtectedDataUpdateOnBehalfService::new(&actor)
         .reencrypt(batches)
         .await?
     {
@@ -41,7 +43,7 @@ pub(in crate::modules::identity::modules::user) async fn status(
         return Ok(());
     };
     let mut remaining = 0;
-    for column in ProtectedDataMaintenanceOnBehalfService::new(&actor).status().await? {
+    for column in ProtectedDataQueryOnBehalfService::new(&actor).status().await? {
         console.info(format!(
             "{}: {} on a previous key",
             column.name, column.count_on_previous_key

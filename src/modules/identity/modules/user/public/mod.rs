@@ -10,8 +10,8 @@ pub use crate::modules::identity::modules::user::data_views::{
 };
 pub use crate::modules::identity::modules::user::middleware::require_admin::require_admin;
 pub use crate::modules::identity::modules::user::services::on_behalf::{
-    ProtectedDataMaintenanceOnBehalfService, UserCreationOnBehalfService, UserDeletionOnBehalfService,
-    UserQueryOnBehalfService, UserUpdateOnBehalfService,
+    ProtectedDataQueryOnBehalfService, ProtectedDataUpdateOnBehalfService, UserCreationOnBehalfService,
+    UserDeletionOnBehalfService, UserQueryOnBehalfService, UserUpdateOnBehalfService,
 };
 pub use crate::modules::identity::modules::user::services::{UserIdentityService, UserOperatorResolutionService};
 pub use crate::modules::identity::modules::user::views::{
