@@ -10,6 +10,10 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.9.3
+
+- **`key:generate` runs before there is a key.** Since 0.9.0 the app refuses to start without `APP_KEY`, which also stopped the command that makes one (`dev:start` could not create a first `.env`). The start check now steps aside for that one command. *Catch up:* in `ProtectedKeyProviderService::boot`, return early when the command is `key:generate`.
+
 ## 0.9.2
 
 - **A skip is judged without a new push.** Re-running the review job on the same commit, after the author wrote `skip <id>: <reason>`, is now the next round (before, it returned the old answer). **How to catch up:** copy `harness/review/plan.mjs`, `run.mjs`, the test, and the sentence in `REVIEW.md`. Nothing in the application changes.
