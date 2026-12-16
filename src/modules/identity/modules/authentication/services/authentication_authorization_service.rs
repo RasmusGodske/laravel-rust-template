@@ -45,4 +45,11 @@ impl AuthenticationAuthorizationService {
             ActionCheck::refused(AuthenticationRefusalReason::OwnerOrAdminOnly)
         }
     }
+
+    /// Only an administrator runs the retention by hand (the schedule runs it with no actor).
+    pub(in crate::modules::identity::modules::authentication) async fn may_run_any_retention(
+        actor: &Actor,
+    ) -> ActionCheck {
+        UserQueryOnBehalfService::new(actor).manage_actors_check().await
+    }
 }

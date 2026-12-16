@@ -3,16 +3,21 @@ use crate::modules::activity::ActivityCreationService;
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::config::AuthenticationConfig;
 use crate::modules::identity::modules::authentication::events::Retained;
-use crate::modules::identity::modules::authentication::modules::factor::FactorUseUpdateService;
+use crate::modules::identity::modules::authentication::modules::factor::{
+    FactorRetentionService, FactorUseUpdateService,
+};
 use crate::modules::identity::modules::authentication::services::{
-    SignInAttemptUpdateService, SignInLogUpdateService, UserSessionUpdateService,
+    LinkTokenDeletionService, SignInAttemptDeletionService, SignInAttemptUpdateService, SignInLogDeletionService,
+    SignInLogUpdateService, UserSessionUpdateService,
 };
 
-/// What a run blanked.
+/// What a run changed: rows blanked and rows deleted.
 #[derive(Debug, PartialEq, Eq)]
 pub struct RetentionRun {
-    pub sessions: u64,
-    pub log_rows: u64,
+    pub session_count: u64,
+    pub log_row_count: u64,
+    /// Rows that went because they are older than `AUTH_RECORD_DAYS`.
+    pub deleted_count: u64,
 }
 
 impl RetentionRun {
@@ -25,20 +30,32 @@ impl RetentionRun {
     pub(in crate::modules::identity::modules::authentication) async fn now(
         started_by: Option<&Actor>,
     ) -> laravel::Result<Self> {
-        let days = laravel::config().section::<AuthenticationConfig>().retention_days;
-        let sessions = UserSessionUpdateService::blank_older_than(days).await?;
-        let log_rows = SignInLogUpdateService::blank_older_than(days).await?
-            + SignInAttemptUpdateService::blank_older_than(days).await?
-            + FactorUseUpdateService::blank_older_than(days).await?;
-        if sessions + log_rows > 0 {
-            let event = Retained {
-                blanked: sessions + log_rows,
-            };
-            match started_by {
-                Some(actor) => ActivityCreationService::record(actor, &event).await?,
-                None => ActivityCreationService::record_by_schedule(RETENTION_JOB, &event).await?,
+        laravel::db::transaction(async |_| {
+            let days = laravel::config().section::<AuthenticationConfig>().retention_days;
+            let session_count = UserSessionUpdateService::blank_older_than(days).await?;
+            let log_row_count = SignInLogUpdateService::blank_older_than(days).await?
+                + SignInAttemptUpdateService::blank_older_than(days).await?
+                + FactorUseUpdateService::blank_older_than(days).await?;
+            let record_days = laravel::config().section::<AuthenticationConfig>().record_days;
+            let deleted_count = SignInLogDeletionService::delete_older_than(record_days).await?
+                + SignInAttemptDeletionService::delete_older_than(record_days).await?
+                + LinkTokenDeletionService::delete_expired_older_than(record_days).await?
+                + FactorRetentionService::delete_older_than(record_days).await?;
+            if session_count + log_row_count + deleted_count > 0 {
+                let event = Retained {
+                    changed_count: session_count + log_row_count + deleted_count,
+                };
+                match started_by {
+                    Some(actor) => ActivityCreationService::record(actor, &event).await?,
+                    None => ActivityCreationService::record_by_schedule(RETENTION_JOB, &event).await?,
+                }
             }
-        }
-        Ok(Self { sessions, log_rows })
+            Ok::<_, laravel::Error>(Self {
+                session_count,
+                log_row_count,
+                deleted_count,
+            })
+        })
+        .await
     }
 }

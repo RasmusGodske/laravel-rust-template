@@ -1,222 +1,288 @@
 {
-  "checks": {
-    "ambient-actor": {
-      "files": {
-        "check": "harness/checks/ambient-actor.mjs"
-      }
+    "checks": {
+        "ambient-actor": {
+            "files": {
+                "check": "harness/checks/ambient-actor.mjs"
+            }
+        },
+        "app-version-test": {
+            "files": {
+                "check": "tests/modules/support/modules/runtime/modules/app_version/mod.rs"
+            }
+        },
+        "authorization-only": {
+            "files": {
+                "check": "harness/checks/authorization-only.mjs"
+            }
+        },
+        "compile-fail-tests": {
+            "files": {
+                "check": "tests/modules/support/modules/testing/compile_fail.rs"
+            },
+            "note": "trybuild cases: a test that reaches into a private model or query fails to compile"
+        },
+        "component-boundaries": {
+            "files": {
+                "check": "harness/checks/component-boundaries.mjs"
+            }
+        },
+        "dependency-exceptions": {
+            "files": {
+                "check": "harness/checks/dependency-exceptions.mjs"
+            }
+        },
+        "dependency-records": {
+            "files": {
+                "check": "harness/checks/dependency-records.mjs"
+            }
+        },
+        "deterministic-tests": {
+            "files": {
+                "check": "harness/checks/deterministic-tests.mjs"
+            }
+        },
+        "docs": {
+            "files": {
+                "check": "harness/checks/docs.mjs"
+            }
+        },
+        "forbidden-words": {
+            "files": {
+                "check": "harness/checks/forbidden-words.mjs"
+            }
+        },
+        "frontend-mirror": {
+            "files": {
+                "check": "harness/checks/frontend-mirror.mjs"
+            }
+        },
+        "generated-in-module": {
+            "files": {
+                "check": "harness/checks/generated-in-module.mjs"
+            }
+        },
+        "gitleaks": {
+            "files": {
+                "check": ".gitleaks.toml"
+            }
+        },
+        "handlers-delegate": {
+            "files": {
+                "check": "harness/checks/handlers-delegate.mjs"
+            }
+        },
+        "jobs-have-contexts": {
+            "files": {
+                "check": "harness/checks/jobs-have-contexts.mjs"
+            }
+        },
+        "middleware-in-routes": {
+            "files": {
+                "check": "harness/checks/middleware-in-routes.mjs"
+            }
+        },
+        "migrations": {
+            "files": {
+                "check": "harness/checks/migrations.mjs"
+            }
+        },
+        "model-in-view": {
+            "files": {
+                "check": "harness/checks/model-in-view.mjs"
+            }
+        },
+        "module-dependencies": {
+            "files": {
+                "check": "harness/checks/module-dependencies.mjs"
+            }
+        },
+        "module-shape": {
+            "files": {
+                "check": "harness/checks/module-shape.mjs"
+            }
+        },
+        "no-account-delete": {
+            "files": {
+                "check": "harness/checks/no-account-delete.mjs"
+            }
+        },
+        "no-personal-data-in-logs": {
+            "files": {
+                "check": "harness/checks/no-personal-data-in-logs.mjs"
+            }
+        },
+        "no-sql-from-strings": {
+            "files": {
+                "check": "harness/checks/no-sql-from-strings.mjs"
+            }
+        },
+        "one-writer": {
+            "files": {
+                "check": "harness/checks/one-writer.mjs"
+            }
+        },
+        "pinned-dependencies": {
+            "files": {
+                "check": "harness/checks/pinned-dependencies.mjs"
+            },
+            "note": "also checks the bot config: 14-day wait, security fixes at once, a schedule"
+        },
+        "query-services-read-only": {
+            "files": {
+                "check": "harness/checks/query-services-read-only.mjs"
+            }
+        },
+        "recipes": {
+            "files": {
+                "check": "harness/checks/recipes.mjs"
+            }
+        },
+        "release-version": {
+            "files": {
+                "check": "harness/release/version.mjs"
+            },
+            "note": "its test (version.test.mjs) proves the counter rises and a later tag fails"
+        },
+        "routes-tree": {
+            "files": {
+                "check": "harness/checks/routes-tree.mjs"
+            }
+        },
+        "scheduled-scan": {
+            "files": {
+                "check": ".github/workflows/scheduled-scan.yml"
+            }
+        },
+        "security-tools": {
+            "files": {
+                "check": "harness/ci/security-tools.sh"
+            },
+            "note": "gitleaks, cargo-deny and osv-scanner at pinned versions with pinned checksums; CI and the scheduled scan run the same script"
+        },
+        "seed-through-services": {
+            "files": {
+                "check": "harness/checks/seed-through-services.mjs"
+            }
+        },
+        "stale-updates": {
+            "files": {
+                "check": "harness/ci/stale-updates.mjs"
+            },
+            "note": "the scheduled run fails on a dependency update proposal open more than a week"
+        },
+        "suppressions": {
+            "files": {
+                "check": "harness/checks/suppressions.mjs"
+            }
+        },
+        "tests-build-data-through-services": {
+            "files": {
+                "check": "harness/checks/tests-build-data-through-services.mjs"
+            }
+        },
+        "tests-mirror-modules": {
+            "files": {
+                "check": "harness/checks/tests-mirror-modules.mjs"
+            }
+        },
+        "version-from-pipeline": {
+            "files": {
+                "check": "harness/checks/version-from-pipeline.mjs"
+            }
+        },
+        "secrets-list": {
+            "files": {
+                "check": "harness/checks/secrets-list.mjs",
+                "list": "secrets.json"
+            }
+        },
+        "secret-scanner": {
+            "files": {
+                "check": "harness/checks/secret-scanner.mjs",
+                "config": ".gitleaks.toml"
+            }
+        },
+        "error-tracking-tests": {
+            "files": {
+                "test": "tests/modules/support/modules/runtime/modules/error_tracking/mod.rs",
+                "reporter": "src/modules/support/modules/runtime/modules/error_tracking/services/error_reporter_service.rs"
+            },
+            "note": "Rust tests: what a report carries and does not, nothing sent without a key, expected outcomes never reported, the check-in"
+        },
+        "known-errors": {
+            "files": {
+                "check": "harness/checks/known-errors.mjs",
+                "list": "known-errors.json"
+            }
+        },
+        "scheduled-jobs": {
+            "files": {
+                "check": "harness/checks/scheduled-jobs.mjs",
+                "list": "scheduled-jobs.json"
+            }
+        },
+        "personal-data-register": {
+            "files": {
+                "check": "harness/checks/personal-data-register.mjs",
+                "register": "personal-data-register.json"
+            }
+        },
+        "personal-data-column-test": {
+            "files": {
+                "test": "tests/modules/support/personal_data.rs",
+                "register": "personal-data-register.json"
+            },
+            "note": "migrates an empty database, lists every table and column, and fails on a column the register does not sort or a register entry that names none"
+        },
+        "retention-test": {
+            "files": {
+                "test": "tests/modules/identity/modules/authentication/retention.rs"
+            },
+            "note": "sets the clock past each period and sees the rows gone"
+        },
+        "erased-ids-test": {
+            "files": {
+                "test": "tests/modules/identity/modules/user/erased_ids.rs"
+            }
+        },
+        "key-rotation-test": {
+            "files": {
+                "test": "tests/modules/support/modules/runtime/modules/protected_data/mod.rs"
+            },
+            "note": "values written with an old key, a rotation stopped and resumed, the status that says when the old key may go, and the app refusing to boot without a key"
+        },
+        "protected-data": {
+            "files": {
+                "check": "harness/checks/protected-data.mjs"
+            }
+        }
     },
-    "app-version-test": {
-      "files": {
-        "check": "tests/modules/support/modules/runtime/modules/app_version/mod.rs"
-      }
+    "lenses": {
+        "acting-on-behalf": {
+            "files": {
+                "lens": "review/lenses/acting-on-behalf.md"
+            }
+        },
+        "deep-modules": {
+            "files": {
+                "lens": "review/lenses/deep-modules.md"
+            }
+        },
+        "naming": {
+            "files": {
+                "lens": "review/lenses/naming.md"
+            }
+        },
+        "security": {
+            "files": {
+                "lens": "review/lenses/security.md"
+            }
+        },
+        "tests": {
+            "files": {
+                "lens": "review/lenses/tests.md"
+            }
+        }
     },
-    "authorization-only": {
-      "files": {
-        "check": "harness/checks/authorization-only.mjs"
-      }
-    },
-    "compile-fail-tests": {
-      "files": {
-        "check": "tests/modules/support/modules/testing/compile_fail.rs"
-      },
-      "note": "trybuild cases: a test that reaches into a private model or query fails to compile"
-    },
-    "component-boundaries": {
-      "files": {
-        "check": "harness/checks/component-boundaries.mjs"
-      }
-    },
-    "dependency-exceptions": {
-      "files": {
-        "check": "harness/checks/dependency-exceptions.mjs"
-      }
-    },
-    "dependency-records": {
-      "files": {
-        "check": "harness/checks/dependency-records.mjs"
-      }
-    },
-    "deterministic-tests": {
-      "files": {
-        "check": "harness/checks/deterministic-tests.mjs"
-      }
-    },
-    "docs": {
-      "files": {
-        "check": "harness/checks/docs.mjs"
-      }
-    },
-    "forbidden-words": {
-      "files": {
-        "check": "harness/checks/forbidden-words.mjs"
-      }
-    },
-    "frontend-mirror": {
-      "files": {
-        "check": "harness/checks/frontend-mirror.mjs"
-      }
-    },
-    "generated-in-module": {
-      "files": {
-        "check": "harness/checks/generated-in-module.mjs"
-      }
-    },
-    "gitleaks": {
-      "files": {
-        "check": ".gitleaks.toml"
-      }
-    },
-    "handlers-delegate": {
-      "files": {
-        "check": "harness/checks/handlers-delegate.mjs"
-      }
-    },
-    "jobs-have-contexts": {
-      "files": {
-        "check": "harness/checks/jobs-have-contexts.mjs"
-      }
-    },
-    "middleware-in-routes": {
-      "files": {
-        "check": "harness/checks/middleware-in-routes.mjs"
-      }
-    },
-    "migrations": {
-      "files": {
-        "check": "harness/checks/migrations.mjs"
-      }
-    },
-    "model-in-view": {
-      "files": {
-        "check": "harness/checks/model-in-view.mjs"
-      }
-    },
-    "module-dependencies": {
-      "files": {
-        "check": "harness/checks/module-dependencies.mjs"
-      }
-    },
-    "module-shape": {
-      "files": {
-        "check": "harness/checks/module-shape.mjs"
-      }
-    },
-    "no-account-delete": {
-      "files": {
-        "check": "harness/checks/no-account-delete.mjs"
-      }
-    },
-    "no-personal-data-in-logs": {
-      "files": {
-        "check": "harness/checks/no-personal-data-in-logs.mjs"
-      }
-    },
-    "no-sql-from-strings": {
-      "files": {
-        "check": "harness/checks/no-sql-from-strings.mjs"
-      }
-    },
-    "one-writer": {
-      "files": {
-        "check": "harness/checks/one-writer.mjs"
-      }
-    },
-    "pinned-dependencies": {
-      "files": {
-        "check": "harness/checks/pinned-dependencies.mjs"
-      },
-      "note": "also checks the bot config: 14-day wait, security fixes at once, a schedule"
-    },
-    "query-services-read-only": {
-      "files": {
-        "check": "harness/checks/query-services-read-only.mjs"
-      }
-    },
-    "recipes": {
-      "files": {
-        "check": "harness/checks/recipes.mjs"
-      }
-    },
-    "release-version": {
-      "files": {
-        "check": "harness/release/version.mjs"
-      },
-      "note": "its test (version.test.mjs) proves the counter rises and a later tag fails"
-    },
-    "routes-tree": {
-      "files": {
-        "check": "harness/checks/routes-tree.mjs"
-      }
-    },
-    "scheduled-scan": {
-      "files": {
-        "check": ".github/workflows/scheduled-scan.yml"
-      }
-    },
-    "security-tools": {
-      "files": {
-        "check": "harness/ci/security-tools.sh"
-      },
-      "note": "gitleaks, cargo-deny and osv-scanner at pinned versions with pinned checksums; CI and the scheduled scan run the same script"
-    },
-    "seed-through-services": {
-      "files": {
-        "check": "harness/checks/seed-through-services.mjs"
-      }
-    },
-    "stale-updates": {
-      "files": {
-        "check": "harness/ci/stale-updates.mjs"
-      },
-      "note": "the scheduled run fails on a dependency update proposal open more than a week"
-    },
-    "suppressions": {
-      "files": {
-        "check": "harness/checks/suppressions.mjs"
-      }
-    },
-    "tests-build-data-through-services": {
-      "files": {
-        "check": "harness/checks/tests-build-data-through-services.mjs"
-      }
-    },
-    "tests-mirror-modules": {
-      "files": {
-        "check": "harness/checks/tests-mirror-modules.mjs"
-      }
-    },
-    "version-from-pipeline": {
-      "files": {
-        "check": "harness/checks/version-from-pipeline.mjs"
-      }
-    }
-  },
-  "lenses": {
-    "acting-on-behalf": {
-      "files": {
-        "lens": "review/lenses/acting-on-behalf.md"
-      }
-    },
-    "deep-modules": {
-      "files": {
-        "lens": "review/lenses/deep-modules.md"
-      }
-    },
-    "naming": {
-      "files": {
-        "lens": "review/lenses/naming.md"
-      }
-    },
-    "security": {
-      "files": {
-        "lens": "review/lenses/security.md"
-      }
-    },
-    "tests": {
-      "files": {
-        "lens": "review/lenses/tests.md"
-      }
-    }
-  },
-  "claude_rules": {}
+    "claude_rules": {}
 }

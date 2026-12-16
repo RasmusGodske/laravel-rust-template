@@ -3,6 +3,8 @@
 # With --check it writes nothing and fails when what is committed is out of date.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+# Generating types boots the app, which refuses to start without a key: any throwaway key will do, nothing is stored.
+export APP_KEY="${APP_KEY:-base64:eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHg=}"
 staging=target/wayfinder
 rm -rf "$staging" && mkdir -p "$staging"
 # The framework wants a `pages` folder beside its output, with a file per page named after its component

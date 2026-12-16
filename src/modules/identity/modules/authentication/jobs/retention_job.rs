@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use super::RetentionRun;
 use crate::modules::identity::modules::actor::Actor;
+use crate::modules::support::modules::runtime::modules::job_monitor::MonitorCheckInService;
 use crate::modules::support::modules::runtime::modules::jobs::{ContextJob, JobContext};
 
 /// A job's own name is what an entry written for it says: the activity log reads "schedule: retention".
@@ -45,6 +46,9 @@ impl ContextJob for RetentionJob {
 #[job]
 impl RetentionJob {
     async fn handle(self) -> laravel::Result<()> {
-        RetentionRun::now(self.context.actor()).await.map(|_| ())
+        RetentionRun::now(self.context.actor()).await?;
+        // Watched: a missing check-in is how a job that stopped running is noticed.
+        MonitorCheckInService::check_in(RETENTION_JOB).await;
+        Ok(())
     }
 }

@@ -11,7 +11,8 @@ export const meta = {
 
 const LOG_TABLE = /(?:log|logs|audit|audits|history|activity|activities|events)$/;
 const PERSONAL = /^(?:name|first_name|last_name|full_name|email|phone|phone_number|mobile|address)$/;
-const SECRET_FIELD = /^(?:token|password|secret|email|phone|name|authorization|cookie)$/i;
+const SECRET_FIELD =
+    /^(?:token|password|secret|email|phone|name|authorization|cookie|api_key|secret_key|private_key|credential|credentials|otp|code)$/i;
 const LOG_MACROS = new Set(['trace', 'debug', 'info', 'warn', 'error']);
 
 export function run(root) {

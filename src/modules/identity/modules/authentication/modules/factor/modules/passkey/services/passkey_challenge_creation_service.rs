@@ -9,7 +9,7 @@ use crate::modules::identity::modules::authentication::modules::factor::modules:
 /// How long a person has to answer the browser's prompt.
 const CHALLENGE_MINUTES: i64 = 5;
 
-/// The one place a challenge is made.
+/// The one place a challenge is made. It is only ever compared (the browser sends it back), so the database keeps its hash.
 pub(in crate::modules::identity::modules::authentication::modules::factor::modules::passkey) struct PasskeyChallengeCreationService;
 
 impl PasskeyChallengeCreationService {
@@ -23,10 +23,18 @@ impl PasskeyChallengeCreationService {
         create!(PasskeyChallenge {
             user_id,
             purpose,
-            challenge: challenge.clone(),
+            challenge: Self::hash(&challenge),
             expires_at,
         })
         .await?;
         Ok(challenge)
+    }
+
+    /// What is stored: the SHA-256 of the challenge, as hex.
+    pub(in crate::modules::identity::modules::authentication::modules::factor::modules::passkey) fn hash(
+        challenge: &str,
+    ) -> String {
+        use sha2::{Digest, Sha256};
+        hex::encode(Sha256::digest(challenge.as_bytes()))
     }
 }

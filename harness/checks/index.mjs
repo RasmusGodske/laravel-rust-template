@@ -36,6 +36,12 @@ import * as testsBuildDataThroughServices from './tests-build-data-through-servi
 import * as testsMirrorModules from './tests-mirror-modules.mjs';
 import * as workflowActions from './workflow-actions.mjs';
 import * as repositorySettings from './repository-settings.mjs';
+import * as secretScanner from './secret-scanner.mjs';
+import * as secretsList from './secrets-list.mjs';
+import * as knownErrors from './known-errors.mjs';
+import * as scheduledJobs from './scheduled-jobs.mjs';
+import * as personalDataRegister from './personal-data-register.mjs';
+import * as protectedData from './protected-data.mjs';
 
 /** Every check, in the order `qa` runs them. A check is a `meta` and a `run(root)` that returns problems. */
 export const checks = [
@@ -77,4 +83,10 @@ export const checks = [
     testsMirrorModules,
     workflowActions,
     repositorySettings,
+    secretsList,
+    secretScanner,
+    knownErrors,
+    scheduledJobs,
+    personalDataRegister,
+    protectedData,
 ];

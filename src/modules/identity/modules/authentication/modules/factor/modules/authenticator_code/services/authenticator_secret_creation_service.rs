@@ -14,10 +14,10 @@ impl AuthenticatorSecretCreationService {
         secret: &str,
     ) -> laravel::Result<AuthenticatorSecret> {
         AuthenticatorSecretDeletionService::forget_unconfirmed(user_id).await?;
-        let secret_encrypted = laravel::crypt::encrypt_string(secret)?;
         create!(AuthenticatorSecret {
             user_id,
-            secret_encrypted,
+            // The column type encrypts it as it is written.
+            secret_encrypted: secret,
             confirmed: false,
         })
         .await

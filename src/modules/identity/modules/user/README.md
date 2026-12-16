@@ -12,6 +12,8 @@ depends_on:
     reason: Every action receives an Actor, defined there.
   - module: support/runtime/outbound_mail
     reason: Erasing a user removes what the fake mailer kept for their address.
+  - module: support/runtime/protected_data
+    reason: An administrator's commands read how many encrypted values use a previous key and move them to the current one; support knows no actor, so the question is asked here.
   - module: web_shell/breadcrumb
     reason: Its pages carry the breadcrumb trail type.
 ---
@@ -41,3 +43,7 @@ token here: sign-in methods are built on top of the user in the
 - `handlers/web/` holds the admin pages for users (list, invite, make admin, disable, enable, erase,
   an actor's activity) and the personal settings page; `src/routes/web/adm/users.rs` and
   `src/routes/web/app/profile.rs` mount them.
+- **The list of erased people.** Each erasure appends the id and the date (never a name) to `ERASED_USER_IDS_FILE`. The file must live
+  outside the database and its backups, on a volume of its own or copied away by the operator. After any restore run
+  `users:reapply-erasures`: everyone on the list whom the restored database has back is erased again. See
+  [the deletion plan](../../../../../docs/deletion-plan.md).

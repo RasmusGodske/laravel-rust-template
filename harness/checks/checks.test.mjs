@@ -429,6 +429,15 @@ test('no-personal-data-in-logs: a personal column in a log table and a log line 
         ['personal column `email`', 'a log line carries'],
     );
 });
+test('no-personal-data-in-logs: a log line with a key, a credential or a one-time code fails', () => {
+    for (const field of ['api_key', 'private_key', 'credentials', 'otp', 'code']) {
+        catches(
+            'no-personal-data-in-logs',
+            { 'src/lib.rs': `fn f() { tracing::info!(${field} = %value, "sent"); }\n` },
+            ['a log line carries'],
+        );
+    }
+});
 test('no-personal-data-in-logs: ids pass', () => {
     passes('no-personal-data-in-logs', {
         'database/migrations/2026_01_01_000000_log.rs':
@@ -1671,5 +1680,183 @@ test('repository-settings: a job found by its name or its key passes', () => {
     passes('repository-settings', {
         '.github/repository-settings.json': '{"ruleset":{"required_checks":["qa","review"]}}',
         '.github/workflows/ci.yml': 'jobs:\n  qa:\n    name: qa\n    steps: []\n  review:\n    steps: []\n',
+    });
+});
+
+const SECRET_ENTRY = (extra = '') =>
+    `{"naming_order":"broad to narrow","entries":{"API_KEY":{"what_for":"x","where_it_lives":"y","used_by":"z","secret":true,"rotate":"r"${extra}}}}`;
+
+test('secrets-list: a name a workflow asks for that is not listed fails', () => {
+    catches(
+        'secrets-list',
+        {
+            'secrets.json': '{"naming_order":"n","entries":{}}',
+            '.github/workflows/ci.yml':
+                'jobs:\n  a:\n    steps:\n      - run: x\n        env:\n          K: ${{ secrets.API_KEY }}\n',
+        },
+        ['API_KEY'],
+    );
+});
+
+test('secrets-list: a listed name nothing asks for fails unless it is external', () => {
+    catches('secrets-list', { 'secrets.json': SECRET_ENTRY() }, ['nothing asks for it']);
+    passes('secrets-list', { 'secrets.json': SECRET_ENTRY(',"external":"lives at the provider"') });
+});
+
+test('secrets-list: names in .env.example and #[env] are asked for, the built-in token is not', () => {
+    passes('secrets-list', {
+        'secrets.json': SECRET_ENTRY(),
+        '.env.example': '# API_KEY=\n',
+        '.github/workflows/ci.yml': 'x: ${{ secrets.GITHUB_TOKEN }}\n',
+    });
+    catches(
+        'secrets-list',
+        { 'secrets.json': SECRET_ENTRY(), 'src/c.rs': '#[env("API_KEY")]\n#[env("OTHER_KEY", default = 1)]\n' },
+        ['OTHER_KEY'],
+    );
+});
+
+test('secrets-list: an entry without its notes fails', () => {
+    catches(
+        'secrets-list',
+        {
+            'secrets.json': '{"naming_order":"n","entries":{"A":{"what_for":"x","secret":true}}}',
+            '.env.example': 'A=\n',
+        },
+        ['where_it_lives'],
+    );
+});
+
+test('secret-scanner: a pipeline without the scan step fails, one with it and a reasoned allowlist passes', () => {
+    catches(
+        'secret-scanner',
+        { '.github/workflows/ci.yml': 'on:\n  push:\n  pull_request:\njobs: {}\n', '.gitleaks.toml': '' },
+        ['no step that runs the secret scanner'],
+    );
+    passes('secret-scanner', {
+        '.github/workflows/ci.yml':
+            'on:\n  push:\n  pull_request:\njobs:\n  s:\n    steps:\n      - run: bash harness/ci/security-tools.sh gitleaks\n',
+        '.gitleaks.toml': '[allowlist]\n# a throwaway test password\npaths = ["x"]\n',
+    });
+    catches(
+        'secret-scanner',
+        {
+            '.github/workflows/ci.yml':
+                'on:\n  push:\n  pull_request:\njobs:\n  s:\n    steps:\n      - run: bash harness/ci/security-tools.sh gitleaks\n',
+            '.gitleaks.toml': '[allowlist]\npaths = ["x"]\n',
+        },
+        ['needs a comment'],
+    );
+});
+
+test('secret-scanner: a pipeline that scans only on pull requests fails, and so does a missing workflow', () => {
+    catches(
+        'secret-scanner',
+        {
+            '.github/workflows/ci.yml':
+                'on:\n  pull_request:\njobs:\n  s:\n    steps:\n      - run: bash harness/ci/security-tools.sh gitleaks\n',
+            '.gitleaks.toml': '',
+        },
+        ['must run on `pull_request` and on `push`'],
+    );
+    catches('secret-scanner', {}, ['nothing scans for secrets']);
+});
+
+test('known-errors: a missing reason or person, a missing date and an ended date fail', () => {
+    process.env.CHECK_TODAY = '2026-12-14';
+    try {
+        catches(
+            'known-errors',
+            {
+                'known-errors.json': JSON.stringify([
+                    { contains: 'a', who: 'ops', until: '2027-01-01' },
+                    { contains: 'b', why: 'waiting', who: 'ops' },
+                    { contains: 'c', why: 'waiting', who: 'ops', until: '2026-01-01' },
+                ]),
+            },
+            ['no `why`', 'no end date', 'ended on 2026-01-01'],
+        );
+        passes('known-errors', {
+            'known-errors.json': JSON.stringify([{ contains: 'a', why: 'waiting', who: 'ops', until: '2027-01-01' }]),
+        });
+    } finally {
+        delete process.env.CHECK_TODAY;
+    }
+});
+test('scheduled-jobs: a job nobody decided, an undecided workflow and an entry for nothing fail', () => {
+    const workflow = 'on:\n  schedule:\n    - cron: "0 3 * * *"\njobs:\n  scan:\n    runs-on: x\n    steps: []\n';
+    catches(
+        'scheduled-jobs',
+        {
+            'src/schedule.rs':
+                'fn s(schedule: &mut Schedule) {\n    schedule.scheduled_job(RetentionJob::scheduled()).daily();\n}\n',
+            '.github/workflows/scan.yml': workflow,
+            'scheduled-jobs.json': JSON.stringify({
+                jobs: { old: { kind: 'rust', source: 'GoneJob', watched: false, why: 'x' } },
+            }),
+        },
+        ['RetentionJob is scheduled but not in', 'scan.yml', 'GoneJob is not scheduled', 'runs on a schedule'],
+    );
+    passes('scheduled-jobs', {
+        'src/schedule.rs':
+            'fn s(schedule: &mut Schedule) {\n    schedule.scheduled_job(RetentionJob::scheduled()).daily();\n}\n',
+        '.github/workflows/scan.yml': workflow,
+        'scheduled-jobs.json': JSON.stringify({
+            jobs: {
+                retention: { kind: 'rust', source: 'RetentionJob', watched: true, why: 'it keeps a promise' },
+                scan: { kind: 'workflow', source: 'scan.yml', watched: false, why: 'red run is the alert' },
+            },
+        }),
+    });
+});
+
+test('personal-data-register: a place without a step, a step without a place, and a missing field fail', () => {
+    const register = {
+        places: {
+            'db.users': { section: 'database', what: 'x', purpose: 'y', retention: 'z', end: 'deleted' },
+            'db.logs': { section: 'database', what: 'x', purpose: '', retention: 'z', end: 'deleted' },
+        },
+    };
+    catches(
+        'personal-data-register',
+        {
+            'personal-data-register.json': JSON.stringify(register),
+            'docs/deletion-plan.md': '## `db.users`\n\nx\n\n## `db.gone`\n\nx\n',
+            'docs/export-plan.md': '## `db.users`\n\nx\n',
+        },
+        [
+            'place `db.logs` has no `purpose`',
+            'no entry for backups',
+            'no step for the register entry `db.logs`',
+            'step for `db.gone`, which is not in the register',
+        ],
+    );
+});
+test('personal-data-register: a complete register with both plans passes', () => {
+    const place = { section: 'database', what: 'x', purpose: 'y', retention: 'z', end: 'deleted' };
+    passes('personal-data-register', {
+        'personal-data-register.json': JSON.stringify({
+            places: { 'db.users': place, 'backups.db': { ...place, section: 'backups' } },
+        }),
+        'docs/deletion-plan.md': '## `db.users`\n\nx\n\n## `backups.db`\n\nx\n',
+        'docs/export-plan.md': '## `db.users`\n\nx\n\n## `backups.db`\n\nx\n',
+    });
+});
+test('protected-data: a key in the image, an unignored .env and a key in the example all fail', () => {
+    catches(
+        'protected-data',
+        {
+            Dockerfile: 'FROM x\nENV APP_KEY=base64:abc\n',
+            '.dockerignore': 'target\n',
+            '.env.example': 'APP_KEY=base64:abc\n',
+        },
+        ['sets the application key in the image', 'does not list `.env`', 'has a value for APP_KEY'],
+    );
+});
+test('protected-data: a key read at start from the environment passes', () => {
+    passes('protected-data', {
+        Dockerfile: 'FROM x\nENV APP_ENV=production\n',
+        '.dockerignore': '.env\ntarget\n',
+        '.env.example': 'APP_KEY=\n',
     });
 });

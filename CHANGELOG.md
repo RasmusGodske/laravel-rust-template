@@ -10,6 +10,16 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.9.0
+
+Design principles 7.5.0 (`@rasmusgodske/design-principles`): four new principles, followed as far as the template can alone. Each rule has a coverage file; what needs a person or a real deployment says `not-yet` and what would close it.
+
+- **Secrets on a list.** `secrets.json` lists every secret and setup value the pipelines and configuration ask for, with no values (what for, where it lives, used by, secret, rotate). The checks `secrets-list` and `secret-scanner` keep it true both ways and keep gitleaks scanning every change; the log check also refuses a field named like a key or credential. *Catch up:* copy `secrets.json`, `docs/secrets.md` and the two checks, and write an entry for each of your own secrets.
+- **Nothing fails silently.** New module `support/runtime/error_tracking`: every failure is reported to an error tracker (`SENTRY_DSN`, off until set) with the version, the actor id and where it was raised, and no personal data; `known-errors.json` leaves an error alone until a date, then it alerts again (check `known-errors`). `scheduled-jobs.json` decides every scheduled job as watched or not worth watching (check `scheduled-jobs`); the watched retention job checks in with `MONITOR_CHECK_IN_URL` after each run. `.github/workflows/uptime.yml` asks `PRODUCTION_URL/health` every five minutes. `docs/errors.md` is the errors page. *Catch up:* take the module, the two lists, the two checks, `harness/ci/uptime.sh` and the workflow; register the reporter with `.with_errors` in `src/app.rs`; fill in the tracker, the alert channel and the monitor on `docs/errors.md`.
+- **Personal data has a purpose.** `personal-data-register.json` (every place and every database column, sorted personal / may contain / not personal and sensitive or not), `docs/personal-data.md`, a deletion plan and an export plan, and a Rust test that fails on an unsorted column. Checks `personal-data-register` and `protected-data`. `auth:retention` now also deletes old records after `AUTH_RECORD_DAYS` (365), and erasing a person records their id in `ERASED_USER_IDS_FILE` for `users:reapply-erasures` after a restore. *Catch up:* write the register for your own columns (the test names each one), and set `ERASED_USER_IDS_FILE` outside the database's backups.
+- **Protected sensitive data.** The authenticator secret is `Encrypted<String>`; passkey challenges are stored as a hash; new module `support/runtime/protected_data` (migration `2026_12_16_000001_create_protected_data_rotations_table.rs`) with a scheduled re-encryption job (resumable, daily, no actor) and the commands `protected-data:reencrypt <administrator email>` and `protected-data:status <administrator email>` (fails while a value uses a previous key); like `auth:retention <administrator email>` and `users:reapply-erasures <administrator email>` they run as a named administrator through an on-behalf service (`UserAdministratorResolutionService` builds the actor); the app refuses to start without a usable key. `docs/protected-data.md` has the litmus test and the rotation steps. *Catch up:* register each encrypted column with `inventory::submit! { ProtectedColumn {..} }`.
+- **Not yet, honestly:** backups (none in the template: lifetime, never-edited, retired keys kept), the key's second way in, a real tracker project and alert routing, the outside check with a provider separate from GitHub, the monitor that alerts on a missing check-in.
+
 ## 0.8.0
 
 Sign-in steps and factors: a leaked password alone can be made never enough.
@@ -62,7 +72,7 @@ The template moved to `RasmusGodske/laravel-rust-template` (`template-origin.jso
 The first versioned release. Everything below existed before it; a project made from the template at this version needs nothing.
 A project that began earlier and wants these in: take what you want from the list, each point says where to look.
 
-- **Design principles adopted** (`@rasmusgodske/design-principles` 7.2.0): `design-principle-coverage/` says how each rule stands,
+- **Design principles adopted** (`@rasmusgodske/design-principles` 7.2.0, now 7.5.0): `design-principle-coverage/` says how each rule stands,
   `npm run qa` checks it with `--strict`, `docs/design-principles.md` explains. *Catch up:* add the package, run
   `npx design-principles coverage init`, and write each file honestly.
 - **Watched dependencies:** everything pinned (images and workflow steps by digest, npm packages exactly), `renovate.json`

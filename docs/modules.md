@@ -76,7 +76,10 @@ support
   runtime
     action_check
     jobs
+    job_monitor
+    error_tracking
     outbound_mail
+    protected_data
     secure_defaults
     web_areas
   testing
@@ -98,9 +101,12 @@ Every module README names its `level`; dependencies point down the levels, never
 | [support](../src/modules/support/README.md) | Technical support no one would name as part of the product and that knows no domain - type generation, the network guard, test helpers, secure defaults, outbound mail and action checks - kept together, apart from the domains. | nothing |
 | [support/runtime](../src/modules/support/modules/runtime/README.md) | What the running app needs from support: delete one of these and the app breaks | nothing |
 | [support/runtime/action_check](../src/modules/support/modules/runtime/modules/action_check/README.md) | The one answer shape of every "may they" and "can it" question, allowed or a refusal with a stable reason key and a readable message, generated to TypeScript so the interface can hide or disable a control with the reason. | nothing |
+| [support/runtime/error_tracking](../src/modules/support/modules/runtime/modules/error_tracking/README.md) | Sends every real error to an error tracker with the version, the actor id and where it was raised and nothing personal, off until a key is set; known errors with an end date | support/runtime/app_version |
+| [support/runtime/job_monitor](../src/modules/support/modules/runtime/modules/job_monitor/README.md) | The check-in a watched scheduled job makes to an outside monitor at the end of every run, off until the monitor's address is set | nothing |
 | [support/runtime/jobs](../src/modules/support/modules/runtime/modules/jobs/README.md) | Background jobs that carry a job context: who started them, when someone did. The machinery knows no identity | nothing |
 | [support/runtime/outbound_mail](../src/modules/support/modules/runtime/modules/outbound_mail/README.md) | Sending email behind a small interface with a real and a fake implementation | nothing |
 | [support/runtime/web_areas](../src/modules/support/modules/runtime/modules/web_areas/README.md) | The areas of the web app and their one URL prefix each, and the path of a route found from its handler | nothing |
+| [support/runtime/protected_data](../src/modules/support/modules/runtime/modules/protected_data/README.md) | Keeping what the app stores encrypted rotatable - each encrypted column registers itself, a resumable re-encryption walks them to the current key, and a status says which values still use an old key before it is retired. | nothing |
 | [support/runtime/secure_defaults](../src/modules/support/modules/runtime/modules/secure_defaults/README.md) | The response headers every response carries - content security policy, HSTS, no sniffing, referrer policy and no framing by other sites - applied once, globally. | nothing |
 | [support/testing/network_guard](../src/modules/support/modules/testing/modules/network_guard/README.md) | Workaround for a framework gap: a service provider that installs the framework's HTTP fake when the application boots, so a test never makes a real call | nothing |
 

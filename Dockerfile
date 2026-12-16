@@ -14,7 +14,7 @@ RUN npx vite build
 FROM rust:1.100-bookworm@sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85 AS backend
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends clang mold && rm -rf /var/lib/apt/lists/*
-COPY rust-toolchain.toml Cargo.toml Cargo.lock build.rs clippy.toml rustfmt.toml ./
+COPY rust-toolchain.toml Cargo.toml Cargo.lock build.rs clippy.toml rustfmt.toml known-errors.json ./
 COPY .cargo ./.cargo
 COPY src ./src
 COPY database ./database

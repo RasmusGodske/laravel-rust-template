@@ -1,5 +1,6 @@
 use laravel::model::update;
 
+use super::PasskeyChallengeCreationService;
 use crate::modules::identity::modules::authentication::modules::factor::modules::passkey::models::PasskeyChallenge;
 
 /// Every change to a challenge: using it up.
@@ -12,7 +13,7 @@ impl PasskeyChallengeUpdateService {
         purpose: &str,
     ) -> laravel::Result<Option<PasskeyChallenge>> {
         let Some(mut found) = PasskeyChallenge::query()
-            .filter(PasskeyChallenge::challenge.eq(challenge))
+            .filter(PasskeyChallenge::challenge.eq(PasskeyChallengeCreationService::hash(challenge)))
             .first()
             .await?
         else {

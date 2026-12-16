@@ -5,7 +5,7 @@ use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::user::data::{UserError, UserRefusalReason};
 use crate::modules::identity::modules::user::events::{UserDisabled, UserErased};
 use crate::modules::identity::modules::user::models::User;
-use crate::modules::identity::modules::user::services::UserQueryService;
+use crate::modules::identity::modules::user::services::{ErasedUserIdCreationService, UserQueryService};
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
 
 /// The one place a user goes out. A user is never deleted: they are disabled (it can be undone) or erased (it cannot). It
@@ -69,27 +69,38 @@ impl UserDeletionService {
         if let Some(refusal) = Self::can_erase(&user).await?.refusal {
             return Err(UserError::Refused(refusal));
         }
+        Self::erase_identity(actor, &mut user).await?;
+        ErasedUserIdCreationService::record(user.id)?;
+        Ok(user)
+    }
+
+    /// The one change an erasure makes, with its activity entry in the same transaction: the person's name and email become a
+    /// placeholder that holds only the id, and the user is disabled. Both `erase` and `erase_again` make it, and only here.
+    async fn erase_identity(actor: &Actor, user: &mut User) -> laravel::Result<()> {
         let placeholder_email = format!("erased-{}@erased.invalid", user.id);
-        let now = laravel::now();
+        let now: laravel::time::Timestamp = laravel::now().into();
+        let id = user.id.to_string();
         laravel::db::transaction(async |_| {
             update!(user {
                 name: "Erased user",
                 email: placeholder_email,
                 is_admin: false,
-                disabled_at: now.clone(),
+                disabled_at: now,
                 erased_at: now,
             })
             .await?;
-            ActivityCreationService::record(
-                actor,
-                &UserErased {
-                    id: user.id.to_string(),
-                },
-            )
-            .await?;
+            ActivityCreationService::record(actor, &UserErased { id }).await?;
             Ok::<_, laravel::Error>(())
         })
-        .await?;
+        .await
+    }
+
+    /// Erases a person who was erased on request and came back with a restored backup. No rule is asked: the request was granted once.
+    pub(in crate::modules::identity::modules::user) async fn erase_again(
+        actor: &Actor,
+        mut user: User,
+    ) -> laravel::Result<User> {
+        Self::erase_identity(actor, &mut user).await?;
         Ok(user)
     }
 }
