@@ -1,2 +1,2 @@
-mod protected_data;
+mod protected_data_rotation;
 mod reapply_erasures;
