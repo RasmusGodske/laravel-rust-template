@@ -42,15 +42,15 @@ pub(in crate::modules::identity::modules::user) async fn status(
         console.warn("Nobody has that email: name the administrator who asks.");
         return Ok(());
     };
-    let mut remaining = 0;
+    let mut remaining_count = 0;
     for column in ProtectedDataQueryOnBehalfService::new(&actor).column_statuses().await? {
         console.info(format!(
             "{}: {} on a previous key",
             column.name, column.count_on_previous_key
         ));
-        remaining += column.count_on_previous_key;
+        remaining_count += column.count_on_previous_key;
     }
-    if remaining > 0 {
+    if remaining_count > 0 {
         return Err(laravel::abort_with(
             500,
             "values still use a previous key: keep that key, run protected-data:reencrypt and ask again",

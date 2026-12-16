@@ -1,4 +1,3 @@
-mod config;
 mod data;
 // Named apart from the `public::handlers` it feeds, so the root's `pub use public::*` hides nothing.
 mod models;
