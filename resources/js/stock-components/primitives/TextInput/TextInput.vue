@@ -93,7 +93,7 @@ const invalidClass = inputInvalid;
 
 <template>
     <div class="relative">
-        <span v-if="hasLeading" class="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground pointer-events-none [&_svg]:size-4">
+        <span v-if="hasLeading" class="absolute inset-y-0 start-0 flex items-center ps-3 text-muted-foreground pointer-events-none [&_svg]:size-4">
             <slot name="leading" />
         </span>
 
@@ -109,7 +109,7 @@ const invalidClass = inputInvalid;
             v-bind="{ ...$attrs }"
         />
 
-        <span v-if="hasTrailing" class="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground pointer-events-none [&_svg]:size-4">
+        <span v-if="hasTrailing" class="absolute inset-y-0 end-0 flex items-center pe-3 text-muted-foreground pointer-events-none [&_svg]:size-4">
             <slot name="trailing" />
         </span>
     </div>

@@ -45,6 +45,7 @@ import {
     type CopyableCodeSize,
 } from './copyablecode.styles';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
+import { useTranslate } from '@/stock-components/lib/generated';
 
 export type { CopyableCodeSize } from './copyablecode.styles';
 
@@ -73,6 +74,7 @@ const props = defineProps({
         default: 1200,
     },
 });
+const t = useTranslate(() => props.componentEnvironment);
 
 const emit = defineEmits<{
     copied: [value: string];
@@ -142,7 +144,7 @@ onBeforeUnmount(() => {
                 <button
                     v-bind="sdkProps"
                     type="button"
-                    :aria-label="`Copy ${value}`"
+                    :aria-label="t('stock-copyable-code-copy', { value })"
                     :class="cn(copyableCodeBase, copyableCodeSizeClasses[size])"
                     @click.stop="copy"
                     @keydown.enter.stop

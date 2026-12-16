@@ -16,7 +16,7 @@ const props = defineProps<IdentityServiceAccountServiceAccounts>();
 defineOptions({
     layout: (props: IdentityServiceAccountServiceAccounts) => [
         AdminLayout,
-        { title: 'Service accounts', breadcrumbs: props.breadcrumbs },
+        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs },
     ],
 });
 </script>

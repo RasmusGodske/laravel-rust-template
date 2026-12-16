@@ -29,6 +29,8 @@ import { Button } from '@/stock-components/primitives/Button';
 import { Popover } from '@/stock-components/primitives/Popover';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
+import { useTranslate } from '@/stock-components/lib/generated';
+
 defineOptions({ inheritAttrs: false });
 
 const props = defineProps({
@@ -42,6 +44,8 @@ const props = defineProps({
     disabled: { type: Boolean, default: false },
     id: { type: String, default: undefined },
 });
+const t = useTranslate(() => props.componentEnvironment);
+
 
 const open = defineModel<boolean>('open', { default: false });
 
@@ -121,10 +125,10 @@ function clear(): unknown {
                     :aria-describedby="resolvedDescribedBy"
                     :class="
                         cn(
-                            'flex h-9 w-full min-w-0 items-center gap-2 rounded-md border border-input bg-card px-3 text-left text-sm text-foreground shadow-sm outline-none transition-[color,box-shadow] duration-200 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
+                            'flex h-9 w-full min-w-0 items-center gap-2 rounded-md border border-input bg-card px-3 text-start text-sm text-foreground shadow-sm outline-none transition-[color,box-shadow] duration-200 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
                             inputFocus,
                             isInvalid && inputInvalid,
-                            showClear ? 'pr-14' : 'pr-9',
+                            showClear ? 'pe-14' : 'pe-9',
                         )
                     "
                     v-bind="$attrs"
@@ -152,8 +156,8 @@ function clear(): unknown {
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label="Clear selection"
-            class="absolute right-8 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground hover:bg-transparent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring/50"
+            :aria-label="t('stock-picker-input-clear-selection')"
+            class="absolute end-8 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground hover:bg-transparent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring/50"
             @click="clear"
         >
             <X aria-hidden="true" class="size-3.5" />
@@ -161,7 +165,7 @@ function clear(): unknown {
 
         <ChevronDown
             aria-hidden="true"
-            :class="cn('pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 opacity-50 transition-transform', open && 'rotate-180')"
+            :class="cn('pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 opacity-50 transition-transform', open && 'rotate-180')"
         />
     </div>
 </template>

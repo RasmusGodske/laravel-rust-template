@@ -27,6 +27,8 @@ import { NUMBER_OPERATORS, type NumberOperator } from '@/stock-components/patter
 import type { MoneyPredicate } from './money-filter.types';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
+import { useTranslate } from '@/stock-components/lib/generated';
+
 const props = withDefaults(
     defineProps<{
         componentEnvironment: ComponentEnvironment;
@@ -41,6 +43,8 @@ const props = withDefaults(
     }>(),
     { defaultCurrency: undefined, placeholder: 'Any', disabled: false, precision: 0, contentClass: 'w-80' },
 );
+const t = useTranslate(() => props.componentEnvironment);
+
 
 const modelValue = defineModel<MoneyPredicate | null>({ default: null });
 
@@ -186,7 +190,7 @@ const summary = computed(() => {
                     <TextInput
                         type="number"
                         size="sm"
-                        placeholder="Min"
+                        :placeholder="t('stock-money-filter-min')"
                         :modelValue="value1"
                         :data-testid="`${testid}--min`"
                         @change="
@@ -200,7 +204,7 @@ const summary = computed(() => {
                     <TextInput
                         type="number"
                         size="sm"
-                        placeholder="Max"
+                        :placeholder="t('stock-money-filter-max')"
                         :modelValue="value2"
                         :data-testid="`${testid}--max`"
                         @change="
@@ -228,8 +232,8 @@ const summary = computed(() => {
             </div>
 
             <div :class="scalarFooter">
-                <span :class="scalarFooterNote">Applies as you type</span>
-                <FilterAction :class="scalarFooterClear" :data-testid="`${testid}--clear-all`" @click="clear">Clear</FilterAction>
+                <span :class="scalarFooterNote">{{ t('stock-money-filter-applies-as-you-type') }}</span>
+                <FilterAction :class="scalarFooterClear" :data-testid="`${testid}--clear-all`" @click="clear">{{ t('stock-money-filter-clear') }}</FilterAction>
             </div>
         </div>
     </FilterTrigger>

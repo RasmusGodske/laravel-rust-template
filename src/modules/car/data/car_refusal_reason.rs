@@ -1,4 +1,5 @@
 use crate::modules::support::modules::runtime::modules::action_check::RefusalReason;
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 
 /// Every way an action on a car can be refused: about the person acting, or about the car itself.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -19,8 +20,12 @@ impl RefusalReason for CarRefusalReason {
 
     fn message(&self) -> String {
         match self {
-            Self::AdminOnly => "Only an admin can remove cars.".to_owned(),
-            Self::Protected => "Cars from before 1900 are protected and cannot be removed.".to_owned(),
+            Self::AdminOnly => {
+                TranslationQueryService::text_now("car-car-refusal-reason-only-an-admin-can-remove", &[])
+            }
+            Self::Protected => {
+                TranslationQueryService::text_now("car-car-refusal-reason-cars-from-before-1900-are", &[])
+            }
         }
     }
 }

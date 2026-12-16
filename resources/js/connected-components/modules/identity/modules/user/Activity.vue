@@ -7,7 +7,10 @@ import type { IdentityUserActivity } from '@/domain-components/modules/identity/
 const environment = useComponentEnvironment();
 const props = defineProps<IdentityUserActivity>();
 defineOptions({
-    layout: (props: IdentityUserActivity) => [AdminLayout, { title: 'Activity', breadcrumbs: props.breadcrumbs }],
+    layout: (props: IdentityUserActivity) => [
+        AdminLayout,
+        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs },
+    ],
 });
 </script>
 

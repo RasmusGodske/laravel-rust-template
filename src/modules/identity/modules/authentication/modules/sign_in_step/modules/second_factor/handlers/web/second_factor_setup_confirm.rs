@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use laravel::prelude::*;
 
 use super::second_factor_page;
@@ -29,6 +30,12 @@ pub async fn second_factor_setup_confirm(
             Some(to) => Redirect::to(&to),
             None => Redirect::route(sign_in_page, ()),
         },
-        _ => Redirect::route(second_factor_page, ()).with("status", "That code did not work. Try again."),
+        _ => Redirect::route(second_factor_page, ()).with(
+            "status",
+            TranslationQueryService::text_now(
+                "identity-authentication-sign-in-step-second-factor-second-factor-setup-confirm-that-code-did-not-work",
+                &[],
+            ),
+        ),
     })
 }

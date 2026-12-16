@@ -31,6 +31,7 @@ import {
     filterTriggerClear,
 } from './filter-trigger.styles';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
+import { useTranslate } from '@/stock-components/lib/generated';
 
 const props = defineProps({
     componentEnvironment: { type: Object as PropType<ComponentEnvironment>, required: true },
@@ -51,6 +52,7 @@ const props = defineProps({
     contentClass: { type: String, default: undefined },
     align: { type: String as PropType<'start' | 'center' | 'end'>, default: 'start' },
 });
+const t = useTranslate(() => props.componentEnvironment);
 
 /** Uncontrolled by default; bindable via v-model:open. */
 const openModel = defineModel<boolean | undefined>('open', { default: undefined });
@@ -97,7 +99,7 @@ const onClear = (): unknown => emit('clear');
                 <FilterAction
                     v-if="active"
                     as="span"
-                    :aria-label="`Clear ${label}`"
+                    :aria-label="t('stock-filter-trigger-clear', { label })"
                     :data-testid="`${testid}--clear`"
                     :class="filterTriggerClear"
                     @click.stop="onClear"

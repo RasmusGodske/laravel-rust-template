@@ -3,11 +3,16 @@
 // signed-in part of the mobile area, so the person may be missing. One instance lives across navigation.
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import { Banner } from '@/stock-components/primitives/Banner';
 import { Button } from '@/stock-components/primitives/Button';
 import { mobileSignOut } from '@/domain-components/modules/identity/modules/authentication/generated/actions/handlers/web';
 
-defineProps<{ title: string }>();
+import { useTranslate } from '@/domain-components/modules/web_shell/modules/mobile/generated/translations';
+
+const props = defineProps<{ title: string }>();
+const environment = useComponentEnvironment();
+const t = useTranslate(() => environment);
 
 const page = usePage();
 const shell = computed(() => (page.props.shell?.kind === 'mobile' ? page.props.shell : null));
@@ -18,7 +23,7 @@ const shell = computed(() => (page.props.shell?.kind === 'mobile' ? page.props.s
         <header class="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
             <h1 class="truncate text-base font-semibold">{{ title }}</h1>
             <Button v-if="shell?.signed_in_as" variant="ghost" size="sm" @click="router.visit(mobileSignOut())">
-                Sign out
+                {{ t('web-shell-mobile-layout-sign-out') }}
             </Button>
         </header>
         <Banner v-if="page.props.status" intent="info" class="m-4">{{ page.props.status }}</Banner>

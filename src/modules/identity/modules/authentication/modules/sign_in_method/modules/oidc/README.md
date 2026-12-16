@@ -8,6 +8,8 @@ depends_on:
     reason: The method points at a user and may register one when sign-up is open.
   - module: support/runtime/action_check
     reason: Its authorization answers and rules about the thing itself are action checks.
+  - module: support/runtime/translation
+    reason: The provider sign-in's refusals (account not linked, no such user) are translated.
 ---
 
 # OIDC

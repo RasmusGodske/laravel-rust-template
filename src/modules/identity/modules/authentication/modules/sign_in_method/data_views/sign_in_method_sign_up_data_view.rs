@@ -2,6 +2,7 @@ use crate::modules::identity::modules::authentication::AuthenticationConfig;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::data::SignInMethodError;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::services::RegistrationCreationService;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::views::SignInMethodSignUpViewData;
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use crate::modules::web_shell::modules::breadcrumb::Breadcrumb;
 
 /// The sign-up page, which exists only where sign-up is open.
@@ -15,7 +16,10 @@ impl SignInMethodSignUpDataView {
             return Err(SignInMethodError::NotFound);
         }
         Ok(SignInMethodSignUpViewData {
-            breadcrumbs: vec![Breadcrumb::current("Sign up")],
+            breadcrumbs: vec![Breadcrumb::current(&TranslationQueryService::text_now(
+                "identity-authentication-sign-in-method-sign-in-method-sign-up-data-view-sign-up",
+                &[],
+            ))],
             password: config.method_enabled("password"),
         })
     }

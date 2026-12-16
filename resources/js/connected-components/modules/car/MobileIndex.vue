@@ -7,7 +7,7 @@ import type { CarMobileIndex } from '@/domain-components/modules/car/generated/p
 const environment = useComponentEnvironment();
 const props = defineProps<CarMobileIndex>();
 
-defineOptions({ layout: [MobileLayout, { title: 'Cars' }] });
+defineOptions({ layout: (props: CarMobileIndex) => [MobileLayout, { title: props.breadcrumbs.at(-1)?.label ?? '' }] });
 </script>
 
 <template>

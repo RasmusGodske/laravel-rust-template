@@ -16,6 +16,8 @@ depends_on:
     reason: An administrator's commands read how many encrypted values use a previous key and move them to the current one; support knows no actor, so the question is asked here.
   - module: web_shell/breadcrumb
     reason: Its pages carry the breadcrumb trail type.
+  - module: support/runtime/translation
+    reason: The user pages and the activity page's headings and empty states are translated.
 ---
 
 # User

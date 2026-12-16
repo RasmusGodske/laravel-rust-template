@@ -9,7 +9,10 @@ import type { CarIndex } from '@/domain-components/modules/car/generated/pages';
 const environment = useComponentEnvironment();
 const props = defineProps<CarIndex>();
 defineOptions({
-    layout: (props: CarIndex) => [AppLayout, { title: 'Cars', breadcrumbs: props.breadcrumbs }],
+    layout: (props: CarIndex) => [
+        AppLayout,
+        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs },
+    ],
 });
 </script>
 

@@ -4,7 +4,10 @@ import { PageHeader } from '@/stock-components/patterns/PageHeader';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import type { CarShow } from '../../generated/pages';
 
-defineProps<CarShow & { componentEnvironment: ComponentEnvironment }>();
+import { useTranslate } from '@/domain-components/modules/car/generated/translations';
+
+const props = defineProps<CarShow & { componentEnvironment: ComponentEnvironment }>();
+const t = useTranslate(() => props.componentEnvironment);
 
 const emit = defineEmits<{ edit: [id: string] }>();
 </script>
@@ -18,14 +21,14 @@ const emit = defineEmits<{ edit: [id: string] }>();
                     :disabled="update_check.refusal !== null"
                     :title="update_check.refusal?.message"
                     @click="emit('edit', car.id)"
-                    >Edit</Button
+                    >{{ t('car-show-edit') }}</Button
                 >
             </template>
         </PageHeader>
         <dl class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
-            <dt class="text-muted-foreground">Make</dt>
+            <dt class="text-muted-foreground">{{ t('car-show-make') }}</dt>
             <dd class="text-foreground">{{ car.make }}</dd>
-            <dt class="text-muted-foreground">Model year</dt>
+            <dt class="text-muted-foreground">{{ t('car-show-model-year') }}</dt>
             <dd class="text-foreground">{{ car.model_year }}</dd>
         </dl>
     </section>

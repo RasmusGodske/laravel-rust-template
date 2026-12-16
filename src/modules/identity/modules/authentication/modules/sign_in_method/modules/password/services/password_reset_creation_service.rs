@@ -3,6 +3,7 @@ use crate::modules::identity::modules::authentication::modules::sign_in_method::
 use crate::modules::identity::modules::authentication::{LinkPurpose, LinkTokenCreationService};
 use crate::modules::identity::modules::user::UserIdentityService;
 use crate::modules::support::modules::runtime::modules::outbound_mail::OutboundMailService;
+use crate::modules::support::modules::runtime::modules::translation::{TranslationArg, TranslationQueryService};
 use crate::modules::support::modules::runtime::modules::web_areas::RoutePathQueryService;
 
 /// Sending a reset link.
@@ -27,8 +28,14 @@ impl PasswordResetCreationService {
         let path = RoutePathQueryService::of(reset_page, secret.as_str())?;
         OutboundMailService::send(
             &email.trim().to_lowercase(),
-            "Reset your password",
-            &format!("Use this link to choose a new password. It works once and expires soon.\n\n{link_base}{path}\n"),
+            &TranslationQueryService::text_now(
+                "identity-authentication-sign-in-method-password-reset-mail-subject",
+                &[],
+            ),
+            &TranslationQueryService::text_now(
+                "identity-authentication-sign-in-method-password-reset-mail-body",
+                &[("link", TranslationArg::from(format!("{link_base}{path}")))],
+            ),
         )
         .await
     }

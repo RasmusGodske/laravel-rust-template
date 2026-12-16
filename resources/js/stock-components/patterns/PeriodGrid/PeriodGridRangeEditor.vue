@@ -43,6 +43,8 @@ import PeriodGridEditorPopover from './PeriodGridEditorPopover.vue';
 import { periodGridEditingKey, type PeriodGridEditing } from './usePeriodGridEditing';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
+import { useTranslate } from '@/stock-components/lib/generated';
+
 const props = defineProps({
     /** The environment this component is shown in (viewport, input, clock, locale): everything it would otherwise ask the browser. */
     componentEnvironment: {
@@ -54,6 +56,8 @@ const props = defineProps({
         required: true,
     },
 });
+const t = useTranslate(() => props.componentEnvironment);
+
 
 const editing = inject(periodGridEditingKey) as PeriodGridEditing<V> | undefined;
 
@@ -137,7 +141,7 @@ function clear(): void {
     >
         <TextInput
             :modelValue="state.text"
-            aria-label="Value"
+            :aria-label="t('stock-period-grid-range-editor-value')"
             :invalid="problem !== null"
             :aria-describedby="problem ? `${id}-problem` : undefined"
             :inputmode="row.input === 'number' ? 'decimal' : undefined"
@@ -150,7 +154,7 @@ function clear(): void {
         </p>
         <div :class="periodGridEditorRangeFields">
             <div :class="periodGridEditorField">
-                <label :for="`${id}-from`" :class="periodGridEditorFieldLabel">From</label>
+                <label :for="`${id}-from`" :class="periodGridEditorFieldLabel">{{ t('stock-period-grid-range-editor-from') }}</label>
                 <Select
                     :componentEnvironment="componentEnvironment"
                     :id="`${id}-from`"
@@ -160,7 +164,7 @@ function clear(): void {
                 />
             </div>
             <div :class="periodGridEditorField">
-                <label :for="`${id}-until`" :class="periodGridEditorFieldLabel">Until</label>
+                <label :for="`${id}-until`" :class="periodGridEditorFieldLabel">{{ t('stock-period-grid-range-editor-until') }}</label>
                 <Select
                     :componentEnvironment="componentEnvironment"
                     :id="`${id}-until`"
@@ -170,10 +174,10 @@ function clear(): void {
                 />
             </div>
         </div>
-        <span v-if="replaced > 0" :class="periodGridEditorNote"> Replaces {{ replaced }} later value{{ replaced === 1 ? '' : 's' }} </span>
+        <span v-if="replaced > 0" :class="periodGridEditorNote"> {{ t('stock-period-grid-range-editor-replaces', { count: replaced }) }} </span>
         <div :class="periodGridEditorActions">
-            <Button size="sm" :disabled="!parsed?.ok" @click="setValue"> Set value </Button>
-            <Button v-if="periodGridStoredWithin(row.periods, state.range)" variant="ghost" size="sm" @click="clear"> Clear </Button>
+            <Button size="sm" :disabled="!parsed?.ok" @click="setValue"> {{ t('stock-period-grid-range-editor-set-value') }} </Button>
+            <Button v-if="periodGridStoredWithin(row.periods, state.range)" variant="ghost" size="sm" @click="clear"> {{ t('stock-period-grid-range-editor-clear') }} </Button>
         </div>
     </PeriodGridEditorPopover>
 </template>

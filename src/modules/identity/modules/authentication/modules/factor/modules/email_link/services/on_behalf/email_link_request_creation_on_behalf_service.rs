@@ -26,8 +26,8 @@ impl<'a> EmailLinkRequestCreationOnBehalfService<'a> {
         EmailLinkRequestCreationService::send(
             user_id,
             LinkPurpose::SignIn,
-            "Your sign-in link",
-            "Use this link to sign in.",
+            "identity-authentication-factor-email-link-sign-in-subject",
+            "identity-authentication-factor-email-link-sign-in-intro",
             path_of,
         )
         .await
@@ -42,8 +42,8 @@ impl<'a> EmailLinkRequestCreationOnBehalfService<'a> {
         EmailLinkRequestCreationService::send(
             user_id,
             LinkPurpose::SecondFactor,
-            "Confirm it is you",
-            "Use this link to confirm it is you.",
+            "identity-authentication-factor-email-link-confirm-subject",
+            "identity-authentication-factor-email-link-confirm-intro",
             path_of,
         )
         .await?;

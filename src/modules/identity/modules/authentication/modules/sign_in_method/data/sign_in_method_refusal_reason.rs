@@ -1,4 +1,5 @@
 use crate::modules::support::modules::runtime::modules::action_check::RefusalReason;
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 
 /// Every way an action of this module can be refused: a project rule in config, whoever asks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -19,8 +20,14 @@ impl RefusalReason for SignInMethodRefusalReason {
 
     fn message(&self) -> String {
         match self {
-            Self::SignUpClosed => "Sign-up is closed here.".to_owned(),
-            Self::InvitationsClosed => "Creating users is not switched on here.".to_owned(),
+            Self::SignUpClosed => TranslationQueryService::text_now(
+                "identity-authentication-sign-in-method-sign-in-method-refusal-reason-sign-up-is-closed-here",
+                &[],
+            ),
+            Self::InvitationsClosed => TranslationQueryService::text_now(
+                "identity-authentication-sign-in-method-sign-in-method-refusal-reason-creating-users-is-not-switched",
+                &[],
+            ),
         }
     }
 }

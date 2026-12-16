@@ -1,0 +1,11 @@
+identity-service-account-service-accounts-service-accounts = Tjenestekonti
+identity-service-account-service-accounts-machines-that-act-on-their = Maskiner, der handler på egen hånd med API-nøgler. De har ingen mail.
+identity-service-account-service-accounts-copy-this-token-now-it = Kopiér nøglen nu, den vises kun én gang:
+identity-service-account-service-accounts-make-a-token = Lav en nøgle
+identity-service-account-service-accounts-enable = Aktivér
+identity-service-account-service-accounts-disable = Deaktivér
+identity-service-account-service-accounts-new-service-account = Ny tjenestekonto
+identity-service-account-service-accounts-create = Opret
+identity-service-account-service-accounts-name-disabled = { $name } (deaktiveret)
+identity-service-account-service-account-refusal-reason-only-an-admin-can-manage = Kun en administrator kan styre tjenestekonti.
+identity-service-account-service-account-index-data-view-service-accounts = Tjenestekonti

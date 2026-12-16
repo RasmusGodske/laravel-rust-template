@@ -36,6 +36,8 @@ import PeriodGridEditorPopover from './PeriodGridEditorPopover.vue';
 import { periodGridEditingKey, type PeriodGridEditing } from './usePeriodGridEditing';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
+import { useTranslate } from '@/stock-components/lib/generated';
+
 const props = defineProps({
     /** The environment this component is shown in (viewport, input, clock, locale): everything it would otherwise ask the browser. */
     componentEnvironment: {
@@ -47,6 +49,8 @@ const props = defineProps({
         required: true,
     },
 });
+const t = useTranslate(() => props.componentEnvironment);
+
 
 const editing = inject(periodGridEditingKey) as PeriodGridEditing<V> | undefined;
 
@@ -108,7 +112,7 @@ function makeWhole(value: V): void {
         :backTo="bucketLabel"
         :panelClass="periodGridEditorParts"
     >
-        <ul :class="periodGridEditorPartList" aria-label="Values in the bucket">
+        <ul :class="periodGridEditorPartList" :aria-label="t('stock-period-grid-parts-editor-values-in-the-bucket')">
             <li v-for="(draft, i) in state.drafts" :key="draft.part.first_day" :class="periodGridEditorPart">
                 <label :for="`${id}-${i}`" :class="periodGridEditorPartRange">
                     {{ periodGridPartRangeText(draft.part.first_day, draft.part.last_day) }}
@@ -140,7 +144,7 @@ function makeWhole(value: V): void {
             >
                 {{ editing.format(value) }}
             </Button>
-            <Button size="sm" :class="periodGridEditorPush" :disabled="!canApply" @click="apply"> Apply </Button>
+            <Button size="sm" :class="periodGridEditorPush" :disabled="!canApply" @click="apply"> {{ t('stock-period-grid-parts-editor-apply') }} </Button>
         </div>
     </PeriodGridEditorPopover>
 </template>

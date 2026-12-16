@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { SidebarProps } from '.';
 import { cn } from '@/stock-components/lib/cn';
+import { useTranslate } from '@/stock-components/lib/generated';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import { Sheet, SheetContent } from '@/stock-components/ui/sheet';
 import { SheetDescription } from '@/stock-components/ui/sheet';
@@ -17,6 +18,7 @@ const props = withDefaults(defineProps<SidebarProps & { componentEnvironment: Co
     variant: 'sidebar',
     collapsible: 'offcanvas',
 });
+const t = useTranslate(() => props.componentEnvironment);
 
 const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
 </script>
@@ -44,8 +46,8 @@ const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
             }"
         >
             <SheetHeader class="sr-only">
-                <SheetTitle>Sidebar</SheetTitle>
-                <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+                <SheetTitle>{{ t('stock-sidebar-sidebar') }}</SheetTitle>
+                <SheetDescription>{{ t('stock-sidebar-displays-the-mobile-sidebar') }}</SheetDescription>
             </SheetHeader>
             <div class="flex h-full w-full flex-col">
                 <slot />
@@ -80,8 +82,8 @@ const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
                 cn(
                     'fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex',
                     side === 'left'
-                        ? 'left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]'
-                        : 'right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]',
+                        ? 'start-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]'
+                        : 'end-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]',
                     // Adjust the padding for floating and inset variants.
                     variant === 'floating' || variant === 'inset'
                         ? 'p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]'

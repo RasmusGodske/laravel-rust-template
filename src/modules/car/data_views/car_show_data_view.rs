@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use laravel::str::Uuid;
 
 use crate::modules::car::data::CarError;
@@ -22,7 +23,10 @@ impl<'a> CarShowDataView<'a> {
         let car = CarQueryOnBehalfService::new(self.actor).row(id).await?;
         Ok(CarShowViewData {
             breadcrumbs: vec![
-                Breadcrumb::link("Cars", &RoutePathQueryService::of(index, ())?),
+                Breadcrumb::link(
+                    &TranslationQueryService::text_now("car-index-cars", &[]),
+                    &RoutePathQueryService::of(index, ())?,
+                ),
                 Breadcrumb::current(&car.name),
             ],
             update_check: CarUpdateOnBehalfService::new(self.actor).update_check(id).await?,

@@ -37,5 +37,6 @@ Framework skills for Laravel for Rust are in `.agents/skills/` (`.claude/skills`
 - Send view structs to the frontend, never a model.
 - Pure pages and components make no requests; the connected twin does.
 - Never edit generated files. Never add a suppression without a reason.
+- Text a person reads goes in `translations/*.ftl` (every language, same run) and is used through `t('<key>')`, never written in a page or a handler; layout uses `ms-`/`me-`/`start-`/`end-`, never left and right. See [translations](docs/translations.md).
 
 Design principles for any change: the `design-principles` plugin of `RasmusGodske/design-principles`.

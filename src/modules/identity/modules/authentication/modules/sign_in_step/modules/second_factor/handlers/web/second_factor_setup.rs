@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use laravel::axum::Json;
 use laravel::prelude::*;
 
@@ -23,10 +24,22 @@ pub async fn second_factor_setup(
     Ok(match outcome {
         SecondFactorOutcome::AuthenticatorSetup(shown) => Json(shown).into_response(),
         SecondFactorOutcome::Sent => Redirect::route(second_factor_page, ())
-            .with("status", "We sent you a code.")
+            .with(
+                "status",
+                TranslationQueryService::text_now(
+                    "identity-authentication-sign-in-step-second-factor-second-factor-setup-we-sent-you-a-code",
+                    &[],
+                ),
+            )
             .into_response(),
         _ => Redirect::route(second_factor_page, ())
-            .with("status", "That cannot be set up now.")
+            .with(
+                "status",
+                TranslationQueryService::text_now(
+                    "identity-authentication-sign-in-step-second-factor-second-factor-setup-that-cannot-be-set-up",
+                    &[],
+                ),
+            )
             .into_response(),
     })
 }

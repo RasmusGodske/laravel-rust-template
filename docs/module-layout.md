@@ -27,9 +27,10 @@ A folder exists as soon as it holds one file. Files in a folder carry its suffix
 | `data_views/` | composes one page's view data from the on-behalf services | `*_data_view` |
 | `events/`, `jobs/`, `commands/`, `middleware/`, `config/` | what their names say | the type's name |
 | `public/` | the only thing other modules import: `mod.rs` re-exports, plus the handlers for the routes tree | |
+| `translations/` | the module's own text, one Fluent file per language (`en.ftl` is the source, then `da.ftl`, ...); keys start with the module's path; the only folder of data files, not code | `<language>.ftl` |
 | `modules/` | nested modules | |
 
-Nothing else sits in a module: no loose `.rs` file except `mod.rs`, no other folder.
+Nothing else sits in a module: no loose `.rs` file except `mod.rs`, no other folder. How the files are kept complete and read by both sides: [translations](translations.md).
 
 ### Visibility
 

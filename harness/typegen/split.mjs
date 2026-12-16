@@ -191,7 +191,12 @@ function existingGenerated(root, modules) {
                           : [join(current, entry)],
                   )
                 : [];
-        found.push(...walk(dir).map((file) => relative(root, file)));
+        // `translations.ts` is written by `harness/translations/generate.mjs`, from the module's .ftl files.
+        found.push(
+            ...walk(dir)
+                .map((file) => relative(root, file))
+                .filter((file) => !file.endsWith('/generated/translations.ts')),
+        );
     }
     return found;
 }

@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use laravel::prelude::*;
 
 use crate::modules::identity::modules::actor::Actor;
@@ -13,9 +14,9 @@ pub async fn reset(
         .reset(&token, &input.password)
         .await?
     {
-        "Your password is changed. Sign in with it."
+        "identity-authentication-sign-in-method-password-reset-password-changed"
     } else {
-        "That link no longer works. Ask for a new one."
+        "identity-authentication-sign-in-method-password-reset-link-refused"
     };
-    Ok(Redirect::route(sign_in_page, ()).with("status", status))
+    Ok(Redirect::route(sign_in_page, ()).with("status", TranslationQueryService::text_now(status, &[])))
 }

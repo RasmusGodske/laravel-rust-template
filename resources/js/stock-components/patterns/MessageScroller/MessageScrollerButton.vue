@@ -21,6 +21,8 @@ import { useMessageScroller } from './useMessageScroller';
 import { useMessageScrollerScrollable } from './useMessageScrollerScrollable';
 import type { MessageScrollerButtonDirection } from './message-scroller.types';
 import { messageScrollerButtonBase } from './message-scroller.styles';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
+
 
 interface Props {
     class?: HTMLAttributes['class'];
@@ -36,6 +38,7 @@ const props = withDefaults(defineProps<Props>(), {
     variant: 'secondary',
     size: 'icon-sm',
 });
+const t = useInjectedTranslate();
 
 const { scrollToEnd, scrollToStart } = useMessageScroller();
 const scrollable = useMessageScrollerScrollable();
@@ -66,7 +69,7 @@ function onClick(event: MouseEvent) {
     >
         <slot>
             <ArrowDown />
-            <span class="sr-only">{{ direction === 'end' ? 'Scroll to end' : 'Scroll to start' }}</span>
+            <span class="sr-only">{{ direction === 'end' ? t('stock-message-scroller-button-scroll-to-end') : t('stock-message-scroller-button-scroll-to-start') }}</span>
         </slot>
     </Button>
 </template>

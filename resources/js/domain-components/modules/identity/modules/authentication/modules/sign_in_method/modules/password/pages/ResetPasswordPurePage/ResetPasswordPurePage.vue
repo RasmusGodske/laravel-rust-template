@@ -7,7 +7,12 @@ import { PageHeader } from '@/stock-components/patterns/PageHeader';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import type { IdentityAuthenticationSignInMethodPasswordResetPassword } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/modules/password/generated/pages';
 
-defineProps<IdentityAuthenticationSignInMethodPasswordResetPassword & { componentEnvironment: ComponentEnvironment }>();
+import { useTranslate } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/modules/password/generated/translations';
+
+const props = defineProps<
+    IdentityAuthenticationSignInMethodPasswordResetPassword & { componentEnvironment: ComponentEnvironment }
+>();
+const t = useTranslate(() => props.componentEnvironment);
 
 const emit = defineEmits<{ submit: [password: string] }>();
 const password = ref('');
@@ -15,13 +20,23 @@ const password = ref('');
 
 <template>
     <section class="mx-auto flex max-w-md flex-col gap-6">
-        <PageHeader title="Choose a new password" />
+        <PageHeader
+            :title="t('identity-authentication-sign-in-method-password-reset-password-choose-a-new-password')"
+        />
         <form v-if="usable" class="flex flex-col gap-4" @submit.prevent="emit('submit', password)">
-            <FormField label="New password" hint="At least 10 characters." required>
+            <FormField
+                :label="t('identity-authentication-sign-in-method-password-reset-password-new-password')"
+                :hint="t('identity-authentication-sign-in-method-password-reset-password-at-least-10-characters')"
+                required
+            >
                 <TextInput v-model="password" />
             </FormField>
-            <Button type="submit">Save password</Button>
+            <Button type="submit">{{
+                t('identity-authentication-sign-in-method-password-reset-password-save-password')
+            }}</Button>
         </form>
-        <p v-else class="text-sm text-muted-foreground">This link no longer works. Ask for a new one.</p>
+        <p v-else class="text-sm text-muted-foreground">
+            {{ t('identity-authentication-sign-in-method-password-reset-password-this-link-no-longer-works') }}
+        </p>
     </section>
 </template>

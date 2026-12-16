@@ -3,6 +3,21 @@ import { renderComponentEnvironmentRoot } from './ComponentEnvironmentRoot.harne
 import { FIXED_NOW } from './ComponentEnvironmentRoot.fixtures';
 
 describe('ComponentEnvironmentRoot', () => {
+    it('sets the language and the reading direction on its own container, and follows the locale', () => {
+        const danish = renderComponentEnvironmentRoot({ locale: 'da-DK' });
+        expect(danish.viewport().getAttribute('lang')).toBe('da-DK');
+        expect(danish.viewport().getAttribute('dir')).toBe('ltr');
+        expect(danish.environment().direction).toBe('ltr');
+        const arabic = renderComponentEnvironmentRoot({ locale: 'ar-EG' });
+        expect(arabic.viewport().getAttribute('dir')).toBe('rtl');
+        expect(arabic.environment().direction).toBe('rtl');
+    });
+
+    it('hands out the translate function it was given', () => {
+        const root = renderComponentEnvironmentRoot();
+        expect(root.environment().translate('a-key-nobody-has')).toBe('a-key-nobody-has');
+    });
+
     it('hands what it was given to what is inside it', () => {
         const root = renderComponentEnvironmentRoot({ input: 'touch', locale: 'da-DK' });
         expect(root.environment().input).toBe('touch');

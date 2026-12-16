@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::{TranslationArg, TranslationQueryService};
 use laravel::model::create;
 use laravel::str::Uuid;
 use laravel::time::{Timestamp, ToSpan};
@@ -39,8 +40,14 @@ impl EmailCodeChallengeCreationService {
         .await?;
         OutboundMailService::send(
             &identity.email,
-            "Your verification code",
-            &format!("Your code is {code}. It works once and expires in {minutes} minutes. If you did not ask for it, ignore this message.\n"),
+            &TranslationQueryService::text_now("identity-authentication-factor-email-code-mail-subject", &[]),
+            &TranslationQueryService::text_now(
+                "identity-authentication-factor-email-code-mail-body",
+                &[
+                    ("code", TranslationArg::from(code.clone())),
+                    ("minutes", TranslationArg::from(minutes)),
+                ],
+            ),
         )
         .await
     }

@@ -8,6 +8,7 @@ use laravel::prelude::*;
 
 use crate::modules::support::modules::runtime::modules::app_version::add_app_version;
 use crate::modules::support::modules::runtime::modules::secure_defaults::add_security_headers;
+use crate::modules::support::modules::runtime::modules::translation::set_translation_language;
 use crate::modules::web_shell::HandleInertiaRequests;
 
 pub mod api;
@@ -31,6 +32,7 @@ pub fn api(route: &mut Router) {
 pub fn middleware(middleware: &mut laravel::http::MiddlewareConfig, _: &laravel::config::Config) {
     middleware.append(add_security_headers);
     middleware.append(add_app_version);
+    middleware.append(set_translation_language);
     middleware.web(|web| {
         web.append(inertia::middleware(HandleInertiaRequests));
     });

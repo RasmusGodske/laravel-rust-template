@@ -1,4 +1,5 @@
 use crate::modules::support::modules::runtime::modules::action_check::RefusalReason;
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 
 /// Every way an action of this module can be refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -17,7 +18,10 @@ impl RefusalReason for EmailLinkRefusalReason {
 
     fn message(&self) -> String {
         match self {
-            Self::PersonOnly => "Only a person uses email links.".to_owned(),
+            Self::PersonOnly => TranslationQueryService::text_now(
+                "identity-authentication-factor-email-link-email-link-refusal-reason-only-a-person-uses-email",
+                &[],
+            ),
         }
     }
 }

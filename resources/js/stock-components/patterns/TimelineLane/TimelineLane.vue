@@ -60,6 +60,7 @@ import {
     timelineLaneContinuesEnd,
 } from './timelineLane.styles';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
 
 /**
  * ClippedSegment is the slot prop type for #period — re-exported so consumers
@@ -110,6 +111,7 @@ const props = defineProps({
         required: true,
     },
 });
+const t = useInjectedTranslate();
 
 const emit = defineEmits<{
     'period-click': [{ period: TimelinePeriod<V> }];
@@ -170,7 +172,7 @@ function handlePeriodClick(segment: ClippedSegment<V>): void {
         ref="containerRef"
         :class="after === undefined ? timelineLaneRoot : timelineLaneRootDiff"
         role="group"
-        :aria-label="after === undefined ? 'Timeline lane' : 'Timeline lane diff'"
+        :aria-label="after === undefined ? t('stock-timeline-lane-lane') : t('stock-timeline-lane-lane-diff')"
     >
         <!--
         Single stable root: `ref="containerRef"` lives here and never unmounts.

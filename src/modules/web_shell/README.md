@@ -16,6 +16,8 @@ depends_on:
     reason: The shared layout is one variant per shell, and the mobile shell owns its variant.
   - module: web_shell/public
     reason: The shared layout is one variant per shell, and the public shell owns its variant.
+  - module: support/runtime/translation
+    reason: Every page is told the language of the request, so the frontend picks its texts by it.
 ---
 
 # Web shell

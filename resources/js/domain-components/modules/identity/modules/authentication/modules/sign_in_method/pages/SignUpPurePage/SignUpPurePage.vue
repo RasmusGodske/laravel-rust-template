@@ -7,7 +7,10 @@ import { PageHeader } from '@/stock-components/patterns/PageHeader';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import type { IdentityAuthenticationSignInMethodSignUp } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/generated/pages';
 
-defineProps<IdentityAuthenticationSignInMethodSignUp & { componentEnvironment: ComponentEnvironment }>();
+import { useTranslate } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/generated/translations';
+
+const props = defineProps<IdentityAuthenticationSignInMethodSignUp & { componentEnvironment: ComponentEnvironment }>();
+const t = useTranslate(() => props.componentEnvironment);
 
 const emit = defineEmits<{ submit: [name: string, email: string, password: string] }>();
 const form = reactive({ name: '', email: '', password: '' });
@@ -15,18 +18,22 @@ const form = reactive({ name: '', email: '', password: '' });
 
 <template>
     <section class="mx-auto flex max-w-md flex-col gap-6">
-        <PageHeader title="Create an account" />
+        <PageHeader :title="t('identity-authentication-sign-in-method-sign-up-create-an-account')" />
         <form class="flex flex-col gap-4" @submit.prevent="emit('submit', form.name, form.email, form.password)">
-            <FormField label="Name" required>
+            <FormField :label="t('identity-authentication-sign-in-method-sign-up-name')" required>
                 <TextInput v-model="form.name" />
             </FormField>
-            <FormField label="Email" required>
+            <FormField :label="t('identity-authentication-sign-in-method-sign-up-email')" required>
                 <TextInput v-model="form.email" />
             </FormField>
-            <FormField v-if="password" label="Password" hint="At least 10 characters.">
+            <FormField
+                v-if="password"
+                :label="t('identity-authentication-sign-in-method-sign-up-password')"
+                :hint="t('identity-authentication-sign-in-method-sign-up-at-least-10-characters')"
+            >
                 <TextInput v-model="form.password" />
             </FormField>
-            <Button type="submit">Create account</Button>
+            <Button type="submit">{{ t('identity-authentication-sign-in-method-sign-up-create-account') }}</Button>
         </form>
     </section>
 </template>

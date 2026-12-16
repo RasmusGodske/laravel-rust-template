@@ -13,6 +13,8 @@ import type {
     ComponentEnvironmentTheme,
 } from '@/stock-components/lib/componentEnvironment';
 import { cn } from '@/stock-components/lib/cn';
+import { directionOf } from '@/stock-components/lib/translate';
+import type { Translate } from '@/stock-components/lib/translate';
 
 const props = defineProps({
     input: { type: String as PropType<ComponentEnvironmentInput>, required: true },
@@ -23,6 +25,10 @@ const props = defineProps({
     formFactor: { type: String as PropType<ComponentEnvironmentFormFactor>, default: undefined },
     runtime: { type: String as PropType<ComponentEnvironmentRuntime>, default: 'web' },
     locale: { type: String, required: true },
+    /** The app's own text in the locale. */
+    translate: { type: Function as PropType<Translate>, required: true },
+    /** Left out, it follows the locale (`ar` reads from the right). */
+    direction: { type: String as PropType<'ltr' | 'rtl'>, default: undefined },
     timeZone: { type: String, required: true },
     now: { type: Date, required: true },
     location: { type: Object as PropType<ComponentEnvironmentLocation>, required: true },
@@ -58,6 +64,8 @@ const environment: ComponentEnvironment = reactive({
     formFactor: computed(() => props.formFactor ?? (width.value < PHONE_BELOW ? 'phone' : width.value < TABLET_BELOW ? 'tablet' : 'desktop')),
     runtime: computed(() => props.runtime),
     locale: computed(() => props.locale),
+    direction: computed(() => props.direction ?? directionOf(props.locale)),
+    translate: computed(() => props.translate),
     timeZone: computed(() => props.timeZone),
     now: computed(() => props.now),
     location: computed(() => props.location),
@@ -72,6 +80,8 @@ provide(ComponentEnvironmentKey, environment);
         v-if="placement === 'around'"
         ref="viewport"
         data-component-environment-viewport
+        :dir="environment.direction"
+        :lang="environment.locale"
         :data-form-factor="environment.formFactor"
         :class="cn('@container relative isolate size-full [contain:layout_paint]', props.class)"
     >
@@ -79,10 +89,15 @@ provide(ComponentEnvironmentKey, environment);
     </div>
     <!-- Layer: the contents stay as they are; the viewport is a layer over the window that lets presses through to the page except on the overlays inside it. -->
     <template v-else>
-        <slot :componentEnvironment="environment" />
+        <!-- The contents keep their place; the box sets the language and direction for everything inside it. -->
+        <div class="contents" :dir="environment.direction" :lang="environment.locale">
+            <slot :componentEnvironment="environment" />
+        </div>
         <div
             ref="viewport"
             data-component-environment-viewport
+            :dir="environment.direction"
+            :lang="environment.locale"
             :data-form-factor="environment.formFactor"
             :class="cn('@container pointer-events-none fixed inset-0 z-viewport-layer', props.class)"
         />

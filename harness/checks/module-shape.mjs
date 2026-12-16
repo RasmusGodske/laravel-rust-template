@@ -388,6 +388,8 @@ export function run(root) {
                         'a module has no routes folder: routes live in src/routes/<kind>/ and point at `public::handlers`',
                     ),
                 );
+            } else if (entry === 'translations') {
+                // Fluent files, one per language: the `translations` check says what they hold.
             } else if (!ROLE_FOLDERS.includes(entry)) {
                 problems.push(
                     problem(

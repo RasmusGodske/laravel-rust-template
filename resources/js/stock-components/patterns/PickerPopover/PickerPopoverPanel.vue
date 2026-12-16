@@ -19,12 +19,16 @@ import {
     type PickerPopoverResult,
 } from './pickerPopoverTypes';
 
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
+
 const props = defineProps<{
     result: PickerPopoverResult<TRow>;
     selectedId?: number | string | null;
     /** What the search field starts with: the letter that opened the popover, say. */
     initialSearch?: string;
 }>();
+const t = useInjectedTranslate();
+
 
 const emit = defineEmits<{
     search: [query: string];
@@ -219,21 +223,21 @@ onBeforeUnmount(() => {
             <Spinner
                 v-if="searchingOverRows"
                 size="sm"
-                label="Searching"
-                class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                :label="t('stock-picker-popover-panel-searching')"
+                class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground"
             />
-            <Search v-else aria-hidden="true" class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search v-else aria-hidden="true" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <CommandInput
-                aria-label="Search by name"
-                placeholder="Search by name"
-                class="h-10 w-full border-0 bg-transparent pl-9 pr-3 text-sm text-foreground shadow-none outline-none placeholder:text-muted-foreground focus:border-0 focus:shadow-none focus:ring-0"
+                :aria-label="t('stock-picker-popover-panel-search-by-name')"
+                :placeholder="t('stock-picker-popover-panel-search-by-name')"
+                class="h-10 w-full border-0 bg-transparent ps-9 pe-3 text-sm text-foreground shadow-none outline-none placeholder:text-muted-foreground focus:border-0 focus:shadow-none focus:ring-0"
                 @keydown.capture="onKeydown"
             />
         </div>
 
         <div v-if="failed" role="alert" class="flex flex-col items-center gap-3 px-4 py-8 text-center">
-            <p class="text-foreground">Couldn’t load the list</p>
-            <Button variant="outline" size="sm" @click="runSearch">Try again</Button>
+            <p class="text-foreground">{{ t('stock-picker-popover-panel-couldn-t-load-the-list') }}</p>
+            <Button variant="outline" size="sm" @click="runSearch">{{ t('stock-picker-popover-panel-try-again') }}</Button>
         </div>
 
         <div v-else-if="showSkeleton" aria-hidden="true" class="py-1">
@@ -250,13 +254,13 @@ onBeforeUnmount(() => {
 
         <div v-else-if="showEmpty" class="flex flex-col items-center gap-3 px-4 py-8 text-center">
             <template v-if="query !== ''">
-                <p class="text-foreground">Nothing matches “{{ query }}”</p>
-                <Button variant="outline" size="sm" @click="clearSearch">Clear search</Button>
+                <p class="text-foreground">{{ t('stock-picker-popover-panel-nothing-matches', { query }) }}</p>
+                <Button variant="outline" size="sm" @click="clearSearch">{{ t('stock-picker-popover-panel-clear-search') }}</Button>
             </template>
-            <p v-else class="text-foreground">Nothing to choose from</p>
+            <p v-else class="text-foreground">{{ t('stock-picker-popover-panel-nothing-to-choose-from') }}</p>
         </div>
 
-        <CommandList v-show="showRows" aria-label="Results" :aria-busy="result.loading || undefined" class="max-h-[300px] overflow-y-auto py-1">
+        <CommandList v-show="showRows" :aria-label="t('stock-picker-popover-panel-results')" :aria-busy="result.loading || undefined" class="max-h-[300px] overflow-y-auto py-1">
             <CommandItem
                 v-for="(row, index) in rows"
                 :key="row.id"

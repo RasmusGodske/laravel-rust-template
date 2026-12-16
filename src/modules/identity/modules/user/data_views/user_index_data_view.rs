@@ -4,6 +4,7 @@ use crate::modules::identity::modules::user::services::on_behalf::{
     UserCreationOnBehalfService, UserQueryOnBehalfService,
 };
 use crate::modules::identity::modules::user::views::UserIndexViewData;
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use crate::modules::web_shell::modules::breadcrumb::Breadcrumb;
 
 /// The admin list of users: it composes the on-behalf services' answers and decides nothing about who may see what.
@@ -18,7 +19,10 @@ impl<'a> UserIndexDataView<'a> {
 
     pub async fn view(&self) -> Result<UserIndexViewData, UserError> {
         Ok(UserIndexViewData {
-            breadcrumbs: vec![Breadcrumb::current("Users")],
+            breadcrumbs: vec![Breadcrumb::current(&TranslationQueryService::text_now(
+                "identity-user-users-users",
+                &[],
+            ))],
             users: UserQueryOnBehalfService::new(self.actor).rows().await?,
             invite_check: UserCreationOnBehalfService::new(self.actor).invite_any_check().await,
         })

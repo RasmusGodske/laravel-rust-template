@@ -30,6 +30,7 @@
         "smoke:agent": "bash harness/smoke/agent-smoke.sh"
     },
     "dependencies": {
+        "@fluent/bundle": "0.19.1",
         "@inertiajs/vue3": "3.11.0",
         "@internationalized/date": "3.12.4",
         "@ui-sdk/vue": "0.1.0-beta.19",
