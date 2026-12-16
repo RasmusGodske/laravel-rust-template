@@ -16,4 +16,11 @@ export class SignInPage extends PageObject {
         await this.assertPath(/\/auth\/sign-in/);
         await expect(this.landmarkLocator()).toBeVisible();
     }
+
+    /** The page speaks `language`: its heading is `heading`, its text is marked with the language and its direction is `direction`. */
+    async assertSpokenIn(language: string, heading: string, direction: 'ltr' | 'rtl'): Promise<void> {
+        await expect(this.page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
+        await expect(this.page.locator(`[lang="${language}"]`).first()).toBeVisible();
+        await expect(this.page.locator(`[dir="${direction}"]`).first()).toBeVisible();
+    }
 }
