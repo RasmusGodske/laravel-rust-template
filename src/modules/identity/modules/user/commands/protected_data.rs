@@ -51,7 +51,10 @@ pub(in crate::modules::identity::modules::user) async fn status(
         remaining += column.count_on_previous_key;
     }
     if remaining > 0 {
-        return Err(laravel::abort_with(500, "values still use a previous key: keep it"));
+        return Err(laravel::abort_with(
+            500,
+            "values still use a previous key: keep that key, run protected-data:reencrypt and ask again",
+        ));
     }
     console.success("No value uses a previous key: it can be retired.");
     Ok(())

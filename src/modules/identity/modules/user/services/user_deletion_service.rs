@@ -69,14 +69,14 @@ impl UserDeletionService {
         if let Some(refusal) = Self::can_erase(&user).await?.refusal {
             return Err(UserError::Refused(refusal));
         }
-        Self::blank_and_record(actor, &mut user).await?;
+        Self::erase_identity(actor, &mut user).await?;
         ErasedUserIdCreationService::record(user.id)?;
         Ok(user)
     }
 
     /// The one change an erasure makes, with its activity entry in the same transaction: the person's name and email become a
     /// placeholder that holds only the id, and the user is disabled. Both `erase` and `erase_again` make it, and only here.
-    async fn blank_and_record(actor: &Actor, user: &mut User) -> laravel::Result<()> {
+    async fn erase_identity(actor: &Actor, user: &mut User) -> laravel::Result<()> {
         let placeholder_email = format!("erased-{}@erased.invalid", user.id);
         let now: laravel::time::Timestamp = laravel::now().into();
         let id = user.id.to_string();
@@ -100,7 +100,7 @@ impl UserDeletionService {
         actor: &Actor,
         mut user: User,
     ) -> laravel::Result<User> {
-        Self::blank_and_record(actor, &mut user).await?;
+        Self::erase_identity(actor, &mut user).await?;
         Ok(user)
     }
 }

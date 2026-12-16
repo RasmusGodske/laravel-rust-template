@@ -29,6 +29,11 @@ async fn records_are_deleted_when_their_time_is_up_and_not_before(app: Applicati
     RetentionRun::now_for_test().await?;
     assert!(laravel::db::table("sign_in_log").count().await? > 0);
     assert_eq!(laravel::db::table("factor_uses").count().await?, 1);
+    assert_eq!(
+        laravel::db::table("link_tokens").count().await?,
+        1,
+        "inside its time the link is kept"
+    );
 
     // Past it, they go.
     app.travel(300.days());
@@ -37,5 +42,10 @@ async fn records_are_deleted_when_their_time_is_up_and_not_before(app: Applicati
     assert_eq!(laravel::db::table("sign_in_log").count().await?, 0);
     assert_eq!(laravel::db::table("factor_uses").count().await?, 0);
     assert_eq!(laravel::db::table("factor_changes").count().await?, 0);
+    assert_eq!(
+        laravel::db::table("link_tokens").count().await?,
+        0,
+        "past its time the link goes"
+    );
     Ok(())
 }
