@@ -66,7 +66,7 @@ export function annotatedDiff(root, mergeBase, head, files) {
  * The plan. Round 1 (and the final pass) covers the whole change. A later round covers what the push added since the last review
  * (`previous.head`), plus every lens that still has an open finding of its own to check.
  */
-export function makePlan(root, base, head, { previous = null } = {}) {
+export function makePlan(root, base, head, { previous = null, skips = {} } = {}) {
     const whole = changeOf(root, base, head);
     const headSha = git(root, ['rev-parse', head]).trim();
     const lenses = loadLenses(root);
@@ -74,7 +74,9 @@ export function makePlan(root, base, head, { previous = null } = {}) {
     let later = false;
     let claims = [];
     let reset = null;
-    if (previous && previous.head !== headSha && commitExists(root, previous.head)) {
+    const skipped = previous ? skippedIds(previous, skips) : [];
+    // A new push, or, on the same commit, a skip the author wrote since: both are a later round.
+    if (previous && (previous.head !== headSha || skipped.length > 0) && commitExists(root, previous.head)) {
         const openIds = new Set(
             previous.findings.filter((finding) => finding.status === 'open').map((finding) => finding.id),
         );
@@ -82,7 +84,7 @@ export function makePlan(root, base, head, { previous = null } = {}) {
             openIds.has(id),
         );
         // A push that says it fixes nothing is not a fix: it is new code, and gets the full review of a first round.
-        if (claims.length > 0 || openIds.size === 0) {
+        if (claims.length > 0 || openIds.size === 0 || skipped.length > 0) {
             later = true;
             range = { mergeBase: previous.head, files: changedFiles(root, previous.head, headSha) };
         } else reset = 'the push names no finding it fixes';
@@ -107,6 +109,13 @@ export function makePlan(root, base, head, { previous = null } = {}) {
         previous: later ? previous : null,
         applied,
     };
+}
+
+/** The open should-fixes the author has given a reason to skip. */
+export function skippedIds(previous, skips) {
+    return previous.findings
+        .filter((finding) => finding.status === 'open' && finding.severity === 'should_fix' && skips[finding.id])
+        .map((finding) => finding.id);
 }
 
 function commitExists(root, sha) {

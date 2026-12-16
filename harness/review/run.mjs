@@ -16,7 +16,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fanIn, toMarkdown } from './fan-in.mjs';
 import { readState, stateOf } from './rounds.mjs';
-import { makePlan, writePlan } from './plan.mjs';
+import { makePlan, skippedIds, writePlan } from './plan.mjs';
 
 // Claude Code in print mode. It logs in with CLAUDE_CODE_OAUTH_TOKEN in CI (a token from `claude setup-token`) or with
 // your own `claude` login locally; no API key. The reviewer has Read, Grep and Glob inside the checkout and nothing else
@@ -36,8 +36,8 @@ export function parseAnswer(output) {
 
 export function review({ root, base, head, out, command, previous = null, skips = {}, final = false }) {
     const headSha = execFileSync('git', ['rev-parse', head], { cwd: root, encoding: 'utf8' }).trim();
-    // The same commit again (a re-run of the job): the answer is the one already given.
-    if (!final && previous && previous.head === headSha)
+    // The same commit again (a re-run of the job): the answer is the one already given, unless a skip is waiting to be judged.
+    if (!final && previous && previous.head === headSha && skippedIds(previous, skips).length === 0)
         return { ...previous, followed: 0, dropped: [], beyond: [], reused: true, plan: null };
 
     let report = attempt({ root, base, head, out, command, previous: final ? null : previous, skips, final });
@@ -53,7 +53,7 @@ export function review({ root, base, head, out, command, previous = null, skips 
 }
 
 function attempt({ root, base, head, out, command, previous, skips, final }) {
-    const plan = makePlan(root, base, head, { previous });
+    const plan = makePlan(root, base, head, { previous, skips });
     const summary = writePlan(root, plan, out, { skips, final });
     const cache = join(out, 'cache');
     mkdirSync(cache, { recursive: true });
@@ -108,7 +108,7 @@ function main() {
         : (readState(previousText) ?? (previousText.startsWith('{') ? readJson(previousFile) : null));
     const skips = readJson(arg('--skips', null)) ?? {};
     if (args.includes('--plan-only')) {
-        console.log(JSON.stringify(writePlan(root, makePlan(root, base, head, { previous }), out), null, 2));
+        console.log(JSON.stringify(writePlan(root, makePlan(root, base, head, { previous, skips }), out), null, 2));
         return;
     }
     const report = review({
