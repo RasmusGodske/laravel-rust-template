@@ -14,8 +14,8 @@ use crate::modules::identity::modules::authentication::services::{
 /// What a run changed: rows blanked and rows deleted.
 #[derive(Debug, PartialEq, Eq)]
 pub struct RetentionRun {
-    pub sessions: u64,
-    pub log_rows: u64,
+    pub session_count: u64,
+    pub log_row_count: u64,
     /// Rows that went because they are older than `AUTH_RECORD_DAYS`.
     pub deleted_count: u64,
 }
@@ -32,18 +32,18 @@ impl RetentionRun {
     ) -> laravel::Result<Self> {
         laravel::db::transaction(async |_| {
             let days = laravel::config().section::<AuthenticationConfig>().retention_days;
-            let sessions = UserSessionUpdateService::blank_older_than(days).await?;
-            let log_rows = SignInLogUpdateService::blank_older_than(days).await?
+            let session_count = UserSessionUpdateService::blank_older_than(days).await?;
+            let log_row_count = SignInLogUpdateService::blank_older_than(days).await?
                 + SignInAttemptUpdateService::blank_older_than(days).await?
                 + FactorUseUpdateService::blank_older_than(days).await?;
             let record_days = laravel::config().section::<AuthenticationConfig>().record_days;
-            let deleted = SignInLogDeletionService::delete_older_than(record_days).await?
+            let deleted_count = SignInLogDeletionService::delete_older_than(record_days).await?
                 + SignInAttemptDeletionService::delete_older_than(record_days).await?
                 + LinkTokenDeletionService::delete_expired_older_than(record_days).await?
                 + FactorRetentionService::delete_older_than(record_days).await?;
-            if sessions + log_rows + deleted > 0 {
+            if session_count + log_row_count + deleted_count > 0 {
                 let event = Retained {
-                    changed_count: sessions + log_rows + deleted,
+                    changed_count: session_count + log_row_count + deleted_count,
                 };
                 match started_by {
                     Some(actor) => ActivityCreationService::record(actor, &event).await?,
@@ -51,9 +51,9 @@ impl RetentionRun {
                 }
             }
             Ok::<_, laravel::Error>(Self {
-                sessions,
-                log_rows,
-                deleted_count: deleted,
+                session_count,
+                log_row_count,
+                deleted_count,
             })
         })
         .await
