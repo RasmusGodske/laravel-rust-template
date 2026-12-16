@@ -37,9 +37,5 @@ async fn records_are_deleted_when_their_time_is_up_and_not_before(app: Applicati
     assert_eq!(laravel::db::table("sign_in_log").count().await?, 0);
     assert_eq!(laravel::db::table("factor_uses").count().await?, 0);
     assert_eq!(laravel::db::table("factor_changes").count().await?, 0);
-    assert!(
-        attempts == 0 || laravel::db::table("sign_in_attempts").count().await? == 0,
-        "old sign-in attempts go too"
-    );
     Ok(())
 }

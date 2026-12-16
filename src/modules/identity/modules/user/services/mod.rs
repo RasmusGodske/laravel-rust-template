@@ -1,6 +1,7 @@
 mod erased_user_id_creation_service;
 mod erased_user_id_query_service;
 pub mod on_behalf;
+mod protected_data_reencryption_update_service;
 mod user_administrator_resolution_service;
 mod user_authorization_service;
 mod user_creation_service;
@@ -12,6 +13,7 @@ mod user_update_service;
 
 pub(in crate::modules::identity::modules::user) use erased_user_id_creation_service::ErasedUserIdCreationService;
 pub(in crate::modules::identity::modules::user) use erased_user_id_query_service::ErasedUserIdQueryService;
+pub(in crate::modules::identity::modules::user) use protected_data_reencryption_update_service::ProtectedDataReencryptionUpdateService;
 pub use user_administrator_resolution_service::UserAdministratorResolutionService;
 pub(in crate::modules::identity::modules::user) use user_authorization_service::UserAuthorizationService;
 pub(in crate::modules::identity::modules::user) use user_creation_service::UserCreationService;
