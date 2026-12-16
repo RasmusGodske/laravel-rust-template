@@ -10,6 +10,15 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.11.0
+
+Backups and restore. The template runs no backups and names no provider; it states what a project's database must offer and watches that it keeps doing so.
+
+- **`docs/deploy.md`, "Backups and restore":** the database restores to any minute, backups live somewhere other than the database, their lifetime is `BACKUP_RETENTION_DAYS` and matches the personal data register, a restore is tried on a schedule, and what to run after a restore (`users:reapply-erasures`, `protected-data:status`, `auth:retention`). Why the list of erased people is a file (`ERASED_USER_IDS_FILE`): a table would be rolled back with the restore; the deployment must mount it outside the container's disk and the database's volume.
+- **`backups:check`** (new module `support/runtime/backup_monitor`, every five minutes): reads the newest restore point from `pg_stat_archiver` and fails loudly, through the error tracker, when it is older than `BACKUP_MAX_AGE_MINUTES` (60), missing, or unknowable with nobody deciding who watches it. A provider that hides the age: set `BACKUP_MONITORED_BY_PROVIDER=true` and use the provider's own alert. SQLite: nothing to check. It is a watched job (`backups-check`).
+- **`restore-drills.json` and the check `restore-drills`:** how often a restore is tried and when it last was; once `in_use` is true the build fails when the last drill is older than `interval_days` (90).
+- *Catch up:* take the module, the schedule line, `restore-drills.json` and its check; set `BACKUP_RETENTION_DAYS`, `BACKUP_MAX_AGE_MINUTES` and, if needed, `BACKUP_MONITORED_BY_PROVIDER`; set `in_use` when the app runs for real people; mount `ERASED_USER_IDS_FILE` on storage of its own.
+
 ## 0.10.0
 
 Translations: the app's own text in several languages, with layout that follows the reading direction.

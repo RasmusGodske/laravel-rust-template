@@ -1861,6 +1861,40 @@ test('protected-data: a key read at start from the environment passes', () => {
     });
 });
 
+test('restore-drills: a missing interval, a drill without a result and a drill that is too old fail; an app not in use passes', () => {
+    process.env.CHECK_TODAY = '2026-12-14';
+    try {
+        catches(
+            'restore-drills',
+            { 'restore-drills.json': JSON.stringify({ in_use: false, drills: [{ date: '2026-01-01', by: 'ops' }] }) },
+            ['no `interval_days`', 'no `result`'],
+        );
+        catches(
+            'restore-drills',
+            {
+                'restore-drills.json': JSON.stringify({
+                    in_use: true,
+                    interval_days: 90,
+                    drills: [{ date: '2026-01-01', by: 'ops', result: 'ok' }],
+                }),
+            },
+            ['the last restore drill was 347 days ago'],
+        );
+        passes('restore-drills', {
+            'restore-drills.json': JSON.stringify({ in_use: false, interval_days: 90, drills: [] }),
+        });
+        passes('restore-drills', {
+            'restore-drills.json': JSON.stringify({
+                in_use: true,
+                interval_days: 90,
+                drills: [{ date: '2026-12-01', by: 'ops', result: 'ok' }],
+            }),
+        });
+    } finally {
+        delete process.env.CHECK_TODAY;
+    }
+});
+
 test('translations: a missing key, a stray key, a changed variable, a foreign prefix and a dead key fail', () => {
     catches(
         'translations',

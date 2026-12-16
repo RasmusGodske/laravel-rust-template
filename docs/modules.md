@@ -76,6 +76,7 @@ support
   runtime
     action_check
     jobs
+    backup_monitor
     job_monitor
     error_tracking
     outbound_mail
@@ -102,6 +103,7 @@ Every module README names its `level`; dependencies point down the levels, never
 | [support](../src/modules/support/README.md) | Technical support no one would name as part of the product and that knows no domain - type generation, the network guard, test helpers, secure defaults, outbound mail and action checks - kept together, apart from the domains. | nothing |
 | [support/runtime](../src/modules/support/modules/runtime/README.md) | What the running app needs from support: delete one of these and the app breaks | nothing |
 | [support/runtime/action_check](../src/modules/support/modules/runtime/modules/action_check/README.md) | The one answer shape of every "may they" and "can it" question, allowed or a refusal with a stable reason key and a readable message, generated to TypeScript so the interface can hide or disable a control with the reason. | nothing |
+| [support/runtime/backup_monitor](../src/modules/support/modules/runtime/modules/backup_monitor/README.md) | Says how old the newest database restore point is and fails loudly, through the error tracker, when it is older than the project allows or the database cannot say and nobody decided who watches | support/runtime/error_tracking |
 | [support/runtime/error_tracking](../src/modules/support/modules/runtime/modules/error_tracking/README.md) | Sends every real error to an error tracker with the version, the actor id and where it was raised and nothing personal, off until a key is set; known errors with an end date | support/runtime/app_version |
 | [support/runtime/job_monitor](../src/modules/support/modules/runtime/modules/job_monitor/README.md) | The check-in a watched scheduled job makes to an outside monitor at the end of every run, off until the monitor's address is set | nothing |
 | [support/runtime/jobs](../src/modules/support/modules/runtime/modules/jobs/README.md) | Background jobs that carry a job context: who started them, when someone did. The machinery knows no identity | nothing |

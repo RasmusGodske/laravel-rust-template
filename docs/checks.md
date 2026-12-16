@@ -30,6 +30,7 @@ links its page here. Every check has a fixture in its test that breaks the rule.
 - [secrets-list](../harness/docs/checks/secrets-list.md)
 - [secret-scanner](../harness/docs/checks/secret-scanner.md)
 - [known-errors](../harness/docs/checks/known-errors.md)
+- [restore-drills](../harness/docs/checks/restore-drills.md)
 - [scheduled-jobs](../harness/docs/checks/scheduled-jobs.md)
 - [personal-data-register](../harness/docs/checks/personal-data-register.md)
 - [protected-data](../harness/docs/checks/protected-data.md)
