@@ -1861,6 +1861,14 @@ test('protected-data: a key read at start from the environment passes', () => {
     });
 });
 
+test('translations: a missing key, a stray key, a changed variable, a foreign prefix and a dead key fail', () => {
+    catches(
+        'translations',
+        {
+            'src/modules/car/translations/en.ftl':
+                'car-title = Cars\ncar-count = { $count } cars\ncar-unused = Never asked for\nother-thing = Wrong owner\n',
+            'src/modules/car/translations/da.ftl':
+                'car-title = Biler\ncar-count = { $antal } biler\ncar-extra = Fremmed\n',
             'resources/js/domain-components/modules/car/pages/A.vue':
                 "<template><p>{{ t('car-title') }} {{ t('car-count', { count: 1 }) }} {{ t('car-ghost') }}</p></template>",
         },
