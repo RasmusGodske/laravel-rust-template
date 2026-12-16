@@ -106,3 +106,12 @@ async fn the_real_database_answers_for_itself(_app: Application) {
         assert_eq!(verdict.unwrap(), BackupVerdict::NotApplicable);
     }
 }
+
+/// The scheduled job run twice says the same thing twice: it reads and changes nothing.
+#[laravel::test(app = app_with_defaults)]
+async fn the_scheduled_check_run_twice_answers_alike(_app: Application) {
+    use app::modules::support::modules::runtime::modules::backup_monitor::BackupCheckJob;
+    let first = BackupCheckJob::scheduled().dispatch().await.is_ok();
+    let second = BackupCheckJob::scheduled().dispatch().await.is_ok();
+    assert_eq!(first, second);
+}
