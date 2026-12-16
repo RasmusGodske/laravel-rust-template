@@ -10,6 +10,10 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.9.2
+
+- **A skip is judged without a new push.** Re-running the review job on the same commit, after the author wrote `skip <id>: <reason>`, is now the next round (before, it returned the old answer). **How to catch up:** copy `harness/review/plan.mjs`, `run.mjs`, the test, and the sentence in `REVIEW.md`. Nothing in the application changes.
+
 ## 0.9.1
 
 - **The AI review converges.** Findings now carry a level (blocker, should-fix, nice-to-have) and one sentence on what happens if the change ships. Only an open blocker or should-fix blocks. A later round sees the last review (state in the workflow's own comment) and checks only the earlier findings and new blockers on lines the push added; a push names what it fixes (`fixes <id>` in a commit message), and code beyond that gets a full review with the round count restarted. A should-fix can be skipped with a comment `skip <id>: <reason>`. After round 3 the should-fixes left become follow-ups in one issue per pull request, and a final blockers-only pass over the whole change runs once a round is clean. `REVIEW.md` has the rules.

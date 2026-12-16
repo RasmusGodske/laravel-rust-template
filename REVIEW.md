@@ -44,7 +44,8 @@ A review is a series of rounds on one pull request, and nobody has to break the 
    **round count starts over**. A push that names no finding gets the full review too. Pushing small changes early and something big in the
    last round gains nothing.
 4. **Skipping a should-fix.** The author writes a comment on the pull request: `skip <id>: <reason>`. The next round accepts or rejects the
-   reason; a rejected skip stays open. A blocker has no skip.
+   reason; a rejected skip stays open. A blocker has no skip. A skip is judged when the review job is re-run on the same commit
+   (a re-run with a skip waiting is the next round), or by the next push.
 5. **The cap.** After round 3, the should-fixes that are still open become follow-ups and no longer block; the comment lists them with the
    nice-to-haves, and the workflow keeps them in one open issue per pull request (`Review follow-ups from #N`). An issue, not a file in the
    repository, because nothing has to be committed to the branch and it stays open until someone does the work. Only an unresolved
