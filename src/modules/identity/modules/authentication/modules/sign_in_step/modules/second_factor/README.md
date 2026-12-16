@@ -20,6 +20,8 @@ depends_on:
     reason: A person with no sign-in in the middle is sent back to the sign-in page.
   - module: identity/user
     reason: Whoever may manage actors is an administrator for the project rule.
+  - module: support/runtime/translation
+    reason: The second-factor step's headings and buttons are translated.
 ---
 
 # Second factor

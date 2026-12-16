@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { directionalIcon } from '@/stock-components/lib/directionalIcon';
 /**
  * Internal sub-component — renders a single data row: exactly one <tr>, with no
  * fragment around it. A reorderable table needs that: the Sortable finds each row
@@ -30,6 +31,8 @@ import {
     cellBorderBottom,
     cellBorderRight,
 } from './DataTable.styles';
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
+
 
 /** Column descriptor (same shape; duplicated to avoid generic cross-boundary import issues). */
 interface RowColumn {
@@ -77,6 +80,7 @@ const props = defineProps<{
     /** A reorderable table: the row starts with the handle a person drags it by. */
     reorderable?: boolean;
 }>();
+const t = useInjectedTranslate();
 
 const emit = defineEmits<{
     toggleSelection: [];
@@ -165,7 +169,7 @@ function stopProp(event: Event): void {
             <Checkbox
                 v-if="rowEligible"
                 :modelValue="selected"
-                :aria-label="`Select row ${rowKeyValue}`"
+                :aria-label="t('stock-data-table-body-row-select-row', { row: rowKeyValue })"
                 @update:modelValue="emit('toggleSelection')"
             />
         </td>
@@ -190,11 +194,11 @@ function stopProp(event: Event): void {
                 type="button"
                 class="inline-flex items-center justify-center size-6 rounded hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 :aria-expanded="expanded"
-                :aria-label="expanded ? 'Collapse row' : 'Expand row'"
+                :aria-label="expanded ? t('stock-data-table-body-row-collapse-row') : t('stock-data-table-body-row-expand-row')"
                 @click="emit('toggleExpansion')"
             >
                 <ChevronDown v-if="expanded" class="size-4" aria-hidden="true" />
-                <ChevronRight v-else class="size-4" aria-hidden="true" />
+                <ChevronRight :class="directionalIcon" v-else class="size-4" aria-hidden="true" />
             </button>
         </td>
 

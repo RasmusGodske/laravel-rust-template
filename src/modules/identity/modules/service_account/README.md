@@ -14,6 +14,8 @@ depends_on:
     reason: Whether an actor may manage service accounts is the user module's call (admins).
   - module: web_shell/breadcrumb
     reason: Its page carries the breadcrumb trail type.
+  - module: support/runtime/translation
+    reason: The service accounts pages, including the one-time token text, are translated.
 ---
 
 # Service account

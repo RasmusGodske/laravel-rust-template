@@ -152,7 +152,7 @@ const handleConfirmClick = async (event: MouseEvent): Promise<void> => {
                 "
             >
                 <ModalClose v-if="closable" look="corner" @close="handleCancelClick" />
-                <div data-slot="alert-dialog-header" class="flex flex-col gap-2 text-center @min-[640px]:text-left">
+                <div data-slot="alert-dialog-header" class="flex flex-col gap-2 text-center @min-[640px]:text-start">
                     <AlertDialogTitle data-slot="alert-dialog-title" class="text-lg font-semibold">
                         <slot name="title">{{ title }}</slot>
                     </AlertDialogTitle>

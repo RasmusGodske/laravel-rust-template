@@ -124,6 +124,8 @@ import {
 import type { DrawingRange, EdgeKind } from './timelineTable';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
+
 // ── Public types ──────────────────────────────────────────────────────────────
 
 /**
@@ -186,6 +188,8 @@ const props = withDefaults(
         today: undefined,
     },
 );
+const t = useInjectedTranslate();
+
 
 // ── Models ────────────────────────────────────────────────────────────────────
 
@@ -664,7 +668,7 @@ onBeforeUnmount(() => trackListeners.forEach(([type, listener]) => root.value?.r
                  grid row → alignment holds) and gives symmetric vertical breathing
                  room inside the row. -->
             <div
-                class="flex items-center min-h-10 px-3 py-2 text-sm font-medium text-foreground truncate border-r border-b border-border"
+                class="flex items-center min-h-10 px-3 py-2 text-sm font-medium text-foreground truncate border-e border-b border-border"
                 :style="{ gridColumn: '1', gridRow: i + 2 }"
                 data-testid="timeline-table--entity-cell"
             >
@@ -724,7 +728,7 @@ onBeforeUnmount(() => trackListeners.forEach(([type, listener]) => root.value?.r
                 type="button"
                 :class="[timelineTableSelectionOverlay, activeId === range.id ? timelineTableSelectionOverlayActive : '', 'absolute']"
                 :style="selectionRangeToStyle(range)"
-                :aria-label="`Select window ${rangeReadoutStart(range)}–${rangeReadoutEnd(range)}`"
+                :aria-label="t('stock-timeline-table-select-window', { from: rangeReadoutStart(range), to: rangeReadoutEnd(range) })"
                 :aria-pressed="activeId === range.id"
                 data-selection-overlay
                 @click.stop="handleOverlayClick(range.id)"
@@ -759,10 +763,10 @@ onBeforeUnmount(() => trackListeners.forEach(([type, listener]) => root.value?.r
                      (the outer overlay is itself a button for click-to-select). -->
                 <div
                     v-if="!readonly"
-                    :class="[timelineTableEdgeHandle, 'left-0']"
+                    :class="[timelineTableEdgeHandle, 'start-0']"
                     role="button"
                     tabindex="0"
-                    aria-label="Resize window start"
+                    :aria-label="t('stock-timeline-table-resize-window-start')"
                     data-edge-handle="start"
                     @mousedown.stop="handleEdgeHandleMouseDown($event, range.id, 'start')"
                     @click.stop
@@ -777,10 +781,10 @@ onBeforeUnmount(() => trackListeners.forEach(([type, listener]) => root.value?.r
                 <!-- End edge handle (right side). -->
                 <div
                     v-if="!readonly"
-                    :class="[timelineTableEdgeHandle, 'right-0']"
+                    :class="[timelineTableEdgeHandle, 'end-0']"
                     role="button"
                     tabindex="0"
-                    aria-label="Resize window end"
+                    :aria-label="t('stock-timeline-table-resize-window-end')"
                     data-edge-handle="end"
                     @mousedown.stop="handleEdgeHandleMouseDown($event, range.id, 'end')"
                     @click.stop
@@ -796,8 +800,8 @@ onBeforeUnmount(() => trackListeners.forEach(([type, listener]) => root.value?.r
                 <button
                     v-if="activeId === range.id && !readonly"
                     type="button"
-                    class="absolute top-0.5 right-0.5 z-10 flex items-center justify-center w-4 h-4 rounded text-xs bg-primary text-primary-foreground leading-none"
-                    aria-label="Delete window"
+                    class="absolute top-0.5 end-0.5 z-10 flex items-center justify-center w-4 h-4 rounded text-xs bg-primary text-primary-foreground leading-none"
+                    :aria-label="t('stock-timeline-table-delete-window')"
                     @click.stop="handleDeleteRange(range.id)"
                 >
                     ✕

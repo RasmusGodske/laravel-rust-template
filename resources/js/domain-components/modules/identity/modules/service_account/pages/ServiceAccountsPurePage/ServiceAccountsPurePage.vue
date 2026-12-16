@@ -8,7 +8,10 @@ import { PageHeader } from '@/stock-components/patterns/PageHeader';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import type { IdentityServiceAccountServiceAccounts } from '@/domain-components/modules/identity/modules/service_account/generated/pages';
 
-defineProps<IdentityServiceAccountServiceAccounts & { componentEnvironment: ComponentEnvironment }>();
+import { useTranslate } from '@/domain-components/modules/identity/modules/service_account/generated/translations';
+
+const props = defineProps<IdentityServiceAccountServiceAccounts & { componentEnvironment: ComponentEnvironment }>();
+const t = useTranslate(() => props.componentEnvironment);
 
 const emit = defineEmits<{
     create: [name: string];
@@ -24,11 +27,12 @@ const token = reactive({ name: 'deploy', days: '90' });
 <template>
     <section class="flex flex-col gap-8">
         <PageHeader
-            title="Service accounts"
-            description="Machines that act on their own, with API tokens. They have no email."
+            :title="t('identity-service-account-service-accounts-service-accounts')"
+            :description="t('identity-service-account-service-accounts-machines-that-act-on-their')"
         />
         <Banner v-if="new_secret" intent="success"
-            >Copy this token now, it is shown once: <code>{{ new_secret }}</code></Banner
+            >{{ t('identity-service-account-service-accounts-copy-this-token-now-it') }}
+            <code>{{ new_secret }}</code></Banner
         >
         <ul class="divide-y divide-border rounded-lg border border-border bg-card">
             <li
@@ -36,28 +40,32 @@ const token = reactive({ name: 'deploy', days: '90' });
                 :key="account.id"
                 class="flex flex-wrap items-center justify-between gap-4 px-4 py-3"
             >
-                <span class="font-medium text-foreground"
-                    >{{ account.name }}{{ account.disabled ? ' (disabled)' : '' }}</span
-                >
+                <span class="font-medium text-foreground">{{
+                    account.disabled
+                        ? t('identity-service-account-service-accounts-name-disabled', { name: account.name })
+                        : account.name
+                }}</span>
                 <div class="flex gap-2">
                     <Button
                         variant="outline"
                         size="sm"
                         @click="emit('createToken', account.id, token.name, Number(token.days))"
-                        >Make a token</Button
+                        >{{ t('identity-service-account-service-accounts-make-a-token') }}</Button
                     >
-                    <Button v-if="account.disabled" variant="outline" size="sm" @click="emit('enable', account.id)"
-                        >Enable</Button
-                    >
-                    <Button v-else variant="outline" size="sm" @click="emit('disable', account.id)">Disable</Button>
+                    <Button v-if="account.disabled" variant="outline" size="sm" @click="emit('enable', account.id)">{{
+                        t('identity-service-account-service-accounts-enable')
+                    }}</Button>
+                    <Button v-else variant="outline" size="sm" @click="emit('disable', account.id)">{{
+                        t('identity-service-account-service-accounts-disable')
+                    }}</Button>
                 </div>
             </li>
         </ul>
         <form class="flex items-end gap-2" @submit.prevent="emit('create', name)">
-            <FormField label="New service account" required>
+            <FormField :label="t('identity-service-account-service-accounts-new-service-account')" required>
                 <TextInput v-model="name" />
             </FormField>
-            <Button type="submit">Create</Button>
+            <Button type="submit">{{ t('identity-service-account-service-accounts-create') }}</Button>
         </form>
     </section>
 </template>

@@ -19,6 +19,47 @@ Backups and restore. The template runs no backups and names no provider; it stat
 - **`restore-drills.json` and the check `restore-drills`:** how often a restore is tried and when it last was; once `in_use` is true the build fails when the last drill is older than `interval_days` (90).
 - *Catch up:* take the module, the schedule line, `restore-drills.json` and its check; set `BACKUP_RETENTION_DAYS`, `BACKUP_MAX_AGE_MINUTES` and, if needed, `BACKUP_MONITORED_BY_PROVIDER`; set `in_use` when the app runs for real people; mount `ERASED_USER_IDS_FILE` on storage of its own.
 
+## 0.10.0
+
+Translations: the app's own text in several languages, with layout that follows the reading direction.
+
+- **Fluent files in each module.** `src/modules/<path>/translations/<language>.ftl` (English is the source, Danish ships) hold every
+  button, heading, label, flash message, refusal message and email of the module; the stock components keep theirs in
+  `resources/js/stock-components/translations/`. Keys start with the owner's path (`car-index-new-car`, `stock-pagination-next`).
+  `docs/translations.md` has the rules, how to add a key and how to add a language in one run.
+- **One source.** The backend compiles the files in (`build.rs`, the new `support/runtime/translation` module: `TranslationQueryService`,
+  language chosen from a person's setting, then `Accept-Language`, then `APP_LANGUAGE`; `Content-Language` on the response; plurals
+  per language). `npm run types:generate` copies them to each module's frontend `generated/translations.ts` with the keys as a type,
+  and `types:verify` fails when the copy is stale. `@fluent/bundle` is the browser half.
+- **The environment speaks and reads.** `ComponentEnvironment` gained `direction` and `translate`; `ComponentEnvironmentRoot` takes the
+  `translate` prop, and sets `lang` and `dir` on its own container. The shared Inertia prop `locale` carries the server's choice. Pages
+  take `const t = useTranslate(() => props.componentEnvironment)` from their module's generated file; a stock component that is not
+  given an environment uses `useInjectedTranslate()`.
+- **Checks.** ESLint `template/no-plain-text` (no text in a template outside `t(...)`), `template/no-physical-direction` (`ms-`, `me-`,
+  `start-`, `end-`, `text-start`, `rounded-s`, `border-e`, never left and right; zero exceptions but centring and edge-named
+  sides), and the structural check `translations` (R35): every language complete with the same variables, keys owned and unique,
+  every key used exists, no dead key. `module-shape` allows a `translations/` folder.
+- Directional icons turn over for right-to-left through one class (`directionalIcon`). Numbers, charts and phone numbers do not.
+
+*Catch up:* copy `docs/translations.md`, `harness/translations/`, `harness/lib/translations.mjs`, the two ESLint rules and
+`harness/checks/translations.mjs`, `src/modules/support/modules/runtime/modules/translation/` and the `build.rs` part that embeds the
+files, `resources/js/stock-components/lib/{translate,directionalIcon}.ts` and the stock `translations/`, then write `en.ftl` and
+`da.ftl` for each of your modules (the `no-plain-text` lint lists every text still to move) and run `npm run qa`. A page of yours that
+used `ml-`, `pr-`, `left-` or `text-left` changes to the logical class (the lint names each).
+
+## 0.9.3
+
+- **`key:generate` runs before there is a key.** Since 0.9.0 the app refuses to start without `APP_KEY`, which also stopped the command that makes one (`dev:start` could not create a first `.env`). The start check now steps aside for that one command. *Catch up:* in `ProtectedKeyProviderService::boot`, return early when the command is `key:generate`.
+
+## 0.9.2
+
+- **A skip is judged without a new push.** Re-running the review job on the same commit, after the author wrote `skip <id>: <reason>`, is now the next round (before, it returned the old answer). **How to catch up:** copy `harness/review/plan.mjs`, `run.mjs`, the test, and the sentence in `REVIEW.md`. Nothing in the application changes.
+
+## 0.9.1
+
+- **The AI review converges.** Findings now carry a level (blocker, should-fix, nice-to-have) and one sentence on what happens if the change ships. Only an open blocker or should-fix blocks. A later round sees the last review (state in the workflow's own comment) and checks only the earlier findings and new blockers on lines the push added; a push names what it fixes (`fixes <id>` in a commit message), and code beyond that gets a full review with the round count restarted. A should-fix can be skipped with a comment `skip <id>: <reason>`. After round 3 the should-fixes left become follow-ups in one issue per pull request, and a final blockers-only pass over the whole change runs once a round is clean. `REVIEW.md` has the rules.
+  **How to catch up:** copy `.github/workflows/review.yml` (it also needs `issues: write`), `harness/review/` (`rounds.mjs`, `from-comments.mjs`, `follow-ups.mjs`, and the changed `plan.mjs`, `fan-in.mjs`, `run.mjs`, tests and fixture), `REVIEW.md` and `review/README.md`. Nothing in the application changes.
+
 ## 0.9.0
 
 Design principles 7.5.0 (`@rasmusgodske/design-principles`): four new principles, followed as far as the template can alone. Each rule has a coverage file; what needs a person or a real deployment says `not-yet` and what would close it.
@@ -28,7 +69,6 @@ Design principles 7.5.0 (`@rasmusgodske/design-principles`): four new principles
 - **Personal data has a purpose.** `personal-data-register.json` (every place and every database column, sorted personal / may contain / not personal and sensitive or not), `docs/personal-data.md`, a deletion plan and an export plan, and a Rust test that fails on an unsorted column. Checks `personal-data-register` and `protected-data`. `auth:retention` now also deletes old records after `AUTH_RECORD_DAYS` (365), and erasing a person records their id in `ERASED_USER_IDS_FILE` for `users:reapply-erasures` after a restore. *Catch up:* write the register for your own columns (the test names each one), and set `ERASED_USER_IDS_FILE` outside the database's backups.
 - **Protected sensitive data.** The authenticator secret is `Encrypted<String>`; passkey challenges are stored as a hash; new module `support/runtime/protected_data` (migration `2026_12_16_000001_create_protected_data_rotations_table.rs`) with a scheduled re-encryption job (resumable, daily, no actor) and the commands `protected-data:reencrypt <administrator email>` and `protected-data:status <administrator email>` (fails while a value uses a previous key); like `auth:retention <administrator email>` and `users:reapply-erasures <administrator email>` they run as a named administrator through an on-behalf service (`UserAdministratorResolutionService` builds the actor); the app refuses to start without a usable key. `docs/protected-data.md` has the litmus test and the rotation steps. *Catch up:* register each encrypted column with `inventory::submit! { ProtectedColumn {..} }`.
 - **Not yet, honestly:** backups (none in the template: lifetime, never-edited, retired keys kept), the key's second way in, a real tracker project and alert routing, the outside check with a provider separate from GitHub, the monitor that alerts on a missing check-in.
-
 ## 0.8.0
 
 Sign-in steps and factors: a leaked password alone can be made never enough.

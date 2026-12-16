@@ -1,4 +1,5 @@
 use crate::modules::support::modules::runtime::modules::action_check::{ActionCheckRefusal, RefusalReason};
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 
 /// Every way an action on a person's sessions, tokens and connected apps can be refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -32,9 +33,18 @@ impl RefusalReason for AuthenticationRefusalReason {
 
     fn message(&self) -> String {
         match self {
-            Self::PersonOnly => "Only a person has sessions.".to_owned(),
-            Self::OwnerOrAdminOnly => "Only the owner, or an admin, can revoke this.".to_owned(),
-            Self::NotAllowed => "You may not do this.".to_owned(),
+            Self::PersonOnly => TranslationQueryService::text_now(
+                "identity-authentication-authentication-refusal-reason-only-a-person-has-sessions",
+                &[],
+            ),
+            Self::OwnerOrAdminOnly => TranslationQueryService::text_now(
+                "identity-authentication-authentication-refusal-reason-only-the-owner-or-an",
+                &[],
+            ),
+            Self::NotAllowed => TranslationQueryService::text_now(
+                "identity-authentication-authentication-refusal-reason-you-may-not-do-this",
+                &[],
+            ),
         }
     }
 }

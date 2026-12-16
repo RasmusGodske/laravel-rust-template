@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use laravel::str::Uuid;
 
 use crate::modules::identity::modules::actor::Actor;
@@ -18,7 +19,16 @@ impl<'a> UserActivityDataView<'a> {
 
     pub async fn view(&self, id: Uuid) -> Result<UserActivityViewData, UserError> {
         Ok(UserActivityViewData {
-            breadcrumbs: vec![Breadcrumb::link("Users", "/adm/users"), Breadcrumb::current("Activity")],
+            breadcrumbs: vec![
+                Breadcrumb::link(
+                    &TranslationQueryService::text_now("identity-user-users-users", &[]),
+                    "/adm/users",
+                ),
+                Breadcrumb::current(&TranslationQueryService::text_now(
+                    "identity-user-user-activity-data-view-activity",
+                    &[],
+                )),
+            ],
             actor_id: id.to_string(),
             rows: UserQueryOnBehalfService::new(self.actor).activity_done_by(id).await?,
         })

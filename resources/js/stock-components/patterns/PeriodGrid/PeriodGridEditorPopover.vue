@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { directionalIcon } from '@/stock-components/lib/directionalIcon';
 /**
  * PeriodGridEditorPopover — the frame both PeriodGrid editors share, internal to
  * PeriodGrid: a popover next to the buckets being edited, with a title, an
@@ -21,6 +22,8 @@ import { periodGridRangeSpan, type PeriodGridRange } from './periodGridEditing';
 import { periodGridEditingKey } from './usePeriodGridEditing';
 import { periodGridViewKey } from './usePeriodGridScroll';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
+
+import { useTranslate } from '@/stock-components/lib/generated';
 
 const props = defineProps({
     /** The environment this component is shown in (viewport, input, clock, locale): everything it would otherwise ask the browser. */
@@ -54,6 +57,8 @@ const props = defineProps({
         required: true,
     },
 });
+const t = useTranslate(() => props.componentEnvironment);
+
 
 /** How far (px) into the view the edited buckets must reach to count as in view. */
 const IN_VIEW_MARGIN = 8;
@@ -132,15 +137,15 @@ function focusFirstInput(event: Event): void {
                     <span :class="periodGridEditorTitle">{{ title }}</span>
                     <span v-if="was" :class="periodGridEditorWas">{{ was }}</span>
                 </div>
-                <Button variant="ghost" size="icon-sm" aria-label="Close" @click="editing.close()">
+                <Button variant="ghost" size="icon-sm" :aria-label="t('stock-period-grid-editor-popover-close')" @click="editing.close()">
                     <X aria-hidden="true" />
                 </Button>
             </div>
             <div v-if="away">
                 <Button variant="outline" size="sm" @click="editing.scrollTo(span.x0)">
-                    <ArrowLeft v-if="away === 'left'" aria-hidden="true" />
-                    <ArrowRight v-else aria-hidden="true" />
-                    Back to {{ backTo }}
+                    <ArrowLeft :class="directionalIcon" v-if="away === 'left'" aria-hidden="true" />
+                    <ArrowRight :class="directionalIcon" v-else aria-hidden="true" />
+                    {{ t('stock-period-grid-editor-popover-back-to', { place: backTo }) }}
                 </Button>
             </div>
             <slot />

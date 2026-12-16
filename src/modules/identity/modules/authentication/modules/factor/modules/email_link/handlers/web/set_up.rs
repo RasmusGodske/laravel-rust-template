@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use laravel::prelude::*;
 
 use crate::modules::identity::modules::actor::Actor;
@@ -17,5 +18,11 @@ pub async fn set_up(actor: Actor, session: Session, visitor: Visitor) -> laravel
     EmailLinkSetupCreationOnBehalfService::new(&actor)
         .confirm(current.as_ref(), &ctx)
         .await?;
-    Ok(Redirect::route(security, ()).with("status", "Email links are set up."))
+    Ok(Redirect::route(security, ()).with(
+        "status",
+        TranslationQueryService::text_now(
+            "identity-authentication-factor-email-link-set-up-email-links-are-set-up",
+            &[],
+        ),
+    ))
 }

@@ -123,7 +123,7 @@ const gridClass = computed<string>(() => `grid grid-cols-${props.columns} gap-4`
             :data-option-value="textOf(option.value)"
             :data-testid="`card-selector--option-${String(option.value)}`"
             :class="[
-                'relative w-full text-left rounded-lg border shadow-sm p-5 transition-all focus:outline-none focus:ring-2 focus:ring-ring/50',
+                'relative w-full text-start rounded-lg border shadow-sm p-5 transition-all focus:outline-none focus:ring-2 focus:ring-ring/50',
                 model === option.value
                     ? 'border-slate-700 bg-slate-700 text-white'
                     : 'border-border bg-white text-body-strong hover:border-slate-400 hover:bg-slate-50',
@@ -144,7 +144,7 @@ const gridClass = computed<string>(() => `grid grid-cols-${props.columns} gap-4`
             </span>
 
             <!-- Selected check affordance (top-right) -->
-            <Check v-if="model === option.value" class="absolute top-3 right-3 h-4 w-4" aria-hidden="true" />
+            <Check v-if="model === option.value" class="absolute top-3 end-3 h-4 w-4" aria-hidden="true" />
         </Radio>
     </RadioGroup>
 </template>

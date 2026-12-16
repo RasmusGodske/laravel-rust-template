@@ -8,6 +8,8 @@ depends_on:
     reason: Modules register who may see their subjects' entries, discovered at start.
   - module: support/runtime/action_check
     reason: Its authorization answers and rules about the thing itself are action checks.
+  - module: support/runtime/translation
+    reason: The reason shown when a person may not see what an activity entry is about is translated.
 ---
 
 # Activity

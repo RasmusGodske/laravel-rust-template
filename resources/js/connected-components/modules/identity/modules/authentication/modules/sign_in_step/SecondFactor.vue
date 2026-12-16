@@ -27,21 +27,21 @@ defineOptions({ layout: [PublicLayout] });
 
 const authenticatorSetup = ref<AuthenticatorSetupShown | null>(null);
 const emailCodeSent = ref(false);
-const message = ref<string | null>(null);
+const problem = ref<'did_not_work' | 'cannot_set_up' | null>(null);
 
 async function finish(answer: { ok: boolean; data: { to?: string } | null }) {
     if (answer.ok && answer.data?.to) {
         router.visit(answer.data.to);
         return;
     }
-    message.value = 'That did not work. Try again.';
+    problem.value = 'did_not_work';
 }
 
 async function beginSetup(kind: FactorKind) {
     if (kind === 'authenticator_code') {
         const answer = await postJson<AuthenticatorSetupShown>(secondFactorSetup().url, { kind });
         authenticatorSetup.value = answer.data;
-        message.value = answer.ok ? null : 'That cannot be set up now.';
+        problem.value = answer.ok ? null : 'cannot_set_up';
     } else {
         const answer = await postJson(secondFactorSetup().url, { kind });
         emailCodeSent.value = answer.ok;
@@ -76,7 +76,7 @@ async function setUpPasskey(name: string) {
         :component-environment="environment"
         :authenticator-setup="authenticatorSetup"
         :email-code-sent="emailCodeSent"
-        :message="message"
+        :problem="problem"
         @send="(kind) => router.visit(secondFactorChallenge(), { data: { kind } })"
         @verify="(kind, code) => router.visit(secondFactorVerify(), { data: { kind, code } })"
         @setup-begin="beginSetup"

@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::{TranslationArg, TranslationQueryService};
 use laravel::str::Uuid;
 
 use super::{FactorQueryService, FactorUpdateService};
@@ -49,12 +50,15 @@ impl FactorResetUpdateService {
         .await?;
         UserSessionUpdateService::revoke_all_of_user(user_id).await?;
         if let Some(identity) = UserIdentityService::find(user_id).await? {
-            let who = by_name.unwrap_or_else(|| "the people who run this service".to_owned());
+            let who = by_name.unwrap_or_else(|| {
+                TranslationQueryService::text_default("identity-authentication-factor-reset-mail-nobody", &[])
+            });
             OutboundMailService::send(
                 &identity.email,
-                "Your two-factor was reset",
-                &format!(
-                    "Your two-factor sign-in was reset by {who}. You were signed out everywhere and will be asked to set it up again.\n\nIf you did not expect this, contact us.\n"
+                &TranslationQueryService::text_default("identity-authentication-factor-reset-mail-subject", &[]),
+                &TranslationQueryService::text_default(
+                    "identity-authentication-factor-reset-mail-body",
+                    &[("who", TranslationArg::from(who))],
                 ),
             )
             .await?;

@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use laravel::prelude::*;
 
 use crate::modules::identity::modules::actor::Actor;
@@ -30,10 +31,13 @@ pub async fn verify_code(
             .map_err(laravel::Error::from)?,
         None => false,
     };
-    let status = if proven {
-        "Verified."
-    } else {
-        "That did not work. Try again."
-    };
+    let status = TranslationQueryService::text_now(
+        if proven {
+            "identity-authentication-factor-verify-code-verified"
+        } else {
+            "identity-authentication-factor-verify-code-did-not-work"
+        },
+        &[],
+    );
     Ok(Redirect::route(security, ()).with("status", status))
 }

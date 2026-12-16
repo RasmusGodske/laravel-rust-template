@@ -1,4 +1,5 @@
 use crate::modules::support::modules::runtime::modules::action_check::{ActionCheckRefusal, RefusalReason};
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 
 /// Every way an action on factors can be refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -41,12 +42,30 @@ impl RefusalReason for FactorRefusalReason {
 
     fn message(&self) -> String {
         match self {
-            Self::PersonOnly => "Only a person has factors.".to_owned(),
-            Self::OwnerOrAdminOnly => "Only the owner, or an admin, can do this.".to_owned(),
-            Self::AdminOnly => "Only an admin can do this.".to_owned(),
-            Self::VerifyFirst => "Verify it's you first.".to_owned(),
-            Self::TooManyTries => "Too many wrong tries. Wait a few minutes and try again.".to_owned(),
-            Self::LastFactor => "This is the last way you have to prove it is you.".to_owned(),
+            Self::PersonOnly => TranslationQueryService::text_now(
+                "identity-authentication-factor-factor-refusal-reason-only-a-person-has-factors",
+                &[],
+            ),
+            Self::OwnerOrAdminOnly => TranslationQueryService::text_now(
+                "identity-authentication-factor-factor-refusal-reason-only-the-owner-or-an",
+                &[],
+            ),
+            Self::AdminOnly => TranslationQueryService::text_now(
+                "identity-authentication-factor-factor-refusal-reason-only-an-admin-can-do",
+                &[],
+            ),
+            Self::VerifyFirst => TranslationQueryService::text_now(
+                "identity-authentication-factor-factor-refusal-reason-verify-it-s-you-first",
+                &[],
+            ),
+            Self::TooManyTries => TranslationQueryService::text_now(
+                "identity-authentication-factor-factor-refusal-reason-too-many-wrong-tries-wait",
+                &[],
+            ),
+            Self::LastFactor => TranslationQueryService::text_now(
+                "identity-authentication-factor-factor-refusal-reason-this-is-the-last-way",
+                &[],
+            ),
         }
     }
 }

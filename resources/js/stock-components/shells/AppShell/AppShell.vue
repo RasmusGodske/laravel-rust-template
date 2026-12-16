@@ -36,9 +36,11 @@ import AppShellBreadcrumbs, { type Breadcrumb } from './AppShellBreadcrumbs.vue'
 import AppShellSidebarToggle from './AppShellSidebarToggle.vue';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
+import { useTranslate } from '@/stock-components/lib/generated';
+
 export type { Breadcrumb } from './AppShellBreadcrumbs.vue';
 
-defineProps({
+const props = defineProps({
     /** The environment this component is shown in (viewport, input, clock, locale): everything it would otherwise ask the browser. */
     componentEnvironment: {
         type: Object as PropType<ComponentEnvironment>,
@@ -69,6 +71,8 @@ defineProps({
         default: false,
     },
 });
+const t = useTranslate(() => props.componentEnvironment);
+
 </script>
 
 <template>
@@ -99,18 +103,18 @@ defineProps({
                     <SidebarHeader class="h-16 border-b border-border p-0">
                         <slot name="logo" />
                     </SidebarHeader>
-                    <SidebarContent class="ml-2">
-                        <nav aria-label="Main navigation">
+                    <SidebarContent class="ms-2">
+                        <nav :aria-label="t('stock-app-shell-main-navigation')">
                             <slot name="nav" />
                         </nav>
                     </SidebarContent>
-                    <SidebarFooter class="ml-2">
+                    <SidebarFooter class="ms-2">
                         <slot name="sidebar-footer" />
                     </SidebarFooter>
                 </Sidebar>
 
                 <SidebarInset
-                    class="h-full relative z-20 border-l border-border flex-1 flex flex-col overflow-hidden bg-background-app rounded-none! m-0! shadow-none!"
+                    class="h-full relative z-20 border-s border-border flex-1 flex flex-col overflow-hidden bg-background-app rounded-none! m-0! shadow-none!"
                 >
                     <div class="flex-1 grid grid-cols-1 grid-rows-[auto_1fr] h-full">
                         <header class="w-full h-16 block border-b border-border bg-white overflow-hidden relative z-40">
@@ -121,7 +125,7 @@ defineProps({
                                             <AppShellSidebarToggle />
                                         </TooltipTrigger>
                                         <TooltipContent :componentEnvironment="componentEnvironment" side="bottom">
-                                            <span>Toggle sidebar</span>
+                                            <span>{{ t('stock-app-shell-toggle-sidebar') }}</span>
                                         </TooltipContent>
                                     </Tooltip>
                                     <AppShellBreadcrumbs :crumbs="breadcrumbs" :fallbackTitle="title" class="flex-1 min-w-0" />

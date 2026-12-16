@@ -149,10 +149,10 @@ const triggerInvalid = 'border-destructive focus-visible:border-destructive focu
                 :key="String(option.value)"
                 :value="option.value"
                 :disabled="option.disabled"
-                class="relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground"
+                class="relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 ps-2 pe-8 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground"
             >
                 <SelectItemText>{{ option.label }}</SelectItemText>
-                <SelectItemIndicator class="absolute right-2 flex size-3.5 items-center justify-center">
+                <SelectItemIndicator class="absolute end-2 flex size-3.5 items-center justify-center">
                     <Check aria-hidden="true" class="size-4" />
                 </SelectItemIndicator>
             </SelectItem>

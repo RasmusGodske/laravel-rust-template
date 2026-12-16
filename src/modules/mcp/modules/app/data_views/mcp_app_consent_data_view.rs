@@ -2,6 +2,7 @@ use crate::modules::identity::modules::actor::Actor;
 use crate::modules::mcp::modules::app::data::{AuthorizeQuery, OauthError};
 use crate::modules::mcp::modules::app::services::on_behalf::OauthClientQueryOnBehalfService;
 use crate::modules::mcp::modules::app::views::McpAppConsentViewData;
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use crate::modules::web_shell::modules::breadcrumb::Breadcrumb;
 
 /// The consent page: it composes the client's answer and decides nothing about who may approve.
@@ -22,7 +23,10 @@ impl<'a> McpAppConsentDataView<'a> {
             .for_consent(&query)
             .await?;
         Ok(McpAppConsentViewData {
-            breadcrumbs: vec![Breadcrumb::current("Connect an app")],
+            breadcrumbs: vec![Breadcrumb::current(&TranslationQueryService::text_now(
+                "mcp-app-mcp-app-consent-data-view-connect-an-app",
+                &[],
+            ))],
             client_name: client.name,
             client_id: client.id,
             redirect_uri: query.redirect_uri,

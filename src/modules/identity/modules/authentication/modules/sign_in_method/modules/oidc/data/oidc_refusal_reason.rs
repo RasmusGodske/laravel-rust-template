@@ -1,4 +1,5 @@
 use crate::modules::support::modules::runtime::modules::action_check::RefusalReason;
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 
 /// Every way an action of this module can be refused: a project rule in config, whoever asks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -20,8 +21,14 @@ impl RefusalReason for OidcRefusalReason {
 
     fn message(&self) -> String {
         match self {
-            Self::SignInDisabled => "Signing in with a provider is not switched on here.".to_owned(),
-            Self::FakeUnavailable => "The fake provider does not exist here.".to_owned(),
+            Self::SignInDisabled => TranslationQueryService::text_now(
+                "identity-authentication-sign-in-method-oidc-oidc-refusal-reason-signing-in-with-a-provider",
+                &[],
+            ),
+            Self::FakeUnavailable => TranslationQueryService::text_now(
+                "identity-authentication-sign-in-method-oidc-oidc-refusal-reason-the-fake-provider-does-not",
+                &[],
+            ),
         }
     }
 }

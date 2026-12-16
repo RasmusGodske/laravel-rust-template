@@ -16,6 +16,8 @@ depends_on:
     reason: The site hash and the client data hash are SHA-256.
   - crate: base64
     reason: Everything binary crosses to the browser as base64url.
+  - module: support/runtime/translation
+    reason: The refusal reason for passkeys is translated.
 ---
 
 # Passkey

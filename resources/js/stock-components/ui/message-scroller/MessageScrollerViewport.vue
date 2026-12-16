@@ -4,6 +4,8 @@ import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';
 import { cn } from '@/stock-components/lib/cn';
 import { SCROLL_KEYS, useMessageScrollerContext } from './useMessageScroller';
 
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
+
 const props = withDefaults(
     defineProps<{
         class?: HTMLAttributes['class'];
@@ -59,6 +61,8 @@ onBeforeUnmount(() => {
     resizeObserver = null;
     setViewportElement(null);
 });
+
+const t = useInjectedTranslate();
 </script>
 
 <template>
@@ -66,7 +70,7 @@ onBeforeUnmount(() => {
         ref="viewport"
         data-slot="message-scroller-viewport"
         role="region"
-        aria-label="Messages"
+        :aria-label="t('stock-message-scroller-viewport-messages')"
         :tabindex="0"
         :data-scrollable="scrollableAttr"
         :data-autoscrolling="autoscrolling ? '' : undefined"

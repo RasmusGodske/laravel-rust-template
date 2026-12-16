@@ -73,4 +73,17 @@ export default [
         plugins: { template },
         rules: { 'template/no-written-out-paths': 'error' },
     },
+    {
+        // Text is translated and layout follows the reading direction, in every page, component and stock component.
+        files: ['resources/js/**/*.{vue,ts}'],
+        ignores: ['**/generated/**', '**/*.fixtures.ts', '**/*.test.ts', '**/*.harness.ts', '**/lint/**'],
+        plugins: { template },
+        rules: { 'template/no-physical-direction': 'error' },
+    },
+    {
+        files: ['resources/js/**/*.vue'],
+        ignores: ['**/generated/**'],
+        plugins: { template },
+        rules: { 'template/no-plain-text': 'error' },
+    },
 ];

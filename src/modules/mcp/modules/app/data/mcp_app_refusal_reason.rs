@@ -1,4 +1,5 @@
 use crate::modules::support::modules::runtime::modules::action_check::RefusalReason;
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 
 /// Every way an action on MCP apps can be refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -19,8 +20,12 @@ impl RefusalReason for McpAppRefusalReason {
 
     fn message(&self) -> String {
         match self {
-            Self::PersonOnly => "Only a person can do this.".to_owned(),
-            Self::OwnerOrAdminOnly => "Only the owner of an app, or an admin, can revoke it.".to_owned(),
+            Self::PersonOnly => {
+                TranslationQueryService::text_now("mcp-app-mcp-app-refusal-reason-only-a-person-can-do", &[])
+            }
+            Self::OwnerOrAdminOnly => {
+                TranslationQueryService::text_now("mcp-app-mcp-app-refusal-reason-only-the-owner-of-an", &[])
+            }
         }
     }
 }

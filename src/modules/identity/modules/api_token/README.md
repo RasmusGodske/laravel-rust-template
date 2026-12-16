@@ -18,6 +18,8 @@ depends_on:
     reason: Only the hash of a token's secret is stored.
   - crate: hex
     reason: The hash is stored as text.
+  - module: support/runtime/translation
+    reason: The reasons a token may not be made or revoked are translated.
 ---
 
 # API token

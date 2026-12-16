@@ -87,4 +87,19 @@ describe('SecurityPurePage', () => {
         expect(emitted().verifyWithPasskey).toHaveLength(1);
         expect(emitted().verify).toEqual([['authenticator_code', '123456']]);
     });
+
+    it('says what went wrong from the problem the connected twin reports, in the language of the environment', () => {
+        const english = render(SecurityPurePage, {
+            props: { ...securityFixture, problem: 'verify_first', componentEnvironment: desktopEnvironment() },
+        });
+        expect(english.container.textContent).toContain("Verify it's you first.");
+        const danish = render(SecurityPurePage, {
+            props: {
+                ...securityFixture,
+                problem: 'did_not_work',
+                componentEnvironment: desktopEnvironment({ locale: 'da' }),
+            },
+        });
+        expect(danish.container.textContent).not.toContain('That did not work. Try again.');
+    });
 });

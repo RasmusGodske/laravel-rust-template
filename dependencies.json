@@ -1,5 +1,9 @@
 {
     "package.json": {
+        "@fluent/bundle": {
+            "why": "formats Fluent messages in the browser, with each language's plural forms (the frontend half of the translations)",
+            "checked": "2026-12-15: licence Apache-2.0 passes the licence policy; no known advisory in the lock scan (not run here: CI's scan is the check)"
+        },
         "@inertiajs/vue3": {
             "why": "the Inertia client: pages are Vue components that the backend renders by name",
             "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
@@ -7,50 +11,6 @@
         "@internationalized/date": {
             "why": "date values for the stock date and time input",
             "checked": "2026-12-14: licence Apache-2.0 passes the licence policy; no known advisory in the lock scan"
-        },
-        "@ui-sdk/vue": {
-            "why": "the UI library the stock components are built on",
-            "checked": "2026-12-14: licence Apache-2.0 passes the licence policy; no known advisory in the lock scan"
-        },
-        "@vueuse/core": {
-            "why": "composables the stock components use (media queries, element size, storage)",
-            "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
-        },
-        "class-variance-authority": {
-            "why": "variant classes of the stock components",
-            "checked": "2026-12-14: licence Apache-2.0 passes the licence policy; no known advisory in the lock scan"
-        },
-        "clsx": {
-            "why": "conditional class names",
-            "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
-        },
-        "lottie-web": {
-            "why": "the stock animation component",
-            "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
-        },
-        "lucide-vue-next": {
-            "why": "the icon set",
-            "checked": "2026-12-14: licence ISC passes the licence policy; no known advisory in the lock scan"
-        },
-        "markdown-it": {
-            "why": "renders the Markdown in the stock confirm dialog and chat message",
-            "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
-        },
-        "reka-ui": {
-            "why": "unstyled accessible primitives the stock components are built on",
-            "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
-        },
-        "tailwind-merge": {
-            "why": "merges Tailwind classes without conflicts in the stock components",
-            "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
-        },
-        "vue": {
-            "why": "the frontend framework",
-            "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
-        },
-        "vuedraggable": {
-            "why": "drag to reorder in the stock sortable list",
-            "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
         },
         "@playwright/test": {
             "why": "browser tests and the screenshot tool",
@@ -84,12 +44,28 @@
             "why": "lets ESLint read TypeScript",
             "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
         },
+        "@ui-sdk/vue": {
+            "why": "the UI library the stock components are built on",
+            "checked": "2026-12-14: licence Apache-2.0 passes the licence policy; no known advisory in the lock scan"
+        },
         "@vitejs/plugin-vue": {
             "why": "Vue single-file components in Vite",
             "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
         },
         "@vue/test-utils": {
             "why": "mounting Vue components in tests",
+            "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
+        },
+        "@vueuse/core": {
+            "why": "composables the stock components use (media queries, element size, storage)",
+            "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
+        },
+        "class-variance-authority": {
+            "why": "variant classes of the stock components",
+            "checked": "2026-12-14: licence Apache-2.0 passes the licence policy; no known advisory in the lock scan"
+        },
+        "clsx": {
+            "why": "conditional class names",
             "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
         },
         "eslint": {
@@ -108,12 +84,32 @@
             "why": "connects Vite to the Laravel-style backend (manifest, hot reload)",
             "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
         },
+        "lottie-web": {
+            "why": "the stock animation component",
+            "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
+        },
+        "lucide-vue-next": {
+            "why": "the icon set",
+            "checked": "2026-12-14: licence ISC passes the licence policy; no known advisory in the lock scan"
+        },
+        "markdown-it": {
+            "why": "renders the Markdown in the stock confirm dialog and chat message",
+            "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
+        },
         "nodemon": {
             "why": "restarts the dev server when Rust files change",
             "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
         },
         "prettier": {
             "why": "formats the frontend and the docs",
+            "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
+        },
+        "reka-ui": {
+            "why": "unstyled accessible primitives the stock components are built on",
+            "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
+        },
+        "tailwind-merge": {
+            "why": "merges Tailwind classes without conflicts in the stock components",
             "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
         },
         "tailwindcss": {
@@ -136,12 +132,20 @@
             "why": "runs the component tests",
             "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
         },
+        "vue": {
+            "why": "the frontend framework",
+            "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
+        },
         "vue-eslint-parser": {
             "why": "lets ESLint read Vue files",
             "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
         },
         "vue-tsc": {
             "why": "type checks Vue single-file components",
+            "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
+        },
+        "vuedraggable": {
+            "why": "drag to reorder in the stock sortable list",
             "checked": "2026-12-14: licence MIT passes the licence policy; no known advisory in the lock scan"
         },
         "yaml": {
@@ -157,6 +161,10 @@
         "ciborium": {
             "why": "reads the CBOR a passkey registration sends (the attestation object and the COSE public key)",
             "checked": "2026-12-15: licence Apache-2.0 read from the crate manifest, passes the licence policy; advisories are left to the lock scan in CI (not run here)"
+        },
+        "fluent-bundle": {
+            "why": "formats Fluent messages on the server (emails, refusal messages), with each language's plural forms",
+            "checked": "2026-12-15: licence Apache-2.0 passes the licence policy; advisories are left to CI's scan (not run here)"
         },
         "hex": {
             "why": "hex encoding of token hashes",
@@ -186,13 +194,13 @@
             "why": "the allocator of the release binary",
             "checked": "2026-12-14: licence policy and advisory scan (cargo deny, osv-scanner) pass for it and its tree"
         },
-        "qrcode": {
-            "why": "draws the authenticator set-up QR code as SVG on the server, so the secret never goes to a third party",
-            "checked": "2026-12-15: licence MIT OR Apache-2.0 passes the licence policy; cargo deny and osv-scanner were not available here, so CI's scan is the advisory check"
-        },
         "p256": {
             "why": "checks the ES256 signature of a passkey; the RustCrypto implementation, nothing else is used from it",
             "checked": "2026-12-15: licence Apache-2.0 OR MIT read from the crate manifest, passes the licence policy; advisories are left to the lock scan in CI (not run here)"
+        },
+        "qrcode": {
+            "why": "draws the authenticator set-up QR code as SVG on the server, so the secret never goes to a third party",
+            "checked": "2026-12-15: licence MIT OR Apache-2.0 passes the licence policy; cargo deny and osv-scanner were not available here, so CI's scan is the advisory check"
         },
         "serde": {
             "why": "(de)serialisation of inputs, outputs and stored JSON",
@@ -229,6 +237,10 @@
         "ts-rs": {
             "why": "generates the frontend types from the backend data",
             "checked": "2026-12-14: licence policy and advisory scan (cargo deny, osv-scanner) pass for it and its tree"
+        },
+        "unic-langid": {
+            "why": "language tags for the Fluent bundles",
+            "checked": "2026-12-15: licence MIT OR Apache-2.0 passes the licence policy; advisories are left to CI's scan (not run here)"
         }
     },
     "harness/syn-scan/Cargo.toml": {

@@ -73,4 +73,20 @@ describe('SecondFactorPurePage', () => {
         expect(emitted().setupBegin).toEqual([['authenticator_code'], ['email_code']]);
         expect(emitted().passkeySetup).toEqual([['Laptop']]);
     });
+
+    it('says what went wrong from the problem the connected twin reports, in the language of the environment', () => {
+        const english = render(SecondFactorPurePage, {
+            props: { ...secondFactorFixture, problem: 'did_not_work', componentEnvironment: environment() },
+        });
+        expect(english.container.textContent).toContain('That did not work. Try again.');
+        const danish = render(SecondFactorPurePage, {
+            props: {
+                ...secondFactorFixture,
+                problem: 'cannot_set_up',
+                componentEnvironment: desktopEnvironment({ locale: 'da' }),
+            },
+        });
+        expect(danish.container.textContent).not.toContain('That cannot be set up now.');
+        expect(danish.container.textContent?.length).toBeGreaterThan(0);
+    });
 });

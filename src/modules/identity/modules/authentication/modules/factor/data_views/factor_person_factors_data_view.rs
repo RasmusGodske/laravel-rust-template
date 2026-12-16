@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use laravel::str::Uuid;
 
 use crate::modules::identity::modules::actor::Actor;
@@ -27,7 +28,10 @@ impl<'a> FactorPersonFactorsDataView<'a> {
     ) -> Result<FactorPersonFactorsViewData, FactorError> {
         let query = FactorQueryOnBehalfService::new(self.actor);
         Ok(FactorPersonFactorsViewData {
-            breadcrumbs: vec![Breadcrumb::current("Two-factor")],
+            breadcrumbs: vec![Breadcrumb::current(&TranslationQueryService::text_now(
+                "identity-authentication-factor-factor-person-factors-data-view-two-factor",
+                &[],
+            ))],
             user_id: user_id.to_string(),
             factors: query.rows_of_user(user_id).await?,
             activity: query.activity_of_user(user_id, 20).await?,

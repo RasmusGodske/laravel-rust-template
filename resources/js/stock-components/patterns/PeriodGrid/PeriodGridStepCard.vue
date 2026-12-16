@@ -22,13 +22,17 @@ import {
 import { periodGridRangeLabel, periodGridValuesOver } from './periodGridEditing';
 import { periodGridEditingKey } from './usePeriodGridEditing';
 
-defineProps({
+import { useTranslate } from '@/stock-components/lib/generated';
+
+const props = defineProps({
     /** The environment this component is shown in (viewport, input, clock, locale): everything it would otherwise ask the browser. */
     componentEnvironment: {
         type: Object as PropType<ComponentEnvironment>,
         required: true,
     },
 });
+const t = useTranslate(() => props.componentEnvironment);
+
 
 const editing = inject(periodGridEditingKey);
 
@@ -68,7 +72,7 @@ const card = computed(() => {
             <p :class="[periodGridHoverLine, periodGridBeforeAfter]">
                 <span :class="periodGridBefore">{{ card.before }}</span>
                 <span :class="periodGridArrow" aria-hidden="true">→</span>
-                <span class="sr-only">becomes</span>
+                <span class="sr-only">{{ t('stock-period-grid-step-card-becomes') }}</span>
                 <span :class="periodGridAfter">{{ card.after }}</span>
             </p>
         </TooltipContent>

@@ -6,4 +6,5 @@ mod jobs;
 mod outbound_mail;
 mod protected_data;
 mod secure_defaults;
+mod translation;
 mod web_areas;

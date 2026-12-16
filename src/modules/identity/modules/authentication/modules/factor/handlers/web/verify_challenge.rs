@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use laravel::prelude::*;
 
 use crate::modules::identity::modules::actor::Actor;
@@ -31,5 +32,11 @@ pub async fn verify_challenge(
             .await
             .map_err(laravel::Error::from)?;
     }
-    Ok(Redirect::route(security, ()).with("status", "If you have set that up, we have sent it."))
+    Ok(Redirect::route(security, ()).with(
+        "status",
+        TranslationQueryService::text_now(
+            "identity-authentication-factor-verify-challenge-if-you-have-set-that",
+            &[],
+        ),
+    ))
 }

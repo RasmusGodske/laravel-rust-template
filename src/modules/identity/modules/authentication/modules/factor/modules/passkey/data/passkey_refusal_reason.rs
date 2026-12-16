@@ -1,4 +1,5 @@
 use crate::modules::support::modules::runtime::modules::action_check::{ActionCheckRefusal, RefusalReason};
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 
 /// Every way an action on passkeys can be refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -25,7 +26,10 @@ impl RefusalReason for PasskeyRefusalReason {
 
     fn message(&self) -> String {
         match self {
-            Self::PersonOnly => "Only a person has passkeys.".to_owned(),
+            Self::PersonOnly => TranslationQueryService::text_now(
+                "identity-authentication-factor-passkey-passkey-refusal-reason-only-a-person-has-passkeys",
+                &[],
+            ),
         }
     }
 }

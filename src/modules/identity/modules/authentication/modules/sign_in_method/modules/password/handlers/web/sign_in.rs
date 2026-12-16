@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use laravel::prelude::*;
 
 use crate::modules::identity::modules::actor::Actor;
@@ -7,7 +8,8 @@ use crate::modules::identity::modules::authentication::modules::sign_in_method::
 use crate::modules::identity::modules::authentication::modules::sign_in_method::public::handlers::web::sign_in_page;
 
 /// The same answer whether or not the email is known.
-pub(super) const SIGN_IN_REFUSED: &str = "That email and password do not match.";
+pub(super) const SIGN_IN_REFUSED: &str =
+    "identity-authentication-sign-in-method-password-sign-in-that-email-and-password-do";
 
 pub async fn sign_in(
     session: Session,
@@ -21,5 +23,5 @@ pub async fn sign_in(
     if let Some(to) = next.destination() {
         return Ok(Redirect::to(&to));
     }
-    Ok(Redirect::route(sign_in_page, ()).with("status", SIGN_IN_REFUSED))
+    Ok(Redirect::route(sign_in_page, ()).with("status", TranslationQueryService::text_now(SIGN_IN_REFUSED, &[])))
 }

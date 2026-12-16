@@ -8,5 +8,7 @@ use crate::modules::web_shell::data::WebShellLayout;
 pub struct WebShellSharedViewData {
     /// A one-time message from the last request, such as "Saved.".
     pub status: Option<String>,
+    /// The language of this request, a tag the translation files have (`en`, `da`): the frontend picks its texts by it.
+    pub language: String,
     pub shell: Option<WebShellLayout>,
 }

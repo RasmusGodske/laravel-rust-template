@@ -17,6 +17,8 @@
 import { computed } from 'vue';
 import { Button as SdkButton } from '@ui-sdk/vue/button';
 
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
+
 const props = defineProps({
     /** Number of selected rows — drives the "N selected" summary. */
     count: {
@@ -29,6 +31,8 @@ const props = defineProps({
         default: undefined,
     },
 });
+const t = useInjectedTranslate();
+
 
 const emit = defineEmits<{
     clear: [];
@@ -60,7 +64,7 @@ const summary = computed<string>(() => {
                         class="text-sm font-medium text-primary hover:underline"
                         :onClick="pressClear"
                     >
-                        Clear selection
+                        {{ t('stock-table-panel-selection-bar-clear-selection') }}
                     </button>
                 </template>
             </SdkButton>

@@ -1,4 +1,5 @@
 use crate::modules::support::modules::runtime::modules::action_check::RefusalReason;
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 
 /// Every way an action on an API token can be refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -22,9 +23,18 @@ impl RefusalReason for ApiTokenRefusalReason {
 
     fn message(&self) -> String {
         match self {
-            Self::UserOnly => "Only a person signed in as a user has tokens of their own.".to_owned(),
-            Self::NotAdmin => "Only an admin can make tokens for service accounts.".to_owned(),
-            Self::NotOwnerOrAdmin => "Only the owner of a token or an admin can revoke it.".to_owned(),
+            Self::UserOnly => TranslationQueryService::text_now(
+                "identity-api-token-api-token-refusal-reason-only-a-person-signed-in",
+                &[],
+            ),
+            Self::NotAdmin => TranslationQueryService::text_now(
+                "identity-api-token-api-token-refusal-reason-only-an-admin-can-make",
+                &[],
+            ),
+            Self::NotOwnerOrAdmin => TranslationQueryService::text_now(
+                "identity-api-token-api-token-refusal-reason-only-the-owner-of-a",
+                &[],
+            ),
         }
     }
 }

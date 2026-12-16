@@ -4,12 +4,20 @@ import { EmptyState } from '@/stock-components/patterns/EmptyState';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import type { CarMobileIndex } from '../../generated/pages';
 
-defineProps<CarMobileIndex & { componentEnvironment: ComponentEnvironment }>();
+import { useTranslate } from '@/domain-components/modules/car/generated/translations';
+
+const props = defineProps<CarMobileIndex & { componentEnvironment: ComponentEnvironment }>();
+const t = useTranslate(() => props.componentEnvironment);
 </script>
 
 <template>
     <section class="flex flex-col gap-4">
-        <EmptyState v-if="cars.length === 0" :icon="Inbox" title="No cars yet" description="Cars show up here." />
+        <EmptyState
+            v-if="cars.length === 0"
+            :icon="Inbox"
+            :title="t('car-mobile-index-no-cars-yet')"
+            :description="t('car-mobile-index-cars-show-up-here')"
+        />
         <ul v-else class="divide-y divide-border rounded-lg border border-border bg-card">
             <li v-for="car in cars" :key="car.id" class="px-4 py-3">
                 <p class="truncate font-medium text-foreground">{{ car.name }}</p>

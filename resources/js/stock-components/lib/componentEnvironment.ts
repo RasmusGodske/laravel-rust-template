@@ -1,5 +1,6 @@
 import { inject } from 'vue';
 import type { InjectionKey } from 'vue';
+import type { Translate } from './translate';
 
 /** What the person's hand is: a finger on a screen, or a mouse. */
 export type ComponentEnvironmentInput = 'touch' | 'pointer';
@@ -7,6 +8,7 @@ export type ComponentEnvironmentTheme = 'light' | 'dark';
 export type ComponentEnvironmentFormFactor = 'phone' | 'tablet' | 'desktop';
 /** What the component runs in: a browser, or one of the two apps that wrap the web app. */
 export type ComponentEnvironmentRuntime = 'web' | 'android' | 'ios';
+export type ComponentEnvironmentDirection = 'ltr' | 'rtl';
 export type ComponentEnvironmentOrientation = 'portrait' | 'landscape';
 
 /** The space the device keeps for itself (notch, home bar, rounded corners), in pixels. */
@@ -53,8 +55,12 @@ export interface ComponentEnvironment {
     reducedMotion: boolean;
     formFactor: ComponentEnvironmentFormFactor;
     runtime: ComponentEnvironmentRuntime;
-    /** A BCP 47 tag, for example `da-DK`. */
+    /** A BCP 47 tag, for example `da-DK`. It is also the `lang` of the environment's container. */
     locale: string;
+    /** The reading direction of the locale, the `dir` of the environment's container: layout follows it through CSS, the few components that need it in code read it here. */
+    direction: ComponentEnvironmentDirection;
+    /** The app's own text in the locale, from the Fluent files of the modules. */
+    translate: Translate;
     /** An IANA zone, for example `Europe/Copenhagen`. */
     timeZone: string;
     /** The clock: what "now" is. */

@@ -1,3 +1,4 @@
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use laravel::str::Uuid;
 
 use crate::modules::car::data::{CarError, CarFormValues};
@@ -29,9 +30,15 @@ impl<'a> CarEditFormDataView<'a> {
         }
         Ok(CarFormViewData {
             breadcrumbs: vec![
-                Breadcrumb::link("Cars", &RoutePathQueryService::of(index, ())?),
+                Breadcrumb::link(
+                    &TranslationQueryService::text_now("car-index-cars", &[]),
+                    &RoutePathQueryService::of(index, ())?,
+                ),
                 Breadcrumb::link(&car.name, &RoutePathQueryService::of(show, car.id.as_str())?),
-                Breadcrumb::current("Edit"),
+                Breadcrumb::current(&TranslationQueryService::text_now(
+                    "car-car-edit-form-data-view-edit",
+                    &[],
+                )),
             ],
             car_id: Some(car.id.clone()),
             values: CarFormValues::from_row(&car),

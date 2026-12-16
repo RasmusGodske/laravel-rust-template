@@ -29,6 +29,8 @@ import { Button } from '@/stock-components/primitives/Button';
 import { Spinner } from '@/stock-components/primitives/Spinner';
 import { chatComposerSurfaceBase, chatComposerTextareaBase } from './chat-composer.styles';
 
+import { useInjectedTranslate } from '@/stock-components/lib/generated';
+
 /** @public — the `@send` payload shape (nested-data rule, forward-stable for `{ text, attachments }`); downstream sprint tasks (ChatWindow) type against this. */
 export interface ChatComposerSendPayload {
     text: string;
@@ -93,11 +95,13 @@ function handleButtonClick(): void {
     if (isStopMode.value) emit('stop');
     else trySend();
 }
+
+const t = useInjectedTranslate();
 </script>
 
 <template>
     <div data-slot="chat-composer" :class="cn(chatComposerSurfaceBase, props.class)">
-        <label :for="textareaId" class="sr-only">Message</label>
+        <label :for="textareaId" class="sr-only">{{ t('stock-chat-composer-message') }}</label>
         <Textarea
             :id="textareaId"
             v-model="draft"
@@ -113,7 +117,7 @@ function handleButtonClick(): void {
             <Button
                 type="button"
                 size="icon"
-                :aria-label="isStopMode ? 'Stop' : 'Send message'"
+                :aria-label="isStopMode ? t('stock-chat-composer-stop') : t('stock-chat-composer-send-message')"
                 :disabled="sendButtonDisabled"
                 @click="handleButtonClick"
             >

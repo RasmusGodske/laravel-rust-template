@@ -46,19 +46,19 @@ const props = defineProps<IdentityAuthenticationSecurity>();
 defineOptions({
     layout: (props: IdentityAuthenticationSecurity) => [
         AppLayout,
-        { title: 'Sign-in and security', breadcrumbs: props.breadcrumbs },
+        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs },
     ],
 });
 
 const authenticatorSetup = ref<AuthenticatorSetup | null>(null);
 const emailCodeSent = ref(false);
-const message = ref<string | null>(null);
+const problem = ref<'verify_first' | 'did_not_work' | null>(null);
 
 async function beginSetup(kind: FactorKind) {
     if (kind === 'authenticator_code') {
         const answer = await postJson<AuthenticatorSetup>(beginAuthenticatorSetup().url);
         authenticatorSetup.value = answer.data;
-        message.value = answer.ok ? null : "Verify it's you first.";
+        problem.value = answer.ok ? null : 'verify_first';
     } else if (kind === 'email_code') {
         emailCodeSent.value = (await postJson(beginEmailCodeSetup().url)).ok;
     }
@@ -75,7 +75,7 @@ async function addPasskey(name: string) {
         {},
         (registration) => ({ name, credential: registration }),
     );
-    message.value = answer.ok ? null : 'That did not work. Try again.';
+    problem.value = answer.ok ? null : 'did_not_work';
     if (answer.ok) router.reload();
 }
 
@@ -85,7 +85,7 @@ async function verifyWithPasskey() {
         {},
         (assertion) => assertion,
     );
-    message.value = answer.ok ? null : 'That did not work. Try again.';
+    problem.value = answer.ok ? null : 'did_not_work';
     if (answer.ok) router.reload();
 }
 </script>
@@ -96,7 +96,7 @@ async function verifyWithPasskey() {
         :component-environment="environment"
         :authenticator-setup="authenticatorSetup"
         :email-code-sent="emailCodeSent"
-        :message="message"
+        :problem="problem"
         @revoke-session="(id) => router.visit(revokeSession(id))"
         @revoke-token="(id) => router.visit(revokeToken(id))"
         @revoke-mcp-app="(id) => router.visit(revokeMcpApp(id))"

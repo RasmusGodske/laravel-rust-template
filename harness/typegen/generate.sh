@@ -18,3 +18,5 @@ modules=resources/js/connected-components/modules
 done
 cargo run --quiet -- wayfinder:generate --path "$staging" >/dev/null
 node harness/typegen/split.mjs --staging "$staging" "$@"
+# The translation files of the modules, as the same kind of generated TypeScript.
+node harness/translations/generate.mjs "$@"

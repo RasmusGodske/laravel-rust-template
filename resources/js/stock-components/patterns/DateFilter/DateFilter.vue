@@ -25,7 +25,9 @@ import {
 import { DATE_OPERATORS, type DateOperator, type DatePredicate } from './date-filter.types';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
-withDefaults(
+import { useTranslate } from '@/stock-components/lib/generated';
+
+const props = withDefaults(
     defineProps<{
         componentEnvironment: ComponentEnvironment;
         label: string;
@@ -38,6 +40,8 @@ withDefaults(
     }>(),
     { placeholder: 'Any', disabled: false, contentClass: 'w-72', note: undefined },
 );
+const t = useTranslate(() => props.componentEnvironment);
+
 
 const modelValue = defineModel<DatePredicate | null>({ default: null });
 
@@ -140,7 +144,7 @@ const summary = computed(() => {
                 />
 
                 <div v-if="isBetween" :class="scalarDateStack">
-                    <span :class="scalarFieldLabel">From</span>
+                    <span :class="scalarFieldLabel">{{ t('stock-date-filter-from') }}</span>
                     <DateInput
                         :componentEnvironment="componentEnvironment"
                         :modelValue="value1"
@@ -154,7 +158,7 @@ const summary = computed(() => {
                             }
                         "
                     />
-                    <span :class="scalarFieldLabel">To</span>
+                    <span :class="scalarFieldLabel">{{ t('stock-date-filter-to') }}</span>
                     <DateInput
                         :componentEnvironment="componentEnvironment"
                         :modelValue="value2"
@@ -187,7 +191,7 @@ const summary = computed(() => {
 
             <div :class="scalarFooter">
                 <span v-if="note" :class="scalarFooterNote">{{ note }}</span>
-                <FilterAction :class="scalarFooterClear" :data-testid="`${testid}--clear-all`" @click="clear">Clear</FilterAction>
+                <FilterAction :class="scalarFooterClear" :data-testid="`${testid}--clear-all`" @click="clear">{{ t('stock-date-filter-clear') }}</FilterAction>
             </div>
         </div>
     </FilterTrigger>

@@ -25,6 +25,8 @@ import type {
 } from './queryBuilderTypes';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 
+import { useTranslate } from '@/stock-components/lib/generated';
+
 const props = defineProps<{
     componentEnvironment: ComponentEnvironment;
     fields: QueryBuilderField[];
@@ -36,6 +38,8 @@ const props = defineProps<{
     groupIndex: number;
     ruleIndex: number;
 }>();
+const t = useTranslate(() => props.componentEnvironment);
+
 
 const sentence = defineModel<QueryBuilderSentence>('sentence', { required: true });
 
@@ -169,8 +173,8 @@ onMounted(() => {
                     :modelValue="sentence.condition"
                     @update:modelValue="pickCondition"
                     :options="conditionOptions"
-                    placeholder="Select condition..."
-                    aria-label="Condition"
+                    :placeholder="t('stock-query-builder-sentence-select-condition')"
+                    :aria-label="t('stock-query-builder-sentence-condition')"
                     data-testid="query-builder-condition"
                 />
             </div>
@@ -195,7 +199,7 @@ onMounted(() => {
                 <div class="flex size-full items-center justify-center">
                     <div class="grid w-full grid-cols-10">
                         <div class="col-span-7 flex h-full items-center justify-center">
-                            <Button v-if="lastItem" variant="secondary" class="px-2 py-1" @click="() => emit('addSentence')"> + Add </Button>
+                            <Button v-if="lastItem" variant="secondary" class="px-2 py-1" @click="() => emit('addSentence')"> {{ t('stock-query-builder-sentence-add') }} </Button>
                             <QueryBuilderOperator
                                 v-else-if="nextSentence"
                                 ariaLabel="Join with the next rule"
@@ -208,8 +212,8 @@ onMounted(() => {
                                 <Button
                                     variant="ghost"
                                     size="icon-sm"
-                                    title="Move up"
-                                    aria-label="Move up"
+                                    :title="t('stock-query-builder-sentence-move-up')"
+                                    :aria-label="t('stock-query-builder-sentence-move-up')"
                                     :disabled="ruleIndex === 0"
                                     @click="() => emit('move', 'up')"
                                 >
@@ -218,14 +222,14 @@ onMounted(() => {
                                 <Button
                                     variant="ghost"
                                     size="icon-sm"
-                                    title="Move down"
-                                    aria-label="Move down"
+                                    :title="t('stock-query-builder-sentence-move-down')"
+                                    :aria-label="t('stock-query-builder-sentence-move-down')"
                                     :disabled="lastItem"
                                     @click="() => emit('move', 'down')"
                                 >
                                     <ChevronDown aria-hidden="true" class="size-4 text-muted-foreground" />
                                 </Button>
-                                <Button variant="ghost" size="icon-sm" title="Delete" aria-label="Delete" @click="() => emit('delete')">
+                                <Button variant="ghost" size="icon-sm" :title="t('stock-query-builder-sentence-delete')" :aria-label="t('stock-query-builder-sentence-delete')" @click="() => emit('delete')">
                                     <CircleX aria-hidden="true" class="size-5 text-muted-foreground hover:text-body-strong" />
                                 </Button>
                             </div>

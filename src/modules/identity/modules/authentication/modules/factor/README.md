@@ -24,6 +24,8 @@ depends_on:
     reason: Verifying and setting up email links are done by its kind.
   - module: identity/authentication/factor/passkey
     reason: Verifying passkeys is done by its kind.
+  - module: support/runtime/translation
+    reason: The page that lists a person's factors and the retire action are translated.
 ---
 
 # Factor

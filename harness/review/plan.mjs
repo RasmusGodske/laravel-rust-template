@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { globToRegExp, loadLenses } from './lenses.mjs';
+import { parseClaims } from './rounds.mjs';
 
 /** What a review never reads: generated code, copies of the registry, lock files, the review's own output. */
 const NOT_REVIEWED = [
@@ -26,11 +27,14 @@ const git = (root, args) => execFileSync('git', args, { cwd: root, encoding: 'ut
 /** The changed files, and a unified diff of them with the new file's line number on every line. */
 export function changeOf(root, base, head) {
     const mergeBase = git(root, ['merge-base', base, head]).trim();
-    const files = git(root, ['diff', '--name-only', '--diff-filter=ACMR', mergeBase, head])
+    return { mergeBase, files: changedFiles(root, mergeBase, head) };
+}
+
+function changedFiles(root, from, head) {
+    return git(root, ['diff', '--name-only', '--diff-filter=ACMR', from, head])
         .split('\n')
         .filter((file) => file && !NOT_REVIEWED.some((pattern) => pattern.test(file)))
         .sort();
-    return { mergeBase, files };
 }
 
 export function annotatedDiff(root, mergeBase, head, files) {
@@ -58,19 +62,72 @@ export function annotatedDiff(root, mergeBase, head, files) {
     return out.join('\n');
 }
 
-export function makePlan(root, base, head) {
-    const { mergeBase, files } = changeOf(root, base, head);
+/**
+ * The plan. Round 1 (and the final pass) covers the whole change. A later round covers what the push added since the last review
+ * (`previous.head`), plus every lens that still has an open finding of its own to check.
+ */
+export function makePlan(root, base, head, { previous = null, skips = {} } = {}) {
+    const whole = changeOf(root, base, head);
+    const headSha = git(root, ['rev-parse', head]).trim();
     const lenses = loadLenses(root);
+    let range = whole;
+    let later = false;
+    let claims = [];
+    let reset = null;
+    const skipped = previous ? skippedIds(previous, skips) : [];
+    // A new push, or, on the same commit, a skip the author wrote since: both are a later round.
+    if (previous && (previous.head !== headSha || skipped.length > 0) && commitExists(root, previous.head)) {
+        const openIds = new Set(
+            previous.findings.filter((finding) => finding.status === 'open').map((finding) => finding.id),
+        );
+        claims = parseClaims(git(root, ['log', '--format=%B', `${previous.head}..${headSha}`])).filter((id) =>
+            openIds.has(id),
+        );
+        // A push that says it fixes nothing is not a fix: it is new code, and gets the full review of a first round.
+        if (claims.length > 0 || openIds.size === 0 || skipped.length > 0) {
+            later = true;
+            range = { mergeBase: previous.head, files: changedFiles(root, previous.head, headSha) };
+        } else reset = 'the push names no finding it fixes';
+    }
+    const open = (later ? previous.findings : []).filter((finding) => finding.status === 'open');
     const applied = [];
     for (const lens of lenses) {
         const patterns = lens.triggers.map(globToRegExp);
-        const covered = files.filter((file) => patterns.some((pattern) => pattern.test(file)));
-        if (covered.length > 0) applied.push({ lens, files: covered });
+        const covered = range.files.filter((file) => patterns.some((pattern) => pattern.test(file)));
+        const owed = open.filter((finding) => finding.lens === lens.name);
+        const files = [...new Set([...covered, ...owed.map((finding) => finding.file).filter(Boolean)])].sort();
+        if (covered.length > 0 || owed.length > 0) applied.push({ lens, files, covered, owed });
     }
-    return { mergeBase, head: git(root, ['rev-parse', head]).trim(), files, applied };
+    return {
+        mergeBase: whole.mergeBase,
+        diffBase: range.mergeBase,
+        head: headSha,
+        files: whole.files,
+        later,
+        reset,
+        claims,
+        previous: later ? previous : null,
+        applied,
+    };
 }
 
-export function writePlan(root, plan, out) {
+/** The open should-fixes the author has given a reason to skip. */
+export function skippedIds(previous, skips) {
+    return previous.findings
+        .filter((finding) => finding.status === 'open' && finding.severity === 'should_fix' && skips[finding.id])
+        .map((finding) => finding.id);
+}
+
+function commitExists(root, sha) {
+    try {
+        git(root, ['cat-file', '-e', `${sha}^{commit}`]);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+export function writePlan(root, plan, out, mode = {}) {
     // The plan is rewritten each time; the kept answers (`cache/`) stay, so the same commit gives the same findings.
     mkdirSync(out, { recursive: true });
     for (const entry of readdirSync(out))
@@ -78,35 +135,97 @@ export function writePlan(root, plan, out) {
     const summary = {
         mergeBase: plan.mergeBase,
         head: plan.head,
+        later: plan.later,
         lenses: plan.applied.map(({ lens, files }) => ({ lens: lens.name, points: lens.points.length, files })),
     };
     writeFileSync(join(out, 'plan.json'), `${JSON.stringify(summary, null, 2)}\n`);
-    for (const { lens, files } of plan.applied) {
+    for (const entry of plan.applied) {
+        const { lens, covered } = entry;
         const dir = join(out, lens.name);
         mkdirSync(dir, { recursive: true });
-        const diff = annotatedDiff(root, plan.mergeBase, plan.head, files);
+        const diff = annotatedDiff(root, plan.diffBase, plan.head, covered);
         writeFileSync(join(dir, 'diff.txt'), `${diff}\n`);
-        writeFileSync(join(dir, 'brief.md'), brief(lens, files, diff));
+        writeFileSync(
+            join(dir, 'brief.md'),
+            brief(lens, entry.files, diff, { ...mode, owed: entry.owed, later: plan.later, claims: plan.claims }),
+        );
     }
     return summary;
 }
 
-export function brief(lens, files, diff) {
-    return `You review one change through one lens: **${lens.title}**. You hold no rules of your own: answer only the numbered points below,
-from the diff and, where a point needs it, the files the diff changes (read them; read nothing else).
+const SCALE = `Every "not_followed" names its level and one sentence on what happens if the change ships as it is:
+- "blocker": breaks something or is unsafe (a bug, lost data, a security hole, a rule of a checked principle broken). Must be fixed.
+- "should_fix": works, but causes trouble later (a missing test, code in the wrong place, a principle broken). Must be fixed, or skipped with a written reason.
+- "nice_to_have": naming, wording, small tidying. Never blocks.
+Give the lowest level that is true; most findings are not blockers.`;
 
-Answer each point with one of: "followed", "not_followed", "not_applicable". For every "not_followed" give the file and the
+export function brief(lens, files, diff, { later = false, owed = [], final = false, skips = {}, claims = [] } = {}) {
+    const header = `You review one change through one lens: **${lens.title}**. You hold no rules of your own: answer only the numbered points below,
+from the diff and, where a point needs it, the files the diff changes (read them; read nothing else).`;
+    const points = `Points:
+${lens.points.map((point) => `${point.n}. ${point.text}`).join('\n')}`;
+    const covered = `Changed files covered by this lens:
+${files.map((file) => `- ${file}`).join('\n')}`;
+    if (final)
+        return `${header}
+
+This is the final pass before merge, over the whole change. Report ONLY blockers (breaks something or is unsafe: a bug, lost
+data, a security hole, a rule of a checked principle broken). Answer every other finding "followed": earlier rounds settled them.
+A point is a blocker only when the diff shows it; do not guess.
+
+${covered}
+
+${points}
+
+Reply with a single JSON object and nothing else:
+{"points":[{"n":1,"verdict":"followed|not_followed|not_applicable","severity":"blocker","consequence":"one sentence","file":"path or null","line":123,"why":"one sentence"}]}
+
+The diff (new-file line numbers in the left column):
+
+${diff}
+`;
+    if (later)
+        return `${header}
+
+This is a LATER round. Do not review the change again from scratch. The author pushed fixes for an earlier review.
+
+A) Earlier findings still open (verify each; read the file at the place named):
+${owed.length === 0 ? '(none for this lens)' : owed.map((finding) => `- id \`${finding.id}\` [${finding.severity}] ${finding.file ?? 'no file'}${finding.line ? `:${finding.line}` : ''}: ${finding.why}${skips[finding.id] ? `\n  The author skipped it: ${skips[finding.id]}` : ''}`).join('\n')}
+   For each give "fixed" (the cause is gone), "not_fixed", or, only where the author gave a reason to skip, "skip_accepted" (the reason is true and
+   the trouble it names is not worth a change now) or "skip_rejected". A blocker cannot be skipped.
+B) New findings: ONLY a new "blocker", and ONLY on a line the diff below added. Anything else you notice stays unsaid.
+C) The author says this push fixes: ${claims.length ? claims.map((id) => `\`${id}\``).join(', ') : '(nothing named)'}.
+   Check every change in the diff below against those findings. A change that is not part of a claimed fix (a new feature, a refactor,
+   more than the fix needs) is new code: list it in "beyond_fixes", and the whole change gets a full review again.
+
+${covered}
+
+${points}
+(these are the lens's points: use them to judge a new blocker; answer a point "followed" unless the diff below shows a blocker.)
+
+Reply with a single JSON object and nothing else:
+{"previous":[{"id":"...","status":"fixed|not_fixed|skip_accepted|skip_rejected","why":"one sentence"}],
+ "points":[{"n":1,"verdict":"followed|not_followed|not_applicable","severity":"blocker","consequence":"one sentence","file":"path or null","line":123,"why":"one sentence"}],
+ "beyond_fixes":[{"file":"path","line":123,"why":"one sentence"}]}
+
+The diff since the last review (new-file line numbers in the left column):
+
+${diff}
+`;
+    return `${header}
+
+Answer each point with one of: "followed", "not_followed", "not_applicable". For every "not_followed" give its level, the file and the
 line number in the new file (the number at the start of each diff line) and one sentence on why. A point is not followed only
 when the diff shows it; do not guess.
 
-Changed files covered by this lens:
-${files.map((file) => `- ${file}`).join('\n')}
+${SCALE}
 
-Points:
-${lens.points.map((point) => `${point.n}. ${point.text}`).join('\n')}
+${covered}
+
+${points}
 
 Reply with a single JSON object and nothing else:
-{"points":[{"n":1,"verdict":"followed|not_followed|not_applicable","file":"path or null","line":123,"why":"one sentence"}]}
+{"points":[{"n":1,"verdict":"followed|not_followed|not_applicable","severity":"blocker|should_fix|nice_to_have","consequence":"one sentence","file":"path or null","line":123,"why":"one sentence"}]}
 
 The diff (new-file line numbers in the left column):
 
