@@ -343,3 +343,44 @@ test("only the workflow's own comments carry the state, and only the author's ca
     assert.equal(previous.round, 1);
     assert.deepEqual(skips, { [ID]: 'because' });
 });
+
+test('a later round drops a new finding that is not a blocker, and a blocker on a line the push did not add', () => {
+    const lens = {
+        name: 'x',
+        title: 'X',
+        points: [
+            { n: 1, text: 'one' },
+            { n: 2, text: 'two' },
+            { n: 3, text: 'three' },
+        ],
+    };
+    const annotated = { x: 'FILE a.rs\n    1  old\n    2 +added\n' };
+    const report = fanIn(
+        [{ lens, files: ['a.rs'] }],
+        {
+            x: {
+                points: [
+                    { n: 1, verdict: 'not_followed', severity: 'should_fix', file: 'a.rs', line: 2, why: 'old rule' },
+                    { n: 2, verdict: 'not_followed', severity: 'blocker', file: 'a.rs', line: 1, why: 'on old code' },
+                    {
+                        n: 3,
+                        verdict: 'not_followed',
+                        severity: 'blocker',
+                        file: 'a.rs',
+                        line: 2,
+                        why: 'on the new line',
+                    },
+                ],
+            },
+        },
+        { round: 2, previous: { round: 1, head: 'h', findings: [] }, annotated },
+    );
+    assert.deepEqual(
+        report.findings.map((finding) => finding.point),
+        [3],
+    );
+    assert.deepEqual(
+        report.dropped.map((entry) => entry.point),
+        [1, 2],
+    );
+});
