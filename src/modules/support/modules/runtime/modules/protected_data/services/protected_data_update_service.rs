@@ -10,9 +10,9 @@ pub struct ProtectedDataUpdateService;
 const BATCH_SIZE: usize = 200;
 
 impl ProtectedDataUpdateService {
-    /// Up to `batches` batches. Answers whether more is left (false: every column is on the current key).
-    pub async fn reencrypt_batches(batches: u32) -> laravel::Result<bool> {
-        for _ in 0..batches {
+    /// Up to `batch_count` batches. Answers whether more is left (false: every column is on the current key).
+    pub async fn reencrypt_batches(batch_count: u32) -> laravel::Result<bool> {
+        for _ in 0..batch_count {
             if !Self::reencrypt_batch(BATCH_SIZE).await? {
                 return Ok(false);
             }

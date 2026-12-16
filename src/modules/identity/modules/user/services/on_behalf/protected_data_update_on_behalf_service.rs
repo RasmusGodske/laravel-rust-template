@@ -21,11 +21,11 @@ impl<'a> ProtectedDataUpdateOnBehalfService<'a> {
         UserAuthorizationService::may_manage_any_user(self.actor).await
     }
 
-    /// Moves up to `batches` batches of values to the current key. Answers whether more is left.
-    pub async fn reencrypt(&self, batches: u32) -> Result<bool, UserError> {
+    /// Moves up to `batch_count` batches of values to the current key. Answers whether more is left.
+    pub async fn reencrypt(&self, batch_count: u32) -> Result<bool, UserError> {
         if let Some(refusal) = self.reencrypt_check().await.refusal {
             return Err(UserError::Refused(refusal));
         }
-        Ok(ProtectedDataReencryptionUpdateService::reencrypt(self.actor, batches).await?)
+        Ok(ProtectedDataReencryptionUpdateService::reencrypt(self.actor, batch_count).await?)
     }
 }

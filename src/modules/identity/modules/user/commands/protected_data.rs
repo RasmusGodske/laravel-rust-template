@@ -13,7 +13,7 @@ pub(in crate::modules::identity::modules::user) async fn reencrypt(
     as_administrator: String,
     /// How many batches to run in this call.
     #[arg(long, default_value_t = 50)]
-    batches: u32,
+    batch_count: u32,
     console: &mut Console,
 ) -> laravel::Result<()> {
     let Some(actor) = UserAdministratorResolutionService::by_email(&as_administrator).await? else {
@@ -21,7 +21,7 @@ pub(in crate::modules::identity::modules::user) async fn reencrypt(
         return Ok(());
     };
     if ProtectedDataUpdateOnBehalfService::new(&actor)
-        .reencrypt(batches)
+        .reencrypt(batch_count)
         .await?
     {
         console.info("Stopped after the batches asked for; run it again to go on.");

@@ -7,13 +7,13 @@ use crate::modules::support::modules::runtime::modules::protected_data::Protecte
 pub(in crate::modules::identity::modules::user) struct ProtectedDataReencryptionUpdateService;
 
 impl ProtectedDataReencryptionUpdateService {
-    /// Moves up to `batches` batches to the current key and records who did. Answers whether more is left.
+    /// Moves up to `batch_count` batches to the current key and records who did. Answers whether more is left.
     pub(in crate::modules::identity::modules::user) async fn reencrypt(
         actor: &Actor,
-        batches: u32,
+        batch_count: u32,
     ) -> laravel::Result<bool> {
         laravel::db::transaction(async |_| {
-            let more = ProtectedDataUpdateService::reencrypt_batches(batches).await?;
+            let more = ProtectedDataUpdateService::reencrypt_batches(batch_count).await?;
             ActivityCreationService::record(actor, &ProtectedDataReencrypted).await?;
             Ok::<_, laravel::Error>(more)
         })
