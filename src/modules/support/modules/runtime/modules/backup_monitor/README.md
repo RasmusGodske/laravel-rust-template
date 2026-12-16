@@ -2,8 +2,12 @@
 description: Says how old the newest database restore point is and fails loudly when it is older than the project allows, so a backup that quietly stopped is found by the app, not by the day a restore is needed.
 level: foundation
 depends_on:
+  - module: support/runtime/jobs
+    reason: The scheduled check is a context job, which has no actor.
   - module: support/runtime/error_tracking
-    reason: A restore point that is too old, missing or unknowable is reported to the tracker, and the run checks in with the monitor.
+    reason: A restore point that is too old, missing or unknowable is reported to the tracker.
+  - module: support/runtime/job_monitor
+    reason: The run checks in with the outside monitor, so a check that stopped running is noticed.
 ---
 
 # Backup monitor

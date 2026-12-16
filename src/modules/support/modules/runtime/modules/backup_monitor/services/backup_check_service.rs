@@ -1,6 +1,7 @@
 use super::{BackupVerdictQueryService, RestorePointQueryService};
 use crate::modules::support::modules::runtime::modules::backup_monitor::data::{BackupVerdict, RestorePoint};
-use crate::modules::support::modules::runtime::modules::error_tracking::{ErrorTrackingService, MonitorCheckInService};
+use crate::modules::support::modules::runtime::modules::error_tracking::ErrorReporterService;
+use crate::modules::support::modules::runtime::modules::job_monitor::MonitorCheckInService;
 
 /// The watched job: judge the newest restore point, say it loudly when it is not good, and check in with the monitor either way.
 pub struct BackupCheckService;
@@ -21,7 +22,7 @@ impl BackupCheckService {
         if let Some(problem) = verdict.problem() {
             // Through the error tracker, so a person is told; and an error, so the command exits non-zero.
             let error = laravel::abort_with(500, format!("backups: {problem}"));
-            ErrorTrackingService::report(&error);
+            ErrorReporterService::report(&error);
             return Err(error);
         }
         Ok(verdict)

@@ -86,8 +86,23 @@ async fn a_fresh_restore_point_passes_and_checks_in(_app: Application) -> larave
     Ok(())
 }
 
+/// The real database. On SQLite (development, most tests) there is nothing to check. On Postgres (CI runs the whole suite there) the
+/// query against `pg_stat_archiver` really runs: a database without archiving has no restore point, which is `Missing` (or `Stale`
+/// when one was archived long ago), never "cannot say".
 #[laravel::test(app = app_with_defaults)]
-async fn the_sqlite_of_development_and_tests_has_nothing_to_check(_app: Application) -> laravel::Result<()> {
-    assert_eq!(BackupCheckService::run(None).await?, BackupVerdict::NotApplicable);
-    Ok(())
+async fn the_real_database_answers_for_itself(_app: Application) {
+    let verdict = BackupCheckService::run(None).await;
+    if matches!(
+        laravel::db::default_connection().unwrap().driver(),
+        laravel::db::Driver::Postgres
+    ) {
+        let error = verdict.expect_err("a test database has no archived restore point");
+        let message = format!("{error:?}");
+        assert!(
+            !message.contains("cannot say"),
+            "the pg_stat_archiver query must work on Postgres: {message}"
+        );
+    } else {
+        assert_eq!(verdict.unwrap(), BackupVerdict::NotApplicable);
+    }
 }
