@@ -17,7 +17,14 @@ void createInertiaApp({
         return page();
     },
     setup({ el, App, props, plugin }) {
-        createApp({ render: () => h(ConnectedRoot, null, { default: () => h(App, props) }) })
+        createApp({
+            render: () =>
+                h(
+                    ConnectedRoot,
+                    { initialLocale: (props.initialPage.props as { locale?: string }).locale },
+                    { default: () => h(App, props) },
+                ),
+        })
             .use(plugin)
             .mount(el);
     },

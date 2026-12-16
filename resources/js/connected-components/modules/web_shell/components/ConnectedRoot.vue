@@ -18,13 +18,20 @@ const sources = collectSources({ ...moduleTranslations, stock: stockTranslations
 
 provide(DesignSystemLinkKey, Link);
 
+const props = defineProps<{
+    /** The language of the first page, from the page the server rendered: the root is drawn before Inertia has set the page. */
+    initialLocale?: string;
+}>();
+
 const page = usePage();
 const now = useClock();
 // The server decides the language of the request (the person's setting, then the browser's, then the app's default).
-const locale = computed(() => (page.props as { locale?: string }).locale ?? browserLocale());
+const locale = computed(
+    () => (page.props as { locale?: string } | undefined)?.locale ?? props.initialLocale ?? browserLocale(),
+);
 const translate = computed(() => createTranslator(locale.value, sources));
 const location = computed(() => {
-    const url = new URL(page.url, 'http://localhost');
+    const url = new URL(page.url ?? '/', 'http://localhost');
     return { path: url.pathname, query: Object.fromEntries(url.searchParams) };
 });
 </script>
