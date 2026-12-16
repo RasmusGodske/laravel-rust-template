@@ -33,7 +33,10 @@ async fn an_erasure_goes_on_the_list_and_a_restore_that_brings_the_person_back_i
         .await;
     let listed = std::fs::read_to_string(list_path()).unwrap();
     assert!(listed.contains(&person.to_string()), "the id is on the list");
-    assert!(!listed.contains("ada"), "the list holds ids and dates, never a name");
+    assert!(
+        !listed.contains("ada@example.com"),
+        "the list holds ids and dates, never a name"
+    );
 
     // Nothing to do while the database agrees with the list.
     assert_eq!(

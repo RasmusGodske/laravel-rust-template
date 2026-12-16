@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use super::RetentionRun;
 use crate::modules::identity::modules::actor::Actor;
-use crate::modules::support::modules::runtime::modules::error_tracking::MonitorCheckInService;
+use crate::modules::support::modules::runtime::modules::job_monitor::MonitorCheckInService;
 use crate::modules::support::modules::runtime::modules::jobs::{ContextJob, JobContext};
 
 /// A job's own name is what an entry written for it says: the activity log reads "schedule: retention".

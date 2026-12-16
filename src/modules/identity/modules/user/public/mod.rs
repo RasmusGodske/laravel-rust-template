@@ -13,7 +13,7 @@ pub use crate::modules::identity::modules::user::services::on_behalf::{
     ProtectedDataQueryOnBehalfService, ProtectedDataUpdateOnBehalfService, UserCreationOnBehalfService,
     UserDeletionOnBehalfService, UserQueryOnBehalfService, UserUpdateOnBehalfService,
 };
-pub use crate::modules::identity::modules::user::services::{UserIdentityService, UserOperatorResolutionService};
+pub use crate::modules::identity::modules::user::services::{UserAdministratorResolutionService, UserIdentityService};
 pub use crate::modules::identity::modules::user::views::{
     UserActivityViewData, UserIndexViewData, UserProfileViewData,
 };

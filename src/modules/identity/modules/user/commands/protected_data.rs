@@ -1,6 +1,6 @@
 use laravel::console::{Console, command};
 
-use crate::modules::identity::modules::user::services::UserOperatorResolutionService;
+use crate::modules::identity::modules::user::services::UserAdministratorResolutionService;
 use crate::modules::identity::modules::user::services::on_behalf::{
     ProtectedDataQueryOnBehalfService, ProtectedDataUpdateOnBehalfService,
 };
@@ -16,7 +16,7 @@ pub(in crate::modules::identity::modules::user) async fn reencrypt(
     batches: u32,
     console: &mut Console,
 ) -> laravel::Result<()> {
-    let Some(actor) = UserOperatorResolutionService::by_email(&as_admin).await? else {
+    let Some(actor) = UserAdministratorResolutionService::by_email(&as_admin).await? else {
         console.warn("Nobody has that email: name the administrator who runs this.");
         return Ok(());
     };
@@ -38,7 +38,7 @@ pub(in crate::modules::identity::modules::user) async fn status(
     as_admin: String,
     console: &mut Console,
 ) -> laravel::Result<()> {
-    let Some(actor) = UserOperatorResolutionService::by_email(&as_admin).await? else {
+    let Some(actor) = UserAdministratorResolutionService::by_email(&as_admin).await? else {
         console.warn("Nobody has that email: name the administrator who asks.");
         return Ok(());
     };

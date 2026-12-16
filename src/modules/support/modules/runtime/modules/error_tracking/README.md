@@ -1,5 +1,5 @@
 ---
-description: Sends every real error (a 5xx failure or a reported one) to an error tracker with the build's version, the id of who was acting and where it was raised, and nothing personal; off until a key is set, and quiet about known errors until their end date. It also sends the check-in of a watched scheduled job to an outside monitor, so a job that stops running is noticed.
+description: Sends every real error (a 5xx failure or a reported one) to an error tracker with the build's version, the id of who was acting and where it was raised, and nothing personal; off until a key is set, and quiet about known errors until their end date.
 level: foundation
 depends_on:
   - module: support/runtime/app_version
@@ -8,7 +8,7 @@ depends_on:
 
 # Error tracking
 
-Two things leave the app from here, both off until their setting is set: error reports (`SENTRY_DSN`) and the check-in of a watched scheduled job (`MonitorCheckInService`, `MONITOR_CHECK_IN_URL`: at the end of a run the job asks `<url>/<job key>`, and the monitor alerts when one is missing; see [scheduled jobs](../../../../../../../docs/errors.md)). Neither follows a redirect and neither can fail the request or the job that causes it.
+Error reports leave the app from here, off until `SENTRY_DSN` is set; a failing tracker never fails the request that caused the report. (The check-in of a watched scheduled job is the [job monitor](../job_monitor/README.md).)
 
 `ErrorTrackingService::report` is registered once, in `src/app.rs`, as the framework's reporter for every failure. The framework reports only
 failures (a `5xx` status) and what code passes to `laravel::report`; expected outcomes (an expired link, a wrong password, invalid input)

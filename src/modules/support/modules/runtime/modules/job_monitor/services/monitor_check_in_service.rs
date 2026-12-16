@@ -1,4 +1,4 @@
-use crate::modules::support::modules::runtime::modules::error_tracking::config::ErrorTrackingConfig;
+use crate::modules::support::modules::runtime::modules::job_monitor::config::JobMonitorConfig;
 
 /// A watched scheduled job's check-in: at the end of a run it asks `<MONITOR_CHECK_IN_URL>/<job key>`. The monitor alerts when a
 /// check-in does not arrive within a window a little longer than the job's period. Without the setting nothing is sent; a monitor
@@ -8,7 +8,7 @@ pub struct MonitorCheckInService;
 impl MonitorCheckInService {
     pub async fn check_in(job_key: &str) {
         let settings = laravel::config();
-        let Some(base) = settings.section::<ErrorTrackingConfig>().check_in_url.clone() else {
+        let Some(base) = settings.section::<JobMonitorConfig>().check_in_url.clone() else {
             return;
         };
         let url = format!("{}/{job_key}", base.trim_end_matches('/'));

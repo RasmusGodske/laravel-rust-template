@@ -3,9 +3,9 @@ use crate::modules::identity::modules::user::services::UserQueryService;
 
 /// The one place a person who runs a command on the server becomes an actor: the administrator they name by email. Commands never
 /// build an actor themselves, and they never run as nobody.
-pub struct UserOperatorResolutionService;
+pub struct UserAdministratorResolutionService;
 
-impl UserOperatorResolutionService {
+impl UserAdministratorResolutionService {
     /// The actor for the administrator with this email, or `None` when nobody has it. Whether they may do the thing is the
     /// on-behalf service's question, as for any actor.
     pub async fn by_email(email: &str) -> laravel::Result<Option<Actor>> {

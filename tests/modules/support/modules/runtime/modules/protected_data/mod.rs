@@ -184,7 +184,7 @@ async fn the_app_does_not_start_without_a_key(_app: Application) {}
 #[laravel::test(app = app::modules::support::modules::testing::create)]
 async fn only_an_administrator_may_look_after_the_encrypted_values(_app: Application) -> laravel::Result<()> {
     use app::modules::identity::modules::user::{
-        ProtectedDataQueryOnBehalfService, ProtectedDataUpdateOnBehalfService, UserOperatorResolutionService,
+        ProtectedDataQueryOnBehalfService, ProtectedDataUpdateOnBehalfService, UserAdministratorResolutionService,
     };
     let user_id = app::modules::identity::modules::testing::user_with_password("plain@example.com", false).await;
     assert!(
@@ -200,11 +200,11 @@ async fn only_an_administrator_may_look_after_the_encrypted_values(_app: Applica
             .is_err()
     );
     assert!(
-        UserOperatorResolutionService::by_email("nobody@example.com")
+        UserAdministratorResolutionService::by_email("nobody@example.com")
             .await?
             .is_none()
     );
-    let actor = UserOperatorResolutionService::by_email(" Plain@Example.com ")
+    let actor = UserAdministratorResolutionService::by_email(" Plain@Example.com ")
         .await?
         .expect("found by email, whatever the case");
     assert_eq!(actor.user_id(), Some(user_id));

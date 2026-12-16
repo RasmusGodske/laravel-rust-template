@@ -1,6 +1,6 @@
 use laravel::console::{Console, command};
 
-use crate::modules::identity::modules::user::services::UserOperatorResolutionService;
+use crate::modules::identity::modules::user::services::UserAdministratorResolutionService;
 use crate::modules::identity::modules::user::services::on_behalf::UserDeletionOnBehalfService;
 
 /// After a restore from a backup: erase again everyone on the list of people erased on request (`ERASED_USER_IDS_FILE`) whom the
@@ -11,7 +11,7 @@ pub(in crate::modules::identity::modules::user) async fn reapply_erasures(
     as_admin: String,
     console: &mut Console,
 ) -> laravel::Result<()> {
-    let Some(actor) = UserOperatorResolutionService::by_email(&as_admin).await? else {
+    let Some(actor) = UserAdministratorResolutionService::by_email(&as_admin).await? else {
         console.warn("Nobody has that email: name the administrator who runs the restore.");
         return Ok(());
     };

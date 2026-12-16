@@ -1,22 +1,22 @@
 mod erased_user_id_creation_service;
 mod erased_user_id_query_service;
 pub mod on_behalf;
+mod user_administrator_resolution_service;
 mod user_authorization_service;
 mod user_creation_service;
 mod user_deletion_service;
 mod user_erasure_update_service;
 mod user_identity_service;
-mod user_operator_resolution_service;
 mod user_query_service;
 mod user_update_service;
 
 pub(in crate::modules::identity::modules::user) use erased_user_id_creation_service::ErasedUserIdCreationService;
 pub(in crate::modules::identity::modules::user) use erased_user_id_query_service::ErasedUserIdQueryService;
+pub use user_administrator_resolution_service::UserAdministratorResolutionService;
 pub(in crate::modules::identity::modules::user) use user_authorization_service::UserAuthorizationService;
 pub(in crate::modules::identity::modules::user) use user_creation_service::UserCreationService;
 pub(in crate::modules::identity::modules::user) use user_deletion_service::UserDeletionService;
 pub(in crate::modules::identity::modules::user) use user_erasure_update_service::UserErasureUpdateService;
 pub use user_identity_service::UserIdentityService;
-pub use user_operator_resolution_service::UserOperatorResolutionService;
 pub(in crate::modules::identity::modules::user) use user_query_service::UserQueryService;
 pub(in crate::modules::identity::modules::user) use user_update_service::UserUpdateService;
