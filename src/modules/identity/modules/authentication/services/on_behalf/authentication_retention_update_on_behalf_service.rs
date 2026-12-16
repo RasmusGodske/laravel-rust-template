@@ -20,7 +20,7 @@ impl<'a> AuthenticationRetentionUpdateOnBehalfService<'a> {
         AuthenticationAuthorizationService::may_run_any_retention(self.actor).await
     }
 
-    /// Blanks what is past retention now, in the actor's name.
+    /// Blanks and deletes what is past retention now, in the actor's name.
     pub async fn run(&self) -> Result<RetentionRun, AuthenticationError> {
         if let Some(refusal) = self.run_check().await.refusal {
             return Err(AuthenticationError::Refused(refusal));

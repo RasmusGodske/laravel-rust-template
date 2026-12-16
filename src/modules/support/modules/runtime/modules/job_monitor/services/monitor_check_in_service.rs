@@ -12,13 +12,15 @@ impl MonitorCheckInService {
             return;
         };
         let url = format!("{}/{job_key}", base.trim_end_matches('/'));
-        if let Err(error) = laravel::http::client::get(url)
+        // The error is not logged: it carries the address, and the address is a secret.
+        if laravel::http::client::get(url)
             .configure_transport(|transport| {
                 transport.redirect(laravel::http::client::reqwest::redirect::Policy::none())
             })
             .await
+            .is_err()
         {
-            tracing::warn!(%error, job = job_key, "the monitor could not be reached");
+            tracing::warn!(job = job_key, "the monitor could not be reached");
         }
     }
 }

@@ -69,39 +69,30 @@ impl UserDeletionService {
         if let Some(refusal) = Self::can_erase(&user).await?.refusal {
             return Err(UserError::Refused(refusal));
         }
-        let placeholder_email = format!("erased-{}@erased.invalid", user.id);
-        let now: laravel::time::Timestamp = laravel::now().into();
-        laravel::db::transaction(async |_| {
-            Self::blank_identity(&mut user, placeholder_email, now).await?;
-            ActivityCreationService::record(
-                actor,
-                &UserErased {
-                    id: user.id.to_string(),
-                },
-            )
-            .await?;
-            Ok::<_, laravel::Error>(())
-        })
-        .await?;
+        Self::blank_and_record(actor, &mut user).await?;
         ErasedUserIdCreationService::record(user.id)?;
         Ok(user)
     }
 
-    /// The one change an erasure makes to the row: the person's name and email become a placeholder and the user is disabled.
-    async fn blank_identity(
-        user: &mut User,
-        placeholder_email: String,
-        now: laravel::time::Timestamp,
-    ) -> laravel::Result<()> {
-        update!(user {
-            name: "Erased user",
-            email: placeholder_email,
-            is_admin: false,
-            disabled_at: now,
-            erased_at: now,
+    /// The one change an erasure makes, with its activity entry in the same transaction: the person's name and email become a
+    /// placeholder that holds only the id, and the user is disabled. Both `erase` and `erase_again` make it, and only here.
+    async fn blank_and_record(actor: &Actor, user: &mut User) -> laravel::Result<()> {
+        let placeholder_email = format!("erased-{}@erased.invalid", user.id);
+        let now: laravel::time::Timestamp = laravel::now().into();
+        let id = user.id.to_string();
+        laravel::db::transaction(async |_| {
+            update!(user {
+                name: "Erased user",
+                email: placeholder_email,
+                is_admin: false,
+                disabled_at: now,
+                erased_at: now,
+            })
+            .await?;
+            ActivityCreationService::record(actor, &UserErased { id }).await?;
+            Ok::<_, laravel::Error>(())
         })
-        .await?;
-        Ok(())
+        .await
     }
 
     /// Erases a person who was erased on request and came back with a restored backup. No rule is asked: the request was granted once.
@@ -109,20 +100,7 @@ impl UserDeletionService {
         actor: &Actor,
         mut user: User,
     ) -> laravel::Result<User> {
-        let placeholder_email = format!("erased-{}@erased.invalid", user.id);
-        let now: laravel::time::Timestamp = laravel::now().into();
-        laravel::db::transaction(async |_| {
-            Self::blank_identity(&mut user, placeholder_email, now).await?;
-            ActivityCreationService::record(
-                actor,
-                &UserErased {
-                    id: user.id.to_string(),
-                },
-            )
-            .await?;
-            Ok::<_, laravel::Error>(())
-        })
-        .await?;
+        Self::blank_and_record(actor, &mut user).await?;
         Ok(user)
     }
 }

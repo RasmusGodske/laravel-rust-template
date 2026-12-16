@@ -1,7 +1,7 @@
-use app::modules::identity::modules::authentication::RetentionRun;
 use app::modules::identity::modules::authentication::modules::factor::{
     FactorCreationService, FactorKind, FactorUseCreationService,
 };
+use app::modules::identity::modules::authentication::{LinkPurpose, LinkTokenCreationService, RetentionRun};
 use app::modules::identity::modules::testing::{sign_in, user_with_password};
 use laravel::testing::prelude::*;
 use laravel::time::ToSpan;
@@ -20,6 +20,9 @@ async fn records_are_deleted_when_their_time_is_up_and_not_before(app: Applicati
         Some("203.0.113.9".into()),
     )
     .await?;
+
+    LinkTokenCreationService::issue(person, LinkPurpose::SignIn).await?;
+    assert_eq!(laravel::db::table("link_tokens").count().await?, 1);
 
     // Past the time addresses are blanked, still inside the time records are kept: the rows stay.
     app.travel(100.days());

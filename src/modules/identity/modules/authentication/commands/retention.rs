@@ -17,8 +17,8 @@ pub(in crate::modules::identity::modules::authentication) async fn retention(
     };
     let run = AuthenticationRetentionUpdateOnBehalfService::new(&actor).run().await?;
     console.info(format!(
-        "Blanked {} sessions and {} sign-in log rows past retention.",
-        run.sessions, run.log_rows
+        "Blanked {} sessions and {} sign-in log rows past retention; deleted {} old records.",
+        run.sessions, run.log_rows, run.deleted
     ));
     Ok(())
 }

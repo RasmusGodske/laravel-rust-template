@@ -1749,6 +1749,19 @@ test('secret-scanner: a pipeline without the scan step fails, one with it and a 
     );
 });
 
+test('secret-scanner: a pipeline that scans only on pull requests fails, and so does a missing workflow', () => {
+    catches(
+        'secret-scanner',
+        {
+            '.github/workflows/ci.yml':
+                'on:\n  pull_request:\njobs:\n  s:\n    steps:\n      - run: bash harness/ci/security-tools.sh gitleaks\n',
+            '.gitleaks.toml': '',
+        },
+        ['must run on `pull_request` and on `push`'],
+    );
+    catches('secret-scanner', {}, ['nothing scans for secrets']);
+});
+
 test('known-errors: a missing reason or person, a missing date and an ended date fail', () => {
     process.env.CHECK_TODAY = '2026-12-14';
     try {

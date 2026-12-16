@@ -10,13 +10,13 @@ impl ProtectedDataQueryService {
     pub async fn column_statuses() -> laravel::Result<Vec<ProtectedColumnStatus>> {
         let mut columns: Vec<_> = inventory::iter::<ProtectedColumn>.into_iter().collect();
         columns.sort_by_key(|column| column.name);
-        let mut status = Vec::new();
+        let mut statuses = Vec::new();
         for column in columns {
-            status.push(ProtectedColumnStatus {
+            statuses.push(ProtectedColumnStatus {
                 name: column.name,
                 count_on_previous_key: (column.count_on_previous_key)().await?,
             });
         }
-        Ok(status)
+        Ok(statuses)
     }
 }

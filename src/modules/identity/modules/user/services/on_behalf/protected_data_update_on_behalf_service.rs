@@ -1,5 +1,7 @@
+use crate::modules::activity::ActivityCreationService;
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::user::data::UserError;
+use crate::modules::identity::modules::user::events::ProtectedDataReencrypted;
 use crate::modules::identity::modules::user::services::UserAuthorizationService;
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
 use crate::modules::support::modules::runtime::modules::protected_data::ProtectedDataUpdateService;
@@ -25,6 +27,8 @@ impl<'a> ProtectedDataUpdateOnBehalfService<'a> {
         if let Some(refusal) = self.reencrypt_check().await.refusal {
             return Err(UserError::Refused(refusal));
         }
-        Ok(ProtectedDataUpdateService::reencrypt_batches(batches).await?)
+        let more = ProtectedDataUpdateService::reencrypt_batches(batches).await?;
+        ActivityCreationService::record(self.actor, &ProtectedDataReencrypted).await?;
+        Ok(more)
     }
 }

@@ -1,3 +1,4 @@
+mod protected_data_reencrypted;
 mod user_created;
 mod user_disabled;
 mod user_enabled;
@@ -8,6 +9,7 @@ mod user_profile_updated;
 mod user_subject;
 mod user_visibility;
 
+pub(in crate::modules::identity::modules::user) use protected_data_reencrypted::ProtectedDataReencrypted;
 pub(in crate::modules::identity::modules::user) use user_created::UserCreated;
 pub(in crate::modules::identity::modules::user) use user_disabled::UserDisabled;
 pub(in crate::modules::identity::modules::user) use user_enabled::UserEnabled;
