@@ -42,7 +42,7 @@ async fn the_retention_job_gives_the_same_result_when_run_twice(app: Application
         RetentionRun {
             sessions: 0,
             log_rows: 0,
-            deleted: 0
+            deleted_count: 0
         },
         "the second run has nothing left to blank"
     );

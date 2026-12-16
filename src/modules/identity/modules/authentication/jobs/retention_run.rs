@@ -17,7 +17,7 @@ pub struct RetentionRun {
     pub sessions: u64,
     pub log_rows: u64,
     /// Rows that went because they are older than `AUTH_RECORD_DAYS`.
-    pub deleted: u64,
+    pub deleted_count: u64,
 }
 
 impl RetentionRun {
@@ -43,7 +43,7 @@ impl RetentionRun {
                 + FactorRetentionService::delete_older_than(record_days).await?;
             if sessions + log_rows + deleted > 0 {
                 let event = Retained {
-                    changed: sessions + log_rows + deleted,
+                    changed_count: sessions + log_rows + deleted,
                 };
                 match started_by {
                     Some(actor) => ActivityCreationService::record(actor, &event).await?,
@@ -53,7 +53,7 @@ impl RetentionRun {
             Ok::<_, laravel::Error>(Self {
                 sessions,
                 log_rows,
-                deleted,
+                deleted_count: deleted,
             })
         })
         .await

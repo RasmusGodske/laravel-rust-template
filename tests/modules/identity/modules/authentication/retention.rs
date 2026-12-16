@@ -30,12 +30,10 @@ async fn records_are_deleted_when_their_time_is_up_and_not_before(app: Applicati
     assert!(laravel::db::table("sign_in_log").count().await? > 0);
     assert_eq!(laravel::db::table("factor_uses").count().await?, 1);
 
-    let attempts = laravel::db::table("sign_in_attempts").count().await?;
-
     // Past it, they go.
     app.travel(300.days());
     let run = RetentionRun::now_for_test().await?;
-    assert!(run.deleted > 0);
+    assert!(run.deleted_count > 0);
     assert_eq!(laravel::db::table("sign_in_log").count().await?, 0);
     assert_eq!(laravel::db::table("factor_uses").count().await?, 0);
     assert_eq!(laravel::db::table("factor_changes").count().await?, 0);

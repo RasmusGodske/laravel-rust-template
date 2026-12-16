@@ -27,8 +27,12 @@ impl<'a> ProtectedDataUpdateOnBehalfService<'a> {
         if let Some(refusal) = self.reencrypt_check().await.refusal {
             return Err(UserError::Refused(refusal));
         }
-        let more = ProtectedDataUpdateService::reencrypt_batches(batches).await?;
-        ActivityCreationService::record(self.actor, &ProtectedDataReencrypted).await?;
-        Ok(more)
+        let actor = self.actor;
+        Ok(laravel::db::transaction(async |_| {
+            let more = ProtectedDataUpdateService::reencrypt_batches(batches).await?;
+            ActivityCreationService::record(actor, &ProtectedDataReencrypted).await?;
+            Ok::<_, laravel::Error>(more)
+        })
+        .await?)
     }
 }
