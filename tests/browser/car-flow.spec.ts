@@ -32,7 +32,7 @@ test('an admin adds a car, edits it and sees both in the activity log', async ({
     await show.assertDescribedAs('Saab, 1998');
 
     await new AppLayout(page).openNavigation('Cars');
-    await list.assertListed(name, 'Saab, 1998');
+    await list.assertListed(name, 'Saab', 1998);
 
     const users = await new UsersPage(page).visit();
     await users.openActivityOf(ADMIN.email);

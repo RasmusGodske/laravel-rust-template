@@ -13,6 +13,6 @@ test('the cars list loads, with a car the test made, without JavaScript errors',
     await form.fill({ name, make: 'Volvo', modelYear: 1998 });
     await form.save();
     await list.visit();
-    await list.assertListed(name, 'Volvo, 1998');
+    await list.assertListed(name, 'Volvo', 1998);
     await list.assertNoJavaScriptErrors();
 });

@@ -20,3 +20,12 @@ car-car-refusal-reason-only-an-admin-can-remove = Only an admin can remove cars.
 car-car-refusal-reason-cars-from-before-1900-are = Cars from before 1900 are protected and cannot be removed.
 car-car-edit-form-data-view-edit = Edit
 car-car-new-form-data-view-new-car = New car
+car-index-search = Search cars
+car-index-actions = Actions
+car-index-clear-all = Clear all
+car-index-count-label = { $count ->
+    [one] car
+   *[other] cars
+}
+car-index-no-match-title = No car matches
+car-index-no-match-description = Nothing fits the search. Clear it to see every car.

@@ -10,7 +10,10 @@ import { AppShell } from '@/stock-components/shells/AppShell';
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import type { Breadcrumb } from '@/domain-components/modules/web_shell/modules/breadcrumb/generated/pages';
 
-const props = defineProps<{ title: string; breadcrumbs: Breadcrumb[] }>();
+// `titleInBar`: false on a page whose own header (an `IndexFrame`) says its name, so the top bar holds only the toggle (and a trail when there is one).
+const props = withDefaults(defineProps<{ title: string; breadcrumbs: Breadcrumb[]; titleInBar?: boolean }>(), {
+    titleInBar: true,
+});
 
 const page = usePage();
 const environment = useComponentEnvironment();
@@ -19,7 +22,7 @@ const trail = computed(() => props.breadcrumbs.map((crumb) => ({ name: crumb.lab
 </script>
 
 <template>
-    <AppShell :component-environment="environment" :title="title" :breadcrumbs="trail">
+    <AppShell :component-environment="environment" :title="title" :title-in-bar="titleInBar" :breadcrumbs="trail">
         <template #logo>
             <div class="flex h-full items-center px-4 font-semibold tracking-tight text-foreground">
                 {{ shell?.app_name }}

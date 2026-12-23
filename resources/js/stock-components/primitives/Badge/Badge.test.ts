@@ -46,4 +46,12 @@ describe('Badge', () => {
         // not a behaviour assertion — just confirm it renders without error.
         expect(b.badge()).toBeTruthy();
     });
+
+    it('puts a dot before the words only when asked, and the dot says nothing of its own', () => {
+        const plain = renderBadge('Works', { intent: 'success' });
+        expect(plain.container.querySelector('[aria-hidden="true"]')).toBeNull();
+        const marked = renderBadge('Works', { intent: 'success', dot: true });
+        expect(marked.container.querySelector('[aria-hidden="true"]')).not.toBeNull();
+        expect(marked.text()).toBe('Works');
+    });
 });

@@ -110,7 +110,9 @@ const triggerElement = ref<Element | null>(null);
 const content = ref<{ $el?: Element } | null>(null);
 const anchorElement = ref<Element | null>(null);
 
-// The panel renders inline into the environment's viewport, outside the section, form or composite it was opened from.
+// The panel renders into the environment's viewport, outside the section, form or composite it was opened from, and is placed against its
+// trigger there. (It is not `inline`: the SDK reads that as "draw it where it stands", which put the options of a filter in the filter's own
+// row, growing the row and hiding them from the trigger they belong to.)
 // Opened from inside a dialog it goes into that dialog instead, so its list is drawn in the dialog and never behind it,
 // whatever the dialog does to the rest of the page (Modal.pickers.test.ts holds this for every picker).
 const portalTarget = computed(() => overlayContainer(triggerElement.value ?? anchorElement.value, props.componentEnvironment));
@@ -177,13 +179,21 @@ const focusSelector = computed(() =>
           : (props.initialFocus ?? FIRST_USABLE),
 );
 
-/** The open panel: the element the trigger says it controls, else (a popover with no trigger) the one the content part drew. */
+/**
+ * The open panel. It is drawn in the environment's viewport, not where the popover stands, so it is found there: the element the trigger says
+ * it controls, else the panel that names the trigger as its label, else (the trigger is not known yet, or there is none) the newest panel
+ * in the page, which is the one that was just opened.
+ */
 function panelElement(): Element | null {
+    const page = ownerDocument();
     const controlled = triggerElement.value?.getAttribute('aria-controls');
-    if (controlled) return ownerDocument()?.getElementById(controlled) ?? null;
-    const drawn = content.value?.$el;
+    if (controlled) return page?.getElementById(controlled) ?? null;
+    const triggerId = triggerElement.value?.id;
+    const labelled = triggerId ? page?.querySelector(`[data-slot="popover-content"][aria-labelledby="${triggerId}"]`) : null;
+    if (labelled) return labelled;
+    const panels = page?.querySelectorAll('[data-slot="popover-content"]');
 
-    return drawn instanceof Element ? drawn : ((drawn as Element | undefined)?.nextElementSibling ?? null);
+    return panels?.length ? panels[panels.length - 1] : null;
 }
 
 // The SDK moves focus into a panel that is opened (by the trigger, or by the model afterwards) but, by its own rule
@@ -237,7 +247,6 @@ const contentClasses = computed(() =>
         <PopoverContent
             ref="content"
             data-slot="popover-content"
-            inline
             :side="props.side"
             :align="props.align"
             :sideOffset="props.sideOffset"

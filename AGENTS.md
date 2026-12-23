@@ -36,6 +36,7 @@ Framework skills for Laravel for Rust are in `.agents/skills/` (`.claude/skills`
 - Handlers validate, take the `Actor`, and call one on-behalf service. Nothing else.
 - Send view structs to the frontend, never a model.
 - Pure pages and components make no requests; the connected twin does.
+- A list page is an `IndexFrame` (an icon, the name, one line that says what it is, the action at the top right, a table panel with search and the count), as the cars list is; making a thing is a page of its own with its own address, never a form left open on the list and never a dialog; no button takes the person back (the trail is the way back). Look at a page's picture (`npm run screenshot`) before calling it done.
 - Never edit generated files. Never add a suppression without a reason.
 - Text a person reads goes in `translations/*.ftl` (every language, same run) and is used through `t('<key>')`, never written in a page or a handler; layout uses `ms-`/`me-`/`start-`/`end-`, never left and right. See [translations](docs/translations.md).
 
