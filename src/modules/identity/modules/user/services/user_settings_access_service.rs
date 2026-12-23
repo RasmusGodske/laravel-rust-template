@@ -7,7 +7,7 @@ use crate::modules::settings::{SettingsAccessFuture, SettingsAccessHook};
 pub(in crate::modules::identity::modules::user) struct UserSettingsAccessService;
 
 impl UserSettingsAccessService {
-    fn lets_in(actor: &Actor) -> SettingsAccessFuture<'_> {
+    fn may_open(actor: &Actor) -> SettingsAccessFuture<'_> {
         Box::pin(async move {
             UserQueryOnBehalfService::new(actor)
                 .manage_actors_check()
@@ -18,5 +18,5 @@ impl UserSettingsAccessService {
 }
 
 inventory::submit! {
-    SettingsAccessHook { may_open: UserSettingsAccessService::lets_in }
+    SettingsAccessHook { may_open: UserSettingsAccessService::may_open }
 }
