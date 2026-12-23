@@ -10,13 +10,6 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
-## 0.11.3
-
-The AI review follows a branch from round to round. Lifted from a service built on the template, where a pull request took 22 runs of the review because of it.
-
-- **`review.yml` checks out the pull request's own head commit,** not the merge commit GitHub makes for the run. A round remembers the commit it reviewed; a merge commit exists only in its own run, so the next round could not find it and every push started again at round 1.
-- *Catch up:* add `ref: ${{ github.event.pull_request.head.sha }}` to the checkout step of `.github/workflows/review.yml`.
-
 ## 0.11.2
 
 Browser tests no longer fill the dev instance, `qa` runs them, and `storage/` is ignored as a whole. Lifted from a service built on the template.
