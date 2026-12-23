@@ -10,6 +10,13 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.11.4
+
+The app speaks `APP_LANGUAGE` (English) to everyone, whatever the browser asks. Rasmus met a Danish page he did not want. A person's own setting still wins, and a project that wants the browser followed turns one setting on.
+
+- **`APP_LANGUAGE_FROM_BROWSER`** (default `false`, in `secrets.json`): the browser's `Accept-Language` is read only when it is on. Tests for both; the browser spec expects English from a Danish browser.
+- *Catch up:* take `translation_config.rs`, `translation_language_header.rs`, the tests and the setting's entry in `secrets.json`. A project that depends on the old behaviour sets `APP_LANGUAGE_FROM_BROWSER=true`.
+
 ## 0.11.3
 
 The AI review follows a branch from round to round. Lifted from a service built on the template, where a pull request took 22 runs of the review because of it.
