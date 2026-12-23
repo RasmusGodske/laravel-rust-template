@@ -44,16 +44,16 @@ async fn the_settings_entry_is_in_the_navigation_of_an_admin_only(app: Applicati
     let admin = sign_in(&app, "root@example.com").await;
     let normal = sign_in(&app, "ada@example.com").await;
 
-    app.get("/app/projects")
+    app.get("/app/cars")
         .with_cookies_from(&admin)
         .await
         .assert_inertia()
-        .has_count("shell.navigation", 3)
-        .equals("shell.navigation.2.href", "/app/settings");
-    app.get("/app/projects")
+        .has_count("shell.navigation", 2)
+        .equals("shell.navigation.1.href", "/app/settings");
+    app.get("/app/cars")
         .with_cookies_from(&normal)
         .await
         .assert_inertia()
-        .has_count("shell.navigation", 2);
+        .has_count("shell.navigation", 1);
     Ok(())
 }
