@@ -20,11 +20,10 @@ A page of cards at `/app/settings`: an icon in a round tile, a name and one line
 of setting. The module knows no setting. A module that has settings registers a `SettingsCardHook` (the card it shows an actor, or none); the page
 asks every hook in the order the cards give (`order`, then the title) and draws what comes back.
 
-- **A module that is deleted takes its card with it**, because the card is registered where the module lives; deleting this module leaves the
-  other pages working, since they only register a card that nobody asks for.
+- **A module that is deleted takes its card with it**, because the card is registered where the module lives, and the page asks only for what is registered. **Deleting this module** takes three more edits, which the compiler lists: the card registrations of `identity/user` and `identity/service_account`, the access answer of `identity/user`, and the Settings entry of `web_shell/app`'s navigation (which asks this module who may open it).
 - **Who sees it.** Whoever a registered `SettingsAccessHook` says may: the module that knows who administers registers that answer where it lives (the user module does: administrators), so this module knows no roles, and the entry in the navigation asks the same question of the settings module, so the entry and the page cannot disagree. A card may still be left out
   for an actor the module says may not open its page.
-- **Nothing here is specific to one service.** The module shows no card of its own: the cards on the page are the ones the modules of the app hand it, so a service that has no administration deletes this module and the registrations, and nothing else changes.
+- **Nothing here is specific to one service.** The module shows no card of its own: the cards on the page are the ones the modules of the app hand it, so a service that has no administration deletes this module and those registrations.
 - A card holds: a `key` (stable, for tests), the `title`, one line of `description`, the name of an `icon` from the stock set's icon library
   that the page knows (a name it does not know draws the settings icon), the `href` (the path of a route found from its handler, never written out)
   and, if the module wants, a `count`.
