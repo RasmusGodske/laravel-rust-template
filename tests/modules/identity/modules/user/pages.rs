@@ -151,3 +151,27 @@ async fn the_old_administration_addresses_lead_to_the_pages_in_the_app(app: Appl
         app.get(&old).await.assert_redirect_to(new);
     }
 }
+
+/// With the administration's own middleware gone, each page answers for itself: an ordinary person gets nothing of any of them, and an admin gets all.
+#[laravel::test(app = ::app::modules::support::modules::testing::create)]
+async fn an_ordinary_person_is_refused_every_page_of_the_administration(app: Application) {
+    user_with_password("ada@example.com", false).await;
+    // Somebody else's pages: a person may see their own factors and activity.
+    let root = user_with_password("root@example.com", true).await;
+    let normal = sign_in(&app, "ada@example.com").await;
+    let admin = sign_in(&app, "root@example.com").await;
+    for path in [
+        "/app/settings/service-accounts".to_owned(),
+        format!("/app/settings/users/{root}/factors"),
+        format!("/app/settings/users/{root}/activity"),
+    ] {
+        app.get(&path).with_cookies_from(&normal).await.assert_forbidden();
+        app.get(&path).with_cookies_from(&admin).await.assert_ok();
+    }
+    app.get("/app/settings/service-accounts/create")
+        .with_cookies_from(&normal)
+        .await
+        .assert_inertia()
+        .component("identity/service_account/ServiceAccountNew")
+        .equals("create_check.refusal.reason_key", "service_account.not_admin");
+}
