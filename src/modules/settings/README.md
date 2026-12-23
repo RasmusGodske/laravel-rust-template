@@ -24,7 +24,7 @@ asks every hook in the order the cards give (`order`, then the title) and draws 
   other pages working, since they only register a card that nobody asks for.
 - **Who sees it.** Whoever a registered `SettingsAccessHook` says may: the module that knows who administers registers that answer where it lives (the user module does: administrators), so this module knows no roles, and the entry in the navigation asks the same question of the settings module, so the entry and the page cannot disagree. A card may still be left out
   for an actor the module says may not open its page.
-- **Nothing here belongs to a product.** The module goes into the template as it is: the cards it holds are the ones the modules of the app hand it.
+- **Nothing here is specific to one service.** The module shows no card of its own: the cards on the page are the ones the modules of the app hand it, so a service that has no administration deletes this module and the registrations, and nothing else changes.
 - A card holds: a `key` (stable, for tests), the `title`, one line of `description`, the name of an `icon` from the stock set's icon library
   that the page knows (a name it does not know draws the settings icon), the `href` (the path of a route found from its handler, never written out)
   and, if the module wants, a `count`.
