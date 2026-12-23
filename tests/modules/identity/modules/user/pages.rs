@@ -174,4 +174,14 @@ async fn an_ordinary_person_is_refused_every_page_of_the_administration(app: App
         .assert_inertia()
         .component("identity/service_account/ServiceAccountNew")
         .equals("create_check.refusal.reason_key", "service_account.not_admin");
+
+    // A person's two-factor page hangs under Users, which hangs under Settings: the trail says so, with the addresses found from the handlers.
+    app.get(format!("/app/settings/users/{root}/factors"))
+        .with_cookies_from(&admin)
+        .await
+        .assert_inertia()
+        .component("identity/authentication/factor/PersonFactors")
+        .has_count("breadcrumbs", 3)
+        .equals("breadcrumbs.0.href", "/app/settings")
+        .equals("breadcrumbs.1.href", "/app/settings/users");
 }
