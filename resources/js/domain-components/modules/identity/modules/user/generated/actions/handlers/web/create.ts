@@ -3,12 +3,12 @@
 
 import { action as $action } from '@/domain-components/modules/support/modules/development/modules/typegen/generated/wayfinder';
 
-/** `GET|HEAD /adm/users/create`: `app::modules::identity::modules::user::handlers::web::create::create` */
+/** `GET|HEAD /app/settings/users/create`: `app::modules::identity::modules::user::handlers::web::create::create` */
 export const create = $action<void, ['get', 'head']>({
     handler: 'app::modules::identity::modules::user::handlers::web::create::create',
     methods: ['get', 'head'],
-    uri: '/adm/users/create',
-    segments: ['adm', 'users', 'create'],
+    uri: '/app/settings/users/create',
+    segments: ['app', 'settings', 'users', 'create'],
 });
 
 export default { create };

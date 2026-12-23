@@ -4,7 +4,7 @@ import { PageObject } from '../../../../../../../browser/support/PageObject';
 /** identity/service_account/ServiceAccountNew: the page that makes a service account (domain-components/modules/identity/modules/service_account/pages/ServiceAccountNewPurePage). */
 export class ServiceAccountNewPage extends PageObject {
     readonly landmark = 'New service account';
-    readonly path = '/adm/service-accounts/create';
+    readonly path = '/app/settings/service-accounts/create';
 
     async create(name: string): Promise<void> {
         await this.field('Name').fill(name);

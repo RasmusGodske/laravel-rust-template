@@ -3,12 +3,12 @@
 
 import { action as $action, type ParamValue as $Value } from '@/domain-components/modules/support/modules/development/modules/typegen/generated/wayfinder';
 
-/** `POST /adm/service-accounts/{id}/enable`: `app::modules::identity::modules::service_account::handlers::web::enable::enable` */
+/** `POST /app/settings/service-accounts/{id}/enable`: `app::modules::identity::modules::service_account::handlers::web::enable::enable` */
 export const enable = $action<{ id: $Value } | [id: $Value] | $Value, ['post']>({
     handler: 'app::modules::identity::modules::service_account::handlers::web::enable::enable',
     methods: ['post'],
-    uri: '/adm/service-accounts/{id}/enable',
-    segments: ['adm', 'service-accounts', ['', { name: 'id' }], 'enable'],
+    uri: '/app/settings/service-accounts/{id}/enable',
+    segments: ['app', 'settings', 'service-accounts', ['', { name: 'id' }], 'enable'],
 });
 
 export default { enable };

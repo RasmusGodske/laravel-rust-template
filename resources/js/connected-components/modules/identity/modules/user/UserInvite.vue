@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import { useForm } from '@inertiajs/vue3';
-import AdminLayout from '@/connected-components/modules/web_shell/modules/admin/components/AdminLayout.vue';
+import AppLayout from '@/connected-components/modules/web_shell/modules/app/components/AppLayout.vue';
 import { UserInvitePurePage } from '@/domain-components/modules/identity/modules/user/pages/UserInvitePurePage';
 import { invite } from '@/domain-components/modules/identity/modules/user/generated/actions/handlers/web';
 import type { IdentityUserUserInvite } from '@/domain-components/modules/identity/modules/user/generated/pages';
@@ -12,7 +12,7 @@ const form = useForm({ name: '', email: '', make_admin: false });
 // The trail above the page (Users / Invite a user) is the way back; the page's own header says its name.
 defineOptions({
     layout: (props: IdentityUserUserInvite) => [
-        AdminLayout,
+        AppLayout,
         { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs, titleInBar: false },
     ],
 });

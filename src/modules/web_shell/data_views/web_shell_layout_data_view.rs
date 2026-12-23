@@ -1,6 +1,5 @@
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::web_shell::data::{WebShellKind, WebShellLayout};
-use crate::modules::web_shell::modules::admin::WebShellAdminLayoutDataView;
 use crate::modules::web_shell::modules::app::WebShellAppLayoutDataView;
 use crate::modules::web_shell::modules::mobile::WebShellMobileLayoutDataView;
 use crate::modules::web_shell::modules::public::WebShellPublicLayoutDataView;
@@ -30,11 +29,7 @@ impl<'a> WebShellLayoutDataView<'a> {
                 .view()
                 .await?
                 .map(WebShellLayout::App),
-            (WebShellKind::Admin, Some(actor)) => WebShellAdminLayoutDataView::new(actor)
-                .view()
-                .await?
-                .map(WebShellLayout::Admin),
-            (WebShellKind::App | WebShellKind::Admin, None) => None,
+            (WebShellKind::App, None) => None,
         })
     }
 }

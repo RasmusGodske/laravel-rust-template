@@ -1,3 +1,0 @@
-mod web_shell_admin_layout_data_view;
-
-pub use web_shell_admin_layout_data_view::WebShellAdminLayoutDataView;

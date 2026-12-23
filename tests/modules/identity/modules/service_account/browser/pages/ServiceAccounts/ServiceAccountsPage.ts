@@ -5,7 +5,7 @@ import { ServiceAccountNewPage } from '../ServiceAccountNew/ServiceAccountNewPag
 /** identity/service_account/ServiceAccounts: principals for machines (domain-components/modules/identity/modules/service_account/pages/ServiceAccountsPurePage). */
 export class ServiceAccountsPage extends PageObject {
     readonly landmark = 'Service accounts';
-    readonly path = '/adm/service-accounts';
+    readonly path = '/app/settings/service-accounts';
 
     /** Makes one the way a person does: "New service account" leads to a page of its own, which makes it. */
     async create(name: string): Promise<void> {
@@ -38,7 +38,10 @@ export class ServiceAccountsPage extends PageObject {
         await expect(this.page.getByRole('columnheader', { name: 'Status' })).toBeVisible();
         await expect(this.page.getByText(/^\d+ service accounts?$/)).toBeVisible();
         await expect(this.page.getByRole('heading', { level: 1, name: 'Service accounts' })).toHaveCount(1);
-        await expect(this.page.locator('[data-testid="app-layout--breadcrumb-trail"]')).toHaveCount(0);
+        // The trail above the page starts at Settings, where its card is.
+        await expect(
+            this.page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Settings' }),
+        ).toBeVisible();
         await expect(this.page.getByRole('button', { name: /back/i })).toHaveCount(0);
         await expect(this.page.getByLabel('Name', { exact: true })).toHaveCount(0);
     }

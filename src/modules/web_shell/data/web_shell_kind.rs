@@ -6,6 +6,5 @@ use serde::{Deserialize, Serialize};
 pub enum WebShellKind {
     Public,
     App,
-    Admin,
     Mobile,
 }

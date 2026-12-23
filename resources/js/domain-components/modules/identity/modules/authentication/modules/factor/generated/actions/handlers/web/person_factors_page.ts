@@ -3,12 +3,12 @@
 
 import { action as $action, type ParamValue as $Value } from '@/domain-components/modules/support/modules/development/modules/typegen/generated/wayfinder';
 
-/** `GET|HEAD /adm/users/{id}/factors`: `app::modules::identity::modules::authentication::modules::factor::handlers::web::person_factors_page::person_factors_page` */
+/** `GET|HEAD /app/settings/users/{id}/factors`: `app::modules::identity::modules::authentication::modules::factor::handlers::web::person_factors_page::person_factors_page` */
 export const personFactorsPage = $action<{ id: $Value } | [id: $Value] | $Value, ['get', 'head']>({
     handler: 'app::modules::identity::modules::authentication::modules::factor::handlers::web::person_factors_page::person_factors_page',
     methods: ['get', 'head'],
-    uri: '/adm/users/{id}/factors',
-    segments: ['adm', 'users', ['', { name: 'id' }], 'factors'],
+    uri: '/app/settings/users/{id}/factors',
+    segments: ['app', 'settings', 'users', ['', { name: 'id' }], 'factors'],
 });
 
 export default { personFactorsPage };

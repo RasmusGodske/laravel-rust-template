@@ -3,12 +3,12 @@
 
 import { action as $action, type ParamValue as $Value } from '@/domain-components/modules/support/modules/development/modules/typegen/generated/wayfinder';
 
-/** `GET|HEAD /adm/actors/{id}/activity`: `app::modules::identity::modules::user::handlers::web::activity::activity` */
+/** `GET|HEAD /app/settings/users/{id}/activity`: `app::modules::identity::modules::user::handlers::web::activity::activity` */
 export const activity = $action<{ id: $Value } | [id: $Value] | $Value, ['get', 'head']>({
     handler: 'app::modules::identity::modules::user::handlers::web::activity::activity',
     methods: ['get', 'head'],
-    uri: '/adm/actors/{id}/activity',
-    segments: ['adm', 'actors', ['', { name: 'id' }], 'activity'],
+    uri: '/app/settings/users/{id}/activity',
+    segments: ['app', 'settings', 'users', ['', { name: 'id' }], 'activity'],
 });
 
 export default { activity };

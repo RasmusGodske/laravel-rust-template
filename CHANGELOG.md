@@ -10,6 +10,16 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.16.0
+
+There is no separate administration area: its pages are in the app, under Settings, in the ordinary frame (Rasmus, 20 Dec: "Yes remove it", after the folded admin sidebar showed cut-off words and no icons). Built in Proto first, then lifted.
+
+- **The pages move:** Users, a person's Activity and Two-factor, inviting a user, Service accounts and making one are at `/app/settings/users[...]` and `/app/settings/service-accounts[...]`, with a trail that starts at Settings (a person has no page of their own, so Activity and Two-factor hang under Users). They are reached from their cards on the Settings page.
+- **`/adm/...` answers with a redirect** to the new address, for every page it had, so a bookmark still works. A service that was never published can delete `src/routes/web/adm`.
+- **Access is each page's own:** the `require_admin` middleware and the admin web shell are deleted; each page's on-behalf and authorization service decides (an ordinary user gets 403 on the list; the invite and make-service-account forms say why they cannot). The route tree's rule that a stack is set once, at the prefix, stays.
+- **Deleted:** the `web_shell/admin` module (layout, navigation, translations, tests) and the test about the admin area. The `breadcrumb` services of `identity/user` and `settings` give the trail's first steps, so no page writes an address of another module.
+- *Catch up:* take `src/routes/web/**`, the data views of `identity/**` that build the trails, the new breadcrumb services, `docs/paths.md`, `docs/modules.md` and the browser page objects of the moved pages; delete `web_shell/admin`. A link of yours to `/adm/...` keeps working through the redirects; point it at the new address.
+
 ## 0.15.1
 
 A page that holds a `DataTable` no longer asks the browser to evaluate a string, which its policy forbids. Found in a service built on the template, where the console reported "the page's settings blocked a JavaScript eval (script-src)" on every list page.

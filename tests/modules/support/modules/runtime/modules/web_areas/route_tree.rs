@@ -103,7 +103,8 @@ fn stack_of_area(area: Option<WebArea>) -> &'static [&'static str] {
     match area {
         None | Some(WebArea::Auth | WebArea::Dev) => &["Throttle", "in_public_shell"],
         Some(WebArea::App) => &["require_signed_in", "in_app_shell"],
-        Some(WebArea::Admin) => &["require_signed_in", "require_admin", "in_admin_shell"],
+        // The old administration addresses: only redirects, so nothing but the web group.
+        Some(WebArea::Admin) => &[],
         Some(WebArea::MobileAuth) => &["in_mobile_shell", "Throttle"],
         Some(WebArea::MobileApp) => &["in_mobile_shell", "require_signed_in_on_mobile"],
         Some(WebArea::Mobile) => &[],
@@ -402,14 +403,6 @@ async fn every_other_route_is_in_exactly_one_space_with_its_whole_stack(app: App
         }
     }
     assert!(problems.is_empty(), "routes outside a space:\n{}", problems.join("\n"));
-}
-
-#[laravel::test(app = ::app::modules::support::modules::testing::create)]
-async fn only_the_admin_area_asks_for_admin(app: Application) {
-    for route in lines_of(&app) {
-        let asks = route.middleware.iter().any(|name| name == "require_admin");
-        assert_eq!(asks, within(&route.uri, WebArea::Admin.path()), "{}", route.uri);
-    }
 }
 
 // ---- each rule fails on its fixture

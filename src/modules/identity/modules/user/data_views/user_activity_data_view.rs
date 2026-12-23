@@ -3,8 +3,10 @@ use laravel::str::Uuid;
 
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::user::data::UserError;
+use crate::modules::identity::modules::user::services::UserBreadcrumbQueryService;
 use crate::modules::identity::modules::user::services::on_behalf::UserQueryOnBehalfService;
 use crate::modules::identity::modules::user::views::UserActivityViewData;
+use crate::modules::settings::SettingsBreadcrumbQueryService;
 use crate::modules::web_shell::modules::breadcrumb::Breadcrumb;
 
 /// What one actor did, for admins: it composes the on-behalf services' answers and decides nothing about who may see what.
@@ -20,10 +22,8 @@ impl<'a> UserActivityDataView<'a> {
     pub async fn view(&self, id: Uuid) -> Result<UserActivityViewData, UserError> {
         Ok(UserActivityViewData {
             breadcrumbs: vec![
-                Breadcrumb::link(
-                    &TranslationQueryService::text_now("identity-user-users-users", &[]),
-                    "/adm/users",
-                ),
+                SettingsBreadcrumbQueryService::crumb(),
+                UserBreadcrumbQueryService::crumb(),
                 Breadcrumb::current(&TranslationQueryService::text_now(
                     "identity-user-user-activity-data-view-activity",
                     &[],

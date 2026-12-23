@@ -142,7 +142,6 @@ Every module README names its `level`; dependencies point down the levels, never
 | --- | --- | --- |
 | [car](../src/modules/car/README.md) | The sample module | identity/actor, activity, identity/user, support/runtime/action_check, mcp, web_shell/breadcrumb |
 | [web_shell](../src/modules/web_shell/README.md) | The frame around every web page: one shell per kind of page, the message every page shares | identity/actor, identity/user |
-| [web_shell/admin](../src/modules/web_shell/modules/admin/README.md) | The frame of the administration: its navigation and the user menu | identity/actor, identity/authentication, identity/user, identity/service_account, support/runtime/web_areas |
 | [web_shell/app](../src/modules/web_shell/modules/app/README.md) | The frame of the signed-in app: sidebar navigation and the user menu | identity/actor, identity/authentication, car, support/runtime/web_areas |
 | [web_shell/mobile](../src/modules/web_shell/modules/mobile/README.md) | The frame of the phone's pages, which are web pages: a tab bar and, when signed in, the menu | identity/actor, identity/authentication, car, support/runtime/web_areas |
 | [web_shell/public](../src/modules/web_shell/modules/public/README.md) | The frame of the pages anyone may open: no person, just the app's name | nothing |

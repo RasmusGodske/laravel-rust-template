@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import { router } from '@inertiajs/vue3';
-import AdminLayout from '@/connected-components/modules/web_shell/modules/admin/components/AdminLayout.vue';
+import AppLayout from '@/connected-components/modules/web_shell/modules/app/components/AppLayout.vue';
 import { UsersPurePage } from '@/domain-components/modules/identity/modules/user/pages/UsersPurePage';
 import {
     activity,
@@ -16,11 +16,11 @@ import type { IdentityUserUsers } from '@/domain-components/modules/identity/mod
 
 const environment = useComponentEnvironment();
 const props = defineProps<IdentityUserUsers>();
-// A list page's own header says its name, so the top bar says nothing: no trail above it, no second title.
+// The trail above the page (Settings first) is the way back; the page's own header says its name.
 defineOptions({
     layout: (props: IdentityUserUsers) => [
-        AdminLayout,
-        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: [], titleInBar: false },
+        AppLayout,
+        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs, titleInBar: false },
     ],
 });
 </script>

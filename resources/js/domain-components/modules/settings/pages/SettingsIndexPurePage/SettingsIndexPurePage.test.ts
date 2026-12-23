@@ -11,9 +11,9 @@ describe('SettingsIndexPurePage', () => {
     it('is a grid of cards, each a link to the page of one kind of setting, under the name of the page said once', () => {
         show();
         expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Settings');
-        expect(screen.getByRole('link', { name: /Users/ }).getAttribute('href')).toBe('/adm/users');
+        expect(screen.getByRole('link', { name: /Users/ }).getAttribute('href')).toBe('/app/settings/users');
         expect(screen.getByRole('link', { name: /Service accounts/ }).getAttribute('href')).toBe(
-            '/adm/service-accounts',
+            '/app/settings/service-accounts',
         );
         expect(screen.getByRole('link', { name: /Something else/ })).toBeTruthy();
     });

@@ -7,7 +7,7 @@ depends_on: []
 # Web areas
 
 An area is one part of the product with its own frame and its own protection: `/auth` (signing in, public), `/app` (signed in),
-`/adm` (administrators), `/dev` (local tools), and in the mobile area `/mobile/auth` and `/mobile/app`. The URL tree is described
+`/adm` (the old administration's addresses, which only redirect into the app), `/dev` (local tools), and in the mobile area `/mobile/auth` and `/mobile/app`. The URL tree is described
 in `docs/paths.md`. The web barrel in `src/routes/web/mod.rs` and the mobile barrel under it set each prefix, from `WebArea`,
 once. Public content has no area and sits at the root.
 

@@ -10,3 +10,12 @@ export async function signInAsAdmin(page: Page): Promise<void> {
     await signIn.signIn(ADMIN.email, ADMIN.password);
     await signIn.assertPath(/\/app/);
 }
+
+/** The other login the seed creates: an ordinary person, who is no administrator. */
+export const ORDINARY = { email: 'user@example.com', password: ADMIN.password };
+
+export async function signInAsOrdinaryUser(page: Page): Promise<void> {
+    const signIn = await new SignInPage(page).visit();
+    await signIn.signIn(ORDINARY.email, ORDINARY.password);
+    await signIn.assertPath(/\/app/);
+}
