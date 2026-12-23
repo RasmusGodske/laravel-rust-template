@@ -12,7 +12,7 @@ start_postgres
 
 "$PSQL" -h 127.0.0.1 -p "$PG_PORT" -U app -d postgres -qc "drop database if exists $DB with (force)" -c "create database $DB"
 export DATABASE_URL="postgres://app@127.0.0.1:$PG_PORT/$DB" SERVER_PORT="$PORT" APP_URL="http://localhost:$PORT" AUTH_SIGN_UP=both
-[[ -f public/build/manifest.json || -f public/build/.vite/manifest.json ]] || npm run build >/dev/null
+npm run build >/dev/null # always: a build left by another branch would be tested in place of this one
 rm -f public/hot
 cargo run --quiet -- migrate --force >/dev/null
 cargo run --quiet -- db:seed >"$LOG_DIR/browser-seed.log" 2>&1 || { cat "$LOG_DIR/browser-seed.log" >&2; exit 1; }
