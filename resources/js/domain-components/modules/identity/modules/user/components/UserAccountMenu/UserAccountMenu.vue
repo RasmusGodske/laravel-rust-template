@@ -46,16 +46,19 @@ const groups = computed<AccountMenuGroup[]>(() => [
 </script>
 
 <template>
-    <AccountMenu
-        v-model:open="open"
-        :component-environment="componentEnvironment"
-        :name="name"
-        :detail="email"
-        :groups="groups"
-        :collapsed="collapsed"
-        @select="(id) => emit('choose', id as UserAccountChoice)"
-    >
-        <template v-if="$slots.extra" #extra><slot name="extra" /></template>
-        <template v-if="$slots.footer" #footer><slot name="footer" /></template>
-    </AccountMenu>
+    <!-- The strip of icons has no room for a second inset: the foot of the sidebar already has its own, and the avatar is centred in what is left. -->
+    <div :class="collapsed ? '' : 'p-2'">
+        <AccountMenu
+            v-model:open="open"
+            :component-environment="componentEnvironment"
+            :name="name"
+            :detail="email"
+            :groups="groups"
+            :collapsed="collapsed"
+            @select="(id) => emit('choose', id as UserAccountChoice)"
+        >
+            <template v-if="$slots.extra" #extra><slot name="extra" /></template>
+            <template v-if="$slots.footer" #footer><slot name="footer" /></template>
+        </AccountMenu>
+    </div>
 </template>
