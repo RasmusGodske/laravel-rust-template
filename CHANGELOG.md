@@ -10,7 +10,6 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
-<<<<<<< HEAD
 ## 0.11.3
 
 The app speaks `APP_LANGUAGE` (English) to everyone, whatever the browser asks. Rasmus met a Danish page he did not want. A person's own setting still wins, and a project that wants the browser followed turns one setting on.
@@ -18,15 +17,6 @@ The app speaks `APP_LANGUAGE` (English) to everyone, whatever the browser asks. 
 - **`APP_LANGUAGE_FROM_BROWSER`** (default `false`, in `secrets.json`): the browser's `Accept-Language` is read only when it is on. Tests for both; the browser spec expects English from a Danish browser.
 - *Catch up:* take `translation_config.rs`, `translation_language_header.rs`, the tests and the setting's entry in `secrets.json`. A project that depends on the old behaviour sets `APP_LANGUAGE_FROM_BROWSER=true`.
 
-## 0.11.3
-
-The AI review follows a branch from round to round. Lifted from a service built on the template, where a pull request took 22 runs of the review because of it.
-
-- **`review.yml` checks out the pull request's own head commit,** not the merge commit GitHub makes for the run. A round remembers the commit it reviewed; a merge commit exists only in its own run, so the next round could not find it and every push started again at round 1.
-- *Catch up:* add `ref: ${{ github.event.pull_request.head.sha }}` to the checkout step of `.github/workflows/review.yml`.
-
-=======
->>>>>>> lift-ci
 ## 0.11.2
 
 Browser tests no longer fill the dev instance, `qa` runs them, and `storage/` is ignored as a whole. Lifted from a service built on the template.
