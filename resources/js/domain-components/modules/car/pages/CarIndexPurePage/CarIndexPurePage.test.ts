@@ -49,6 +49,20 @@ describe('CarIndexPurePage', () => {
         expect(await screen.findByText('No car matches')).toBeTruthy();
     });
 
+    it('sorts by a column, and again for the other way', async () => {
+        render(CarIndexPurePage, { props: { ...carIndexFixture, componentEnvironment: desktopEnvironment() } });
+        const names = () =>
+            screen
+                .getAllByRole('row')
+                .slice(1)
+                .map((row) => row.textContent ?? '');
+        expect(names()[0]).toContain('Beetle');
+        await userEvent.click(screen.getByRole('button', { name: 'Model year' }));
+        expect(names()[0]).toContain('Beetle');
+        await userEvent.click(screen.getByRole('button', { name: 'Model year' }));
+        expect(names()[0]).toContain('Estate');
+    });
+
     it('has the frame of a list page: one name, no form on the list and no back button', () => {
         render(CarIndexPurePage, { props: { ...carIndexFixture, componentEnvironment: desktopEnvironment() } });
         expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
