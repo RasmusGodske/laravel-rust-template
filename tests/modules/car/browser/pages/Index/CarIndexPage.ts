@@ -27,4 +27,22 @@ export class CarIndexPage extends PageObject {
     async open(name: string): Promise<void> {
         await this.row(name).click();
     }
+
+    /** From now on, every breach of the page's content policy is noted (call before the page is visited). */
+    async watchThePolicy(): Promise<void> {
+        await this.page.addInitScript(() => {
+            const breaches: string[] = [];
+            (window as unknown as { __breaches: string[] }).__breaches = breaches;
+            document.addEventListener('securitypolicyviolation', (event) =>
+                breaches.push(
+                    `${event.violatedDirective}: ${event.blockedURI} (${event.sourceFile}:${event.lineNumber})`,
+                ),
+            );
+        });
+    }
+
+    async assertNoPolicyBreach(): Promise<void> {
+        const breaches = await this.page.evaluate(() => (window as unknown as { __breaches: string[] }).__breaches);
+        expect(breaches).toEqual([]);
+    }
 }
