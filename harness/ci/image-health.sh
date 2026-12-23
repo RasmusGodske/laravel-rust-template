@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the image, starts it against a fresh Postgres and waits for /health to answer.
+# Builds the image, starts it against a fresh Postgres, waits for /health to answer and for the queue worker and the scheduler to run beside the server.
 # Used by CI; runs the same anywhere with Docker.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -16,7 +16,18 @@ docker run -d --name "$IMAGE-app" --network "$NETWORK" -p 18080:8000 \
     -e DATABASE_URL="postgres://postgres:pw@$IMAGE-db:5432/app" -e DB_CONNECTION=postgres -e APP_KEY="$KEY" -e APP_URL=http://localhost:18080 \
     "$IMAGE" >/dev/null
 for _ in $(seq 1 60); do
-    if curl -fsS http://127.0.0.1:18080/health >/dev/null 2>&1; then echo "/health answers"; exit 0; fi
+    if curl -fsS http://127.0.0.1:18080/health >/dev/null 2>&1; then
+        echo "/health answers"
+        # The entrypoint runs the queue worker and the scheduler beside the server: a queued or a scheduled job would otherwise wait for ever, with nothing red.
+        for _ in $(seq 1 30); do
+            processes="$(docker top "$IMAGE-app" 2>/dev/null || true)"
+            if grep -q 'queue:work' <<<"$processes" && grep -q 'schedule:work' <<<"$processes"; then echo "the queue worker and the scheduler run"; exit 0; fi
+            sleep 1
+        done
+        docker top "$IMAGE-app" >&2 || true
+        echo "the queue worker and the scheduler do not run beside the server" >&2
+        exit 1
+    fi
     sleep 1
 done
 docker logs "$IMAGE-app" >&2 || true

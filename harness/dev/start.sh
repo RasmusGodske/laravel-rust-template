@@ -9,11 +9,7 @@ echo "→ .env"
 if [[ ! -f .env ]]; then
     cp .env.example .env
 fi
-# Checked every run, not only when `.env` is made: a first run that stopped half way leaves an `.env` with no key.
-if ! grep -q '^APP_KEY=.\+' .env; then
-    cargo run --quiet -- key:generate >/dev/null || { echo "key:generate failed: the app has no usable key (run: cargo run -- key:generate)" >&2; exit 1; }
-    grep -q '^APP_KEY=.\+' .env || { echo "APP_KEY is still empty after key:generate" >&2; exit 1; }
-fi
+ensure_app_key
 
 echo "→ dependencies"
 [[ -d node_modules && node_modules -nt package-lock.json ]] || npm ci --no-audit --no-fund >/dev/null
