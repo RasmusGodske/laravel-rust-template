@@ -55,6 +55,7 @@ export const PAGES = [
     { page: 'Form', name: 'car-new', as: 'admin', path: '/app/cars/create' },
     { page: 'Form', name: 'car-edit', as: 'admin', open: firstCar('/edit') },
     { page: 'MobileIndex', name: 'mobile-cars', as: 'admin', path: '/mobile/app/cars' },
+    { page: 'Index', name: 'settings', as: 'admin', path: '/app/settings' },
     { page: 'Users', name: 'users', as: 'admin', path: '/adm/users' },
     { page: 'UserInvite', name: 'user-invite', as: 'admin', path: '/adm/users/create' },
     { page: 'Activity', name: 'activity', as: 'admin', open: firstActivity },

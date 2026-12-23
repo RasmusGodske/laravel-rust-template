@@ -28,7 +28,6 @@ identity-user-user-profile-data-view-personal-settings = Personal settings
 identity-user-user-activity-data-view-activity = Activity
 identity-user-user-account-menu-personal-settings = Personal settings
 identity-user-user-account-menu-security = Security
-identity-user-user-account-menu-administration = Administration
 identity-user-user-account-menu-sign-out = Sign out
 identity-user-users-search = Search users
 identity-user-users-role = Role
@@ -64,3 +63,5 @@ identity-user-activity-count-label = { $count ->
 }
 identity-user-activity-no-match-title = No event matches
 identity-user-activity-no-match-description = Nothing fits the search. Clear it to see everything this actor did.
+identity-user-settings-card-users-title = Users
+identity-user-settings-card-users-description = Who may sign in, and who is an administrator.

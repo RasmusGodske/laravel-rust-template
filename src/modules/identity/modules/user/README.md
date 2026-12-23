@@ -2,6 +2,10 @@
 description: Who someone is, and the admin pages that manage users. A user has an id, a name, an email and an admin flag, and can be disabled or erased. It holds no password and knows nothing of how anyone signs in.
 level: platform
 depends_on:
+  - module: support/runtime/web_areas
+    reason: The card of the settings page links to the page of the list, found from its handler.
+  - module: settings
+    reason: The module hands the settings page its card, where it lives, so the page knows nothing of it.
   - module: support/runtime/action_check
     reason: Every may and can question answers with an action check.
   - module: activity

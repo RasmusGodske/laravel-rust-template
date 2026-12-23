@@ -24,3 +24,5 @@ identity-service-account-service-accounts-no-match-description = Nothing fits th
 identity-service-account-service-accounts-none-title = No service accounts yet
 identity-service-account-service-accounts-none-description = A service account is a machine that acts on its own, with API tokens. Make one for each thing that needs to sign in.
 identity-service-account-service-accounts-new-description = A service account has no email. Make a token for it afterwards, and copy the token when it is shown: it is shown once.
+identity-service-account-settings-card-title = Service accounts
+identity-service-account-settings-card-description = Machines that act on their own, with API tokens.

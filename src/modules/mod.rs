@@ -6,5 +6,6 @@ pub mod activity;
 pub mod car;
 pub mod identity;
 pub mod mcp;
+pub mod settings;
 pub mod support;
 pub mod web_shell;

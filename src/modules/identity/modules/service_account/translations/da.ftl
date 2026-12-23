@@ -24,3 +24,5 @@ identity-service-account-service-accounts-no-match-description = Intet passer ti
 identity-service-account-service-accounts-none-title = Ingen tjenestekonti endnu
 identity-service-account-service-accounts-none-description = En tjenestekonto er en maskine, der handler på egen hånd med API-nøgler. Lav én til hver ting, der skal logge ind.
 identity-service-account-service-accounts-new-description = En tjenestekonto har ingen mail. Lav en nøgle til den bagefter, og kopiér nøglen, når den vises: den vises kun én gang.
+identity-service-account-settings-card-title = Tjenestekonti
+identity-service-account-settings-card-description = Maskiner, der handler på egen hånd med API-nøgler.

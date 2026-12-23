@@ -9,6 +9,7 @@ mod user_deletion_service;
 mod user_erasure_update_service;
 mod user_identity_service;
 mod user_query_service;
+mod user_settings_card_service;
 mod user_update_service;
 
 pub(in crate::modules::identity::modules::user) use erased_user_id_creation_service::ErasedUserIdCreationService;

@@ -10,6 +10,16 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.15.0
+
+Settings: a page of cards for the whole service, for administrators (Rasmus, 18 Dec: "a settings module whose only responsibility is to link to other settings-related pages"; each page belongs to its own module, the settings module reaches out to the others, not the other way). Built in Proto first, then lifted.
+
+- **A `settings` module** that owns nothing but the page (`/app/settings`): a grid of the stock `LinkCard` (an icon in a round tile, a name, one line) on the stock `IndexFrame`. It knows no setting. A module that has settings registers a `SettingsCardHook` where it lives (`inventory`, as the template does for who may see entries about a subject) and the page asks for the cards in order. **A module that is deleted takes its card with it**; deleting the settings module leaves every other page working.
+- **Cards on day one:** Users and Service accounts, handed over by `identity/user` and `identity/service_account`. A project's own modules add theirs the same way (the authentication settings of a later version do).
+- **Who may open it** is a registered answer too (`SettingsAccessHook`): the user module says "whoever manages the users", so the settings module knows no roles, and the entry in the navigation asks the same question as the page.
+- **The navigation has a Settings entry for administrators;** the account menu loses its Administration entry (the account menu is for you: personal settings, your security, your session).
+- *Catch up:* take `src/modules/settings/**`, its pure and connected pages, the two card registrations (`user_settings_card_service.rs`, `service_account_settings_card_service.rs`), the navigation entry in `web_shell/app` and its `settings_card` count, the route, and the change of `UserAccountMenu`. A service that has no administration deletes the module and the two registrations.
+
 ## 0.14.0
 
 The template's own administration pages are on the list frame (Rasmus, 18 Dec: "it's so outdated. This UI doesn't fly at all"). Built in Proto first, then lifted.
