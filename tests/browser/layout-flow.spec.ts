@@ -25,7 +25,7 @@ test('the app layout stays while the page changes', async ({ page }) => {
 test('the account in the strip of icons is centred', async ({ page }) => {
     await signInAsAdmin(page);
     const layout = new AppLayout(page);
-    await new ProjectIndexPage(page).visit();
+    await new CarIndexPage(page).visit();
     await layout.foldSidebar();
     await layout.assertAccountCentredInTheStrip();
 });
