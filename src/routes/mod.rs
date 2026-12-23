@@ -32,7 +32,7 @@ pub fn api(route: &mut Router) {
 pub fn middleware(middleware: &mut laravel::http::MiddlewareConfig, config: &laravel::config::Config) {
     // Behind a proxy that ends https (a workspace's address, a load balancer), the scheme and host the person used arrive in `X-Forwarded-*`; without
     // them the app answers with `http://` addresses a browser on the https page refuses. `TRUSTED_PROXIES` names the proxies to believe (`*` or networks).
-    let proxies = config.section::<crate::config::ProxiesConfig>().trusted.clone();
+    let proxies = config.section::<crate::config::ProxiesConfig>().trusted_proxies.clone();
     if !proxies.trim().is_empty() {
         let _ = middleware.try_trust_proxies(proxies.split(',').map(str::trim));
     }
