@@ -20,19 +20,12 @@ The account at the foot of the sidebar is one button that opens a menu, as in Pr
 - **The avatar is centred in the strip** (the foot's margin is dropped when the sidebar is folded).
 - *Catch up:* take the three component folders, `AppShell.vue`'s one class, the two layouts' foot, the translations of `identity/user`, `web_shell` and the stock set, and the page object of the layout in the browser tests. A project that wrote its own foot keeps it.
 
-## 0.11.4
+## 0.11.3
 
 The app speaks `APP_LANGUAGE` (English) to everyone, whatever the browser asks. Rasmus met a Danish page he did not want. A person's own setting still wins, and a project that wants the browser followed turns one setting on.
 
 - **`APP_LANGUAGE_FROM_BROWSER`** (default `false`, in `secrets.json`): the browser's `Accept-Language` is read only when it is on. Tests for both; the browser spec expects English from a Danish browser.
 - *Catch up:* take `translation_config.rs`, `translation_language_header.rs`, the tests and the setting's entry in `secrets.json`. A project that depends on the old behaviour sets `APP_LANGUAGE_FROM_BROWSER=true`.
-
-## 0.11.3
-
-The AI review follows a branch from round to round. Lifted from a service built on the template, where a pull request took 22 runs of the review because of it.
-
-- **`review.yml` checks out the pull request's own head commit,** not the merge commit GitHub makes for the run. A round remembers the commit it reviewed; a merge commit exists only in its own run, so the next round could not find it and every push started again at round 1.
-- *Catch up:* add `ref: ${{ github.event.pull_request.head.sha }}` to the checkout step of `.github/workflows/review.yml`.
 
 ## 0.11.2
 
@@ -52,6 +45,7 @@ The dev instance opens from a machine that is not the one it runs on, runs what 
 - **`dev:start` checks the key on every run,** not only when `.env` is made, and stops with a message when `key:generate` fails (a first run that failed half way used to leave an `.env` with no key and one line scrolled past).
 - **The dev container:** `"init": true` (process 1 collects ended children), and the two named volumes (cargo's registry, sccache) are made writable by the user when the container is created.
 - **`.config/nextest.toml` runs a failed test again, up to twice.** About one full run in three failed one unrelated test with "database is locked" (the framework's boot, laravel-rust 0.3.0, writes under another test's read snapshot; no busy timeout waits that out). nextest names a retried test FLAKY in its summary, so it stays visible; remove the file when the framework is fixed.
+- **The AI review follows a branch from round to round.** `review.yml` checks out the pull request's own head commit, not the merge commit GitHub makes for the run. A round remembers the commit it reviewed; a merge commit exists only in its own run, so the next round could not find it and every push started again at round 1 (in the first service built on the template one pull request took 22 runs of the review because of it). *Catch up:* add `ref: ${{ github.event.pull_request.head.sha }}` to the checkout step of `.github/workflows/review.yml`.
 - **`docs/dev-environment.md` and the README** say how to start the dev container without VS Code, and how a port is reached from a machine that is not a laptop.
 - *Catch up:* take `harness/dev/{built,start,status,stop,lib}.sh`, `harness/docker/entrypoint.sh`, the `dev:built` script, `src/config/proxies.rs` with its two lines in `src/config/mod.rs` and `src/routes/mod.rs`, `TRUSTED_PROXIES` in `.env.example` and `secrets.json`, the devcontainer's `init` and `postCreateCommand`, `.config/nextest.toml`, and the test `secure_defaults/trusted_proxies.rs`. If your `start.sh` starts other processes, keep them.
 
