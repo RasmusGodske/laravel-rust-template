@@ -3,6 +3,22 @@ import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
+import type { Plugin } from 'vite';
+
+/**
+ * A library that finds the global object with `new Function('return this')()` (core-js's shim, webpack's UMD wrapper: `vuedraggable`, under the stock
+ * Sortable that a `DataTable` brings in) is told it is `globalThis`. The app's policy has no `unsafe-eval`, and a blocked `Function` is reported to the
+ * console as a violation even when the library catches the error. The policy stays as it is.
+ */
+const withoutEval = (): Plugin => ({
+    name: 'without-eval',
+    enforce: 'pre',
+    transform(code, id) {
+        const shim = /(?:new\s+)?Function\((['"])return this\1\)\(\)/g;
+        if (!id.includes('/node_modules/') || !shim.test(code)) return null;
+        return { code: code.replace(shim, 'globalThis'), map: null };
+    },
+});
 
 export default defineConfig({
     plugins: [
@@ -17,6 +33,7 @@ export default defineConfig({
                       detectTls: false,
                   }),
               ]),
+        withoutEval(),
         vue(),
         tailwindcss(),
     ],

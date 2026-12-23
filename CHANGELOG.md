@@ -10,6 +10,14 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.15.1
+
+A page that holds a `DataTable` no longer asks the browser to evaluate a string, which its policy forbids. Found in a service built on the template, where the console reported "the page's settings blocked a JavaScript eval (script-src)" on every list page.
+
+- **`vite.config.ts`** answers the one library that did it: `vuedraggable` (under the stock `Sortable`, which a `DataTable` brings in) found the global object with `new Function('return this')()`, caught the refusal, and left a violation in the browser's report. A small plugin tells code in `node_modules` that the global object is `globalThis`. **The policy is not loosened**: `unsafe-eval` is added nowhere.
+- A browser test opens the cars list and fails on any `securitypolicyviolation`. Checked both ways: it fails without the plugin and passes with it.
+- *Catch up:* add the `withoutEval` plugin to `vite.config.ts`. If a library of yours needs eval in earnest, the answer is another library, not the policy.
+
 ## 0.15.0
 
 Settings: a page of cards for the whole service, for administrators (Rasmus, 18 Dec: "a settings module whose only responsibility is to link to other settings-related pages"; each page belongs to its own module, the settings module reaches out to the others, not the other way). Built in Proto first, then lifted.
