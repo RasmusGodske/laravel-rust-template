@@ -19,6 +19,24 @@ describe('CarIndexPurePage', () => {
         expect(screen.getByText('No cars yet')).toBeTruthy();
     });
 
+    it('offers the first car in the empty state, to whoever may create', async () => {
+        const { emitted, unmount } = render(CarIndexPurePage, {
+            props: { ...carIndexEmptyFixture, componentEnvironment: desktopEnvironment() },
+        });
+        expect(screen.getAllByRole('button', { name: 'New car' })).toHaveLength(2);
+        await userEvent.click(screen.getAllByRole('button', { name: 'New car' })[1]!);
+        expect(emitted().create).toHaveLength(1);
+        unmount();
+        render(CarIndexPurePage, {
+            props: {
+                ...carIndexEmptyFixture,
+                create_check: carIndexReadOnlyFixture.create_check,
+                componentEnvironment: desktopEnvironment(),
+            },
+        });
+        expect(screen.queryByRole('button', { name: 'New car' })).toBeNull();
+    });
+
     it('shows the new button only to whoever may create', () => {
         const { unmount } = render(CarIndexPurePage, {
             props: { ...carIndexReadOnlyFixture, componentEnvironment: desktopEnvironment() },
@@ -47,6 +65,8 @@ describe('CarIndexPurePage', () => {
         expect(screen.getByText('1 car')).toBeTruthy();
         await userEvent.type(screen.getByRole('textbox', { name: 'Search cars' }), 'wagen-no');
         expect(await screen.findByText('No car matches')).toBeTruthy();
+        await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+        expect(await screen.findByText('Estate')).toBeTruthy();
     });
 
     it('sorts by a column, and again for the other way', async () => {
