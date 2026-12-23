@@ -41,16 +41,13 @@ function choose(choice: UserAccountChoice) {
 </script>
 
 <template>
-    <!-- The strip of icons has no room for a second inset: the foot of the sidebar already has its own, and the avatar is centred in what is left. -->
-    <div :class="sidebar.open.value ? 'p-2' : ''">
-        <UserAccountMenu
-            :component-environment="environment"
-            :name="person.name"
-            :email="person.email"
-            :shows-admin="props.offerAdministration ?? person.shows_admin"
-            :extra-entries="props.extraEntries"
-            :collapsed="!sidebar.open.value"
-            @choose="choose"
-        />
-    </div>
+    <UserAccountMenu
+        :component-environment="environment"
+        :name="person.name"
+        :email="person.email"
+        :shows-admin="props.offerAdministration ?? person.shows_admin"
+        :extra-entries="props.extraEntries"
+        :collapsed="!sidebar.open.value"
+        @choose="choose"
+    />
 </template>
