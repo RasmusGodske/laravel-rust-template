@@ -33,6 +33,12 @@ export class CarIndexPage extends PageObject {
         await expect(this.row(name)).toContainText(String(modelYear));
     }
 
+    /** Opens a car from its row's menu (the same page a click on the row opens). */
+    async openFromMenu(name: string): Promise<void> {
+        await this.row(name).getByRole('button', { name: 'Actions' }).click();
+        await this.page.getByRole('menuitem', { name: 'Open' }).click();
+    }
+
     async open(name: string): Promise<void> {
         await this.row(name).click();
     }
