@@ -1,0 +1,7 @@
+# Cause of the failures that come and go ("database is locked ... the busy timeout passed", 0.03 to 0.1 seconds into a test, so not a timeout): every
+# test boots an application on the one SQLite file, and the boot's `DELETE FROM refreshed_database` can start from a read snapshot that another
+# test's boot has written under at the same moment. SQLite refuses that at once (SQLITE_BUSY_SNAPSHOT, which no busy timeout waits out). It is the
+# framework's boot (laravel-rust 0.3.0), not a test's own code. Until it is fixed there, a test that fails is run again: nextest names such a test FLAKY
+# in its summary, so it stays visible. Remove this when the framework's boot no longer does it.
+[profile.default]
+retries = { backoff = "fixed", count = 2, delay = "1s" }
