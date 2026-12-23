@@ -34,8 +34,9 @@ The dev instance opens from a machine that is not the one it runs on, runs what 
 - **`dev:start` starts a queue worker and a scheduler,** as it said it did, and the image's entrypoint runs both beside the server, each started again if it stops. `dev:status` and `dev:stop` know them.
 - **`dev:start` checks the key on every run,** not only when `.env` is made, and stops with a message when `key:generate` fails (a first run that failed half way used to leave an `.env` with no key and one line scrolled past).
 - **The dev container:** `"init": true` (process 1 collects ended children), and the two named volumes (cargo's registry, sccache) are made writable by the user when the container is created.
+- **`.config/nextest.toml` runs a failed test again, up to twice.** About one full run in three failed one unrelated test with "database is locked" (the framework's boot, laravel-rust 0.3.0, writes under another test's read snapshot; no busy timeout waits that out). nextest names a retried test FLAKY in its summary, so it stays visible; remove the file when the framework is fixed.
 - **`docs/dev-environment.md` and the README** say how to start the dev container without VS Code, and how a port is reached from a machine that is not a laptop.
-- *Catch up:* take `harness/dev/{built,start,status,stop,lib}.sh`, `harness/docker/entrypoint.sh`, the `dev:built` script, `src/config/proxies.rs` with its two lines in `src/config/mod.rs` and `src/routes/mod.rs`, `TRUSTED_PROXIES` in `.env.example` and `secrets.json`, the devcontainer's `init` and `postCreateCommand`, and the test `secure_defaults/trusted_proxies.rs`. If your `start.sh` starts other processes, keep them.
+- *Catch up:* take `harness/dev/{built,start,status,stop,lib}.sh`, `harness/docker/entrypoint.sh`, the `dev:built` script, `src/config/proxies.rs` with its two lines in `src/config/mod.rs` and `src/routes/mod.rs`, `TRUSTED_PROXIES` in `.env.example` and `secrets.json`, the devcontainer's `init` and `postCreateCommand`, `.config/nextest.toml`, and the test `secure_defaults/trusted_proxies.rs`. If your `start.sh` starts other processes, keep them.
 
 ## 0.11.0
 
