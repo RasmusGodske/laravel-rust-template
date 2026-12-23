@@ -18,6 +18,7 @@ There is no separate administration area: its pages are in the app, under Settin
 - **`/adm/...` answers with a redirect** to the new address, for every page it had, so a bookmark still works. A service that was never published can delete `src/routes/web/adm`.
 - **Access is each page's own:** the `require_admin` middleware and the admin web shell are deleted; each page's on-behalf and authorization service decides (an ordinary user gets 403 on the list; the invite and make-service-account forms say why they cannot). The route tree's rule that a stack is set once, at the prefix, stays.
 - **Deleted:** the `web_shell/admin` module (layout, navigation, translations, tests) and the test about the admin area. The `breadcrumb` services of `identity/user` and `settings` give the trail's first steps, so no page writes an address of another module.
+- **The sidebar's entries have icons** (`NavItem`, the icon chosen by the last word of the address in `AppLayout`), so the folded strip of icons says what each entry is.
 - *Catch up:* take `src/routes/web/**`, the data views of `identity/**` that build the trails, the new breadcrumb services, `docs/paths.md`, `docs/modules.md` and the browser page objects of the moved pages; delete `web_shell/admin`. A link of yours to `/adm/...` keeps working through the redirects; point it at the new address.
 
 ## 0.15.1
