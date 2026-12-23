@@ -12,6 +12,13 @@ export class AppLayout extends ComponentObject {
         await expect(this.page.getByRole('link', { name: label, exact: true }).first()).toBeVisible();
     }
 
+    /** The entry of the place the person is in is the one marked as current. */
+    async assertNavigationCurrent(label: string): Promise<void> {
+        const current = this.page.locator('[data-sidebar="sidebar"]').first().locator('[data-active="true"]');
+        await expect(current).toHaveCount(1);
+        await expect(current).toContainText(label);
+    }
+
     async assertNavigationLacks(label: string): Promise<void> {
         await expect(this.page.getByRole('link', { name: label, exact: true })).toHaveCount(0);
     }

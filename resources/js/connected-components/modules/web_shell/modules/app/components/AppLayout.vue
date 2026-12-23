@@ -19,9 +19,9 @@ const props = withDefaults(defineProps<{ title: string; breadcrumbs: Breadcrumb[
 
 const page = usePage();
 const environment = useComponentEnvironment();
-const icons = { cars: Car, settings: Settings } as const;
-/** The icon of a place in the navigation, by the last word of its address: a service names its own places here. */
-const iconFor = (href: string) => icons[href.split('/').filter(Boolean).pop() as keyof typeof icons] ?? Circle;
+const icons = { car: Car, settings: Settings } as const;
+/** The icon of a place in the navigation: the module that owns the place names it (the `icon` of its entry); this map is where the icon names a service uses meet components. */
+const iconFor = (name: string) => icons[name as keyof typeof icons] ?? Circle;
 const isActive = (href: string) =>
     page.url === href || page.url.startsWith(`${href}/`) || page.url.startsWith(`${href}?`);
 const shell = computed(() => (page.props.shell?.kind === 'app' ? page.props.shell : null));
@@ -45,7 +45,7 @@ const trail = computed(() => props.breadcrumbs.map((crumb) => ({ name: crumb.lab
                     :active="isActive(entry.href)"
                     :tooltip="entry.label"
                 >
-                    <template #icon><component :is="iconFor(entry.href)" /></template>
+                    <template #icon><component :is="iconFor(entry.icon)" /></template>
                     {{ entry.label }}
                 </NavItem>
             </div>

@@ -12,10 +12,12 @@ test('an admin reaches Users from Settings, in the ordinary frame, and the trail
     await layout.openNavigation('Settings');
     const settings = new SettingsIndexPage(page);
     await settings.assertLoaded();
+    await layout.assertNavigationCurrent('Settings');
     await settings.openCard('Users');
     const users = new UsersPage(page);
     await users.assertLoaded();
     await users.assertInTheOrdinaryFrame();
+    await layout.assertNavigationCurrent('Settings');
     await layout.foldSidebar();
     await layout.assertEveryEntryHasAnIconWhenFolded();
     await users.assertNoJavaScriptErrors();
