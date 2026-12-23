@@ -49,6 +49,14 @@ set_env() {
     fi
 }
 
+# The app needs a key. Checked on every start, not only when `.env` is made: a first run that stopped half way leaves an `.env` with an empty key, and
+# the server then stops later with a message that has nothing to do with it.
+ensure_app_key() {
+    grep -q '^APP_KEY=.\+' "$ROOT/.env" && return 0
+    (cd "$ROOT" && cargo run --quiet -- key:generate >/dev/null) || { echo "key:generate failed: the app has no usable key (run: cargo run -- key:generate)" >&2; return 1; }
+    grep -q '^APP_KEY=.\+' "$ROOT/.env" || { echo "APP_KEY is still empty after key:generate" >&2; return 1; }
+}
+
 start_process() {
     local name="$1"; shift
     if pid_alive "$name"; then return; fi
