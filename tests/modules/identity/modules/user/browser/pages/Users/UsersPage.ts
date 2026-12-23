@@ -21,6 +21,19 @@ export class UsersPage extends PageObject {
         await this.choose(email, 'Activity');
     }
 
+    /** Disables the user with this email from the row's menu, and enables them again. */
+    async disable(email: string): Promise<void> {
+        await this.choose(email, 'Disable');
+    }
+
+    async enable(email: string): Promise<void> {
+        await this.choose(email, 'Enable');
+    }
+
+    async assertStatus(email: string, status: 'Active' | 'Disabled'): Promise<void> {
+        await expect(this.row(email)).toContainText(status);
+    }
+
     /** Opens the two-factor page of the user with this email. */
     async openTwoFactorOf(email: string): Promise<void> {
         await this.choose(email, 'Two-factor');
