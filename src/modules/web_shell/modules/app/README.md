@@ -11,7 +11,7 @@ depends_on:
   - module: settings
     reason: The navigation links to the settings page, for administrators, found from its handler.
   - module: support/runtime/translation
-    reason: The app layout's menu entries (personal settings, security, administration, sign out) are translated.
+    reason: The navigation's entries are translated.
 ---
 
 # App shell

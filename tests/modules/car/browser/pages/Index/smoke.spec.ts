@@ -14,5 +14,6 @@ test('the cars list loads, with a car the test made, without JavaScript errors',
     await form.save();
     await list.visit();
     await list.assertListed(name, 'Volvo', 1998);
+    await list.assertShapeOfAnIndexPage();
     await list.assertNoJavaScriptErrors();
 });
