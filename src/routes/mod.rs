@@ -29,7 +29,13 @@ pub fn api(route: &mut Router) {
 }
 
 /// The middleware of every request, attached here and nowhere else: modules define middleware, only the routes tree applies it.
-pub fn middleware(middleware: &mut laravel::http::MiddlewareConfig, _: &laravel::config::Config) {
+pub fn middleware(middleware: &mut laravel::http::MiddlewareConfig, config: &laravel::config::Config) {
+    // Behind a proxy that ends https (a workspace's address, a load balancer), the scheme and host the person used arrive in `X-Forwarded-*`; without
+    // them the app answers with `http://` addresses a browser on the https page refuses. `TRUSTED_PROXIES` names the proxies to believe (`*` or networks).
+    let proxies = config.section::<crate::config::ProxiesConfig>().trusted.clone();
+    if !proxies.trim().is_empty() {
+        let _ = middleware.try_trust_proxies(proxies.split(',').map(str::trim));
+    }
     middleware.append(add_security_headers);
     middleware.append(add_app_version);
     middleware.append(set_translation_language);

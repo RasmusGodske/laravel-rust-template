@@ -1,3 +1,4 @@
+mod trusted_proxies;
 mod request_id;
 
 use app::modules::car::{CarCreationOnBehalfService, CarInput};

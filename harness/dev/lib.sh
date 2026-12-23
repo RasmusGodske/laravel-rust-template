@@ -37,6 +37,18 @@ wait_for_port() {
     return 1
 }
 
+# A setting of `.env`, empty when it is not there.
+env_value() { grep -E "^$1=" "$ROOT/.env" 2>/dev/null | tail -1 | cut -d= -f2-; }
+
+# Sets a setting of `.env`: replaces its line, or adds one.
+set_env() {
+    if grep -qE "^$1=" "$ROOT/.env"; then
+        sed -i "s|^$1=.*|$1=$2|" "$ROOT/.env"
+    else
+        echo "$1=$2" >>"$ROOT/.env"
+    fi
+}
+
 start_process() {
     local name="$1"; shift
     if pid_alive "$name"; then return; fi

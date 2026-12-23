@@ -2,4 +2,7 @@
 
 mod cors;
 mod database;
+mod proxies;
 mod services;
+
+pub use proxies::ProxiesConfig;

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Stops what dev:start started.
 source "$(dirname "$0")/lib.sh"
-for name in vite server; do
+for name in vite scheduler queue server; do
     if pid_alive "$name"; then
         kill -- "-$(cat "$RUN_DIR/$name.pid")" 2>/dev/null || kill "$(cat "$RUN_DIR/$name.pid")" 2>/dev/null || true
         echo "stopped $name"
