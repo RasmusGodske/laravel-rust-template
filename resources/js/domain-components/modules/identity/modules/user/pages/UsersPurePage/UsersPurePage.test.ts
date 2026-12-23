@@ -42,7 +42,7 @@ describe('UsersPurePage', () => {
         expect(names()).toHaveLength(3);
     });
 
-    it('has a menu on every row (its choices are proved in the browser test: a menu needs a real browser)', () => {
+    it('has a menu on every row (its choices are proved in the browser tests: Activity, Disable and Enable; a menu needs a real browser)', () => {
         show();
         expect(screen.getAllByRole('button', { name: 'Actions' })).toHaveLength(3);
     });
