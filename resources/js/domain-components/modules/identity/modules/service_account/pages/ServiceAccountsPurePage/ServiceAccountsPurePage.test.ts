@@ -1,30 +1,61 @@
 import userEvent from '@testing-library/user-event';
-import { render, screen } from '@testing-library/vue';
+import { render, screen, within } from '@testing-library/vue';
 import { desktopEnvironment } from '@/domain-components/modules/support/modules/testing/componentEnvironment';
 import { describe, expect, it } from 'vitest';
 import { ServiceAccountsPurePage } from '.';
-import { serviceAccountsFixture, serviceAccountsNewTokenFixture } from './ServiceAccountsPurePage.fixtures';
+import {
+    serviceAccountsClosedFixture,
+    serviceAccountsEmptyFixture,
+    serviceAccountsFixture,
+    serviceAccountsNewTokenFixture,
+} from './ServiceAccountsPurePage.fixtures';
+
+const show = (fixture = serviceAccountsFixture) =>
+    render(ServiceAccountsPurePage, { props: { ...fixture, componentEnvironment: desktopEnvironment() } });
+const names = () =>
+    screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => within(row).getAllByRole('cell')[0]!.textContent?.trim());
 
 describe('ServiceAccountsPurePage', () => {
     it('shows a new token secret once', () => {
-        render(ServiceAccountsPurePage, {
-            props: { ...serviceAccountsNewTokenFixture, componentEnvironment: desktopEnvironment() },
-        });
+        show(serviceAccountsNewTokenFixture);
         expect(screen.getByText('tok_example')).toBeTruthy();
     });
 
-    it('asks to disable, enable, create and make a token', async () => {
-        const { emitted } = render(ServiceAccountsPurePage, {
-            props: { ...serviceAccountsFixture, componentEnvironment: desktopEnvironment() },
-        });
-        await userEvent.click(screen.getByText('Disable'));
-        await userEvent.click(screen.getByText('Enable'));
-        await userEvent.click(screen.getAllByText('Make a token')[0]!);
-        await userEvent.type(screen.getByLabelText(/New service account/), 'Reporter');
-        await userEvent.click(screen.getByText('Create'));
-        expect(emitted().disable).toEqual([['a1']]);
-        expect(emitted().enable).toEqual([['a2']]);
-        expect(emitted().createToken).toEqual([['a1', 'deploy', 90]]);
-        expect(emitted().create).toEqual([['Reporter']]);
+    it('is a table: name and the status as a mark with a word, with the count at the foot', () => {
+        show();
+        expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Service accounts');
+        expect(screen.getByText('Active')).toBeTruthy();
+        expect(screen.getByText('Disabled')).toBeTruthy();
+        expect(screen.getByText('2 service accounts')).toBeTruthy();
+        expect(names()).toEqual(['Deployer', 'Old importer']);
+    });
+
+    it('narrows by search, and says so when nothing is left, with a way to clear it', async () => {
+        show();
+        await userEvent.type(screen.getByRole('textbox', { name: 'Search service accounts' }), 'zzz');
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        expect(screen.getByText('No service account matches')).toBeTruthy();
+        await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+        expect(names()).toHaveLength(2);
+    });
+
+    it('has a menu on every row, and asks for a new account as a page of its own', async () => {
+        const { emitted } = show();
+        expect(screen.getAllByRole('button', { name: 'Actions' })).toHaveLength(2);
+        expect(screen.queryByLabelText(/New service account/, { selector: 'input' })).toBeNull();
+        await userEvent.click(screen.getByRole('button', { name: 'New service account' }));
+        expect(emitted().create).toHaveLength(1);
+    });
+
+    it('says what a service account is, and offers the first one, when there is none; and offers nothing to whoever may not', () => {
+        const { unmount } = show(serviceAccountsEmptyFixture);
+        expect(screen.getByText('No service accounts yet')).toBeTruthy();
+        expect(screen.getAllByRole('button', { name: 'New service account' })).toHaveLength(2);
+        unmount();
+        show(serviceAccountsClosedFixture);
+        expect(screen.queryByRole('button', { name: 'New service account' })).toBeNull();
     });
 });

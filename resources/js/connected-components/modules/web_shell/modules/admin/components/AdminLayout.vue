@@ -13,7 +13,15 @@ import type { Breadcrumb } from '@/domain-components/modules/web_shell/modules/b
 
 import { useTranslate } from '@/domain-components/modules/web_shell/modules/admin/generated/translations';
 
-const props = defineProps<{ title: string; breadcrumbs: Breadcrumb[] }>();
+const props = withDefaults(
+    defineProps<{
+        title: string;
+        breadcrumbs: Breadcrumb[];
+        /** False on a page whose own header (an IndexFrame) says its name: the top bar then holds only the toggle and a trail when there is one. */
+        titleInBar?: boolean;
+    }>(),
+    { titleInBar: true },
+);
 const t = useTranslate(() => environment);
 
 const page = usePage();
@@ -23,7 +31,7 @@ const trail = computed(() => props.breadcrumbs.map((crumb) => ({ name: crumb.lab
 </script>
 
 <template>
-    <AppShell :component-environment="environment" :title="title" :breadcrumbs="trail">
+    <AppShell :component-environment="environment" :title="title" :title-in-bar="titleInBar" :breadcrumbs="trail">
         <template #logo>
             <div class="flex h-full items-center px-4 font-semibold tracking-tight text-foreground">
                 {{ t('web-shell-admin-admin-layout-administration', { app: shell?.app_name ?? '' }) }}

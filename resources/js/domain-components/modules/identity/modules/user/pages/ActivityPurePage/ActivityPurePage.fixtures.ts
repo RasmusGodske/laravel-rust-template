@@ -17,7 +17,7 @@ export const activityFixture: IdentityUserActivity = {
             performer_id: 't1',
             subject_type: 'car',
             subject_id: 'c1',
-            at: '2026-01-15 12:00',
+            at: '2026-01-15 12:00:00',
         },
     ],
 };

@@ -1,3 +1,5 @@
 mod service_account_index_data_view;
+mod service_account_new_data_view;
 
 pub use service_account_index_data_view::ServiceAccountIndexDataView;
+pub use service_account_new_data_view::ServiceAccountNewDataView;

@@ -4,7 +4,7 @@ import { router } from '@inertiajs/vue3';
 import AdminLayout from '@/connected-components/modules/web_shell/modules/admin/components/AdminLayout.vue';
 import { ServiceAccountsPurePage } from '@/domain-components/modules/identity/modules/service_account/pages/ServiceAccountsPurePage';
 import {
-    create as createServiceAccount,
+    create,
     disable as disableServiceAccount,
     enable as enableServiceAccount,
 } from '@/domain-components/modules/identity/modules/service_account/generated/actions/handlers/web';
@@ -13,10 +13,11 @@ import type { IdentityServiceAccountServiceAccounts } from '@/domain-components/
 
 const environment = useComponentEnvironment();
 const props = defineProps<IdentityServiceAccountServiceAccounts>();
+// A list page's own header says its name, so the top bar says nothing: no trail above it, no second title.
 defineOptions({
     layout: (props: IdentityServiceAccountServiceAccounts) => [
         AdminLayout,
-        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs },
+        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: [], titleInBar: false },
     ],
 });
 </script>
@@ -25,7 +26,7 @@ defineOptions({
     <ServiceAccountsPurePage
         v-bind="props"
         :component-environment="environment"
-        @create="(name) => router.visit(createServiceAccount(), { data: { name } })"
+        @create="router.visit(create())"
         @disable="(id) => router.visit(disableServiceAccount(id))"
         @enable="(id) => router.visit(enableServiceAccount(id))"
         @create-token="

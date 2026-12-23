@@ -10,6 +10,16 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.14.0
+
+The template's own administration pages are on the list frame (Rasmus, 18 Dec: "it's so outdated. This UI doesn't fly at all"). Built in Proto first, then lifted.
+
+- **Users** (`/adm/users`): a table (name, email, role, status as a mark with a word), search, a role filter and a status filter with "Clear all", sorting, the count at the foot, a click on a row opens the person's activity, and what were five buttons on every row is **one menu** (Activity, Two-factor, Make or Remove admin, Enable or Disable, Erase). Inviting a user is **a page of its own** (`/adm/users/create`), not a form left open on the list.
+- **Service accounts:** the same shape; making one is a page of its own (`/adm/service-accounts/create`; the handler that saves is now `store`, as in the other modules); a token's secret is shown once above the table.
+- **A person's activity** is a table too (what happened, the event, about, done by, when), with search and the count.
+- No back button and no Cancel on these pages: the trail is the way back. The administration layout takes `titleInBar` like the app's.
+- *Catch up:* take the three connected and pure pages of `identity/user`, the two of `identity/service_account`, the new data views and view structs and the `create`/`store` handlers with their routes (`src/routes/web/adm`), the translations, and `harness/dev/screenshot-pages.mjs`. The handler of a service account's form is renamed (`create` shows the page, `store` saves): a project that links to it by name follows the generated actions.
+
 ## 0.13.0
 
 A list page has the shape of a Prowi index page (Rasmus, 18 Dec: "each index page has a description of what it is. It has an icon. It has this menu to the top right. The table actually has filters, and it has an empty part"), and the template's own list page is the model. Drawn and tried in Proto first, then lifted.

@@ -42,7 +42,8 @@ token here: sign-in methods are built on top of the user in the
   settings page call; `UserQueryOnBehalfService::manage_actors_check` is the admin question other
   modules ask.
 - `require_admin` is the admin check of the admin space: the authorization service's say.
-- `handlers/web/` holds the admin pages for users (list, invite, make admin, disable, enable, erase,
+- **The admin list** (`/adm/users`) has the shape of an index page, on the stock `IndexFrame`: a table (name, email, role, status as a mark with a word) with search, a filter for the role and one for the status, the count at the foot, one menu on each row (activity, two-factor, make or remove admin, enable or disable, erase: what the buttons on a row were) and an empty state for each case. **Inviting a user is a page of its own** (`/adm/users/create`), the trail `Users / Invite a user` is its way back, and there is no back button anywhere. Both are the template's own screens, with nothing of a product in them.
+- `handlers/web/` holds the admin pages for users (list, the page that invites, invite, make admin, disable, enable, erase,
   an actor's activity) and the personal settings page; `src/routes/web/adm/users.rs` and
   `src/routes/web/app/profile.rs` mount them.
 - **The list of erased people.** Each erasure appends the id and the date (never a name) to `ERASED_USER_IDS_FILE`. The file must live

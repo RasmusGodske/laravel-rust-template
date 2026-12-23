@@ -37,7 +37,8 @@ const firstCar = (suffix) => async (page, base) => {
 /** Opens the activity of the first person in the users list. */
 async function firstActivity(page, base) {
     await page.goto(`${base}/adm/users`);
-    await page.getByRole('listitem').getByRole('button', { name: 'Activity' }).first().click();
+    await page.getByRole('row').nth(1).getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Activity' }).click();
     await page.waitForURL(/\/activity/);
 }
 
@@ -55,8 +56,10 @@ export const PAGES = [
     { page: 'Form', name: 'car-edit', as: 'admin', open: firstCar('/edit') },
     { page: 'MobileIndex', name: 'mobile-cars', as: 'admin', path: '/mobile/app/cars' },
     { page: 'Users', name: 'users', as: 'admin', path: '/adm/users' },
+    { page: 'UserInvite', name: 'user-invite', as: 'admin', path: '/adm/users/create' },
     { page: 'Activity', name: 'activity', as: 'admin', open: firstActivity },
     { page: 'ServiceAccounts', name: 'service-accounts', as: 'admin', path: '/adm/service-accounts' },
+    { page: 'ServiceAccountNew', name: 'service-account-new', as: 'admin', path: '/adm/service-accounts/create' },
     { page: 'Profile', name: 'profile', as: 'admin', path: '/app/settings/profile' },
     { page: 'PersonFactors', name: 'person-factors', as: 'admin', open: firstPersonFactors },
     { page: 'Security', name: 'security', as: 'admin', path: '/app/settings/security' },

@@ -4,13 +4,17 @@
 pub use crate::modules::identity::modules::service_account::data::{
     ServiceAccountError, ServiceAccountInput, ServiceAccountRefusalReason, ServiceAccountRow,
 };
-pub use crate::modules::identity::modules::service_account::data_views::ServiceAccountIndexDataView;
+pub use crate::modules::identity::modules::service_account::data_views::{
+    ServiceAccountIndexDataView, ServiceAccountNewDataView,
+};
 pub use crate::modules::identity::modules::service_account::services::ServiceAccountIdentityService;
 pub use crate::modules::identity::modules::service_account::services::on_behalf::{
     ServiceAccountCreationOnBehalfService, ServiceAccountDeletionOnBehalfService, ServiceAccountQueryOnBehalfService,
     ServiceAccountUpdateOnBehalfService,
 };
-pub use crate::modules::identity::modules::service_account::views::ServiceAccountIndexViewData;
+pub use crate::modules::identity::modules::service_account::views::{
+    ServiceAccountIndexViewData, ServiceAccountNewViewData,
+};
 
 /// The entry points the routes tree mounts, by kind.
 pub mod handlers {

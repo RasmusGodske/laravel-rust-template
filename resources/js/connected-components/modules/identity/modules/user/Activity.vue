@@ -6,10 +6,11 @@ import type { IdentityUserActivity } from '@/domain-components/modules/identity/
 
 const environment = useComponentEnvironment();
 const props = defineProps<IdentityUserActivity>();
+// The trail above the page (Users / Activity) is the way back; the page's own header says its name.
 defineOptions({
     layout: (props: IdentityUserActivity) => [
         AdminLayout,
-        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs },
+        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs, titleInBar: false },
     ],
 });
 </script>

@@ -9,5 +9,15 @@ test('the service-accounts page loads, with an account the test made, without Ja
     const name = unique('Smoke account');
     await accounts.create(name);
     await accounts.assertListed(name);
+    await accounts.assertShapeOfAnIndexPage();
     await accounts.assertNoJavaScriptErrors();
+});
+
+test('a row’s menu makes a token, whose secret is shown once', async ({ page }) => {
+    await signInAsAdmin(page);
+    const accounts = await new ServiceAccountsPage(page).visit();
+    const name = unique('Token account');
+    await accounts.create(name);
+    await accounts.makeATokenFor(name);
+    await accounts.assertTokenShownOnce();
 });

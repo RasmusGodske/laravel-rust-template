@@ -6,7 +6,7 @@ identity-user-profile-personal-settings = Personal settings
 identity-user-profile-name = Name
 identity-user-profile-save = Save
 identity-user-users-users = Users
-identity-user-users-disable-a-user-to-stop = Disable a user to stop their access at once. Erase one to remove their name and email for good.
+identity-user-users-disable-a-user-to-stop = The people who can sign in. Disable a user to stop their access at once; erase one to remove their name and email for good.
 identity-user-users-activity = Activity
 identity-user-users-two-factor = Two-factor
 identity-user-users-enable = Enable
@@ -17,9 +17,6 @@ identity-user-users-name = Name
 identity-user-users-email = Email
 identity-user-users-admin = Admin
 identity-user-users-invite = Invite
-identity-user-activity-detail = { $event } on { $subjectType } { $subjectId }, by { $performer } for { $principal }, { $at }
-identity-user-users-admin-suffix = , admin
-identity-user-users-disabled-suffix = , disabled
 identity-user-users-remove-admin = Remove admin
 identity-user-users-make-admin = Make admin
 identity-user-update-profile-saved = Saved.
@@ -33,3 +30,37 @@ identity-user-user-account-menu-personal-settings = Personal settings
 identity-user-user-account-menu-security = Security
 identity-user-user-account-menu-administration = Administration
 identity-user-user-account-menu-sign-out = Sign out
+identity-user-users-search = Search users
+identity-user-users-role = Role
+identity-user-users-member = Member
+identity-user-users-status = Status
+identity-user-users-status-active = Active
+identity-user-users-status-disabled = Disabled
+identity-user-users-status-erased = Erased
+identity-user-users-actions = Actions
+identity-user-users-any = Any
+identity-user-users-clear-all = Clear all
+identity-user-users-count-label = { $count ->
+    [one] user
+   *[other] users
+}
+identity-user-users-no-match-title = No user matches
+identity-user-users-no-match-description = Nothing fits the search and the filters. Clear them to see every user.
+identity-user-users-no-users-title = No users yet
+identity-user-users-no-users-description = The people you invite show up here.
+identity-user-invite-description = The person gets an account and signs in by a method that is switched on. An invitation can make them an administrator too.
+identity-user-invite-admin-hint = An administrator can invite and disable users and manage service accounts.
+identity-user-activity-search = Search activity
+identity-user-activity-what = What happened
+identity-user-activity-event = Event
+identity-user-activity-about = About
+identity-user-activity-done-by = Done by
+identity-user-activity-when = When
+identity-user-activity-by-for = { $performer } for { $principal }
+identity-user-activity-clear-all = Clear all
+identity-user-activity-count-label = { $count ->
+    [one] event
+   *[other] events
+}
+identity-user-activity-no-match-title = No event matches
+identity-user-activity-no-match-description = Nothing fits the search. Clear it to see everything this actor did.

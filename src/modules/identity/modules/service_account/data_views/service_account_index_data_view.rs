@@ -1,6 +1,8 @@
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::service_account::data::ServiceAccountError;
-use crate::modules::identity::modules::service_account::services::on_behalf::ServiceAccountQueryOnBehalfService;
+use crate::modules::identity::modules::service_account::services::on_behalf::{
+    ServiceAccountCreationOnBehalfService, ServiceAccountQueryOnBehalfService,
+};
 use crate::modules::identity::modules::service_account::views::ServiceAccountIndexViewData;
 use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use crate::modules::web_shell::modules::breadcrumb::Breadcrumb;
@@ -23,6 +25,9 @@ impl<'a> ServiceAccountIndexDataView<'a> {
                 &[],
             ))],
             accounts: ServiceAccountQueryOnBehalfService::new(self.actor).rows().await?,
+            create_check: ServiceAccountCreationOnBehalfService::new(self.actor)
+                .create_any_check()
+                .await,
             new_secret,
         })
     }

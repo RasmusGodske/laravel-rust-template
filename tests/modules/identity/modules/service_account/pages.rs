@@ -10,7 +10,15 @@ async fn an_admin_lists_creates_disables_and_enables_service_accounts(app: Appli
         .with_cookies_from(&admin)
         .await
         .assert_inertia()
-        .component("identity/service_account/ServiceAccounts");
+        .component("identity/service_account/ServiceAccounts")
+        .equals("create_check.refusal", serde_json::Value::Null);
+    // Making one is a page of its own, with the list as its way back.
+    app.get("/adm/service-accounts/create")
+        .with_cookies_from(&admin)
+        .await
+        .assert_inertia()
+        .component("identity/service_account/ServiceAccountNew")
+        .has_count("breadcrumbs", 2);
     app.post("/adm/service-accounts")
         .with_cookies_from(&admin)
         .form([("name", "Importer")])

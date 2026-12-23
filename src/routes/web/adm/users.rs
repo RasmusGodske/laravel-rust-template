@@ -7,6 +7,7 @@ use crate::modules::identity::modules::user::public::handlers::web as users;
 
 pub fn routes(route: &mut Router) {
     route.get("/users", users::index);
+    route.get("/users/create", users::create);
     route.post("/users", users::invite);
     route.put("/users/{id}/admin", users::set_admin);
     route.post("/users/{id}/disable", users::disable);

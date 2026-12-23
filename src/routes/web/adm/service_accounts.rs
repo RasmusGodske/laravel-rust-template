@@ -7,7 +7,8 @@ use crate::modules::identity::modules::service_account::public::handlers::web as
 
 pub fn routes(route: &mut Router) {
     route.get("/service-accounts", service_accounts::index);
-    route.post("/service-accounts", service_accounts::create);
+    route.get("/service-accounts/create", service_accounts::create);
+    route.post("/service-accounts", service_accounts::store);
     route.post("/service-accounts/{id}/disable", service_accounts::disable);
     route.post("/service-accounts/{id}/enable", service_accounts::enable);
     route.post(

@@ -18,6 +18,13 @@ export type IdentityUserProfile = {
     email: string;
 };
 
+/** The props of the page `identity/user/UserInvite`. */
+export type IdentityUserUserInvite = {
+    breadcrumbs: Array<Breadcrumb>;
+    /** May this actor invite a user now (any user, not one record)? The page says why not on a refusal. */
+    invite_check: ActionCheck;
+};
+
 /** The props of the page `identity/user/Users`. */
 export type IdentityUserUsers = {
     breadcrumbs: Array<Breadcrumb>;
@@ -35,6 +42,7 @@ export type UserRow = { id: string, name: string, email: string, is_admin: boole
 export type PagePropsByComponent = {
     'identity/user/Activity': IdentityUserActivity;
     'identity/user/Profile': IdentityUserProfile;
+    'identity/user/UserInvite': IdentityUserUserInvite;
     'identity/user/Users': IdentityUserUsers;
 };
 

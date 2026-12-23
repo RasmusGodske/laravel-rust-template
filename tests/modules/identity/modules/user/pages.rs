@@ -12,6 +12,18 @@ async fn a_normal_user_is_refused_the_admin_pages_and_an_admin_is_not(app: Appli
         .await
         .assert_forbidden();
     app.get("/adm/users").with_cookies_from(&admin).await.assert_ok();
+    // The invitation is a page of its own, for an admin only.
+    app.get("/adm/users/create")
+        .with_cookies_from(&normal)
+        .await
+        .assert_forbidden();
+    app.get("/adm/users/create")
+        .with_cookies_from(&admin)
+        .await
+        .assert_inertia()
+        .component("identity/user/UserInvite")
+        .has_count("breadcrumbs", 2)
+        .equals("invite_check.refusal", serde_json::Value::Null);
 }
 
 #[laravel::test(app = ::app::modules::support::modules::testing::create)]

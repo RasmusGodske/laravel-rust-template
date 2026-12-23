@@ -6,7 +6,7 @@ pub use crate::modules::identity::modules::user::data::{
     UserProfileInput, UserRefusalReason, UserRemovalFuture, UserRemovalHook, UserRow,
 };
 pub use crate::modules::identity::modules::user::data_views::{
-    UserActivityDataView, UserIndexDataView, UserProfileDataView,
+    UserActivityDataView, UserIndexDataView, UserInviteDataView, UserProfileDataView,
 };
 pub use crate::modules::identity::modules::user::middleware::require_admin::require_admin;
 pub use crate::modules::identity::modules::user::services::on_behalf::{
@@ -15,7 +15,7 @@ pub use crate::modules::identity::modules::user::services::on_behalf::{
 };
 pub use crate::modules::identity::modules::user::services::{UserAdministratorResolutionService, UserIdentityService};
 pub use crate::modules::identity::modules::user::views::{
-    UserActivityViewData, UserIndexViewData, UserProfileViewData,
+    UserActivityViewData, UserIndexViewData, UserInviteViewData, UserProfileViewData,
 };
 
 /// The entry points the routes tree mounts, by kind.

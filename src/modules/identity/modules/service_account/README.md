@@ -28,5 +28,6 @@ deleted**; disabling revokes nothing by itself, but its tokens are refused while
   an account back is the update service's.
 - `ServiceAccountIdentityService` is what authentication asks before an actor exists: is the account
   there and enabled.
-- `handlers/web/` holds the admin pages (list, create, disable, enable); `src/routes/web/adm/service_accounts.rs`
+- **The admin list** (`/adm/service-accounts`) has the shape of an index page, on the stock `IndexFrame`: a table (name, status as a mark with a word) with search, the count at the foot, one menu on each row (make a token, enable or disable) and two empty states; the secret of a token just made is shown once above the table. **Making one is a page of its own** (`/adm/service-accounts/create`), the trail `Service accounts / New service account` is its way back, and there is no back button anywhere.
+- `handlers/web/` holds the admin pages (list, the page that makes one, store, disable, enable); `src/routes/web/adm/service_accounts.rs`
   mounts them. Making a token for an account is the api_token module's handler.
