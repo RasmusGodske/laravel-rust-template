@@ -1,14 +1,14 @@
 <script setup lang="ts">
-// The frame of the administration pages: the admin navigation and a way back to the app. One instance lives across
+// The frame of the administration pages: the admin navigation, and the account menu at the foot of the sidebar with a way back to the app as an entry of it. One instance lives across
 // navigation; its data is the `shell` the admin shell shares.
 import { Link, router, usePage } from '@inertiajs/vue3';
+import { ArrowLeft } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { Banner } from '@/stock-components/primitives/Banner';
-import { Button } from '@/stock-components/primitives/Button';
 import { AppShell } from '@/stock-components/shells/AppShell';
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import { index as cars } from '@/domain-components/modules/car/generated/actions/handlers/web';
-import { signOut } from '@/domain-components/modules/identity/modules/authentication/generated/actions/handlers/web';
+import UserAccountMenu from '@/connected-components/modules/identity/modules/user/components/UserAccountMenu.vue';
 import type { Breadcrumb } from '@/domain-components/modules/web_shell/modules/breadcrumb/generated/pages';
 
 import { useTranslate } from '@/domain-components/modules/web_shell/modules/admin/generated/translations';
@@ -42,15 +42,15 @@ const trail = computed(() => props.breadcrumbs.map((crumb) => ({ name: crumb.lab
             </nav>
         </template>
         <template #sidebar-footer>
-            <div v-if="shell" class="flex flex-col gap-2 p-3">
-                <p class="truncate text-sm font-medium text-foreground">{{ shell.signed_in_as.name }}</p>
-                <Link :href="cars()" class="text-sm text-foreground hover:underline">{{
-                    t('web-shell-admin-layout-back-to-the-app')
-                }}</Link>
-                <Button variant="outline" size="sm" @click="router.visit(signOut())">{{
-                    t('web-shell-admin-layout-sign-out')
-                }}</Button>
-            </div>
+            <UserAccountMenu
+                v-if="shell"
+                :person="shell.signed_in_as"
+                :offer-administration="false"
+                :extra-entries="[
+                    { id: 'back-to-the-app', label: t('web-shell-admin-layout-back-to-the-app'), icon: ArrowLeft },
+                ]"
+                @choose="(id) => id === 'back-to-the-app' && router.visit(cars())"
+            />
         </template>
         <Banner v-if="page.props.status" intent="info" class="mb-4">{{ page.props.status }}</Banner>
         <slot />

@@ -4,14 +4,13 @@ import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvir
 
 /** The Fluent source of each language. */
 export const translationSources: Record<string, string> = {
-    "da": "web-shell-admin-layout-back-to-the-app = Tilbage til appen\nweb-shell-admin-layout-sign-out = Log ud\nweb-shell-admin-admin-layout-administration = Administration af { $app }\nweb-shell-admin-web-shell-admin-navigation-users = Brugere\nweb-shell-admin-web-shell-admin-navigation-service-accounts = Tjenestekonti\n",
-    "en": "web-shell-admin-layout-back-to-the-app = Back to the app\nweb-shell-admin-layout-sign-out = Sign out\nweb-shell-admin-admin-layout-administration = { $app } administration\nweb-shell-admin-web-shell-admin-navigation-users = Users\nweb-shell-admin-web-shell-admin-navigation-service-accounts = Service accounts\n",
+    "da": "web-shell-admin-layout-back-to-the-app = Tilbage til appen\nweb-shell-admin-admin-layout-administration = Administration af { $app }\nweb-shell-admin-web-shell-admin-navigation-users = Brugere\nweb-shell-admin-web-shell-admin-navigation-service-accounts = Tjenestekonti\n",
+    "en": "web-shell-admin-layout-back-to-the-app = Back to the app\nweb-shell-admin-admin-layout-administration = { $app } administration\nweb-shell-admin-web-shell-admin-navigation-users = Users\nweb-shell-admin-web-shell-admin-navigation-service-accounts = Service accounts\n",
 };
 
 /** The keys of this module's messages (those of the source language, en). */
 export type WebShellAdminTranslationKey =
     | "web-shell-admin-layout-back-to-the-app"
-    | "web-shell-admin-layout-sign-out"
     | "web-shell-admin-admin-layout-administration"
     | "web-shell-admin-web-shell-admin-navigation-users"
     | "web-shell-admin-web-shell-admin-navigation-service-accounts";

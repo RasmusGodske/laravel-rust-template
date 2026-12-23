@@ -29,3 +29,7 @@ identity-user-user-refusal-reason-invitations-are-closed = Invitationer er lukke
 identity-user-user-refusal-reason-the-last-admin-cannot-lose = Den sidste administrator kan ikke miste sine rettigheder, deaktiveres eller slettes.
 identity-user-user-profile-data-view-personal-settings = Personlige indstillinger
 identity-user-user-activity-data-view-activity = Aktivitet
+identity-user-user-account-menu-personal-settings = Personlige indstillinger
+identity-user-user-account-menu-security = Sikkerhed
+identity-user-user-account-menu-administration = Administration
+identity-user-user-account-menu-sign-out = Log ud

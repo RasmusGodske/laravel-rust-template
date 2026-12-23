@@ -157,3 +157,4 @@ stock-transfer-list-panel-remove-one = Remove { $name }
 stock-transfer-list-removed-heading = Removed · { $count }
 stock-transfer-list-removed-undo-one = Undo { $name }
 stock-transfer-list-removed-more = +{ $count } more
+stock-account-menu-account = Account

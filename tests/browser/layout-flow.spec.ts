@@ -20,3 +20,12 @@ test('the app layout stays while the page changes', async ({ page }) => {
     await cars.assertLoaded();
     await layout.assertLayoutWasKept();
 });
+
+// In the strip of icons the account is the avatar alone, and it is in the middle of the strip.
+test('the account in the strip of icons is centred', async ({ page }) => {
+    await signInAsAdmin(page);
+    const layout = new AppLayout(page);
+    await new ProjectIndexPage(page).visit();
+    await layout.foldSidebar();
+    await layout.assertAccountCentredInTheStrip();
+});

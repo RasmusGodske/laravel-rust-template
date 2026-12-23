@@ -4,16 +4,12 @@ import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvir
 
 /** The Fluent source of each language. */
 export const translationSources: Record<string, string> = {
-    "da": "web-shell-app-layout-personal-settings = Personlige indstillinger\nweb-shell-app-layout-security = Sikkerhed\nweb-shell-app-layout-administration = Administration\nweb-shell-app-layout-sign-out = Log ud\nweb-shell-app-web-shell-app-navigation-cars = Biler\n",
-    "en": "web-shell-app-layout-personal-settings = Personal settings\nweb-shell-app-layout-security = Security\nweb-shell-app-layout-administration = Administration\nweb-shell-app-layout-sign-out = Sign out\nweb-shell-app-web-shell-app-navigation-cars = Cars\n",
+    "da": "web-shell-app-web-shell-app-navigation-cars = Biler\n",
+    "en": "web-shell-app-web-shell-app-navigation-cars = Cars\n",
 };
 
 /** The keys of this module's messages (those of the source language, en). */
 export type WebShellAppTranslationKey =
-    | "web-shell-app-layout-personal-settings"
-    | "web-shell-app-layout-security"
-    | "web-shell-app-layout-administration"
-    | "web-shell-app-layout-sign-out"
     | "web-shell-app-web-shell-app-navigation-cars";
 
 /** The translate function of an environment given as a prop, typed with this module's keys: a key that does not exist fails the type check. */

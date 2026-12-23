@@ -108,7 +108,7 @@ const t = useTranslate(() => props.componentEnvironment);
                             <slot name="nav" />
                         </nav>
                     </SidebarContent>
-                    <SidebarFooter class="ms-2">
+                    <SidebarFooter class="ms-2 group-data-[collapsible=icon]:ms-0">
                         <slot name="sidebar-footer" />
                     </SidebarFooter>
                 </Sidebar>

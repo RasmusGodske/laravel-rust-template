@@ -10,6 +10,16 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.12.0
+
+The account at the foot of the sidebar is one button that opens a menu, as in Prowi's LLM proxy (Rasmus, 18 Dec: "you don't see actions that you don't need necessarily"). Drawn and tried in Proto first, then lifted.
+
+- **Stock pattern `AccountMenu`** (`stock-components/patterns/AccountMenu`): an avatar, a name, a second line, a small chevron, and a menu that opens from it (the stock `DropdownMenu`). In the strip of icons the avatar alone, the menu opening beside it. It knows nothing of users or sign-in: it is handed its entries in groups (a text, an icon of the stock set's library, an id) and says which was chosen. **A project adds to it** through two slots, `extra` (groups, entries or content of its own, as menu parts) and `footer` (a version line, say); the template shows no version line itself.
+- **`UserAccountMenu`** in `identity/user`'s domain components: Personal settings, Security, Administration (only for a person who may open it), Sign out; the email alone at the top. Its connected twin takes the person to the page a choice names. The stock `AppShell` holds no account: it has its slot at the foot of the sidebar, which `AppLayout` and `AdminLayout` fill. The old foot (name, loose links, a Sign out button) and its texts are gone.
+- **The administration area's way back to the app** is an entry of the same menu ("Back to the app"), not a second link.
+- **The avatar is centred in the strip** (the foot's margin is dropped when the sidebar is folded).
+- *Catch up:* take the three component folders, `AppShell.vue`'s one class, the two layouts' foot, the translations of `identity/user`, `web_shell` and the stock set, and the page object of the layout in the browser tests. A project that wrote its own foot keeps it.
+
 ## 0.11.4
 
 The app speaks `APP_LANGUAGE` (English) to everyone, whatever the browser asks. Rasmus met a Danish page he did not want. A person's own setting still wins, and a project that wants the browser followed turns one setting on.
