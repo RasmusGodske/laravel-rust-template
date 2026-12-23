@@ -26,10 +26,10 @@ async function openConsent(page, base) {
     await page.goto(`${base}/app/oauth/authorize?${query}`);
 }
 
-/** Opens the first car of the list (a row's Open button): its page, or its edit form. */
+/** Opens the first car of the list (a click on its row): its page, or its edit form. */
 const firstCar = (suffix) => async (page, base) => {
     await page.goto(`${base}/app/cars`);
-    await page.getByRole('listitem').getByRole('button', { name: 'Open' }).first().click();
+    await page.getByRole('row').nth(1).click();
     await page.waitForURL(/\/app\/cars\/[0-9a-f-]{36}$/);
     if (suffix) await page.goto(`${page.url()}${suffix}`);
 };

@@ -8,7 +8,7 @@ test('the settings page is reached from the sidebar, shows a card for each kind 
     page,
 }) => {
     await signInAsAdmin(page);
-    await new AppLayout(page).assertNavigationHas('Artifacts');
+    await new AppLayout(page).assertNavigationHas('Cars');
     await new AppLayout(page).openNavigation('Settings');
     const settings = new SettingsIndexPage(page);
     await settings.assertLoaded();
