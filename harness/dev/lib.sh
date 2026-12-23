@@ -57,3 +57,19 @@ start_process() {
     setsid -f bash -c 'echo $$ >"$0"; exec "$@"' "$RUN_DIR/$name.pid" "$@" </dev/null >"$LOG_DIR/$name.log" 2>&1
     for _ in 1 2 3 4 5 6 7 8 9 10; do [[ -s "$RUN_DIR/$name.pid" ]] && break; sleep 0.2; done
 }
+
+# Postgres in a cluster of its own in the home folder, started if it is not running, with the database `app` made. Safe to run again.
+start_postgres() {
+    local pg_ctl initdb psql
+    pg_ctl="$(pg_bin pg_ctl)"; initdb="$(pg_bin initdb)"; psql="$(pg_bin psql)"
+    mkdir -p "$LOG_DIR"
+    if [[ ! -d "$PG_DATA/base" ]]; then
+        mkdir -p "$PG_DATA"
+        "$initdb" -D "$PG_DATA" -U app --auth=trust >/dev/null
+    fi
+    if ! port_open "$PG_PORT"; then
+        "$pg_ctl" -D "$PG_DATA" -o "-p $PG_PORT -k /tmp -c listen_addresses=127.0.0.1" -l "$LOG_DIR/postgres.log" -w start >/dev/null
+    fi
+    "$psql" -h 127.0.0.1 -p "$PG_PORT" -U app -d postgres -tc "select 1 from pg_database where datname='app'" | grep -q 1 \
+        || "$psql" -h 127.0.0.1 -p "$PG_PORT" -U app -d postgres -qc "create database app"
+}

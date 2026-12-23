@@ -10,6 +10,15 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.11.2
+
+Browser tests no longer fill the dev instance, `qa` runs them, and `storage/` is ignored as a whole. Lifted from a service built on the template.
+
+- **`npm run test:browser`** (`harness/dev/browser-tests.sh`) starts a server, a queue worker and a database (`app_browser`) of its own, on port 8001, runs Playwright against them and removes the database after. It starts Postgres if it is not running. What a test makes (users, rows) is never in the instance you look at.
+- **`npm run qa` runs them** (not in `qa -- fast`, and not in CI, which has its job for the built image), so a green `qa` on a machine is a green CI.
+- **`.gitignore` ignores everything under `storage/`** but the placeholder of `storage/app/`: build output, a repository a test cloned and pictures were taken into a commit by `git add -A` twice. `start_postgres` moved into `harness/dev/lib.sh` so both scripts share it.
+- *Catch up:* take `harness/dev/browser-tests.sh`, `start_postgres` in `lib.sh` and its use in `start.sh`, the `test:browser` script and the `qa.sh` step, and the `storage/` rule of `.gitignore` (check `git status` for a folder under `storage/` you meant to keep).
+
 ## 0.11.1
 
 The dev instance opens from a machine that is not the one it runs on, runs what a queued or scheduled job needs, and starts from a fresh clone without a stumble. All of it lifted from a service built on the template (its dev scripts), with what is that service's own left out.

@@ -17,7 +17,7 @@ Read [README.md](README.md) first. The rules live in [docs/modules.md](docs/modu
 | `npm run screenshots` | Renders every page, on a desktop and on a phone, into `storage/screenshots/` with an `README.md`, as the dev admin. Pages that fail or raise a JavaScript error are listed. |
 | `npm run dev:reset` | Empties the dev database and seeds it again: the same believable data (a dozen people, service accounts, twenty cars and their activity) every time. |
 | `npm run review:run -- --base origin/main` | The AI review of your branch, one small reviewer per lens. See [REVIEW.md](REVIEW.md). |
-| `npm run test:browser` | Browser tests against the running app (`npm run dev:start` first): each page's tests under `tests/modules/<module>/browser/pages/<Page>/`, user flows under `tests/browser/`. CI runs them against the built image (`npm run test:browser:built`). |
+| `npm run test:browser` | Browser tests against a server and a database of their own (not the instance you look at; `qa` runs them): each page's tests under `tests/modules/<module>/browser/pages/<Page>/`, user flows under `tests/browser/`. CI runs them against the built image (`npm run test:browser:built`). |
 | `npm run smoke:agent` | The agent smoke test: a fresh container, `dev:start`, and a headless agent adds a colour field to Car. On demand, not on every pull request. |
 
 ## Good to know
