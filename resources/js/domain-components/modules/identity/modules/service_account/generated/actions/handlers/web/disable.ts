@@ -3,12 +3,12 @@
 
 import { action as $action, type ParamValue as $Value } from '@/domain-components/modules/support/modules/development/modules/typegen/generated/wayfinder';
 
-/** `POST /adm/service-accounts/{id}/disable`: `app::modules::identity::modules::service_account::handlers::web::disable::disable` */
+/** `POST /app/settings/service-accounts/{id}/disable`: `app::modules::identity::modules::service_account::handlers::web::disable::disable` */
 export const disable = $action<{ id: $Value } | [id: $Value] | $Value, ['post']>({
     handler: 'app::modules::identity::modules::service_account::handlers::web::disable::disable',
     methods: ['post'],
-    uri: '/adm/service-accounts/{id}/disable',
-    segments: ['adm', 'service-accounts', ['', { name: 'id' }], 'disable'],
+    uri: '/app/settings/service-accounts/{id}/disable',
+    segments: ['app', 'settings', 'service-accounts', ['', { name: 'id' }], 'disable'],
 });
 
 export default { disable };

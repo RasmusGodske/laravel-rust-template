@@ -20,14 +20,14 @@ fn token_for(account: Option<laravel::str::Uuid>, days: i64) -> ApiTokenInput {
 async fn an_admin_makes_a_token_for_a_service_account_on_its_page(app: Application) -> laravel::Result<()> {
     user_with_password("root@example.com", true).await;
     let admin = sign_in(&app, "root@example.com").await;
-    app.post("/adm/service-accounts")
+    app.post("/app/settings/service-accounts")
         .with_cookies_from(&admin)
         .form([("name", "Importer")])
         .await;
     let id: String = laravel::db::table("service_accounts").pluck("id").await?.remove(0);
 
     let made = app
-        .post(format!("/adm/service-accounts/{id}/tokens"))
+        .post(format!("/app/settings/service-accounts/{id}/tokens"))
         .with_cookies_from(&admin)
         .form([("name", "ci"), ("expires_in_days", "30")])
         .await;

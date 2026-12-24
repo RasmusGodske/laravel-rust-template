@@ -6,8 +6,26 @@ use laravel::testing::prelude::*;
 
 const WRONG_PASSWORD: [(&str, &str); 2] = [("email", "ada@example.com"), ("password", "nope-nope-nope")];
 
+fn following_the_browser() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([("APP_LANGUAGE_FROM_BROWSER", "true")])
+        .create()
+}
+
 #[laravel::test(app = ::app::modules::support::modules::testing::create)]
-async fn the_browsers_language_decides_and_the_response_says_which(app: Application) {
+async fn a_browser_that_asks_for_danish_is_answered_in_english_unless_the_setting_says_otherwise(app: Application) {
+    user_with_password("ada@example.com", false).await;
+    let response = app
+        .post("/auth/sign-in/password")
+        .header("accept-language", "da-DK,da;q=0.9")
+        .form(WRONG_PASSWORD)
+        .await;
+    response.assert_session_has("status", "That email and password do not match.");
+    response.assert_header("content-language", "en");
+}
+
+#[laravel::test(app = following_the_browser)]
+async fn with_the_setting_on_the_browsers_language_decides_and_the_response_says_which(app: Application) {
     user_with_password("ada@example.com", false).await;
     let danish = app
         .post("/auth/sign-in/password")
@@ -22,7 +40,7 @@ async fn the_browsers_language_decides_and_the_response_says_which(app: Applicat
     english.assert_header("content-language", "en");
 }
 
-#[laravel::test(app = ::app::modules::support::modules::testing::create)]
+#[laravel::test(app = following_the_browser)]
 async fn a_language_the_app_does_not_have_gets_the_default(app: Application) {
     user_with_password("ada@example.com", false).await;
     let response = app

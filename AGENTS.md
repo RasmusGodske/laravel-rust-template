@@ -17,7 +17,7 @@ Read [README.md](README.md) first. The rules live in [docs/modules.md](docs/modu
 | `npm run screenshots` | Renders every page, on a desktop and on a phone, into `storage/screenshots/` with an `README.md`, as the dev admin. Pages that fail or raise a JavaScript error are listed. |
 | `npm run dev:reset` | Empties the dev database and seeds it again: the same believable data (a dozen people, service accounts, twenty cars and their activity) every time. |
 | `npm run review:run -- --base origin/main` | The AI review of your branch, one small reviewer per lens. See [REVIEW.md](REVIEW.md). |
-| `npm run test:browser` | Browser tests against the running app (`npm run dev:start` first): each page's tests under `tests/modules/<module>/browser/pages/<Page>/`, user flows under `tests/browser/`. CI runs them against the built image (`npm run test:browser:built`). |
+| `npm run test:browser` | Browser tests against a server and a database of their own (not the instance you look at; `qa` runs them): each page's tests under `tests/modules/<module>/browser/pages/<Page>/`, user flows under `tests/browser/`. CI runs them against the built image (`npm run test:browser:built`). |
 | `npm run smoke:agent` | The agent smoke test: a fresh container, `dev:start`, and a headless agent adds a colour field to Car. On demand, not on every pull request. |
 
 ## Good to know
@@ -36,6 +36,7 @@ Framework skills for Laravel for Rust are in `.agents/skills/` (`.claude/skills`
 - Handlers validate, take the `Actor`, and call one on-behalf service. Nothing else.
 - Send view structs to the frontend, never a model.
 - Pure pages and components make no requests; the connected twin does.
+- A list page is an `IndexFrame` (an icon, the name, one line that says what it is, the action at the top right, a table panel with search and the count), as the cars list is; making a thing is a page of its own with its own address, never a form left open on the list and never a dialog; no button takes the person back (the trail is the way back). Look at a page's picture (`npm run screenshot`) before calling it done.
 - Never edit generated files. Never add a suppression without a reason.
 - Text a person reads goes in `translations/*.ftl` (every language, same run) and is used through `t('<key>')`, never written in a page or a handler; layout uses `ms-`/`me-`/`start-`/`end-`, never left and right. See [translations](docs/translations.md).
 

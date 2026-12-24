@@ -1,30 +1,85 @@
 import { expect } from '@playwright/test';
 import { PageObject } from '../../../../../../../browser/support/PageObject';
 
-/** actor_management/Users: the admin's list of users. */
+/** identity/user/Users: the admin's list of users (domain-components/modules/identity/modules/user/pages/UsersPurePage). */
 export class UsersPage extends PageObject {
     readonly landmark = 'Users';
-    readonly path = '/adm/users';
+    readonly path = '/app/settings/users';
+
+    private row(email: string) {
+        return this.page.getByRole('row').filter({ hasText: email });
+    }
+
+    /** Chooses an entry of the row's menu: what the buttons on a row once were. */
+    private async choose(email: string, entry: string): Promise<void> {
+        await this.row(email).getByRole('button', { name: 'Actions' }).click();
+        await this.page.getByRole('menuitem', { name: entry }).click();
+    }
 
     /** Opens the activity of the user with this email. */
     async openActivityOf(email: string): Promise<void> {
-        await this.page
-            .getByRole('listitem')
-            .filter({ hasText: email })
-            .getByRole('button', { name: 'Activity' })
-            .click();
+        await this.choose(email, 'Activity');
     }
 
     /** Opens the two-factor page of the user with this email. */
     async openTwoFactorOf(email: string): Promise<void> {
-        await this.page
-            .getByRole('listitem')
-            .filter({ hasText: email })
-            .getByRole('button', { name: 'Two-factor' })
-            .click();
+        await this.choose(email, 'Two-factor');
+    }
+
+    /** The activity page of a person is open: its address holds the actor's id. */
+    async assertActivityPageOpen(): Promise<void> {
+        await this.assertPath(/\/app\/settings\/users\/[0-9a-f-]{36}\/activity/);
+    }
+
+    async startInvite(): Promise<void> {
+        await this.button('Invite a user').click();
+    }
+
+    async search(text: string): Promise<void> {
+        await this.page.getByRole('textbox', { name: 'Search users' }).fill(text);
     }
 
     async assertListed(email: string): Promise<void> {
-        await expect(this.page.getByText(email).first()).toBeVisible();
+        await expect(this.row(email)).toBeVisible();
+    }
+
+    async assertNotListed(email: string): Promise<void> {
+        await expect(this.row(email)).toHaveCount(0);
+    }
+
+    /** A table in a panel with its count at the foot, the name once, and no back button and no form on the list. */
+    async assertShapeOfAnIndexPage(): Promise<void> {
+        await expect(this.page.getByRole('columnheader', { name: 'Status' })).toBeVisible();
+        await expect(this.page.getByText(/^\d+ users?$/)).toBeVisible();
+        await expect(this.page.getByRole('heading', { level: 1, name: 'Users' })).toHaveCount(1);
+        // The trail above the page starts at Settings, where its card is.
+        await expect(
+            this.page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Settings' }),
+        ).toBeVisible();
+        await expect(this.page.getByRole('button', { name: /back/i })).toHaveCount(0);
+        await expect(this.page.getByLabel('Email', { exact: true })).toHaveCount(0);
+    }
+
+    /** Opens the address and sees that it is refused: an ordinary person is not let into the people's page. */
+    async assertRefused(): Promise<void> {
+        const response = await this.page.goto(this.path);
+        expect(response?.status()).toBe(403);
+    }
+
+    /** The old address of the administration: where it leads now. */
+    async openOldAddress(): Promise<void> {
+        await this.go('/adm/users');
+    }
+
+    /** The page is in the ordinary frame: its sidebar is the app's, and the old administration's sidebar is not there. */
+    async assertInTheOrdinaryFrame(): Promise<void> {
+        const sidebar = this.page.locator('[data-sidebar="sidebar"]').first();
+        await expect(sidebar.getByRole('link', { name: 'Cars', exact: true })).toBeVisible();
+        await expect(sidebar.getByRole('link', { name: 'Settings', exact: true })).toBeVisible();
+        await expect(this.page.getByText(/ administration$/)).toHaveCount(0);
+    }
+
+    async goBackToSettingsByTheTrail(): Promise<void> {
+        await this.page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Settings' }).click();
     }
 }

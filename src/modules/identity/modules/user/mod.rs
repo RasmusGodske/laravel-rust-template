@@ -4,7 +4,6 @@ mod data;
 mod data_views;
 mod events;
 // Named apart from the `public::handlers` it feeds, so the root's `pub use public::*` hides nothing.
-mod middleware;
 mod models;
 pub mod public;
 #[path = "handlers/mod.rs"]

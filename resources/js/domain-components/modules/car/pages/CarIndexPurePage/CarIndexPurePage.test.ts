@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/vue';
+import { render, screen, waitFor } from '@testing-library/vue';
 import userEvent from '@testing-library/user-event';
 import { desktopEnvironment } from '@/domain-components/modules/support/modules/testing/componentEnvironment';
 import { describe, expect, it } from 'vitest';
@@ -9,7 +9,9 @@ describe('CarIndexPurePage', () => {
     it('lists the cars', () => {
         render(CarIndexPurePage, { props: { ...carIndexFixture, componentEnvironment: desktopEnvironment() } });
         expect(screen.getByText('Estate')).toBeTruthy();
-        expect(screen.getByText('Volvo, 1998')).toBeTruthy();
+        expect(screen.getByText('Volvo')).toBeTruthy();
+        expect(screen.getByText('1998')).toBeTruthy();
+        expect(screen.getByText('2 cars')).toBeTruthy();
     });
 
     it('says when there are none', () => {
@@ -32,8 +34,39 @@ describe('CarIndexPurePage', () => {
             props: { ...carIndexFixture, componentEnvironment: desktopEnvironment() },
         });
         await userEvent.click(screen.getByText('New car'));
-        await userEvent.click(screen.getAllByText('Open')[1]!);
+        await userEvent.click(screen.getByText('Beetle'));
         expect(emitted().create).toHaveLength(1);
         expect(emitted().open).toEqual([['0191e0d0-0000-7000-8000-000000000002']]);
+    });
+
+    it('searches by name, make and year, and says when nothing fits', async () => {
+        render(CarIndexPurePage, { props: { ...carIndexFixture, componentEnvironment: desktopEnvironment() } });
+        await userEvent.type(screen.getByRole('textbox', { name: 'Search cars' }), 'volks');
+        await waitFor(() => expect(screen.queryByText('Estate')).toBeNull());
+        expect(screen.getByText('Beetle')).toBeTruthy();
+        expect(screen.getByText('1 car')).toBeTruthy();
+        await userEvent.type(screen.getByRole('textbox', { name: 'Search cars' }), 'wagen-no');
+        expect(await screen.findByText('No car matches')).toBeTruthy();
+    });
+
+    it('sorts by a column, and again for the other way', async () => {
+        render(CarIndexPurePage, { props: { ...carIndexFixture, componentEnvironment: desktopEnvironment() } });
+        const names = () =>
+            screen
+                .getAllByRole('row')
+                .slice(1)
+                .map((row) => row.textContent ?? '');
+        expect(names()[0]).toContain('Beetle');
+        await userEvent.click(screen.getByRole('button', { name: 'Model year' }));
+        expect(names()[0]).toContain('Beetle');
+        await userEvent.click(screen.getByRole('button', { name: 'Model year' }));
+        expect(names()[0]).toContain('Estate');
+    });
+
+    it('has the frame of a list page: one name, no form on the list and no back button', () => {
+        render(CarIndexPurePage, { props: { ...carIndexFixture, componentEnvironment: desktopEnvironment() } });
+        expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+        expect(screen.queryByRole('textbox', { name: 'Name' })).toBeNull();
+        expect(screen.queryByText('Back')).toBeNull();
     });
 });

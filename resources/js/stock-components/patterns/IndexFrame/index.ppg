@@ -1,0 +1,15 @@
+{
+  "title": "IndexFrame",
+  "items": {
+    "t": { "type": "title", "text": "IndexFrame", "size": "large" },
+    "about": {
+      "type": "text",
+      "w": 720,
+      "below": "t",
+      "gap": 16,
+      "text": "The frame of a **list page**: an icon tile, the page's name, a line that says what the page is, the page's action at the top right, and a body.\n\n**The table is not part of the frame.** The body is whatever the page puts there: usually the stock `TablePanel` (search and filters, the table, the count at the foot) or an `EmptyState`, but a grid of cards works the same, with no change to the frame.\n\n- `title` (required) and `description`.\n- `#icon` a Lucide glyph in the brand tile; `#actions` the page's action, usually one primary button; the default slot is the body.\n- The name reads once: it is the frame's `h1`, so give `AppShell` `:titleInBar=\"false\"` and the top bar holds only a trail (`breadcrumbs`) when there is one.\n- The count at the foot of a table is `TablePanelFooter`'s `count` and `countLabel`; a status that is a mark with a word is a `Badge` with `dot`.\n\nUse it for every page that lists things. Do not use it for a page that shows one thing or holds a form: that is `DetailHeader` or a page of its own."
+    },
+    "a1": { "type": "artboard", "file": "proto/WithTable.vue", "name": "With a table panel", "caption": "The usual body", "w": 1000, "h": 440, "below": "about", "gap": 32, "align": "left" },
+    "a2": { "type": "artboard", "file": "proto/WithCards.vue", "name": "With other content", "caption": "A grid of cards: the frame is the same", "w": 1000, "h": 440, "rightOf": "a1", "gap": 48, "align": "top" }
+  }
+}

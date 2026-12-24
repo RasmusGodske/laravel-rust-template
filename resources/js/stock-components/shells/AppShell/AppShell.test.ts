@@ -53,4 +53,16 @@ describe('AppShell', () => {
         const flush = renderAppShell({ fullWidth: true, edgeToEdgeOnPhone: true }).content()?.firstElementChild as HTMLElement;
         expect(flush.className).not.toContain('mx-');
     });
+
+    it('leaves the title out of the top bar when the page says its own name (titleInBar false)', () => {
+        const s = renderAppShell({ title: 'Invoices', titleInBar: false });
+        expect(s.crumbLabels()).toEqual([]);
+        expect(s.sidebarToggle()).not.toBeNull();
+        expect(s.hasText('Page content here')).toBe(true);
+    });
+
+    it('still shows a trail when titleInBar is false and a trail is given', () => {
+        const s = renderAppShell({ title: 'Edit', titleInBar: false, breadcrumbs: [{ name: 'Users', link: '/users' }, { name: 'Edit' }] });
+        expect(s.crumbLabels()).toEqual(['Users', 'Edit']);
+    });
 });

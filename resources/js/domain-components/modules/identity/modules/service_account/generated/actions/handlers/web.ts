@@ -4,3 +4,4 @@ export * from './web/create';
 export * from './web/disable';
 export * from './web/enable';
 export * from './web/index';
+export * from './web/store';

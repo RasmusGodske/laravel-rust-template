@@ -16,5 +16,6 @@ test('the activity page loads, showing what the test just did, without JavaScrip
     const activity = new ActivityPage(page);
     await activity.assertLoaded();
     await activity.assertShows('A car was created');
+    await activity.assertShapeOfAnIndexPage();
     await activity.assertNoJavaScriptErrors();
 });

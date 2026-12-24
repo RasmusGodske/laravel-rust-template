@@ -19,7 +19,8 @@ function pageFolders(directory = join(ROOT, 'tests/modules'), inPages = false) {
 }
 
 test('every page of the app has a screenshot entry, and every entry names a page', () => {
-    const pages = pageFolders().sort();
+    // Two modules may each have an `Index` or a `Show` page: the entries name a page folder, not a module's page, so each name counts once.
+    const pages = [...new Set(pageFolders())].sort();
     const covered = [...new Set(PAGES.map((entry) => entry.page))].sort();
     assert.deepEqual(
         covered,

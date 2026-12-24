@@ -1,20 +1,42 @@
 <script setup lang="ts">
-import { reactive } from 'vue';
+import {
+    Activity,
+    Inbox,
+    Plus,
+    SearchX,
+    ShieldCheck,
+    ShieldOff,
+    ShieldPlus,
+    ToggleLeft,
+    ToggleRight,
+    Trash2,
+    Users,
+} from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+import { listedUsers, statusOf } from './listedUsers';
+import { userRowActions } from './userRowActions';
+import { Badge, type BadgeIntent } from '@/stock-components/primitives/Badge';
 import { Button } from '@/stock-components/primitives/Button';
-import { Checkbox } from '@/stock-components/primitives/Checkbox';
-import { TextInput } from '@/stock-components/primitives/TextInput';
-import { FormField } from '@/stock-components/patterns/FormField';
-import { PageHeader } from '@/stock-components/patterns/PageHeader';
+import { ActionMenu } from '@/stock-components/primitives/DropdownMenu';
+import { DataTable, type DataTableColumn } from '@/stock-components/patterns/DataTable';
+import { EmptyState } from '@/stock-components/patterns/EmptyState';
+import { FilterBar } from '@/stock-components/patterns/FilterBar';
+import { IndexFrame } from '@/stock-components/patterns/IndexFrame';
+import { SelectFilter } from '@/stock-components/patterns/SelectFilter';
+import { TablePanel, TablePanelFooter } from '@/stock-components/patterns/TablePanel';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import type { IdentityUserUsers } from '@/domain-components/modules/identity/modules/user/generated/pages';
 
 import { useTranslate } from '@/domain-components/modules/identity/modules/user/generated/translations';
 
+type UserListRow = IdentityUserUsers['users'][number];
+type UserStatus = 'active' | 'disabled' | 'erased';
+
 const props = defineProps<IdentityUserUsers & { componentEnvironment: ComponentEnvironment }>();
 const t = useTranslate(() => props.componentEnvironment);
 
 const emit = defineEmits<{
-    invite: [name: string, email: string, makeAdmin: boolean];
+    invite: [];
     setAdmin: [id: string, makeAdmin: boolean];
     disable: [id: string];
     enable: [id: string];
@@ -23,70 +45,152 @@ const emit = defineEmits<{
     activity: [id: string];
 }>();
 
-const form = reactive({ name: '', email: '', admin: false });
+const search = ref('');
+const roleFilter = ref<string | null>(null);
+const statusFilter = ref<string | null>(null);
+const sort = ref<{ key: string; dir: 'asc' | 'desc' }>({ key: 'name', dir: 'asc' });
+
+const statuses: { value: UserStatus; intent: BadgeIntent; label: () => string }[] = [
+    { value: 'active', intent: 'success', label: () => t('identity-user-users-status-active') },
+    { value: 'disabled', intent: 'warning', label: () => t('identity-user-users-status-disabled') },
+    { value: 'erased', intent: 'neutral', label: () => t('identity-user-users-status-erased') },
+];
+const statusEntry = (user: UserListRow) => statuses.find((entry) => entry.value === statusOf(user)) ?? statuses[0]!;
+
+const columns = computed<DataTableColumn<UserListRow>[]>(() => [
+    { key: 'name', label: t('identity-user-users-name'), sortable: true },
+    { key: 'email', label: t('identity-user-users-email'), sortable: true },
+    { key: 'is_admin', label: t('identity-user-users-role') },
+    { key: 'status', label: t('identity-user-users-status') },
+    { key: 'actions', label: '', width: '56px' },
+]);
+const roleOptions = computed(() => [
+    { value: 'admin', label: t('identity-user-users-admin') },
+    { value: 'member', label: t('identity-user-users-member') },
+]);
+const statusOptions = computed(() => statuses.map((entry) => ({ value: entry.value, label: entry.label() })));
+
+const hasNoUsers = computed(() => props.users.length === 0);
+const activeCount = computed(
+    () => (search.value.trim() ? 1 : 0) + (roleFilter.value ? 1 : 0) + (statusFilter.value ? 1 : 0),
+);
+
+const visibleUsers = computed(() =>
+    listedUsers(props.users, {
+        search: search.value,
+        role: roleFilter.value,
+        status: statusFilter.value,
+        sort: sort.value,
+    }),
+);
+
+function clearAll() {
+    search.value = '';
+    roleFilter.value = null;
+    statusFilter.value = null;
+}
+
+const actionsOf = (user: UserListRow) =>
+    userRowActions(user, t, {
+        activity: (id) => emit('activity', id),
+        twoFactor: (id) => emit('twoFactor', id),
+        setAdmin: (id, makeAdmin) => emit('setAdmin', id, makeAdmin),
+        disable: (id) => emit('disable', id),
+        enable: (id) => emit('enable', id),
+        erase: (id) => emit('erase', id),
+    });
 </script>
 
 <template>
-    <section class="flex flex-col gap-8">
-        <PageHeader
-            :title="t('identity-user-users-users')"
-            :description="t('identity-user-users-disable-a-user-to-stop')"
-        />
-        <ul class="divide-y divide-border rounded-lg border border-border bg-card">
-            <li
-                v-for="user in users"
-                :key="user.id"
-                class="flex flex-wrap items-center justify-between gap-4 px-4 py-3"
+    <IndexFrame :title="t('identity-user-users-users')" :description="t('identity-user-users-disable-a-user-to-stop')">
+        <template #icon><Users class="size-5" /></template>
+        <template v-if="invite_check.refusal === null" #actions>
+            <Button @click="emit('invite')"><Plus class="size-4" />{{ t('identity-user-users-invite-a-user') }}</Button>
+        </template>
+
+        <TablePanel v-if="hasNoUsers">
+            <EmptyState
+                :icon="Inbox"
+                :title="t('identity-user-users-no-users-title')"
+                :description="t('identity-user-users-no-users-description')"
             >
-                <div class="min-w-0">
-                    <p class="truncate font-medium text-foreground">{{ user.name }}</p>
-                    <p class="truncate text-sm text-muted-foreground">
-                        {{ user.email }}{{ user.is_admin ? t('identity-user-users-admin-suffix') : ''
-                        }}{{ user.disabled ? t('identity-user-users-disabled-suffix') : '' }}
-                    </p>
-                </div>
-                <div class="flex gap-2">
-                    <Button variant="outline" size="sm" @click="emit('activity', user.id)">{{
-                        t('identity-user-users-activity')
-                    }}</Button>
-                    <Button variant="outline" size="sm" @click="emit('twoFactor', user.id)">{{
-                        t('identity-user-users-two-factor')
-                    }}</Button>
-                </div>
-                <div v-if="!user.erased" class="flex gap-2">
-                    <Button variant="outline" size="sm" @click="emit('setAdmin', user.id, !user.is_admin)">
-                        {{
-                            user.is_admin ? t('identity-user-users-remove-admin') : t('identity-user-users-make-admin')
-                        }}
-                    </Button>
-                    <Button v-if="user.disabled" variant="outline" size="sm" @click="emit('enable', user.id)">{{
-                        t('identity-user-users-enable')
-                    }}</Button>
-                    <Button v-else variant="outline" size="sm" @click="emit('disable', user.id)">{{
-                        t('identity-user-users-disable')
-                    }}</Button>
-                    <Button variant="destructive" size="sm" @click="emit('erase', user.id)">{{
-                        t('identity-user-users-erase')
-                    }}</Button>
-                </div>
-            </li>
-        </ul>
-        <form
-            v-if="invite_check.refusal === null"
-            class="flex flex-col gap-4"
-            @submit.prevent="emit('invite', form.name, form.email, form.admin)"
-        >
-            <h2 class="text-lg font-semibold text-foreground">{{ t('identity-user-users-invite-a-user') }}</h2>
-            <FormField :label="t('identity-user-users-name')" required>
-                <TextInput v-model="form.name" />
-            </FormField>
-            <FormField :label="t('identity-user-users-email')" required>
-                <TextInput v-model="form.email" />
-            </FormField>
-            <FormField :label="t('identity-user-users-admin')">
-                <Checkbox v-model="form.admin" />
-            </FormField>
-            <Button type="submit">{{ t('identity-user-users-invite') }}</Button>
-        </form>
-    </section>
+                <Button v-if="invite_check.refusal === null" @click="emit('invite')"
+                    ><Plus class="size-4" />{{ t('identity-user-users-invite-a-user') }}</Button
+                >
+            </EmptyState>
+        </TablePanel>
+
+        <TablePanel v-else>
+            <template #toolbar>
+                <FilterBar
+                    v-model:search="search"
+                    searchable
+                    :search-placeholder="t('identity-user-users-search')"
+                    :search-aria-label="t('identity-user-users-search')"
+                    :active-count="activeCount"
+                    @clear-all="clearAll"
+                >
+                    <SelectFilter
+                        v-model="roleFilter"
+                        :component-environment="componentEnvironment"
+                        :label="t('identity-user-users-role')"
+                        testid="user-role-filter"
+                        :placeholder="t('identity-user-users-any')"
+                        :options="roleOptions"
+                    />
+                    <SelectFilter
+                        v-model="statusFilter"
+                        :component-environment="componentEnvironment"
+                        :label="t('identity-user-users-status')"
+                        testid="user-status-filter"
+                        :placeholder="t('identity-user-users-any')"
+                        :options="statusOptions"
+                    />
+                </FilterBar>
+            </template>
+
+            <EmptyState
+                v-if="visibleUsers.length === 0"
+                :icon="SearchX"
+                :title="t('identity-user-users-no-match-title')"
+                :description="t('identity-user-users-no-match-description')"
+            >
+                <Button variant="outline" @click="clearAll">{{ t('identity-user-users-clear-all') }}</Button>
+            </EmptyState>
+            <DataTable
+                v-else
+                :rows="visibleUsers"
+                :columns="columns"
+                row-key="id"
+                :sort="sort"
+                @sort="(key, dir) => (sort = { key, dir })"
+            >
+                <template #cell-name="{ row }"
+                    ><span class="font-medium text-foreground">{{ row.name }}</span></template
+                >
+                <template #cell-is_admin="{ row }">{{
+                    row.is_admin ? t('identity-user-users-admin') : t('identity-user-users-member')
+                }}</template>
+                <template #cell-status="{ row }">
+                    <Badge dot :intent="statusEntry(row).intent">{{ statusEntry(row).label() }}</Badge>
+                </template>
+                <template #cell-actions="{ row }">
+                    <div class="flex justify-end">
+                        <ActionMenu
+                            :component-environment="componentEnvironment"
+                            :label="t('identity-user-users-actions')"
+                            :items="actionsOf(row)"
+                        />
+                    </div>
+                </template>
+            </DataTable>
+
+            <template #footer>
+                <TablePanelFooter
+                    :count="visibleUsers.length"
+                    :count-label="t('identity-user-users-count-label', { count: visibleUsers.length })"
+                />
+            </template>
+        </TablePanel>
+    </IndexFrame>
 </template>

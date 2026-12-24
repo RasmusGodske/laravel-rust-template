@@ -32,4 +32,4 @@ depends_on:
 - Revoking happens through the authentication module's single revocation service, which calls
   `ApiTokenDeletionOnBehalfService`.
 - `handlers/web/create_service_account_token` is the admin action that makes a token for a service
-  account; `src/routes/web/adm/service_accounts.rs` mounts it.
+  account; `src/routes/web/app/service_accounts.rs` mounts it.

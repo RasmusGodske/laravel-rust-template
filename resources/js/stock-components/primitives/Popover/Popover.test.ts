@@ -99,6 +99,29 @@ describe('Popover', () => {
         expect(harness.isOpenState()).toBe(false);
     });
 
+    it('draws its panel in the environment’s viewport, not in the row or the bar the popover stands in', async () => {
+        const stands = document.createElement('div');
+        document.body.appendChild(stands);
+        render(
+            defineComponent({
+                setup: () => () =>
+                    h(
+                        Popover,
+                        { componentEnvironment: createComponentEnvironment(), open: true },
+                        {
+                            trigger: () => h('button', { type: 'button' }, 'Open'),
+                            default: () => h('p', { 'data-testid': 'panel-text' }, 'Options'),
+                        },
+                    ),
+            }),
+            { container: stands.appendChild(document.createElement('div')) },
+        );
+        const text = await screen.findByTestId('panel-text');
+        expect(stands.contains(text)).toBe(false);
+        expect(text.closest('[data-slot="popover-content"]')?.parentElement).toBe(document.body);
+        stands.remove();
+    });
+
     describe('focus when the panel is already open as the popover mounts', () => {
         const mountOpen = (extra: Record<string, unknown> = {}) =>
             render(

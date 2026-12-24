@@ -1,10 +1,9 @@
-use laravel::prelude::*;
+use laravel::inertia::Page;
 
 use crate::modules::identity::modules::actor::Actor;
-use crate::modules::identity::modules::service_account::data::ServiceAccountInput;
-use crate::modules::identity::modules::service_account::services::on_behalf::ServiceAccountCreationOnBehalfService;
+use crate::modules::identity::modules::service_account::data_views::ServiceAccountNewDataView;
 
-pub async fn create(actor: Actor, Valid(input): Valid<ServiceAccountInput>) -> laravel::Result<Redirect> {
-    ServiceAccountCreationOnBehalfService::new(&actor).create(input).await?;
-    Ok(Redirect::route(super::index, ()))
+/// The page that makes a service account: a page of its own, with the list as its way back.
+pub async fn create(actor: Actor) -> laravel::Result<Page> {
+    Ok(ServiceAccountNewDataView::new(&actor).view().await.render())
 }

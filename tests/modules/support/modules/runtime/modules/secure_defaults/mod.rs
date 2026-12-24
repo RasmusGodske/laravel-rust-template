@@ -69,7 +69,7 @@ async fn every_space_sends_the_security_headers_and_sessions_are_locked_down(app
     // App and admin spaces, and an error page.
     assert_headers(&app.get("/app/cars").with_cookies_from(&signed_in).await, true);
     let admin = sign_in(&app, "root@example.com").await;
-    assert_headers(&app.get("/adm/users").with_cookies_from(&admin).await, true);
+    assert_headers(&app.get("/app/settings/users").with_cookies_from(&admin).await, true);
     assert_headers(&app.get("/no-such-page").await, true);
     Ok(())
 }

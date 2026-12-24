@@ -134,6 +134,7 @@ Every module README names its `level`; dependencies point down the levels, never
 | [identity/user](../src/modules/identity/modules/user/README.md) | Who someone is, and the admin pages that manage users | activity, identity/actor, support/runtime/outbound_mail, web_shell/breadcrumb |
 | [mcp](../src/modules/mcp/README.md) | The MCP endpoint, its own route space | identity/actor, identity/authentication |
 | [mcp/app](../src/modules/mcp/modules/app/README.md) | How a person connects an MCP client | identity/actor, identity/user, web_shell/breadcrumb, activity, support/runtime/action_check |
+| [settings](../src/modules/settings/README.md) | The page of settings for the whole service, a grid of cards for administrators; every card is handed over by the module whose settings it opens | identity/actor, support/runtime/action_check, web_shell/breadcrumb, support/runtime/translation |
 
 ### feature
 
@@ -141,7 +142,6 @@ Every module README names its `level`; dependencies point down the levels, never
 | --- | --- | --- |
 | [car](../src/modules/car/README.md) | The sample module | identity/actor, activity, identity/user, support/runtime/action_check, mcp, web_shell/breadcrumb |
 | [web_shell](../src/modules/web_shell/README.md) | The frame around every web page: one shell per kind of page, the message every page shares | identity/actor, identity/user |
-| [web_shell/admin](../src/modules/web_shell/modules/admin/README.md) | The frame of the administration: its navigation and the user menu | identity/actor, identity/authentication, identity/user, identity/service_account, support/runtime/web_areas |
 | [web_shell/app](../src/modules/web_shell/modules/app/README.md) | The frame of the signed-in app: sidebar navigation and the user menu | identity/actor, identity/authentication, car, support/runtime/web_areas |
 | [web_shell/mobile](../src/modules/web_shell/modules/mobile/README.md) | The frame of the phone's pages, which are web pages: a tab bar and, when signed in, the menu | identity/actor, identity/authentication, car, support/runtime/web_areas |
 | [web_shell/public](../src/modules/web_shell/modules/public/README.md) | The frame of the pages anyone may open: no person, just the app's name | nothing |

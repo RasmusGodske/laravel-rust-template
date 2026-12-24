@@ -9,6 +9,8 @@ use crate::modules::identity::modules::authentication::modules::factor::services
     FactorQueryOnBehalfService, FactorStepUpQueryOnBehalfService,
 };
 use crate::modules::identity::modules::authentication::modules::factor::views::FactorPersonFactorsViewData;
+use crate::modules::identity::modules::user::UserBreadcrumbQueryService;
+use crate::modules::settings::SettingsBreadcrumbQueryService;
 use crate::modules::web_shell::modules::breadcrumb::Breadcrumb;
 
 /// One person's factors for an admin: it composes the on-behalf services' answers and decides nothing.
@@ -28,10 +30,14 @@ impl<'a> FactorPersonFactorsDataView<'a> {
     ) -> Result<FactorPersonFactorsViewData, FactorError> {
         let query = FactorQueryOnBehalfService::new(self.actor);
         Ok(FactorPersonFactorsViewData {
-            breadcrumbs: vec![Breadcrumb::current(&TranslationQueryService::text_now(
-                "identity-authentication-factor-factor-person-factors-data-view-two-factor",
-                &[],
-            ))],
+            breadcrumbs: vec![
+                SettingsBreadcrumbQueryService::crumb(),
+                UserBreadcrumbQueryService::crumb(),
+                Breadcrumb::current(&TranslationQueryService::text_now(
+                    "identity-authentication-factor-factor-person-factors-data-view-two-factor",
+                    &[],
+                )),
+            ],
             user_id: user_id.to_string(),
             factors: query.rows_of_user(user_id).await?,
             activity: query.activity_of_user(user_id, 20).await?,

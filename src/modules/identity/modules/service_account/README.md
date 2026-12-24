@@ -2,6 +2,10 @@
 description: Service accounts, the principals of machines, and the admin pages that manage them. Each has its own identity and no email, and signs in with API tokens.
 level: platform
 depends_on:
+  - module: support/runtime/web_areas
+    reason: The card of the settings page links to the page of the list, found from its handler.
+  - module: settings
+    reason: The module hands the settings page its card, where it lives, so the page knows nothing of it.
   - module: support/runtime/action_check
     reason: Every may and can question answers with an action check.
   - module: activity
@@ -28,5 +32,6 @@ deleted**; disabling revokes nothing by itself, but its tokens are refused while
   an account back is the update service's.
 - `ServiceAccountIdentityService` is what authentication asks before an actor exists: is the account
   there and enabled.
-- `handlers/web/` holds the admin pages (list, create, disable, enable); `src/routes/web/adm/service_accounts.rs`
+- **The list** (`/app/settings/service-accounts`, trail `Settings / Service accounts`) has the shape of an index page, on the stock `IndexFrame`: a table (name, status as a mark with a word) with search, the count at the foot, one menu on each row (make a token, enable or disable) and two empty states; the secret of a token just made is shown once above the table. **Making one is a page of its own** (`/app/settings/service-accounts/create`), the trail `Service accounts / New service account` is its way back, and there is no back button anywhere.
+- `handlers/web/` holds the admin pages (list, the page that makes one, store, disable, enable); `src/routes/web/app/service_accounts.rs`
   mounts them. Making a token for an account is the api_token module's handler.

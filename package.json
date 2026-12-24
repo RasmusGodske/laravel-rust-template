@@ -23,7 +23,7 @@
         "checks": "node harness/checks/run.mjs",
         "harness:update": "bash harness/update.sh",
         "test:image": "bash harness/ci/image-health.sh",
-        "test:browser": "playwright test -c tests/browser/playwright.config.ts",
+        "test:browser": "bash harness/dev/browser-tests.sh",
         "test:browser:built": "bash harness/ci/browser-tests.sh",
         "review:run": "node harness/review/run.mjs",
         "screenshot": "node harness/dev/screenshot.mjs",

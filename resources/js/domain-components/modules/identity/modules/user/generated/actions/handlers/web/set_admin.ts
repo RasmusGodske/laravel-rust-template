@@ -3,12 +3,12 @@
 
 import { action as $action, type ParamValue as $Value } from '@/domain-components/modules/support/modules/development/modules/typegen/generated/wayfinder';
 
-/** `PUT /adm/users/{id}/admin`: `app::modules::identity::modules::user::handlers::web::set_admin::set_admin` */
+/** `PUT /app/settings/users/{id}/admin`: `app::modules::identity::modules::user::handlers::web::set_admin::set_admin` */
 export const setAdmin = $action<{ id: $Value } | [id: $Value] | $Value, ['put']>({
     handler: 'app::modules::identity::modules::user::handlers::web::set_admin::set_admin',
     methods: ['put'],
-    uri: '/adm/users/{id}/admin',
-    segments: ['adm', 'users', ['', { name: 'id' }], 'admin'],
+    uri: '/app/settings/users/{id}/admin',
+    segments: ['app', 'settings', 'users', ['', { name: 'id' }], 'admin'],
 });
 
 export default { setAdmin };

@@ -74,4 +74,18 @@ describe('TablePanelFooter', () => {
             expect(f.pagination()).toBeNull();
         });
     });
+
+    it('says a plain count with the word the page gives', () => {
+        expect(renderTablePanelFooter({ count: 6, countLabel: 'projects' }).summaryText()).toBe('6 projects');
+        expect(renderTablePanelFooter({ count: 1, countLabel: 'project' }).summaryText()).toBe('1 project');
+    });
+
+    it('says the number alone when there is no word, and groups a large one by the locale', () => {
+        expect(renderTablePanelFooter({ count: 0 }).summaryText()).toBe('0');
+        expect(renderTablePanelFooter({ count: 12345, countLabel: 'artifacts' }).summaryText()).toBe('12,345 artifacts');
+    });
+
+    it('lets a summary win over a count', () => {
+        expect(renderTablePanelFooter({ summary: 'Showing 1–3 of 3', count: 3, countLabel: 'rows' }).summaryText()).toBe('Showing 1–3 of 3');
+    });
 });
