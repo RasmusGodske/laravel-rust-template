@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: review
+lens: ux#6
 version: 1.0.1
 ---
 
-A script counting nested containers is only an idea in the principle, and none is written here. The pages are looked at by hand, page by page, as the pages are made.
+A reviewer holds a changed page against this on the pictures the change carries (the `ux` lens); nothing is checked mechanically.

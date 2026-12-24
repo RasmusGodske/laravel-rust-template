@@ -10,6 +10,15 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.19.0
+
+A UX lens in the AI review: a changed page is held against the UX principles, on the pictures the change keeps.
+
+- **`review/lenses/ux.md`** (the sixth lens; `REVIEW.md` names it): 23 points on what a person sees and does: the page's purpose and what the eye lands on, grouping, every state designed (empty, blocked, failed, crowded), the answer of every action, the mistakes a form prevents, and sameness with the other pages. It triggers on any changed page or shared component and on `docs/ux/**`.
+- **A change to a page carries pictures** of each page it changed, desktop and phone, and of each state it made or changed, under `docs/ux/<date>-<name>/`; a point that needs a picture and finds none is not followed. `npm run screenshots` makes them.
+- **Coverage:** the 22 rules of the UX principles that no script can count are now `review` under this lens, in place of `not-yet`.
+- *Catch up:* take `review/lenses/ux.md` and the line in `REVIEW.md`; keep the picture habit in your own pull requests.
+
 ## 0.18.0
 
 Every page opens with its purpose, and a check keeps it so (the page-purpose principle of design-principles 7.17).

@@ -1,9 +1,5 @@
 {
-    "families": [
-        "code",
-        "ux",
-        "shared"
-    ],
+    "families": ["code", "ux", "shared"],
     "checks": {
         "ambient-actor": {
             "files": {
@@ -306,6 +302,12 @@
             "files": {
                 "lens": "review/lenses/tests.md"
             }
+        },
+        "ux": {
+            "files": {
+                "lens": "review/lenses/ux.md"
+            },
+            "note": "a reviewer holds a changed page against the ux principles, on the pictures the change carries"
         }
     },
     "claude_rules": {}

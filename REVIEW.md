@@ -14,9 +14,9 @@ numbered checklist with the triggers that say when it applies. One small reviewe
 triggers match the change, reads only the changed files (and what they point at), and answers every
 point `followed`, `not_followed` or `not_applicable`, with the file and line. Nothing else is a finding.
 
-The five lenses: [security](review/lenses/security.md), [deep modules](review/lenses/deep-modules.md),
-[acting on behalf](review/lenses/acting-on-behalf.md), [naming](review/lenses/naming.md) and
-[tests](review/lenses/tests.md).
+The six lenses: [security](review/lenses/security.md), [deep modules](review/lenses/deep-modules.md),
+[acting on behalf](review/lenses/acting-on-behalf.md), [naming](review/lenses/naming.md),
+[tests](review/lenses/tests.md) and [ux](review/lenses/ux.md) (a changed page held against the UX principles, on the before and after pictures the change keeps under `docs/ux/`; a change to a page with no picture fails its first point).
 
 ## Levels: what blocks and what does not
 

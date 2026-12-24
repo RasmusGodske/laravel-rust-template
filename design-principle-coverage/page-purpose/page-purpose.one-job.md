@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: review
+lens: ux#3
 version: 1.0.2
 ---
 
-Judged by a reviewer looking at the page, and the review has no lens for it yet. A UX lens that holds a changed page against these rules and looks at a picture of it is a later piece of the lift.
+A reviewer holds a changed page against this on the pictures the change carries (the `ux` lens); nothing is checked mechanically.
