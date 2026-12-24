@@ -14,5 +14,9 @@ Generated from every `log_event!` in `src/`: do not edit. A line is named `<modu
 | `error_tracking.unreachable` | warn | `src/modules/support/modules/runtime/modules/error_tracking/services/error_report_delivery_service.rs` |
 | `job_monitor.unreachable` | warn | `src/modules/support/modules/runtime/modules/job_monitor/services/monitor_check_in_service.rs` |
 | `jobs.queued` | info | `src/modules/support/modules/runtime/modules/jobs/jobs/dispatch.rs` |
+| `oidc.provider_key_invalid` | warn | `src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/services/oidc_environment_provider_service.rs` |
+| `oidc.secret_file_unreadable` | warn | `src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/services/oidc_environment_provider_service.rs` |
+| `oidc.sign_in_failed` | warn | `src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/services/on_behalf/oidc_sign_in_creation_on_behalf_service.rs` |
+| `oidc.sign_in_not_started` | warn | `src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/services/on_behalf/oidc_sign_in_query_on_behalf_service.rs` |
 | `protected_data.reencrypt_run` | info | `src/modules/support/modules/runtime/modules/protected_data/jobs/protected_data_reencrypt_job.rs` |
 | `translation.missing` | warn | `src/modules/support/modules/runtime/modules/translation/services/translation_query_service.rs` |

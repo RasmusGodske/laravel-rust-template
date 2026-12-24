@@ -343,6 +343,37 @@
             "place": "db.api_tokens",
             "why": "an id that points at another table; it identifies nobody without that table"
         },
+        "app_settings.created_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.app_settings"
+        },
+        "app_settings.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.app_settings"
+        },
+        "app_settings.name": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.app_settings"
+        },
+        "app_settings.secret_value_encrypted": {
+            "personal": "not_personal",
+            "sensitive": true,
+            "place": "db.app_settings",
+            "protection": "encrypted"
+        },
+        "app_settings.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.app_settings"
+        },
+        "app_settings.value": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.app_settings"
+        },
         "authenticator_secrets.confirmed": {
             "personal": "not_personal",
             "sensitive": false,
@@ -1031,6 +1062,62 @@
             "sensitive": false,
             "place": "db.mcp",
             "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "oidc_providers.active": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.oidc_providers"
+        },
+        "oidc_providers.admin_group": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.oidc_providers"
+        },
+        "oidc_providers.client_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.oidc_providers"
+        },
+        "oidc_providers.client_secret_encrypted": {
+            "personal": "not_personal",
+            "sensitive": true,
+            "place": "db.oidc_providers",
+            "protection": "encrypted"
+        },
+        "oidc_providers.created_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.oidc_providers"
+        },
+        "oidc_providers.groups_claim": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.oidc_providers"
+        },
+        "oidc_providers.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.oidc_providers"
+        },
+        "oidc_providers.issuer": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.oidc_providers"
+        },
+        "oidc_providers.key": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.oidc_providers"
+        },
+        "oidc_providers.label": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.oidc_providers"
+        },
+        "oidc_providers.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.oidc_providers"
         },
         "oidc_sign_ins.created_at": {
             "personal": "not_personal",
