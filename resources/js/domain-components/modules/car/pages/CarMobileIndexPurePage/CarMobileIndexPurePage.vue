@@ -11,13 +11,13 @@ const t = useTranslate(() => props.componentEnvironment);
 </script>
 
 <!--
-UX decisions: collection-display.can-grow, empty-display.nothing-yet
+UX decisions: collection-display.can-grow, empty-display.nothing-to-make
 -->
 <template>
     <section class="flex flex-col gap-4">
         <EmptyState
             v-if="cars.length === 0"
-            ux-decision="empty-display.nothing-yet"
+            ux-decision="empty-display.nothing-to-make"
             :icon="Inbox"
             :title="t('car-mobile-index-no-cars-yet')"
             :description="t('car-mobile-index-cars-show-up-here')"

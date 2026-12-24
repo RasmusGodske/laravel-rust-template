@@ -12,7 +12,10 @@ test('saving the name is answered by a toast in the corner, not a banner in the 
     await signInAsAdmin(page);
     const profile = await new ProfilePage(page).visit();
     const original = await profile.currentName();
-    await profile.rename(`${original} Toast`);
-    await profile.assertSavedInAToast();
-    await profile.rename(original);
+    try {
+        await profile.rename(`${original} Toast`);
+        await profile.assertSavedInAToast();
+    } finally {
+        await profile.rename(original);
+    }
 });

@@ -134,6 +134,10 @@ export const uxDecisions = {
                 when: 'nothing is there and it is made on another page',
                 answers: { wide: 'reason-and-link-button', phone: 'reason-and-link-button' },
             },
+            'nothing-to-make': {
+                when: 'nothing is there and nothing can be made from here (it appears by itself, or is made where this person cannot)',
+                answers: { wide: 'reason-only', phone: 'reason-only' },
+            },
             'nothing-matches': {
                 when: 'the filters leave nothing',
                 answers: { wide: 'says-so-and-clear-button', phone: 'says-so-and-clear-button' },

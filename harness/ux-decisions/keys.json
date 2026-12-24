@@ -10,6 +10,7 @@
     "column-sorting.slow-or-unused",
     "empty-display.made-elsewhere",
     "empty-display.nothing-matches",
+    "empty-display.nothing-to-make",
     "empty-display.nothing-yet",
     "form-placement.large",
     "form-placement.small",

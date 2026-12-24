@@ -28,6 +28,21 @@ describe('CarFormPurePage', () => {
         expect(screen.getByRole('heading', { name: 'Edit car' })).toBeTruthy();
     });
 
+    it('finishes making a car with "Create car" and changing one with "Save"', () => {
+        const environment = desktopEnvironment();
+        const { unmount } = render(CarFormPurePage, {
+            props: { ...carFormNewFixture, componentEnvironment: environment, errors: noErrors, processing: false },
+        });
+        expect(screen.getByRole('button', { name: 'Create car' })).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+        unmount();
+        render(CarFormPurePage, {
+            props: { ...carFormEditFixture, componentEnvironment: environment, errors: noErrors, processing: false },
+        });
+        expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'Create car' })).toBeNull();
+    });
+
     it('submits what was typed', async () => {
         const { emitted } = render(CarFormPurePage, {
             props: {

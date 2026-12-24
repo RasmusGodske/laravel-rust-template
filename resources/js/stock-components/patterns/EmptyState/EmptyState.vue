@@ -17,7 +17,7 @@ import type { SituationsAnsweredBy } from '@/stock-components/ux-decisions';
 defineProps({
     /** The UX decision this component is the answer to (the list: `ux-decisions/uxDecisions.ts`); it accepts only the situations it answers. */
     uxDecision: {
-        type: String as PropType<SituationsAnsweredBy<'reason-and-same-button' | 'reason-and-link-button' | 'says-so-and-clear-button'>>,
+        type: String as PropType<SituationsAnsweredBy<'reason-and-same-button' | 'reason-and-link-button' | 'reason-only' | 'says-so-and-clear-button'>>,
         required: true,
     },
     /** Lucide icon component, e.g. `import { Inbox } from 'lucide-vue-next'` */

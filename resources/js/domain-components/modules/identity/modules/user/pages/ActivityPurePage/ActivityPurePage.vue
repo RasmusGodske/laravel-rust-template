@@ -54,7 +54,7 @@ const visibleEvents = computed(() => {
 
         <TablePanel v-if="hasNoEvents" ux-decision="collection-display.can-grow">
             <EmptyState
-                ux-decision="empty-display.nothing-yet"
+                ux-decision="empty-display.nothing-to-make"
                 :icon="History"
                 :title="t('identity-user-activity-nothing-yet')"
                 :description="t('identity-user-activity-this-actor-has-not-changed')"
