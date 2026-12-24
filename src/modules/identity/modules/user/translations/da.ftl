@@ -65,3 +65,6 @@ identity-user-activity-no-match-title = Ingen hændelse passer
 identity-user-activity-no-match-description = Intet passer til søgningen. Ryd den for at se alt, hvad denne aktør gjorde.
 identity-user-settings-card-users-title = Brugere
 identity-user-settings-card-users-description = Hvem der må logge ind, og hvem der er administrator.
+identity-user-profile-name-hint = Det navn, andre i tjenesten ser for dig.
+identity-user-invite-name-hint = Det navn, personen er kendt under, for eksempel Ada Lovelace.
+identity-user-invite-email-hint = Adressen invitationen sendes til, for eksempel ada@example.com.

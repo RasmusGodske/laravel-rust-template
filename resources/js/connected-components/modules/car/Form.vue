@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
-import { router, useForm } from '@inertiajs/vue3';
+import { useForm } from '@inertiajs/vue3';
 import AppLayout from '@/connected-components/modules/web_shell/modules/app/components/AppLayout.vue';
 import { CarFormPurePage } from '@/domain-components/modules/car/pages/CarFormPurePage';
-import { index, store, update } from '@/domain-components/modules/car/generated/actions/handlers/web';
+import { store, update } from '@/domain-components/modules/car/generated/actions/handlers/web';
 import type { CarForm, CarFormValues } from '@/domain-components/modules/car/generated/pages';
 
 const environment = useComponentEnvironment();
@@ -19,7 +19,7 @@ function submit(values: CarFormValues) {
 defineOptions({
     layout: (props: CarForm) => [
         AppLayout,
-        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs },
+        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs, titleInBar: false },
     ],
 });
 </script>
@@ -31,6 +31,5 @@ defineOptions({
         :errors="form.errors"
         :processing="form.processing"
         @submit="submit"
-        @cancel="router.visit(index())"
     />
 </template>

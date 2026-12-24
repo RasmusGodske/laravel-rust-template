@@ -46,7 +46,7 @@ const props = defineProps<IdentityAuthenticationSecurity>();
 defineOptions({
     layout: (props: IdentityAuthenticationSecurity) => [
         AppLayout,
-        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs },
+        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs, titleInBar: false },
     ],
 });
 

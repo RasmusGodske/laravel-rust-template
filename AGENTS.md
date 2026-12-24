@@ -14,6 +14,7 @@ Read [README.md](README.md) first. The rules live in [docs/modules.md](docs/modu
 | `cargo test` | Rust tests. They use SQLite; CI also runs them on Postgres. |
 | `npm run test:component` | Vitest component tests. |
 | `npm run screenshot -- /app/cars out.png` | Opens a page in the headless browser as the dev admin and saves a screenshot (and prints the page text). |
+| `npm run screenshot -- /app/cars out.png --phone` | The same on a phone (390 wide). |
 | `npm run screenshots` | Renders every page, on a desktop and on a phone, into `storage/screenshots/` with an `README.md`, as the dev admin. Pages that fail or raise a JavaScript error are listed. |
 | `npm run dev:reset` | Empties the dev database and seeds it again: the same believable data (a dozen people, service accounts, twenty cars and their activity) every time. |
 | `npm run review:run -- --base origin/main` | The AI review of your branch, one small reviewer per lens. See [REVIEW.md](REVIEW.md). |

@@ -2,7 +2,6 @@ car-form-name = Navn
 car-form-make = Mærke
 car-form-model-year = Modelår
 car-form-save = Gem
-car-form-cancel = Annuller
 car-index-cars = Biler
 car-index-every-car-in-the-fleet = Alle bilerne i flåden.
 car-index-new-car = Ny bil
@@ -29,3 +28,7 @@ car-index-count-label = { $count ->
 }
 car-index-no-match-title = Ingen bil passer
 car-index-no-match-description = Intet passer til søgningen. Ryd den for at se alle biler.
+car-form-description = En bil i flåden: navn, mærke og modelår.
+car-form-name-hint = Hvad bilen hedder her, for eksempel Familiebilen.
+car-form-make-hint = Hvem der byggede den, for eksempel Volvo.
+car-form-model-year-hint = Året den er bygget, for eksempel 1998.

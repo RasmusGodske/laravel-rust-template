@@ -30,10 +30,10 @@ const form = reactive({ email: '', password: '' });
     <section class="flex flex-col gap-4">
         <form v-if="password" class="flex flex-col gap-4" @submit.prevent="emit('password', form.email, form.password)">
             <FormField :label="t('identity-authentication-sign-in-method-mobile-sign-in-email')" required>
-                <TextInput v-model="form.email" />
+                <TextInput v-model="form.email" type="email" autocomplete="email" />
             </FormField>
             <FormField :label="t('identity-authentication-sign-in-method-mobile-sign-in-password')" required>
-                <TextInput v-model="form.password" />
+                <TextInput v-model="form.password" type="password" autocomplete="current-password" />
             </FormField>
             <Button type="submit" class="w-full">{{
                 t('identity-authentication-sign-in-method-mobile-sign-in-sign-in')

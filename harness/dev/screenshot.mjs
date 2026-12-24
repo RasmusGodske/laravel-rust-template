@@ -6,6 +6,7 @@
  *   npm run screenshot -- /app/cars out.png                 the cars list
  *   npm run screenshot -- /app/cars/<id> out.png            one car
  *   npm run screenshot -- /app/cars out.png --as user@example.com
+ *   npm run screenshot -- /app/cars out.png --phone                   the same on a phone (390 wide)
  *
  * It prints the page's text, so a screenshot is not the only way to check it. The app must be running (`npm run dev:start`).
  */
@@ -25,6 +26,7 @@ function playwright() {
 }
 
 const args = process.argv.slice(2);
+const phone = args.includes('--phone');
 const as = args.includes('--as') ? args[args.indexOf('--as') + 1] : 'admin@example.com';
 const [path = '/app/cars', out = 'screenshot.png'] = args.filter(
     (arg, index) => !arg.startsWith('--') && args[index - 1] !== '--as',
@@ -35,7 +37,9 @@ const password = process.env.DEV_PASSWORD ?? 'dev-password-1234';
 const { chromium } = playwright();
 const browser = await chromium.launch();
 try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    const page = await browser.newPage({
+        viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 },
+    });
     await page.goto(`${base}/auth/sign-in`);
     await page.getByLabel(/Email/).first().fill(as);
     await page

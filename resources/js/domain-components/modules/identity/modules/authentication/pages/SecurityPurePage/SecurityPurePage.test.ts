@@ -102,4 +102,10 @@ describe('SecurityPurePage', () => {
         });
         expect(danish.container.textContent).not.toContain('That did not work. Try again.');
     });
+
+    it('writes the times of a factor as people read them, not as the server stored them', () => {
+        render(SecurityPurePage, { props: { ...securityFixture, componentEnvironment: desktopEnvironment() } });
+        expect(screen.queryByText(/2026-01-14/)).toBeNull();
+        expect(screen.queryByText(/2026-01-10T/)).toBeNull();
+    });
 });

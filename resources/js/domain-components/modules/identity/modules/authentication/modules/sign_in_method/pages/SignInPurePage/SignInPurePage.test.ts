@@ -13,6 +13,12 @@ describe('SignInPurePage', () => {
         expect(screen.queryByText('Continue with google')).toBeNull();
     });
 
+    it('keeps the password out of sight and tells the browser what each field is', () => {
+        render(SignInPurePage, { props: { ...signInPasswordOnlyFixture, componentEnvironment: desktopEnvironment() } });
+        expect((screen.getByLabelText(/Password/) as HTMLInputElement).type).toBe('password');
+        expect((screen.getByLabelText(/Email/) as HTMLInputElement).type).toBe('email');
+    });
+
     it('offers every method that is on', () => {
         render(SignInPurePage, { props: { ...signInFixture, componentEnvironment: desktopEnvironment() } });
         expect(screen.getByText('Email me a sign-in link')).toBeTruthy();

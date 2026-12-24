@@ -10,6 +10,16 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.21.0
+
+Page shapes: a form page, a detail page and the guest pages are built on shared frames (proto-next pull request 38), held against the UX principles, with the pictures kept in `docs/ux/`.
+
+- **Stock patterns `FormPanel`** (the card of a form: the fields, one primary button at the foot, `processing` so it cannot be pressed twice, no Cancel: the trail above is the way out), **`DetailPanel`** (the facts of one thing as label and value, a row with no value left out, a slot per value) **and `GuestFrame`** (the frame of the pages a person sees before they are signed in: sign in, sign up, two-factor, consent). With `IndexFrame` they are the page shapes of a service: list, form, detail, settings (cards) and guest.
+- **The template's pages moved onto them:** the car form and the car page (the model pages: copy these), the invitation of a user, making a service account, personal settings, the security page, a person's two-factor page, and the guest pages. Every free-text field has a hint that says what a valid value looks like; Cancel is gone from every form.
+- The tables scroll inside their panel on a phone; `npm run screenshot -- <path> out.png --phone` takes a picture on a phone.
+- `docs/ux/` keeps the pictures of a UX pass (the first: after-pictures of the pages above, desktop and phone).
+- *Catch up:* take the three stock patterns, rebuild each form page of yours on `IndexFrame` + `FormPanel` and each detail page on `IndexFrame` + `DetailPanel` the way the car pages are, and put the sign-in pages on `GuestFrame`.
+
 ## 0.20.0
 
 Logs answer questions, for Rust: `log_event!` and a check that keeps it (the logs-answer-questions principle of design-principles 7.17).

@@ -11,7 +11,7 @@ import { ref } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';
 import { TextInput } from '@/stock-components/primitives/TextInput';
 import { FormField } from '@/stock-components/patterns/FormField';
-import { PageHeader } from '@/stock-components/patterns/PageHeader';
+import { GuestFrame } from '@/stock-components/patterns/GuestFrame';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import type { IdentityAuthenticationSignInMethodPasswordResetPassword } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/modules/password/generated/pages';
 
@@ -27,17 +27,14 @@ const password = ref('');
 </script>
 
 <template>
-    <section class="mx-auto flex max-w-md flex-col gap-6">
-        <PageHeader
-            :title="t('identity-authentication-sign-in-method-password-reset-password-choose-a-new-password')"
-        />
+    <GuestFrame :title="t('identity-authentication-sign-in-method-password-reset-password-choose-a-new-password')">
         <form v-if="usable" class="flex flex-col gap-4" @submit.prevent="emit('submit', password)">
             <FormField
                 :label="t('identity-authentication-sign-in-method-password-reset-password-new-password')"
                 :hint="t('identity-authentication-sign-in-method-password-reset-password-at-least-10-characters')"
                 required
             >
-                <TextInput v-model="password" />
+                <TextInput v-model="password" type="password" autocomplete="new-password" />
             </FormField>
             <Button type="submit">{{
                 t('identity-authentication-sign-in-method-password-reset-password-save-password')
@@ -46,5 +43,5 @@ const password = ref('');
         <p v-else class="text-sm text-muted-foreground">
             {{ t('identity-authentication-sign-in-method-password-reset-password-this-link-no-longer-works') }}
         </p>
-    </section>
+    </GuestFrame>
 </template>

@@ -36,4 +36,9 @@ describe('UserInvitePurePage', () => {
         expect(screen.getByText('Invitations are closed.')).toBeTruthy();
         expect(screen.queryByRole('button', { name: 'Invite' })).toBeNull();
     });
+
+    it('asks for an email address as one, so the browser checks its shape', () => {
+        show();
+        expect((screen.getByLabelText(/Email/) as HTMLInputElement).type).toBe('email');
+    });
 });
