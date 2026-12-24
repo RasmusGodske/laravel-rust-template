@@ -45,7 +45,8 @@ async function firstActivity(page, base) {
 /** Opens the two-factor page of the first person in the users list. */
 async function firstPersonFactors(page, base) {
     await page.goto(`${base}/app/settings/users`);
-    await page.getByRole('listitem').getByRole('button', { name: 'Two-factor' }).first().click();
+    await page.getByRole('row').nth(1).getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Two-factor' }).click();
     await page.waitForURL(/\/factors/);
 }
 
