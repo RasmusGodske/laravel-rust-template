@@ -1,4 +1,9 @@
 {
+    "families": [
+        "code",
+        "ux",
+        "shared"
+    ],
     "checks": {
         "ambient-actor": {
             "files": {
