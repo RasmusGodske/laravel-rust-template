@@ -1,3 +1,13 @@
+<!--
+Purpose: Cars
+Who: a person who looks after the fleet, looking for a car.
+Job: find a car and open it.
+Reasons, in order:
+  1. Find a car (search, sort) and see how many there are.
+  2. Add a car (the action at the top right, or in the empty state).
+  3. Open a car to read or change it.
+Not here: the form for a car (its own page).
+-->
 <script setup lang="ts">
 // The model list page: what every list page of a service is made of. The frame says what the page is and holds its action; the body is one table panel
 // (search, the table, the count at the foot) or, with nothing listed yet, an empty state with the same action. Making a car is a page of its own, never a form

@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: checked
+check: page-purpose
 version: 1.0.2
 ---
 
-The pages of the template do not yet open with a statement of their purpose (who it is for, the one job, the reasons in order, what is not here), and no check fails a page without one. Writing them and the check that keeps them is the next piece of the lift.
+Every page file (`*PurePage.vue` under domain-components) must open with a purpose comment; the `page-purpose` check fails the build on one without, and a fixture proves it. A page that opens a modal also names it (`Modal:`), which the check asks for as well.

@@ -1,3 +1,12 @@
+<!--
+Purpose: One car
+Who: a person who looks after the fleet, reading about one car.
+Job: read a car and, if it is wrong, change it.
+Reasons, in order:
+  1. Read what the car is (make and model year).
+  2. Edit it, where the person may.
+Not here: the other cars (the trail above leads back to the list).
+-->
 <script setup lang="ts">
 import { Button } from '@/stock-components/primitives/Button';
 import { PageHeader } from '@/stock-components/patterns/PageHeader';

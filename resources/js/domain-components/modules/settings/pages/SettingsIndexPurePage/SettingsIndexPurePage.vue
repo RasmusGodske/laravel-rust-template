@@ -1,3 +1,11 @@
+<!--
+Purpose: Settings
+Who: an admin of this service, looking for where to set something up.
+Job: find the setting to change and open it.
+Reasons, in order:
+  1. Find the part of the service to set up and open it (one card each, with a count where there is something waiting).
+Not here: the settings themselves (each card opens its own page).
+-->
 <script setup lang="ts">
 import { Bot, Inbox, Plug, Settings, Users } from 'lucide-vue-next';
 import type { Component } from 'vue';

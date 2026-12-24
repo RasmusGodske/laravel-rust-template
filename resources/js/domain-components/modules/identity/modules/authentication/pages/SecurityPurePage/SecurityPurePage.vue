@@ -1,3 +1,13 @@
+<!--
+Purpose: Sign-in and security
+Who: a person signed in to this service, looking after how they get in.
+Job: see and change how they sign in and prove it is them.
+Reasons, in order:
+  1. See the ways they can sign in.
+  2. Set up or retire a second factor.
+  3. See where they are signed in.
+Not here: other people's security (an admin's page of a person) and the service's sign-in settings (Settings).
+-->
 <script setup lang="ts">
 import { reactive, ref, computed } from 'vue';
 import { Banner } from '@/stock-components/primitives/Banner';

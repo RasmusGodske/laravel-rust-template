@@ -1,3 +1,12 @@
+<!--
+Purpose: Activity
+Who: an admin of this service, asking what a person did.
+Job: read what one person or machine did, and when.
+Reasons, in order:
+  1. Find an entry by what happened, to what and when (search, newest first).
+  2. See whether it was done by the person or for them.
+Not here: changing anything (this is only a record).
+-->
 <script setup lang="ts">
 import { History, SearchX } from 'lucide-vue-next';
 import { computed, ref } from 'vue';

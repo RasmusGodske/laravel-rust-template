@@ -1,3 +1,12 @@
+<!--
+Purpose: Car
+Who: a person who adds a car to the fleet, or corrects one.
+Job: save one car.
+Reasons, in order:
+  1. Say what the car is: its name, make and model year.
+  2. Save it.
+Not here: the list of cars (the trail above leads back to it).
+-->
 <script setup lang="ts">
 import { reactive } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';

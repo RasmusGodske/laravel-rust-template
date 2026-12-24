@@ -1,3 +1,12 @@
+<!--
+Purpose: Invite a user
+Who: an admin of this service, bringing in a person.
+Job: invite one person, who then gets their own account.
+Reasons, in order:
+  1. Give the name and the email of the person.
+  2. Say whether they are an admin from the start (optional).
+Not here: the people already here (Users).
+-->
 <script setup lang="ts">
 import { UserPlus } from 'lucide-vue-next';
 import { reactive } from 'vue';

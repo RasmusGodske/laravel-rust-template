@@ -1,3 +1,11 @@
+<!--
+Purpose: Sign in with a link
+Who: a person who asked for a link and opened it.
+Job: finish signing in.
+Reasons, in order:
+  1. Continue: the link works once.
+Not here: asking for a new link (the sign-in page).
+-->
 <script setup lang="ts">
 import { Button } from '@/stock-components/primitives/Button';
 import { PageHeader } from '@/stock-components/patterns/PageHeader';

@@ -1,3 +1,12 @@
+<!--
+Purpose: Sign in
+Who: a person coming to this service, with or without an account.
+Job: sign in.
+Reasons, in order:
+  1. Sign in with the way they use (password, a link by email, a passkey, a provider).
+  2. Ask for a new password.
+Not here: making an account (Sign up, only where it is open).
+-->
 <script setup lang="ts">
 import { reactive } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';

@@ -10,6 +10,14 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.18.0
+
+Every page opens with its purpose, and a check keeps it so (the page-purpose principle of design-principles 7.17).
+
+- **Each page (`*PurePage.vue`) opens with a comment** that says what the page is (`Purpose:`), who comes (`Who:`), the one job (`Job:`), the reasons they have for coming, in order (`Reasons, in order:`), and, where a reader would expect something that is not there, `Not here:`; a page that opens a modal also says what the modal is for (`Modal:`). Written for every page of the template, the cars' four included.
+- **The check `page-purpose` (R37)** fails a page without that comment, or whose comment lacks a line; its page is `harness/docs/checks/page-purpose.md`, and its tests include a failing fixture. The coverage of the rules `page-purpose.exists` and `page-purpose.complete` is `checked`; `one-job` and `prominence-follows-priority` stay with the review (the UX lens, a later piece).
+- *Catch up:* take `harness/checks/page-purpose.mjs` with its entries in `index.mjs`, `why.json`, `docs/checks.md` and the tests; write the comment on each page of yours (a page you wrote is yours to describe: the check names what is missing).
+
 ## 0.17.0
 
 design-principles 7.5.0 to 7.17.1, with the families `code`, `ux` and `shared` (Proto's own step, lifted with the coverage written for the template).
