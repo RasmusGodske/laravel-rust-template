@@ -1,5 +1,5 @@
-use crate::modules::identity::modules::authentication::AuthenticationConfig;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::views::SignInMethodMobileSignInViewData;
+use crate::modules::identity::modules::authentication::modules::sign_in_setting::SignInSettingQueryService;
 use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use crate::modules::web_shell::modules::breadcrumb::Breadcrumb;
 
@@ -7,14 +7,13 @@ use crate::modules::web_shell::modules::breadcrumb::Breadcrumb;
 pub struct SignInMethodMobileSignInDataView;
 
 impl SignInMethodMobileSignInDataView {
-    pub fn view() -> SignInMethodMobileSignInViewData {
-        let settings = laravel::config();
-        SignInMethodMobileSignInViewData {
+    pub async fn view() -> laravel::Result<SignInMethodMobileSignInViewData> {
+        Ok(SignInMethodMobileSignInViewData {
             breadcrumbs: vec![Breadcrumb::current(&TranslationQueryService::text_now(
                 "identity-authentication-sign-in-method-mobile-sign-in-sign-in",
                 &[],
             ))],
-            password: settings.section::<AuthenticationConfig>().method_enabled("password"),
-        }
+            password: SignInSettingQueryService::current().await?.method_enabled("password"),
+        })
     }
 }

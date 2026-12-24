@@ -13,7 +13,7 @@ const LOG_TABLE = /(?:log|logs|audit|audits|history|activity|activities|events)$
 const PERSONAL = /^(?:name|first_name|last_name|full_name|email|phone|phone_number|mobile|address)$/;
 const SECRET_FIELD =
     /^(?:token|password|secret|email|phone|name|authorization|cookie|api_key|secret_key|private_key|credential|credentials|otp|code)$/i;
-const LOG_MACROS = new Set(['trace', 'debug', 'info', 'warn', 'error']);
+const LOG_MACROS = new Set(['trace', 'debug', 'info', 'warn', 'error', 'log_event']);
 
 export function run(root) {
     const problems = [];
@@ -49,7 +49,7 @@ export function run(root) {
             if (
                 call.kind === 'macro' &&
                 LOG_MACROS.has(call.name) &&
-                call.leading.some((word) => SECRET_FIELD.test(word))
+                (call.name === 'log_event' ? call.args : call.leading).some((word) => SECRET_FIELD.test(word))
             )
                 problems.push(
                     problem(file, call.line, 'a log line carries a field named like a token, password, email or name'),

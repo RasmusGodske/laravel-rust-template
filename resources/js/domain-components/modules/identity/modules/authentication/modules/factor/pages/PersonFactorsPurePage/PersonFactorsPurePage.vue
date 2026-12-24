@@ -10,7 +10,9 @@ Not here: setting a factor up (only the person does that, on their own page).
 <script setup lang="ts">
 import { computed } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';
-import { PageHeader } from '@/stock-components/patterns/PageHeader';
+import { KeyRound } from 'lucide-vue-next';
+import { IndexFrame } from '@/stock-components/patterns/IndexFrame';
+import { formatWhen } from '@/stock-components/lib/formatWhen';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import { factorKindLabels as factorKindLabelsOf } from '@/domain-components/modules/identity/modules/authentication/modules/factor/factorLabels';
 import type { IdentityAuthenticationFactorPersonFactors } from '@/domain-components/modules/identity/modules/authentication/modules/factor/generated/pages';
@@ -28,11 +30,11 @@ const emit = defineEmits<{
 </script>
 
 <template>
-    <section class="flex flex-col gap-8">
-        <PageHeader
-            :title="t('identity-authentication-factor-person-factors-two-factor')"
-            :description="t('identity-authentication-factor-person-factors-the-ways-this-person-proves')"
-        />
+    <IndexFrame
+        :title="t('identity-authentication-factor-person-factors-two-factor')"
+        :description="t('identity-authentication-factor-person-factors-the-ways-this-person-proves')"
+    >
+        <template #icon><KeyRound class="size-5" /></template>
         <p v-if="reset_check.refusal" class="text-sm text-muted-foreground">{{ reset_check.refusal.message }}</p>
         <div class="flex flex-col gap-3">
             <h2 class="text-lg font-semibold text-foreground">
@@ -49,9 +51,11 @@ const emit = defineEmits<{
                             t('identity-authentication-factor-person-factors-line', {
                                 kind: kindLabels[factor.kind],
                                 name: factor.name,
-                                added: factor.added_at,
+                                added: formatWhen(factor.added_at, componentEnvironment),
                                 lastUsed:
-                                    factor.last_used_at ?? t('identity-authentication-factor-person-factors-never'),
+                                    (factor.last_used_at
+                                        ? formatWhen(factor.last_used_at, componentEnvironment)
+                                        : null) ?? t('identity-authentication-factor-person-factors-never'),
                             })
                         }}
                     </span>
@@ -89,11 +93,11 @@ const emit = defineEmits<{
                             row.by_someone_else
                                 ? 'identity-authentication-factor-person-factors-activity-by-other'
                                 : 'identity-authentication-factor-person-factors-activity',
-                            { at: row.at, what: row.what, kind: row.kind },
+                            { at: formatWhen(row.at, componentEnvironment), what: row.what, kind: row.kind },
                         )
                     }}
                 </li>
             </ul>
         </div>
-    </section>
+    </IndexFrame>
 </template>

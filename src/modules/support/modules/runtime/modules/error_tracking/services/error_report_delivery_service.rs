@@ -18,7 +18,7 @@ impl ErrorReportDeliveryService {
             })
             .await;
         if let Err(error) = sent {
-            tracing::warn!(%error, "the error tracker could not be reached");
+            crate::log_event!(warn, "error_tracking.unreachable", %error, "the error tracker could not be reached");
         }
     }
 }

@@ -37,6 +37,17 @@ impl<'a> UserUpdateOnBehalfService<'a> {
         ]))
     }
 
+    /// The identity provider's word about whether this person is an admin, applied by the sign-in through the provider (the actor is the visitor, not signed
+    /// in yet, and the person is the one the provider just proved): the one change of the flag that no admin makes. The user's own rule still holds, so the last
+    /// active admin keeps the flag; that refusal is not an error here, the flag simply stays.
+    pub async fn follow_provider_admin(&self, id: Uuid, is_admin: bool) -> Result<(), UserError> {
+        if let Some(refusal) = UserAuthorizationService::may_follow_provider_admin_any_user(self.actor).refusal {
+            return Err(UserError::Refused(refusal));
+        }
+        let user = UserQueryService::find(id).await?.ok_or(UserError::NotFound)?;
+        UserUpdateService::follow_provider_admin(self.actor, user, is_admin).await
+    }
+
     /// The signed-in person changes their own profile.
     pub async fn update_profile(&self, input: UserProfileInput) -> Result<(), UserError> {
         let id = self.actor.user_id().ok_or(UserError::NotFound)?;

@@ -24,17 +24,17 @@ impl<'a> PasskeySignInCreationOnBehalfService<'a> {
         Self { actor }
     }
 
-    fn allowed(&self) -> bool {
-        ActionCheck::first_refusal([
+    async fn allowed(&self) -> laravel::Result<bool> {
+        Ok(ActionCheck::first_refusal([
             PasskeyAuthorizationService::may_sign_in_any_passkey(self.actor),
-            PasskeySignInCreationService::can_sign_in(),
+            PasskeySignInCreationService::can_sign_in().await?,
         ])
-        .is_allowed()
+        .is_allowed())
     }
 
     /// The options for the browser's prompt, or nothing when the method is off.
     pub async fn options(&self) -> Result<Option<Value>, FactorError> {
-        if !self.allowed() {
+        if !self.allowed().await? {
             return Ok(None);
         }
         Ok(Some(
@@ -49,7 +49,7 @@ impl<'a> PasskeySignInCreationOnBehalfService<'a> {
         visitor: &Visitor,
         response: &PasskeyAssertionResponse,
     ) -> Result<SignInNext, FactorError> {
-        if !self.allowed() {
+        if !self.allowed().await? {
             return Ok(SignInNext::Refused);
         }
         let ctx = FactorContext {

@@ -1,0 +1,5 @@
+mod app_setting_query_on_behalf_service;
+mod app_setting_update_on_behalf_service;
+
+pub use app_setting_query_on_behalf_service::AppSettingQueryOnBehalfService;
+pub use app_setting_update_on_behalf_service::AppSettingUpdateOnBehalfService;

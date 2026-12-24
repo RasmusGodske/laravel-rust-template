@@ -16,7 +16,10 @@
         </div>
 
         <!-- Body: full-bleed. The panel adds NO padding here — this is the point. -->
-        <slot />
+        <!-- A table wider than the panel (a phone) scrolls inside it, so its columns are never cut off. -->
+        <div class="min-w-0 overflow-x-auto" data-testid="table-panel-body">
+            <slot />
+        </div>
 
         <!-- Footer: range summary + pagination -->
         <div v-if="$slots.footer" class="border-t border-border px-4 py-2.5">

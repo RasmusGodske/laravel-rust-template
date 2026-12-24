@@ -7,6 +7,11 @@ describe('TablePanel', () => {
         expect(p.body()?.textContent).toBe('BODY');
     });
 
+    it('lets a table wider than the panel scroll inside it, so no column is cut off', () => {
+        const p = renderTablePanel();
+        expect(p.container.querySelector('[data-testid="table-panel-body"]')?.className).toContain('overflow-x-auto');
+    });
+
     it('renders the toolbar when the #toolbar slot is provided', () => {
         const p = renderTablePanel({ toolbar: '3 tasks' });
         expect(p.toolbar('3 tasks')).not.toBeNull();

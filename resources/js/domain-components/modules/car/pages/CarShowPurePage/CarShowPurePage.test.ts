@@ -16,7 +16,7 @@ describe('CarShowPurePage', () => {
         render(CarShowPurePage, { props: { ...carShowReadOnlyFixture, componentEnvironment: desktopEnvironment() } });
         const edit = screen.getByRole('button', { name: 'Edit' }) as HTMLButtonElement;
         expect(edit.disabled).toBe(true);
-        expect(edit.title).toBe('This car cannot be changed.');
+        expect(screen.getByText('This car cannot be changed.')).toBeTruthy();
     });
 
     it('asks to edit the car', async () => {

@@ -107,3 +107,11 @@ Lines hold request and actor ids only. Let them expire with the log store's rete
 ## `backups.database`
 
 Never edit a backup. The deletion is complete when the last backup that held the person expires (see the register entry for the lifetime). After any restore run `users:reapply-erasures <administrator email>` so erased people stay erased.
+
+## `db.app_settings`
+
+Nothing to do for a person: it holds no personal data. An administrator changes it.
+
+## `db.oidc_providers`
+
+Nothing to do for a person: it holds no personal data. An administrator changes it.

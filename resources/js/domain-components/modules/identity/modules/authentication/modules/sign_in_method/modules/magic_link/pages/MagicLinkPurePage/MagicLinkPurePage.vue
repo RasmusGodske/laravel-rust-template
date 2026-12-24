@@ -8,7 +8,7 @@ Not here: asking for a new link (the sign-in page).
 -->
 <script setup lang="ts">
 import { Button } from '@/stock-components/primitives/Button';
-import { PageHeader } from '@/stock-components/patterns/PageHeader';
+import { GuestFrame } from '@/stock-components/patterns/GuestFrame';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import type { IdentityAuthenticationSignInMethodMagicLinkMagicLink } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/modules/magic_link/generated/pages';
 
@@ -23,16 +23,15 @@ const emit = defineEmits<{ confirm: [] }>();
 </script>
 
 <template>
-    <section class="mx-auto flex max-w-md flex-col gap-6">
-        <PageHeader
-            :title="t('identity-authentication-sign-in-method-magic-link-magic-link-sign-in')"
-            :description="t('identity-authentication-sign-in-method-magic-link-magic-link-opening-the-link-does-not')"
-        />
+    <GuestFrame
+        :title="t('identity-authentication-sign-in-method-magic-link-magic-link-sign-in')"
+        :description="t('identity-authentication-sign-in-method-magic-link-magic-link-opening-the-link-does-not')"
+    >
         <Button v-if="usable" @click="emit('confirm')">{{
             t('identity-authentication-sign-in-method-magic-link-magic-link-continue')
         }}</Button>
         <p v-else class="text-sm text-muted-foreground">
             {{ t('identity-authentication-sign-in-method-magic-link-magic-link-this-link-no-longer-works') }}
         </p>
-    </section>
+    </GuestFrame>
 </template>

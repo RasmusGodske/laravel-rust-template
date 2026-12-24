@@ -8,8 +8,11 @@ Reasons, in order:
 Not here: the other cars (the trail above leads back to the list).
 -->
 <script setup lang="ts">
+import { Car } from 'lucide-vue-next';
+import { computed } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';
-import { PageHeader } from '@/stock-components/patterns/PageHeader';
+import { DetailPanel } from '@/stock-components/patterns/DetailPanel';
+import { IndexFrame } from '@/stock-components/patterns/IndexFrame';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import type { CarShow } from '../../generated/pages';
 
@@ -19,26 +22,25 @@ const props = defineProps<CarShow & { componentEnvironment: ComponentEnvironment
 const t = useTranslate(() => props.componentEnvironment);
 
 const emit = defineEmits<{ edit: [id: string] }>();
+
+const facts = computed(() => [
+    { key: 'make', label: t('car-show-make'), value: props.car.make },
+    { key: 'model_year', label: t('car-show-model-year'), value: String(props.car.model_year) },
+]);
 </script>
 
 <template>
-    <section class="flex flex-col gap-6">
-        <PageHeader :title="car.name" :description="`${car.make}, ${car.model_year}`">
-            <template #actions>
-                <!-- A refusal about this car shows the control disabled, with the reason as its tooltip. -->
-                <Button
-                    :disabled="update_check.refusal !== null"
-                    :title="update_check.refusal?.message"
-                    @click="emit('edit', car.id)"
-                    >{{ t('car-show-edit') }}</Button
-                >
-            </template>
-        </PageHeader>
-        <dl class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
-            <dt class="text-muted-foreground">{{ t('car-show-make') }}</dt>
-            <dd class="text-foreground">{{ car.make }}</dd>
-            <dt class="text-muted-foreground">{{ t('car-show-model-year') }}</dt>
-            <dd class="text-foreground">{{ car.model_year }}</dd>
-        </dl>
-    </section>
+    <IndexFrame :title="car.name">
+        <template #icon><Car class="size-5" /></template>
+        <template #actions>
+            <Button :disabled="update_check.refusal !== null" @click="emit('edit', car.id)">{{
+                t('car-show-edit')
+            }}</Button>
+        </template>
+        <!-- Why a control is not available is written where a phone can read it (a tooltip is not). -->
+        <p v-if="update_check.refusal !== null" class="text-sm text-muted-foreground">
+            {{ update_check.refusal.message }}
+        </p>
+        <DetailPanel :rows="facts" />
+    </IndexFrame>
 </template>

@@ -3,11 +3,11 @@ use laravel::prelude::Session;
 
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::api_token::ApiTokenQueryOnBehalfService;
-use crate::modules::identity::modules::authentication::config::AuthenticationConfig;
 use crate::modules::identity::modules::authentication::data::{AuthenticationError, StepUpAction};
 use crate::modules::identity::modules::authentication::modules::factor::{
     FactorQueryOnBehalfService, FactorRefusalReason, FactorStepUpQueryOnBehalfService,
 };
+use crate::modules::identity::modules::authentication::modules::sign_in_setting::SignInSettingQueryService;
 use crate::modules::identity::modules::authentication::services::CurrentSessionQueryService;
 use crate::modules::identity::modules::authentication::services::on_behalf::UserSessionQueryOnBehalfService;
 use crate::modules::identity::modules::authentication::views::AuthenticationSecurityViewData;
@@ -52,11 +52,10 @@ impl<'a> AuthenticationSecurityDataView<'a> {
             }
             None => ActionCheck::refused(FactorRefusalReason::VerifyFirst),
         };
-        let config = laravel::config();
-        let config = config.section::<AuthenticationConfig>();
+        let settings = SignInSettingQueryService::current().await?;
         let sign_in_methods = ["password", "magic_link", "passkey", "oidc"]
             .into_iter()
-            .filter(|method| config.method_enabled(method))
+            .filter(|method| settings.method_enabled(method))
             .map(str::to_owned)
             .collect();
         Ok(AuthenticationSecurityViewData {

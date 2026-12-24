@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
-import { router } from '@inertiajs/vue3';
+import { useForm } from '@inertiajs/vue3';
 import AppLayout from '@/connected-components/modules/web_shell/modules/app/components/AppLayout.vue';
 import { ProfilePurePage } from '@/domain-components/modules/identity/modules/user/pages/ProfilePurePage';
 import { updateProfile } from '@/domain-components/modules/identity/modules/user/generated/actions/handlers/web';
@@ -8,10 +8,17 @@ import type { IdentityUserProfile } from '@/domain-components/modules/identity/m
 
 const environment = useComponentEnvironment();
 const props = defineProps<IdentityUserProfile>();
+const form = useForm({ name: props.name });
+
+function save(name: string) {
+    form.name = name;
+    form.submit(updateProfile());
+}
+
 defineOptions({
     layout: (props: IdentityUserProfile) => [
         AppLayout,
-        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs },
+        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs, titleInBar: false },
     ],
 });
 </script>
@@ -20,6 +27,8 @@ defineOptions({
     <ProfilePurePage
         v-bind="props"
         :component-environment="environment"
-        @submit="(name) => router.visit(updateProfile(), { data: { name } })"
+        :errors="form.errors"
+        :processing="form.processing"
+        @submit="save"
     />
 </template>

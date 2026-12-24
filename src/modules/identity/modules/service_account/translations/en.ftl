@@ -26,3 +26,4 @@ identity-service-account-service-accounts-none-description = A service account i
 identity-service-account-service-accounts-new-description = A service account has no email. Make a token for it afterwards, and copy the token when it is shown: it is shown once.
 identity-service-account-settings-card-title = Service accounts
 identity-service-account-settings-card-description = Machines that act on their own, with API tokens.
+identity-service-account-service-accounts-name-hint = What the machine is for, for example Nightly import.

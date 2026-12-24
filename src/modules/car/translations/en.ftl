@@ -2,7 +2,6 @@ car-form-name = Name
 car-form-make = Make
 car-form-model-year = Model year
 car-form-save = Save
-car-form-cancel = Cancel
 car-index-cars = Cars
 car-index-every-car-in-the-fleet = Every car in the fleet.
 car-index-new-car = New car
@@ -29,3 +28,7 @@ car-index-count-label = { $count ->
 }
 car-index-no-match-title = No car matches
 car-index-no-match-description = Nothing fits the search. Clear it to see every car.
+car-form-description = A car of the fleet: its name, make and model year.
+car-form-name-hint = What the car is called here, for example Family estate.
+car-form-make-hint = Who made it, for example Volvo.
+car-form-model-year-hint = The year it was built, for example 1998.

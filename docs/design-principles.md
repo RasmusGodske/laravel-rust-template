@@ -38,6 +38,10 @@ project by name only. What is in this repository is the application template; wh
 watched is the business of the repository that deploys it, so its two principles (`any-moment-can-be-restored`, `operators-can-look`) are asked of that
 repository and not of this one. Adopting `operations` later is a line in `sources.json` and `coverage init`; no key changes.
 
+## UX passes
+
+Each pull request that holds pages against the ux principles keeps its before and after pictures beside it: [the UX passes](ux/README.md).
+
 ## One decision
 
 [`every-action-through-a-service.four-base-services`](../design-principle-coverage/every-action-through-a-service/every-action-through-a-service.four-base-services.md)

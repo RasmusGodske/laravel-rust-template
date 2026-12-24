@@ -22,6 +22,8 @@ depends_on:
     reason: A redirect, a link or a mail address is the path of a route found from its handler, or an area's front door, so no path is written out.
   - module: support/runtime/translation
     reason: The sign-in form's labels and its switched-off message are translated.
+  - module: identity/authentication/sign_in_setting
+    reason: "Which methods are on and how people get an account are the sign-in settings, read through it."
 ---
 
 # Sign-in methods
@@ -35,8 +37,12 @@ its own table:
 | [magic link](modules/magic_link/README.md) | `magic_link_sign_ins`, `link_tokens` | a single-use link sent to their email |
 | [OIDC](modules/oidc/README.md) | `oidc_sign_ins` | the provider's user id, never the email alone |
 
-A user can have several. A project switches methods on in config (`AUTH_METHODS`).
+A user can have several. Which methods are on is the sign-in settings (the `AUTH_METHODS` setting of the deployment, or what an admin saved); OpenID Connect is on when a provider is active.
 Erasing a user deletes their rows in all of these tables (`SignInMethodDeletionService::forget_user`).
 
 The family also owns the guest pages (sign in, sign up) and how users come to exist: `RegistrationCreationService` (the first
 admin) and `RegistrationCreationOnBehalfService` (sign-up and invitation, each only where `AUTH_SIGN_UP` allows).
+
+**A method with buttons of its own** (OpenID Connect: one per provider) registers a `SignInMethodButtonHook`: the sign-in page asks the hooks for its buttons and
+for where to send the person straight away, and has no OpenID Connect in it. (The parent still names each method's module for erasing a user's own rows,
+`SignInMethodDeletionService::forget_user`; that is older than this and is not changed here.)

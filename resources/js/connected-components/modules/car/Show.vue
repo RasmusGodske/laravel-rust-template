@@ -9,7 +9,10 @@ import type { CarShow } from '@/domain-components/modules/car/generated/pages';
 const environment = useComponentEnvironment();
 const props = defineProps<CarShow>();
 defineOptions({
-    layout: (props: CarShow) => [AppLayout, { title: props.car.name, breadcrumbs: props.breadcrumbs }],
+    layout: (props: CarShow) => [
+        AppLayout,
+        { title: props.car.name, breadcrumbs: props.breadcrumbs, titleInBar: false },
+    ],
 });
 </script>
 

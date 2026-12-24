@@ -2,8 +2,8 @@ use laravel::hash;
 use laravel::str::Uuid;
 
 use super::PasswordSignInQueryService;
-use crate::modules::identity::modules::authentication::AuthenticationConfig;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::password::data::PasswordRefusalReason;
+use crate::modules::identity::modules::authentication::modules::sign_in_setting::SignInSettingQueryService;
 use crate::modules::identity::modules::user::UserIdentityService;
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
 
@@ -13,21 +13,18 @@ pub struct PasswordVerifyQueryService;
 impl PasswordVerifyQueryService {
     /// Whether password is a way to sign in here: a project switches methods on in config, whoever asks. Resetting a
     /// password is part of the same method.
-    pub fn can_sign_in() -> ActionCheck {
-        if laravel::config()
-            .section::<AuthenticationConfig>()
-            .method_enabled("password")
-        {
-            ActionCheck::allowed()
+    pub async fn can_sign_in() -> laravel::Result<ActionCheck> {
+        if SignInSettingQueryService::current().await?.method_enabled("password") {
+            Ok(ActionCheck::allowed())
         } else {
-            ActionCheck::refused(PasswordRefusalReason::SignInDisabled)
+            Ok(ActionCheck::refused(PasswordRefusalReason::SignInDisabled))
         }
     }
 
     /// Who the email and password prove, or nothing. Wrong password and unknown email look the same
     /// and take about as long. Nothing at all when the method is switched off.
     pub async fn verify(email: &str, password: &str) -> laravel::Result<Option<Uuid>> {
-        if !Self::can_sign_in().is_allowed() {
+        if !Self::can_sign_in().await?.is_allowed() {
             return Ok(None);
         }
         let identity = UserIdentityService::find_by_email(email).await?;

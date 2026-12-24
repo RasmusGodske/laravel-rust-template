@@ -20,7 +20,8 @@ export type IdentityAuthenticationSignInMethodSignIn = {
     password: boolean;
     magic_link: boolean;
     passkey: boolean;
-    oidc_providers: Array<string>;
+    /** The buttons that methods add (one per OpenID Connect provider, say), each with where it leads. */
+    method_buttons: Array<SignInMethodButton>;
     /** Whether the project lets anyone create their own account (any). */
     sign_up_check: ActionCheck;
 };
@@ -30,6 +31,11 @@ export type IdentityAuthenticationSignInMethodSignUp = {
     breadcrumbs: Array<Breadcrumb>;
     password: boolean;
 };
+
+/**
+ * A button of the sign-in page that a method adds: its label and where it leads.
+ */
+export type SignInMethodButton = { label: string, href: string, };
 
 /** Each page of this module, by its component. */
 export type PagePropsByComponent = {

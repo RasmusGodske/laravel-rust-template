@@ -10,6 +10,36 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.21.0
+
+Sign-in settings: a settings module, the Sign-in overview, and OpenID Connect with a list of providers: the template's sign-in works out of the box for the common setups with settings alone, and each setting is looked up in a fixed order. Nothing of any vendor is in it.
+
+- **A new module `app_setting`:** a module declares a setting (`inventory::submit! { AppSettingDeclaration { name, environment_name, default_value, secret, check } }`); reading it (`AppSettingQueryService::read`) takes **the deployment's environment first** (the screen then shows it greyed, as set by the deployment), **else what an admin saved** (a secret encrypted, a protected column), **else the default**. It hides the environment, the table, the encryption, the "set by the deployment" flag and the activity entry.
+- **Sign-in in Settings** (`identity/authentication/sign_in_setting`, a card on the Settings page, admins only): which methods are on and how people get an account, each with the variable that sets it named when the deployment sets it. A method with settings of its own is linked only while it is on. Each method (`password`, `magic_link`, `passkey`, `oidc`) registers itself with the overview (`SignInSettingMethodHook`) and the sign-in page asks the methods for their buttons (`SignInMethodButtonHook`), so deleting a method's module leaves the others as they were.
+- **OpenID Connect** (`sign_in_method/oidc`, the standard, not a product: Authentik, Keycloak, Google, Okta): a list of providers, each on its page, each with an **Active** flag (OpenID Connect is not a method to tick: it is on when at least one provider is active); a person's account is made at their first sign-in (verified email, name from the provider), admin follows the provider's admin group, and an existing account with the same verified email is linked. Authorization code with PKCE, state, nonce and verifier in the session; the issuer's endpoints must be its own origin over https (outside development); the ID token is checked for issuer, audience, expiry and nonce.
+- **Providers set by the deployment:** `OIDC_PROVIDERS` is a comma list of short keys you choose (`staff,partners`; **never rename a key once people have signed in with it**), each with `OIDC_<KEY>_NAME`, `_ISSUER`, `_CLIENT_ID`, `_CLIENT_SECRET`, `_GROUPS_CLAIM` (default `groups`) and `_ADMIN_GROUP`; a secret may be `OIDC_<KEY>_CLIENT_SECRET_FILE` naming a mounted file. `OIDC_GO_STRAIGHT` (also a setting of the module) sends the sign-in page straight to the one provider when it is the only way in. The framework's named providers are gone: a provider is an issuer. `AUTH_METHODS` and `AUTH_SIGN_UP` work as before.
+- Migrations `app_settings` and `oidc_providers`; both in the personal data register and the plans; the secrets check also reads `environment_name:` in a declaration.
+- *Catch up:* take the three modules' folders (`app_setting`, `sign_in_setting`, `oidc`), the registrations in the other methods, the sign-in data views and handler, the two migrations, the routes (`sign_in_settings.rs`, `sign_in_oidc.rs`), `secrets.json`, the register and the two plans, and the screenshot entries. A service that wants no OpenID Connect deletes the `oidc` folder; one that wants no sign-in settings page deletes `sign_in_setting` and keeps its environment variables.
+
+## 0.20.0
+
+Page shapes: a form page, a detail page and the guest pages are built on shared frames, held against the UX principles, with the pictures kept in `docs/ux/`.
+
+- **Stock patterns `FormPanel`** (the card of a form: the fields, one primary button at the foot, `processing` so it cannot be pressed twice, no Cancel: the trail above is the way out), **`DetailPanel`** (the facts of one thing as label and value, a row with no value left out, a slot per value) **and `GuestFrame`** (the frame of the pages a person sees before they are signed in: sign in, sign up, two-factor, consent). With `IndexFrame` they are the page shapes of a service: list, form, detail, settings (cards) and guest.
+- **The template's pages moved onto them:** the car form and the car page (the model pages: copy these), the invitation of a user, making a service account, personal settings, the security page, a person's two-factor page, and the guest pages. Every free-text field has a hint that says what a valid value looks like; Cancel is gone from every form.
+- The tables scroll inside their panel on a phone; `npm run screenshot -- <path> out.png --phone` takes a picture on a phone.
+- `docs/ux/` keeps the pictures of a UX pass (the first: after-pictures of the pages above, desktop and phone).
+- *Catch up:* take the three stock patterns, rebuild each form page of yours on `IndexFrame` + `FormPanel` and each detail page on `IndexFrame` + `DetailPanel` the way the car pages are, and put the sign-in pages on `GuestFrame`.
+
+## 0.19.0
+
+Logs answer questions, for Rust: `log_event!` and a check that keeps it (the logs-answer-questions principle of design-principles 7.17).
+
+- **A new module `support/runtime/log_event`:** one way to write a log line, `log_event!(level, "<module>.<what_happened>", field = value)`; the macro adds the `event` field to a `tracing` event and nothing else. A name per kind of line; details are fields, not words in the sentence.
+- **The check `log-events`** fails a direct `tracing::info!`/`warn!`/... outside the module, a name that is not `<module>.<what>`, a name used twice, and a message that interpolates; and `docs/log-events.md`, the list of every event, is **generated** (`npm run log-events:generate`) and the check fails when it is out of date. The template's own log lines (app version, job monitor, backup monitor, error reports, jobs, translation, protected data) now use it.
+- **Coverage:** the rules this makes true (declared by its module, details in fields, every line has a log event, only declared events, people by id only, and the other ones it keeps) are `checked`; what it does not do (a trace id across queued work, the actor and the trigger on every line, work over many items) stays `not-yet`, said so.
+- *Catch up:* take the module, `harness/checks/log-events.mjs` with its page and tests, `harness/log-events/generate.mjs`, the `package.json` script and the line in `AGENTS.md`; change each of your own `tracing::...!` calls to `log_event!` (the check names them) and run the generator.
+
 ## 0.18.0
 
 Every page opens with its purpose, and a check keeps it so (the page-purpose principle of design-principles 7.17).

@@ -1,7 +1,17 @@
 mod oidc_account_creation_service;
+mod oidc_authorization_code_flow_service;
 mod oidc_authorization_service;
+mod oidc_environment_provider_service;
 mod oidc_fake_link_creation_service;
 mod oidc_fake_provider_service;
+mod oidc_go_straight_declaration_service;
+mod oidc_method_button_service;
+mod oidc_provider_column_service;
+mod oidc_provider_creation_service;
+mod oidc_provider_deletion_service;
+mod oidc_provider_query_service;
+mod oidc_provider_update_service;
+mod oidc_setting_method_service;
 mod oidc_sign_in_creation_service;
 mod oidc_sign_in_deletion_service;
 mod oidc_sign_in_query_service;
@@ -11,6 +21,14 @@ pub(in crate::modules::identity::modules::authentication::modules::sign_in_metho
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_authorization_service::OidcAuthorizationService;
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_fake_link_creation_service::OidcFakeLinkCreationService;
 pub use oidc_fake_provider_service::OidcFakeProviderService;
+pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_authorization_code_flow_service::OidcAuthorizationCodeFlowService;
 pub use oidc_sign_in_creation_service::OidcSignInCreationService;
 pub use oidc_sign_in_deletion_service::OidcSignInDeletionService;
 pub use oidc_sign_in_query_service::OidcSignInQueryService;
+
+pub use oidc_environment_provider_service::OidcEnvironmentProviderService;
+pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_go_straight_declaration_service::OidcGoStraightDeclarationService;
+pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_provider_creation_service::OidcProviderCreationService;
+pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_provider_deletion_service::OidcProviderDeletionService;
+pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_provider_query_service::OidcProviderQueryService;
+pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_provider_update_service::OidcProviderUpdateService;

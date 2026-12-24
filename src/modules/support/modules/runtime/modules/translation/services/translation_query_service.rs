@@ -20,7 +20,12 @@ impl TranslationQueryService {
             })
             .or_else(|| TranslationCatalogQueryService::format(SOURCE_LANGUAGE, key, args))
             .unwrap_or_else(|| {
-                tracing::warn!(translation_key = key, "no translation for the key in any language");
+                crate::log_event!(
+                    warn,
+                    "translation.missing",
+                    translation_key = key,
+                    "no translation for the key in any language"
+                );
                 key.to_owned()
             })
     }

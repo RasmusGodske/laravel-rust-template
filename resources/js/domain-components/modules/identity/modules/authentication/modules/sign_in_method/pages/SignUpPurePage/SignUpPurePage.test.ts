@@ -28,4 +28,10 @@ describe('SignUpPurePage', () => {
         await userEvent.click(screen.getByText('Create account'));
         expect(emitted().submit).toEqual([['Grace', 'grace@example.com', 'a long secret']]);
     });
+
+    it('keeps the password out of sight and tells the browser what each field is', () => {
+        render(SignUpPurePage, { props: { ...signUpFixture, componentEnvironment: desktopEnvironment() } });
+        expect((screen.getByLabelText(/Password/) as HTMLInputElement).type).toBe('password');
+        expect((screen.getByLabelText(/Email/) as HTMLInputElement).type).toBe('email');
+    });
 });

@@ -33,7 +33,7 @@ impl<'a> PasswordVerifyQueryOnBehalfService<'a> {
     ) -> laravel::Result<SignInNext> {
         if !ActionCheck::first_refusal([
             PasswordAuthorizationService::may_sign_in_any_password(self.actor),
-            PasswordVerifyQueryService::can_sign_in(),
+            PasswordVerifyQueryService::can_sign_in().await?,
         ])
         .is_allowed()
         {

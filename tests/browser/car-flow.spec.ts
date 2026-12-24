@@ -25,11 +25,11 @@ test('an admin adds a car, edits it and sees both in the activity log', async ({
 
     const show = new CarShowPage(page, name);
     await show.assertIsCarPage();
-    await show.assertDescribedAs('Volvo, 1998');
+    await show.assertDescribedAs('Volvo', 1998);
     await show.edit();
     await form.fill({ name, make: 'Saab', modelYear: 1998 });
     await form.save();
-    await show.assertDescribedAs('Saab, 1998');
+    await show.assertDescribedAs('Saab', 1998);
 
     await new AppLayout(page).openNavigation('Cars');
     await list.assertListed(name, 'Saab', 1998);
