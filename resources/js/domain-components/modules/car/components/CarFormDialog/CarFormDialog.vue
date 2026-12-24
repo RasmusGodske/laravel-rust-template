@@ -11,10 +11,9 @@ UX decisions: form-placement.small, new-thing-wording.made-now, action-feedback.
 <script setup lang="ts">
 import { reactive, watch } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';
-import { TextInput } from '@/stock-components/primitives/TextInput';
 import { FormDialog } from '@/stock-components/patterns/FormDialog';
-import { FormField } from '@/stock-components/patterns/FormField';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
+import { CarFormFields } from '../CarFormFields';
 import type { CarFormValues } from '../../generated/pages';
 
 import { useTranslate } from '@/domain-components/modules/car/generated/translations';
@@ -51,15 +50,7 @@ watch(open, (isOpen) => {
         :component-environment="componentEnvironment"
     >
         <form id="car-form-dialog" class="flex flex-col gap-4" @submit.prevent="emit('submit', { ...fields })">
-            <FormField :label="t('car-form-name')" :error="errors.name" required>
-                <TextInput v-model="fields.name" />
-            </FormField>
-            <FormField :label="t('car-form-make')" :error="errors.make" required>
-                <TextInput v-model="fields.make" />
-            </FormField>
-            <FormField :label="t('car-form-model-year')" :error="errors.model_year" required>
-                <TextInput v-model="fields.model_year" />
-            </FormField>
+            <CarFormFields v-model="fields" :errors="errors" :component-environment="componentEnvironment" />
         </form>
         <template #footer>
             <Button type="submit" form="car-form-dialog" :loading="processing">{{
