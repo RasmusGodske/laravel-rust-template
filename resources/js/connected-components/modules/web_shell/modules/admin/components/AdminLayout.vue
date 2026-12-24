@@ -53,7 +53,6 @@ const trail = computed(() => props.breadcrumbs.map((crumb) => ({ name: crumb.lab
             <UserAccountMenu
                 v-if="shell"
                 :person="shell.signed_in_as"
-                :offer-administration="false"
                 :extra-entries="[
                     { id: 'back-to-the-app', label: t('web-shell-admin-layout-back-to-the-app'), icon: ArrowLeft },
                 ]"

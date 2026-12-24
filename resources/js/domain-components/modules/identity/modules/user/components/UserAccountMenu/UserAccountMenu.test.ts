@@ -11,27 +11,23 @@ const draw = (name: string, open = true) =>
 const entries = () => screen.getAllByRole('menuitem').map((item) => item.textContent?.trim());
 
 describe('UserAccountMenu', () => {
-    it('offers personal settings, security and sign out to an ordinary person, and administration only to one who may', async () => {
-        const ordinary = draw('Ordinary');
+    it('offers personal settings, security and sign out, and no way to the administration: that is reached from Settings', async () => {
+        draw('Sidebar');
         await screen.findByRole('menu');
         expect(entries()).toEqual(['Personal settings', 'Security', 'Sign out']);
-        ordinary.unmount();
-        draw('Admin');
-        await screen.findByRole('menu');
-        expect(entries()).toEqual(['Personal settings', 'Security', 'Administration', 'Sign out']);
     });
 
     it('shows the email alone at the top of the menu', async () => {
-        draw('Ordinary');
+        draw('Sidebar');
         const menu = await screen.findByRole('menu');
         expect(menu.textContent).toContain('mette@example.net');
         expect(menu.textContent).not.toContain('Mette Holm');
     });
 
     it('says which entry was chosen', async () => {
-        const { emitted } = draw('Admin');
-        await userEvent.click(await screen.findByRole('menuitem', { name: 'Administration' }));
-        expect(emitted().choose).toEqual([['administration']]);
+        const { emitted } = draw('Sidebar');
+        await userEvent.click(await screen.findByRole('menuitem', { name: 'Security' }));
+        expect(emitted().choose).toEqual([['security']]);
     });
 
     it('is the avatar alone in the strip of icons', () => {

@@ -26,10 +26,10 @@ async function openConsent(page, base) {
     await page.goto(`${base}/app/oauth/authorize?${query}`);
 }
 
-/** Opens the first car of the list (a row's Open button): its page, or its edit form. */
+/** Opens the first car of the list (a click on its row): its page, or its edit form. */
 const firstCar = (suffix) => async (page, base) => {
     await page.goto(`${base}/app/cars`);
-    await page.getByRole('listitem').getByRole('button', { name: 'Open' }).first().click();
+    await page.getByRole('row').nth(1).click();
     await page.waitForURL(/\/app\/cars\/[0-9a-f-]{36}$/);
     if (suffix) await page.goto(`${page.url()}${suffix}`);
 };
@@ -55,6 +55,7 @@ export const PAGES = [
     { page: 'Form', name: 'car-new', as: 'admin', path: '/app/cars/create' },
     { page: 'Form', name: 'car-edit', as: 'admin', open: firstCar('/edit') },
     { page: 'MobileIndex', name: 'mobile-cars', as: 'admin', path: '/mobile/app/cars' },
+    { page: 'Index', name: 'settings', as: 'admin', path: '/app/settings' },
     { page: 'Users', name: 'users', as: 'admin', path: '/adm/users' },
     { page: 'UserInvite', name: 'user-invite', as: 'admin', path: '/adm/users/create' },
     { page: 'Activity', name: 'activity', as: 'admin', open: firstActivity },

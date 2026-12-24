@@ -134,6 +134,7 @@ Every module README names its `level`; dependencies point down the levels, never
 | [identity/user](../src/modules/identity/modules/user/README.md) | Who someone is, and the admin pages that manage users | activity, identity/actor, support/runtime/outbound_mail, web_shell/breadcrumb |
 | [mcp](../src/modules/mcp/README.md) | The MCP endpoint, its own route space | identity/actor, identity/authentication |
 | [mcp/app](../src/modules/mcp/modules/app/README.md) | How a person connects an MCP client | identity/actor, identity/user, web_shell/breadcrumb, activity, support/runtime/action_check |
+| [settings](../src/modules/settings/README.md) | The page of settings for the whole service, a grid of cards for administrators; every card is handed over by the module whose settings it opens | identity/actor, support/runtime/action_check, web_shell/breadcrumb, support/runtime/translation |
 
 ### feature
 

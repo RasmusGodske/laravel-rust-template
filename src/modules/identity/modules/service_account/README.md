@@ -2,6 +2,10 @@
 description: Service accounts, the principals of machines, and the admin pages that manage them. Each has its own identity and no email, and signs in with API tokens.
 level: platform
 depends_on:
+  - module: support/runtime/web_areas
+    reason: The card of the settings page links to the page of the list, found from its handler.
+  - module: settings
+    reason: The module hands the settings page its card, where it lives, so the page knows nothing of it.
   - module: support/runtime/action_check
     reason: Every may and can question answers with an action check.
   - module: activity

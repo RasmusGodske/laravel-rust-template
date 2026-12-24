@@ -28,7 +28,6 @@ identity-user-user-profile-data-view-personal-settings = Personlige indstillinge
 identity-user-user-activity-data-view-activity = Aktivitet
 identity-user-user-account-menu-personal-settings = Personlige indstillinger
 identity-user-user-account-menu-security = Sikkerhed
-identity-user-user-account-menu-administration = Administration
 identity-user-user-account-menu-sign-out = Log ud
 identity-user-users-search = Søg i brugere
 identity-user-users-role = Rolle
@@ -64,3 +63,5 @@ identity-user-activity-count-label = { $count ->
 }
 identity-user-activity-no-match-title = Ingen hændelse passer
 identity-user-activity-no-match-description = Intet passer til søgningen. Ryd den for at se alt, hvad denne aktør gjorde.
+identity-user-settings-card-users-title = Brugere
+identity-user-settings-card-users-description = Hvem der må logge ind, og hvem der er administrator.

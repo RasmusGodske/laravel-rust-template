@@ -1,0 +1,3 @@
+mod settings_query_on_behalf_service;
+
+pub use settings_query_on_behalf_service::SettingsQueryOnBehalfService;

@@ -1,22 +1,20 @@
 <script setup lang="ts">
 // The signed-in person's account at the foot of a sidebar: the stock account menu, handed what a user is and which entries exist (personal settings, security,
-// administration for a person who may open it, sign out). It says which one was chosen; the connected twin takes the person there.
+// sign out). The administration is not an entry: it is reached from Settings. It says which one was chosen; the connected twin takes the person there.
 import { computed, type PropType } from 'vue';
-import { LogOut, Settings, ShieldCheck, UserCog } from 'lucide-vue-next';
+import { LogOut, Settings, ShieldCheck } from 'lucide-vue-next';
 import { AccountMenu } from '@/stock-components/patterns/AccountMenu';
 import type { AccountMenuEntry, AccountMenuGroup } from '@/stock-components/patterns/AccountMenu';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import { useTranslate } from '@/domain-components/modules/identity/modules/user/generated/translations';
 
 /** What was chosen: one of the entries of a user, or the id of an entry the area added (`extraEntries`). */
-export type UserAccountChoice = 'profile' | 'security' | 'administration' | 'sign-out' | (string & {});
+export type UserAccountChoice = 'profile' | 'security' | 'sign-out' | (string & {});
 
 const props = defineProps({
     componentEnvironment: { type: Object as PropType<ComponentEnvironment>, required: true },
     name: { type: String, required: true },
     email: { type: String, required: true },
-    /** Whether the person may open the administration area: only then it is an entry. */
-    showsAdmin: { type: Boolean, default: false },
     /** The strip of icons: the avatar alone. */
     collapsed: { type: Boolean, default: false },
     /** Entries of the area's own, in the first group of the menu, after the person's own. */
@@ -31,9 +29,6 @@ const groups = computed<AccountMenuGroup[]>(() => [
         entries: [
             { id: 'profile', label: t('identity-user-user-account-menu-personal-settings'), icon: Settings },
             { id: 'security', label: t('identity-user-user-account-menu-security'), icon: ShieldCheck },
-            ...(props.showsAdmin
-                ? [{ id: 'administration', label: t('identity-user-user-account-menu-administration'), icon: UserCog }]
-                : []),
             ...props.extraEntries,
         ],
     },

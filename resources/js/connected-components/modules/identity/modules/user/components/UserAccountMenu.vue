@@ -3,10 +3,7 @@
 import { router } from '@inertiajs/vue3';
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import { useShellSidebar } from '@/stock-components/shells/AppShell';
-import {
-    index as users,
-    profile,
-} from '@/domain-components/modules/identity/modules/user/generated/actions/handlers/web';
+import { profile } from '@/domain-components/modules/identity/modules/user/generated/actions/handlers/web';
 import {
     security,
     signOut,
@@ -19,13 +16,11 @@ import {
 
 const props = withDefaults(
     defineProps<{
-        person: { name: string; email: string; shows_admin: boolean };
-        /** Whether the menu offers the administration area; left out, it is whether the person may open it (the administration area itself says no). */
-        offerAdministration?: boolean | undefined;
+        person: { name: string; email: string };
         /** Entries of the area's own, in the first group of the menu (the administration area's way back to the app). */
         extraEntries?: AccountMenuEntry[];
     }>(),
-    { offerAdministration: undefined, extraEntries: () => [] },
+    { extraEntries: () => [] },
 );
 const environment = useComponentEnvironment();
 const sidebar = useShellSidebar();
@@ -34,7 +29,6 @@ const emit = defineEmits<{ choose: [id: string] }>();
 function choose(choice: UserAccountChoice) {
     if (choice === 'profile') router.visit(profile());
     else if (choice === 'security') router.visit(security());
-    else if (choice === 'administration') router.visit(users());
     else if (choice === 'sign-out') router.visit(signOut());
     else emit('choose', choice);
 }
@@ -45,7 +39,6 @@ function choose(choice: UserAccountChoice) {
         :component-environment="environment"
         :name="person.name"
         :email="person.email"
-        :shows-admin="props.offerAdministration ?? person.shows_admin"
         :extra-entries="props.extraEntries"
         :collapsed="!sidebar.open.value"
         @choose="choose"
