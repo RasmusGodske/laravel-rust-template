@@ -1,3 +1,12 @@
+<!--
+Purpose: Two-factor of a person
+Who: an admin of this service, helping a person who has lost their way in.
+Job: see a person's second factors and retire one or all.
+Reasons, in order:
+  1. See which factors the person has and when each was used.
+  2. Retire one, or all, so they can set up again.
+Not here: setting a factor up (only the person does that, on their own page).
+-->
 <script setup lang="ts">
 import { computed } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';

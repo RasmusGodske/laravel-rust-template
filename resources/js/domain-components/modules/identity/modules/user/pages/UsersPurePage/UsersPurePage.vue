@@ -1,3 +1,13 @@
+<!--
+Purpose: Users
+Who: an admin of this service, looking after who may use it.
+Job: find a person and change what they may do.
+Reasons, in order:
+  1. Find a person (search, role and status) and see their role and whether they are active.
+  2. Invite a person.
+  3. Open what can be done to one person (admin, disable, activity, factors): the row menu.
+Not here: a person's own profile and security (their own pages).
+-->
 <script setup lang="ts">
 import {
     Activity,

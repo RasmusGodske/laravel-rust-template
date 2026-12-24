@@ -1,3 +1,12 @@
+<!--
+Purpose: Verify it is you
+Who: a person in the middle of signing in, asked to prove it a second way.
+Job: prove it with a second factor, or set one up.
+Reasons, in order:
+  1. Use a factor they have (a code, a link, a passkey).
+  2. Set up a first factor, where they have none.
+Not here: changing their factors afterwards (Sign-in and security).
+-->
 <script setup lang="ts">
 import { reactive, computed } from 'vue';
 import { Banner } from '@/stock-components/primitives/Banner';

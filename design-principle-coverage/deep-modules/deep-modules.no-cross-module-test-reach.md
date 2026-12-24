@@ -1,7 +1,7 @@
 ---
 status: checked
 check: [tests-build-data-through-services, compile-fail-tests]
-version: 3.0.0
+version: 3.0.1
 ---
 
 Tests build another module's data through its on-behalf services or a fixture on its public surface (`user_with_password`
