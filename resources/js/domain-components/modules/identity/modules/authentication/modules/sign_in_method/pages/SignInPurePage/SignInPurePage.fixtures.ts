@@ -5,7 +5,7 @@ export const signInFixture: IdentityAuthenticationSignInMethodSignIn = {
     password: true,
     magic_link: true,
     passkey: true,
-    oidc_providers: ['google'],
+    method_buttons: [{ label: 'Google', href: '/auth/sign-in/oidc/google' }],
     sign_up_check: { refusal: { reason_key: 'sign_in_method.sign_up_closed', message: 'Sign-up is closed.' } },
 };
 
@@ -13,5 +13,5 @@ export const signInPasswordOnlyFixture: IdentityAuthenticationSignInMethodSignIn
     ...signInFixture,
     magic_link: false,
     passkey: false,
-    oidc_providers: [],
+    method_buttons: [],
 };

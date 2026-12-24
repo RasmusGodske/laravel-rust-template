@@ -1,15 +1,19 @@
-use laravel::auth::social::{self, Provider};
 use laravel::prelude::Session;
+use laravel::str::Uuid;
 
 use crate::modules::identity::modules::actor::Actor;
-use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::data::OidcCallbackOutcome;
+use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::data::{
+    OidcCallbackOutcome, OidcCallbackQuery, OidcProviderError,
+};
+use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::role_handlers::web::callback;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::{
-    OidcAccountCreationService, OidcAuthorizationService, OidcSignInQueryService,
+    OidcAccountCreationService, OidcAuthorizationCodeFlowService, OidcAuthorizationService, OidcProviderQueryService,
+    OidcSignInQueryService,
 };
-use crate::modules::identity::modules::authentication::{
-    AuthenticationConfig, AuthenticationSignInMethodKind, SignInDoorService, Visitor,
-};
+use crate::modules::identity::modules::authentication::{AuthenticationSignInMethodKind, SignInDoorService, Visitor};
+use crate::modules::identity::modules::user::UserUpdateOnBehalfService;
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
+use crate::modules::support::modules::runtime::modules::web_areas::RoutePathQueryService;
 
 /// Signing in with a provider's profile, for an actor: it asks the authorization service and the method's own rule, finds or creates the account, and goes through
 /// the sign-in door.
@@ -26,43 +30,61 @@ impl<'a> OidcSignInCreationOnBehalfService<'a> {
         Self { actor }
     }
 
-    /// Where the provider sends the visitor back. The account is found by the provider's user id. Not found where OIDC is
-    /// not switched on.
+    /// Where the provider with this key sends the visitor back. The account is found by the provider's key and its id for the person; at the first sign-in it is
+    /// found by the verified email, or made. Not found where OpenID Connect is not switched on, or the provider cannot be used.
     pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn callback(
         &self,
         session: &Session,
         visitor: &Visitor,
-        provider: Provider,
+        key: &str,
+        query: OidcCallbackQuery,
     ) -> laravel::Result<OidcCallbackOutcome> {
         laravel::abort_unless(
             ActionCheck::first_refusal([
                 OidcAuthorizationService::may_sign_in_any_oidc(self.actor),
-                OidcSignInQueryService::can_sign_in(),
+                OidcSignInQueryService::can_sign_in().await?,
             ])
             .is_allowed(),
             404,
         )?;
-        let profile = match social::user(provider).await {
+        let provider = OidcProviderQueryService::find_active(key)
+            .await?
+            .ok_or_else(|| laravel::abort(404))?;
+        let callback_path = RoutePathQueryService::of(callback, provider.key.clone())?;
+        let profile = match OidcAuthorizationCodeFlowService::profile(
+            session,
+            &provider,
+            &callback_path,
+            query.code.as_deref(),
+            query.state.as_deref(),
+        )
+        .await
+        {
             Ok(profile) => profile,
-            Err(social::Error::Denied) => return Ok(OidcCallbackOutcome::Denied),
-            Err(error) => return Err(error.into()),
-        };
-        let provider_name = profile.provider.to_string();
-        let user_id = match OidcSignInQueryService::user_for(&provider_name, &profile.id).await? {
-            Some(user_id) => Some(user_id),
-            // Nobody is linked. With open sign-up the provider's verified profile may create an account; otherwise the person must link from their settings.
-            None if laravel::config().section::<AuthenticationConfig>().open_sign_up() => {
-                OidcAccountCreationService::from_profile(
-                    &provider_name,
-                    &profile.id,
-                    profile.verified_email(),
-                    profile.name.as_deref(),
-                )
-                .await?
+            Err(OidcProviderError::Denied) => return Ok(OidcCallbackOutcome::Denied),
+            Err(OidcProviderError::Failed(why)) => {
+                crate::log_event!(warn, "oidc.sign_in_failed", provider = %provider.key, %why);
+                return Ok(OidcCallbackOutcome::Refused);
             }
-            None => None,
+            Err(OidcProviderError::NotConfigured) => return Ok(OidcCallbackOutcome::Refused),
         };
+        let verified_email = profile.email.as_deref().filter(|_| profile.email_verified);
+        let user_id = Self::find_or_make_account(
+            self.actor,
+            &provider.key,
+            &profile.subject,
+            verified_email,
+            profile.name.as_deref(),
+        )
+        .await?;
         if let Some(user_id) = user_id {
+            // With an admin group set, the provider's word about the group decides whether the person is an admin, at every sign-in.
+            if !provider.admin_group.is_empty() {
+                UserUpdateOnBehalfService::new(self.actor)
+                    .follow_provider_admin(user_id, profile.groups.contains(&provider.admin_group))
+                    .await
+                    .map_err(laravel::Error::from)?;
+            }
             // The provider brings its own second factor.
             let next = SignInDoorService::complete_with_two_factors(
                 session,
@@ -77,5 +99,20 @@ impl<'a> OidcSignInCreationOnBehalfService<'a> {
         }
         SignInDoorService::record_failure(AuthenticationSignInMethodKind::Oidc, user_id, visitor).await?;
         Ok(OidcCallbackOutcome::Refused)
+    }
+
+    /// The account linked to the provider's key and id; else the account with the verified email, now linked; else a new one. A provider makes accounts at the first
+    /// sign-in whatever the sign-up setting says: it decides who comes in.
+    async fn find_or_make_account(
+        actor: &Actor,
+        key: &str,
+        subject: &str,
+        verified_email: Option<&str>,
+        name: Option<&str>,
+    ) -> laravel::Result<Option<Uuid>> {
+        if let Some(user_id) = OidcSignInQueryService::user_for(key, subject).await? {
+            return Ok(Some(user_id));
+        }
+        OidcAccountCreationService::from_profile(actor, key, subject, verified_email, name).await
     }
 }

@@ -3,6 +3,7 @@ mod password_authorization_service;
 mod password_reset_creation_service;
 mod password_reset_query_service;
 mod password_reset_update_service;
+mod password_setting_method_service;
 mod password_sign_in_creation_service;
 mod password_sign_in_deletion_service;
 mod password_sign_in_query_service;
@@ -15,6 +16,6 @@ pub(in crate::modules::identity::modules::authentication::modules::sign_in_metho
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::password) use password_reset_update_service::PasswordResetUpdateService;
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::password) use password_sign_in_creation_service::PasswordSignInCreationService;
 pub use password_sign_in_deletion_service::PasswordSignInDeletionService;
-pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::password) use password_sign_in_query_service::PasswordSignInQueryService;
+pub use password_sign_in_query_service::PasswordSignInQueryService;
 pub use password_sign_in_update_service::PasswordSignInUpdateService;
 pub use password_verify_query_service::PasswordVerifyQueryService;

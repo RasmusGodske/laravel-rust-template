@@ -16,6 +16,8 @@ depends_on:
     reason: A redirect, a link or a mail address is the path of a route found from its handler, or an area's front door, so no path is written out.
   - module: support/runtime/translation
     reason: The reset-password page's labels and hints are translated.
+  - module: identity/authentication/sign_in_setting
+    reason: "Whether the password method is switched on is a sign-in setting."
 ---
 
 # Password

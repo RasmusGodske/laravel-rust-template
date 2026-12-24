@@ -13,7 +13,7 @@ impl MagicLinkRequestCreationService {
     pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::magic_link) async fn request(
         email: &str,
     ) -> laravel::Result<()> {
-        if !MagicLinkConsumeUpdateService::can_sign_in().is_allowed() {
+        if !MagicLinkConsumeUpdateService::can_sign_in().await?.is_allowed() {
             return Ok(());
         }
         let Some(identity) = UserIdentityService::find_by_email(email).await? else {

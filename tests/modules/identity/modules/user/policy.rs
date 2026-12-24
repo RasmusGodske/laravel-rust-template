@@ -124,3 +124,36 @@ async fn the_last_admin_cannot_lose_admin_rights_be_disabled_or_erased(_app: App
     );
     Ok(())
 }
+
+#[laravel::test(app = ::app::modules::support::modules::testing::create)]
+async fn a_person_who_is_signed_in_cannot_use_the_providers_word_to_make_themselves_an_admin(
+    _app: Application,
+) -> laravel::Result<()> {
+    user_with_password("root@example.com", true).await;
+    let ada_id = user_with_password("ada@example.com", false).await;
+    let ada = Actor::user(ada_id);
+
+    // The providers word about the admin flag is applied by the sign-in, whose visitor is not signed in yet: a person who is signed in is refused.
+    let refused = UserUpdateOnBehalfService::new(&ada)
+        .follow_provider_admin(ada_id, true)
+        .await;
+    assert!(matches!(refused, Err(UserError::Refused(_))));
+    assert!(
+        !laravel::db::table("users")
+            .filter(laravel::db::col("email").eq("ada@example.com"))
+            .pluck::<bool>("is_admin")
+            .await?[0]
+    );
+    // The guest of the sign-in applies it.
+    UserUpdateOnBehalfService::new(&Actor::anonymous())
+        .follow_provider_admin(ada_id, true)
+        .await
+        .unwrap();
+    assert!(
+        laravel::db::table("users")
+            .filter(laravel::db::col("email").eq("ada@example.com"))
+            .pluck::<bool>("is_admin")
+            .await?[0]
+    );
+    Ok(())
+}

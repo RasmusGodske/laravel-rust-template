@@ -1,5 +1,7 @@
 use laravel::str::Uuid;
 
+use crate::modules::identity::modules::actor::Actor;
+
 use super::{OidcFakeProviderService, OidcSignInCreationService, OidcSignInQueryService};
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::data::OidcRefusalReason;
 use crate::modules::identity::modules::user::UserIdentityService;
@@ -21,6 +23,7 @@ impl OidcFakeLinkCreationService {
 
     /// The user with this email, linked to the fake provider the first time; nothing when nobody has the email.
     pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn link_chosen(
+        actor: &Actor,
         email: &str,
     ) -> laravel::Result<Option<Uuid>> {
         if !Self::can_sign_in_as().is_allowed() {
@@ -34,7 +37,7 @@ impl OidcFakeLinkCreationService {
             .await?
             .is_none()
         {
-            OidcSignInCreationService::link(identity.id, OidcFakeProviderService::PROVIDER, &subject).await?;
+            OidcSignInCreationService::link(actor, identity.id, OidcFakeProviderService::PROVIDER, &subject).await?;
         }
         Ok(Some(identity.id))
     }

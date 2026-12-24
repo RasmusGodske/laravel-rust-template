@@ -17,18 +17,18 @@ impl<'a> RegistrationCreationOnBehalfService<'a> {
     }
 
     /// May this actor create users, and does the project let an admin? A menu hides it on a refusal.
-    pub fn invite_any_check(&self) -> ActionCheck {
-        ActionCheck::first_refusal([
+    pub async fn invite_any_check(&self) -> laravel::Result<ActionCheck> {
+        Ok(ActionCheck::first_refusal([
             SignInMethodAuthorizationService::may_invite_any_account(self.actor),
-            RegistrationCreationService::can_invite(),
-        ])
+            RegistrationCreationService::can_invite().await?,
+        ]))
     }
 
     /// Someone creates their own account. Only when `AUTH_SIGN_UP` is `open` or `both`.
     pub async fn sign_up(&self, input: UserNewInput, password: Option<&str>) -> laravel::Result<RegistrationOutcome> {
         if !ActionCheck::first_refusal([
             SignInMethodAuthorizationService::may_sign_up_any_account(self.actor),
-            RegistrationCreationService::can_sign_up(),
+            RegistrationCreationService::can_sign_up().await?,
         ])
         .is_allowed()
         {
@@ -39,7 +39,7 @@ impl<'a> RegistrationCreationOnBehalfService<'a> {
 
     /// An admin creates a user. Only when `AUTH_SIGN_UP` is `invite_only` or `both`.
     pub async fn invite(&self, input: UserNewInput) -> laravel::Result<RegistrationOutcome> {
-        if !self.invite_any_check().is_allowed() {
+        if !self.invite_any_check().await?.is_allowed() {
             return Ok(RegistrationOutcome::Refused);
         }
         RegistrationCreationService::invite(self.actor, input).await

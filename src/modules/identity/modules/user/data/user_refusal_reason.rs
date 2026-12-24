@@ -8,6 +8,8 @@ pub enum UserRefusalReason {
     NotAdmin,
     /// Authorization: a person changes only their own profile.
     NotOwnProfile,
+    /// Authorization: only the sign-in through an identity provider, by a visitor not yet signed in, applies the provider's word about the admin flag.
+    NotProviderSignIn,
     /// A business rule: the project allows no invitations.
     InvitationsClosed,
     /// A business rule: the last active admin stays an admin and stays enabled, whoever asks.
@@ -19,6 +21,7 @@ impl RefusalReason for UserRefusalReason {
         match self {
             Self::NotAdmin => "user.not_admin",
             Self::NotOwnProfile => "user.not_own_profile",
+            Self::NotProviderSignIn => "user.not_provider_sign_in",
             Self::InvitationsClosed => "user.invitations_closed",
             Self::LastAdmin => "user.last_admin",
         }
@@ -32,6 +35,10 @@ impl RefusalReason for UserRefusalReason {
             Self::NotOwnProfile => {
                 TranslationQueryService::text_now("identity-user-user-refusal-reason-you-can-only-change-your", &[])
             }
+            Self::NotProviderSignIn => TranslationQueryService::text_now(
+                "identity-user-user-refusal-reason-only-a-sign-in-through-a-provider",
+                &[],
+            ),
             Self::InvitationsClosed => {
                 TranslationQueryService::text_now("identity-user-user-refusal-reason-invitations-are-closed", &[])
             }

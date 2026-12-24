@@ -71,6 +71,21 @@ impl UserUpdateService {
         Ok(user)
     }
 
+    /// Makes the flag what the identity provider says, when it is not already: the last active admin keeps it (that refusal is not an error).
+    pub(in crate::modules::identity::modules::user) async fn follow_provider_admin(
+        actor: &Actor,
+        user: User,
+        is_admin: bool,
+    ) -> Result<(), UserError> {
+        if user.is_admin == is_admin {
+            return Ok(());
+        }
+        match Self::set_admin(actor, user, is_admin).await {
+            Ok(_) | Err(UserError::Refused(_)) => Ok(()),
+            Err(other) => Err(other),
+        }
+    }
+
     /// Brings a disabled user back. Going out (disable, erase) is the deletion service's.
     pub(in crate::modules::identity::modules::user) async fn enable(
         actor: &Actor,

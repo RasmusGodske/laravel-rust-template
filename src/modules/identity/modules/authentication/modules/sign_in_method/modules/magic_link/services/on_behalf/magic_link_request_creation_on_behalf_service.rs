@@ -25,7 +25,7 @@ impl<'a> MagicLinkRequestCreationOnBehalfService<'a> {
     ) -> laravel::Result<()> {
         if !ActionCheck::first_refusal([
             MagicLinkAuthorizationService::may_sign_in_any_magic_link(self.actor),
-            MagicLinkConsumeUpdateService::can_sign_in(),
+            MagicLinkConsumeUpdateService::can_sign_in().await?,
         ])
         .is_allowed()
         {

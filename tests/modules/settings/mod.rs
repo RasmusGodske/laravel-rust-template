@@ -17,7 +17,7 @@ async fn an_admin_sees_the_cards_the_modules_handed_over_in_order_and_a_normal_u
         .await
         .assert_inertia()
         .component("settings/Index")
-        .has_count("cards", 2)
+        .has_count("cards", 3)
         .scope("cards.0", |card| {
             card.equals("key", "users")
                 .equals("href", "/app/settings/users")

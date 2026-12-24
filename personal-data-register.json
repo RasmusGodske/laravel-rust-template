@@ -175,109 +175,130 @@
             "purpose": "To recover from a loss.",
             "retention": "BACKUP_RETENTION_DAYS (30 by default, 30 at most is the aim), set to match the provider's own retention. A backup is never edited to remove a person: a deletion is complete on the day the last backup that held the person expires, and after any restore `users:reapply-erasures` erases again whoever the list of erased people (ERASED_USER_IDS_FILE, outside the database) names. `backups:check` fails loudly when the newest restore point is older than BACKUP_MAX_AGE_MINUTES.",
             "end": "deleted-by-provider"
+        },
+        "db.app_settings": {
+            "section": "database",
+            "what": "what an admin saved for the settings modules declare, and a secret (encrypted); no person",
+            "purpose": "To set how the service behaves without a new deployment.",
+            "retention": "Until an admin changes it.",
+            "end": "deleted"
+        },
+        "db.oidc_providers": {
+            "section": "database",
+            "what": "the OpenID Connect providers an admin added: key, label, address, client id, client secret (encrypted), groups claim, admin group and whether it is active; no person",
+            "purpose": "To let people sign in with the provider.",
+            "retention": "Until an admin removes the provider.",
+            "end": "deleted"
         }
     },
     "columns": {
-        "users.id": {
+        "activity_entries.created_at": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.users"
+            "place": "db.activity"
         },
-        "users.created_at": {
+        "activity_entries.description": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.users"
+            "place": "db.activity"
         },
-        "users.updated_at": {
+        "activity_entries.event_key": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.users"
+            "place": "db.activity"
         },
-        "users.is_admin": {
+        "activity_entries.id": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.users"
+            "place": "db.activity"
         },
-        "users.disabled_at": {
+        "activity_entries.payload": {
+            "personal": "may_contain",
+            "sensitive": false,
+            "place": "db.activity",
+            "use": "what an event carries: the template's carry ids only, a project's event could add more"
+        },
+        "activity_entries.performer_id": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.users"
+            "place": "db.activity",
+            "why": "an id that points at another table; it identifies nobody without that table"
         },
-        "users.erased_at": {
+        "activity_entries.performer_kind": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.users"
+            "place": "db.activity"
         },
-        "users.name": {
-            "personal": "personal",
-            "sensitive": false,
-            "place": "db.users"
-        },
-        "users.email": {
-            "personal": "personal",
-            "sensitive": false,
-            "place": "db.users",
-            "why": "looked up in the database at sign-in, so it cannot be encrypted; it is not a secret"
-        },
-        "service_accounts.id": {
+        "activity_entries.principal_id": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.service_accounts"
+            "place": "db.activity",
+            "why": "an id that points at another table; it identifies nobody without that table"
         },
-        "service_accounts.created_at": {
+        "activity_entries.principal_kind": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.service_accounts"
+            "place": "db.activity"
         },
-        "service_accounts.updated_at": {
+        "activity_entries.subject_id": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.service_accounts"
+            "place": "db.activity",
+            "why": "an id that points at another table; it identifies nobody without that table"
         },
-        "service_accounts.disabled_at": {
+        "activity_entries.subject_type": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.service_accounts"
+            "place": "db.activity"
         },
-        "service_accounts.name": {
+        "activity_entries.updated_at": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.service_accounts",
-            "why": "a label for a machine"
+            "place": "db.activity"
         },
-        "api_tokens.id": {
+        "activity_related_subjects.created_at": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.api_tokens"
+            "place": "db.activity"
+        },
+        "activity_related_subjects.entry_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.activity",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "activity_related_subjects.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.activity"
+        },
+        "activity_related_subjects.subject_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.activity",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "activity_related_subjects.subject_type": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.activity"
+        },
+        "activity_related_subjects.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.activity"
         },
         "api_tokens.created_at": {
             "personal": "not_personal",
             "sensitive": false,
             "place": "db.api_tokens"
         },
-        "api_tokens.updated_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.api_tokens"
-        },
-        "api_tokens.user_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.api_tokens",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "api_tokens.service_account_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.api_tokens",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
         "api_tokens.expires_at": {
             "personal": "not_personal",
             "sensitive": false,
             "place": "db.api_tokens"
         },
-        "api_tokens.revoked_at": {
+        "api_tokens.id": {
             "personal": "not_personal",
             "sensitive": false,
             "place": "db.api_tokens"
@@ -293,6 +314,17 @@
             "place": "db.api_tokens",
             "use": "a label the person types (\"laptop\", \"ci\"); it may name a device or a colleague"
         },
+        "api_tokens.revoked_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.api_tokens"
+        },
+        "api_tokens.service_account_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.api_tokens",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
         "api_tokens.token_hash": {
             "personal": "not_personal",
             "sensitive": true,
@@ -300,505 +332,18 @@
             "protection": "hashed",
             "why": "a token is only ever compared; shown once when made"
         },
-        "user_sessions.id": {
+        "api_tokens.updated_at": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.user_sessions"
+            "place": "db.api_tokens"
         },
-        "user_sessions.created_at": {
+        "api_tokens.user_id": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.user_sessions"
-        },
-        "user_sessions.updated_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.user_sessions"
-        },
-        "user_sessions.user_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.user_sessions",
+            "place": "db.api_tokens",
             "why": "an id that points at another table; it identifies nobody without that table"
         },
-        "user_sessions.method": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.user_sessions"
-        },
-        "user_sessions.last_seen_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.user_sessions"
-        },
-        "user_sessions.revoked_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.user_sessions"
-        },
-        "user_sessions.proven": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.user_sessions"
-        },
-        "user_sessions.factors_proven": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.user_sessions"
-        },
-        "user_sessions.ip_address": {
-            "personal": "personal",
-            "sensitive": false,
-            "place": "db.user_sessions"
-        },
-        "user_sessions.user_agent": {
-            "personal": "personal",
-            "sensitive": false,
-            "place": "db.user_sessions"
-        },
-        "sessions.id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sessions"
-        },
-        "sessions.user_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sessions",
-            "why": "an id that points at another table"
-        },
-        "sessions.ip_address": {
-            "personal": "personal",
-            "sensitive": false,
-            "place": "db.sessions"
-        },
-        "sessions.user_agent": {
-            "personal": "personal",
-            "sensitive": false,
-            "place": "db.sessions"
-        },
-        "sessions.last_activity": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sessions"
-        },
-        "sessions.payload": {
-            "personal": "may_contain",
-            "sensitive": true,
-            "place": "db.sessions",
-            "protection": "neither",
-            "why": "holds only an opaque row id and a CSRF token that are useless without the signed cookie, and it expires with the session; the cookie itself is encrypted",
-            "use": "the framework's serialised session: ids and flash messages, which can repeat what a person typed"
-        },
-        "sign_in_log.id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_log"
-        },
-        "sign_in_log.created_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_log"
-        },
-        "sign_in_log.updated_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_log"
-        },
-        "sign_in_log.user_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_log",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "sign_in_log.method": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_log"
-        },
-        "sign_in_log.outcome": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_log"
-        },
-        "sign_in_log.ip_address": {
-            "personal": "personal",
-            "sensitive": false,
-            "place": "db.sign_in_log"
-        },
-        "sign_in_log.user_agent": {
-            "personal": "personal",
-            "sensitive": false,
-            "place": "db.sign_in_log"
-        },
-        "sign_in_attempts.id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_attempts"
-        },
-        "sign_in_attempts.created_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_attempts"
-        },
-        "sign_in_attempts.updated_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_attempts"
-        },
-        "sign_in_attempts.user_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_attempts",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "sign_in_attempts.method": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_attempts"
-        },
-        "sign_in_attempts.factors_proven": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_attempts"
-        },
-        "sign_in_attempts.completed_steps": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_attempts"
-        },
-        "sign_in_attempts.expires_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_attempts"
-        },
-        "sign_in_attempts.completed_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_attempts"
-        },
-        "sign_in_attempts.ip_address": {
-            "personal": "personal",
-            "sensitive": false,
-            "place": "db.sign_in_attempts"
-        },
-        "sign_in_attempts.user_agent": {
-            "personal": "personal",
-            "sensitive": false,
-            "place": "db.sign_in_attempts"
-        },
-        "password_sign_ins.id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_methods"
-        },
-        "password_sign_ins.created_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_methods"
-        },
-        "password_sign_ins.updated_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_methods"
-        },
-        "password_sign_ins.user_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_methods",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "password_sign_ins.password_hash": {
-            "personal": "not_personal",
-            "sensitive": true,
-            "place": "db.sign_in_methods",
-            "protection": "hashed",
-            "why": "a password is only ever compared; a slow password hash"
-        },
-        "magic_link_sign_ins.id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_methods"
-        },
-        "magic_link_sign_ins.created_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_methods"
-        },
-        "magic_link_sign_ins.updated_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_methods"
-        },
-        "magic_link_sign_ins.user_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_methods",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "oidc_sign_ins.id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_methods"
-        },
-        "oidc_sign_ins.created_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_methods"
-        },
-        "oidc_sign_ins.updated_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_methods"
-        },
-        "oidc_sign_ins.user_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_methods",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "oidc_sign_ins.provider": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.sign_in_methods"
-        },
-        "oidc_sign_ins.subject": {
-            "personal": "personal",
-            "sensitive": false,
-            "place": "db.sign_in_methods",
-            "why": "the provider's id of the person; looked up in the database to find the user, not a secret"
-        },
-        "link_tokens.id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.link_tokens"
-        },
-        "link_tokens.created_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.link_tokens"
-        },
-        "link_tokens.updated_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.link_tokens"
-        },
-        "link_tokens.user_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.link_tokens",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "link_tokens.purpose": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.link_tokens"
-        },
-        "link_tokens.expires_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.link_tokens"
-        },
-        "link_tokens.used_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.link_tokens"
-        },
-        "link_tokens.token_hash": {
-            "personal": "not_personal",
-            "sensitive": true,
-            "place": "db.link_tokens",
-            "protection": "hashed",
-            "why": "a link secret is only ever compared; single use"
-        },
-        "factors.id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factors"
-        },
-        "factors.created_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factors"
-        },
-        "factors.updated_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factors"
-        },
-        "factors.user_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factors",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "factors.kind": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factors"
-        },
-        "factors.last_used_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factors"
-        },
-        "factors.retired_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factors"
-        },
-        "factors.name": {
-            "personal": "personal",
-            "sensitive": false,
-            "place": "db.factors",
-            "use": "what the person called it, often with their own name (\"Martin's iPhone\")"
-        },
-        "factor_uses.id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_uses"
-        },
-        "factor_uses.created_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_uses"
-        },
-        "factor_uses.updated_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_uses"
-        },
-        "factor_uses.user_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_uses",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "factor_uses.factor_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_uses",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "factor_uses.sign_in_attempt_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_uses",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "factor_uses.user_session_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_uses",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "factor_uses.kind": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_uses"
-        },
-        "factor_uses.outcome": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_uses"
-        },
-        "factor_uses.ip_address": {
-            "personal": "personal",
-            "sensitive": false,
-            "place": "db.factor_uses"
-        },
-        "factor_changes.id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_changes"
-        },
-        "factor_changes.created_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_changes"
-        },
-        "factor_changes.updated_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_changes"
-        },
-        "factor_changes.user_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_changes",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "factor_changes.factor_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_changes",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "factor_changes.changed_by_user_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_changes",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "factor_changes.kind": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_changes"
-        },
-        "factor_changes.change": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_changes"
-        },
-        "email_code_challenges.id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets"
-        },
-        "email_code_challenges.created_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets"
-        },
-        "email_code_challenges.updated_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets"
-        },
-        "email_code_challenges.user_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "email_code_challenges.purpose": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets"
-        },
-        "email_code_challenges.wrong_tries": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets"
-        },
-        "email_code_challenges.expires_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets"
-        },
-        "email_code_challenges.used_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets"
-        },
-        "email_code_challenges.code_hash": {
-            "personal": "not_personal",
-            "sensitive": true,
-            "place": "db.factor_secrets",
-            "protection": "hashed",
-            "why": "a one-time code is only ever compared"
-        },
-        "authenticator_secrets.id": {
+        "authenticator_secrets.confirmed": {
             "personal": "not_personal",
             "sensitive": false,
             "place": "db.factor_secrets"
@@ -807,6 +352,29 @@
             "personal": "not_personal",
             "sensitive": false,
             "place": "db.factor_secrets"
+        },
+        "authenticator_secrets.factor_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_secrets",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "authenticator_secrets.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_secrets"
+        },
+        "authenticator_secrets.last_used_step": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_secrets"
+        },
+        "authenticator_secrets.secret_encrypted": {
+            "personal": "not_personal",
+            "sensitive": true,
+            "place": "db.factor_secrets",
+            "protection": "encrypted",
+            "why": "the shared secret is read back to check a code, so it is encrypted (Encrypted<String>) and rotatable"
         },
         "authenticator_secrets.updated_at": {
             "personal": "not_personal",
@@ -819,362 +387,83 @@
             "place": "db.factor_secrets",
             "why": "an id that points at another table; it identifies nobody without that table"
         },
-        "authenticator_secrets.factor_id": {
+        "cache.expiration": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.factor_secrets",
-            "why": "an id that points at another table; it identifies nobody without that table"
+            "place": "db.framework"
         },
-        "authenticator_secrets.last_used_step": {
+        "cache.key": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.factor_secrets"
+            "place": "db.framework"
         },
-        "authenticator_secrets.confirmed": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets"
-        },
-        "authenticator_secrets.secret_encrypted": {
-            "personal": "not_personal",
-            "sensitive": true,
-            "place": "db.factor_secrets",
-            "protection": "encrypted",
-            "why": "the shared secret is read back to check a code, so it is encrypted (Encrypted<String>) and rotatable"
-        },
-        "passkey_credentials.id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets"
-        },
-        "passkey_credentials.created_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets"
-        },
-        "passkey_credentials.updated_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets"
-        },
-        "passkey_credentials.factor_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "passkey_credentials.sign_count": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets"
-        },
-        "passkey_credentials.credential_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets",
-            "why": "a random id of a key pair, looked up at sign-in; not a secret"
-        },
-        "passkey_credentials.public_key": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets",
-            "why": "the public half of a key pair: public by design"
-        },
-        "passkey_challenges.id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets"
-        },
-        "passkey_challenges.created_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets"
-        },
-        "passkey_challenges.updated_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets"
-        },
-        "passkey_challenges.user_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "passkey_challenges.purpose": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets"
-        },
-        "passkey_challenges.expires_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets"
-        },
-        "passkey_challenges.used_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.factor_secrets"
-        },
-        "passkey_challenges.challenge": {
-            "personal": "not_personal",
-            "sensitive": true,
-            "place": "db.factor_secrets",
-            "protection": "hashed",
-            "why": "a one-time challenge is only ever compared; the column holds its SHA-256"
-        },
-        "activity_entries.id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.activity"
-        },
-        "activity_entries.created_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.activity"
-        },
-        "activity_entries.updated_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.activity"
-        },
-        "activity_entries.principal_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.activity",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "activity_entries.performer_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.activity",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "activity_entries.subject_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.activity",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "activity_entries.principal_kind": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.activity"
-        },
-        "activity_entries.performer_kind": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.activity"
-        },
-        "activity_entries.event_key": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.activity"
-        },
-        "activity_entries.subject_type": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.activity"
-        },
-        "activity_entries.description": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.activity"
-        },
-        "activity_entries.payload": {
+        "cache.value": {
             "personal": "may_contain",
-            "sensitive": false,
-            "place": "db.activity",
-            "use": "what an event carries: the template's carry ids only, a project's event could add more"
-        },
-        "activity_related_subjects.id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.activity"
-        },
-        "activity_related_subjects.created_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.activity"
-        },
-        "activity_related_subjects.updated_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.activity"
-        },
-        "activity_related_subjects.entry_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.activity",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "activity_related_subjects.subject_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.activity",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "activity_related_subjects.subject_type": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.activity"
-        },
-        "oauth_clients.id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.mcp"
-        },
-        "oauth_clients.created_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.mcp"
-        },
-        "oauth_clients.updated_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.mcp"
-        },
-        "oauth_clients.name": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.mcp"
-        },
-        "oauth_clients.redirect_uris": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.mcp"
-        },
-        "oauth_codes.id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.mcp"
-        },
-        "oauth_codes.created_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.mcp"
-        },
-        "oauth_codes.updated_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.mcp"
-        },
-        "oauth_codes.client_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.mcp",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "oauth_codes.user_id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.mcp",
-            "why": "an id that points at another table; it identifies nobody without that table"
-        },
-        "oauth_codes.redirect_uri": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.mcp"
-        },
-        "oauth_codes.code_challenge": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.mcp"
-        },
-        "oauth_codes.expires_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.mcp"
-        },
-        "oauth_codes.used_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.mcp"
-        },
-        "oauth_codes.code_hash": {
-            "personal": "not_personal",
             "sensitive": true,
-            "place": "db.mcp",
-            "protection": "hashed",
-            "why": "an authorization code is only ever compared"
+            "place": "db.framework",
+            "protection": "neither",
+            "why": "short-lived and written only by the framework; a project that caches or queues a secret encrypts it first",
+            "use": "whatever the app cached"
         },
-        "mcp_apps.id": {
+        "cache_locks.expiration": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.mcp"
+            "place": "db.framework"
         },
-        "mcp_apps.created_at": {
+        "cache_locks.key": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.mcp"
+            "place": "db.framework"
         },
-        "mcp_apps.updated_at": {
+        "cache_locks.owner": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.mcp"
+            "place": "db.framework"
         },
-        "mcp_apps.user_id": {
+        "cars.created_at": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.mcp",
-            "why": "an id that points at another table; it identifies nobody without that table"
+            "place": "db.cars"
         },
-        "mcp_apps.client_id": {
+        "cars.id": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.mcp",
-            "why": "an id that points at another table; it identifies nobody without that table"
+            "place": "db.cars"
         },
-        "mcp_apps.name": {
+        "cars.make": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.mcp"
+            "place": "db.cars"
         },
-        "mcp_apps.access_expires_at": {
+        "cars.model_year": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.mcp"
+            "place": "db.cars"
         },
-        "mcp_apps.refresh_expires_at": {
+        "cars.name": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.mcp"
+            "place": "db.cars"
         },
-        "mcp_apps.revoked_at": {
+        "cars.updated_at": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.mcp"
+            "place": "db.cars"
         },
-        "mcp_apps.last_used_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.mcp"
-        },
-        "mcp_apps.access_hash": {
-            "personal": "not_personal",
+        "dev_inbox.body": {
+            "personal": "may_contain",
             "sensitive": true,
-            "place": "db.mcp",
-            "protection": "hashed",
-            "why": "an access token is only ever compared"
-        },
-        "mcp_apps.refresh_hash": {
-            "personal": "not_personal",
-            "sensitive": true,
-            "place": "db.mcp",
-            "protection": "hashed",
-            "why": "a refresh token is only ever compared"
-        },
-        "dev_inbox.id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.dev_inbox"
+            "place": "db.dev_inbox",
+            "protection": "neither",
+            "why": "only where the fake mail driver runs (local development and tests): it is never switched on in production",
+            "use": "the text of a mail: sign-in links and codes"
         },
         "dev_inbox.created_at": {
             "personal": "not_personal",
             "sensitive": false,
             "place": "db.dev_inbox"
         },
-        "dev_inbox.updated_at": {
+        "dev_inbox.id": {
             "personal": "not_personal",
             "sensitive": false,
             "place": "db.dev_inbox"
@@ -1190,73 +479,210 @@
             "place": "db.dev_inbox",
             "use": "the subject of a mail the app sends"
         },
-        "dev_inbox.body": {
-            "personal": "may_contain",
+        "dev_inbox.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.dev_inbox"
+        },
+        "email_code_challenges.code_hash": {
+            "personal": "not_personal",
             "sensitive": true,
-            "place": "db.dev_inbox",
-            "protection": "neither",
-            "why": "only where the fake mail driver runs (local development and tests): it is never switched on in production",
-            "use": "the text of a mail: sign-in links and codes"
+            "place": "db.factor_secrets",
+            "protection": "hashed",
+            "why": "a one-time code is only ever compared"
         },
-        "cars.id": {
+        "email_code_challenges.created_at": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.cars"
+            "place": "db.factor_secrets"
         },
-        "cars.created_at": {
+        "email_code_challenges.expires_at": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.cars"
+            "place": "db.factor_secrets"
         },
-        "cars.updated_at": {
+        "email_code_challenges.id": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.cars"
+            "place": "db.factor_secrets"
         },
-        "cars.name": {
+        "email_code_challenges.purpose": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.cars"
+            "place": "db.factor_secrets"
         },
-        "cars.make": {
+        "email_code_challenges.updated_at": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.cars"
+            "place": "db.factor_secrets"
         },
-        "cars.model_year": {
+        "email_code_challenges.used_at": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.cars"
+            "place": "db.factor_secrets"
         },
-        "cache.key": {
+        "email_code_challenges.user_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_secrets",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "email_code_challenges.wrong_tries": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_secrets"
+        },
+        "factor_changes.change": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_changes"
+        },
+        "factor_changes.changed_by_user_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_changes",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "factor_changes.created_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_changes"
+        },
+        "factor_changes.factor_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_changes",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "factor_changes.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_changes"
+        },
+        "factor_changes.kind": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_changes"
+        },
+        "factor_changes.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_changes"
+        },
+        "factor_changes.user_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_changes",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "factor_uses.created_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_uses"
+        },
+        "factor_uses.factor_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_uses",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "factor_uses.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_uses"
+        },
+        "factor_uses.ip_address": {
+            "personal": "personal",
+            "sensitive": false,
+            "place": "db.factor_uses"
+        },
+        "factor_uses.kind": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_uses"
+        },
+        "factor_uses.outcome": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_uses"
+        },
+        "factor_uses.sign_in_attempt_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_uses",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "factor_uses.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_uses"
+        },
+        "factor_uses.user_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_uses",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "factor_uses.user_session_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_uses",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "factors.created_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factors"
+        },
+        "factors.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factors"
+        },
+        "factors.kind": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factors"
+        },
+        "factors.last_used_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factors"
+        },
+        "factors.name": {
+            "personal": "personal",
+            "sensitive": false,
+            "place": "db.factors",
+            "use": "what the person called it, often with their own name (\"Martin's iPhone\")"
+        },
+        "factors.retired_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factors"
+        },
+        "factors.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factors"
+        },
+        "factors.user_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factors",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "failed_jobs.connection": {
             "personal": "not_personal",
             "sensitive": false,
             "place": "db.framework"
         },
-        "cache.value": {
+        "failed_jobs.error": {
             "personal": "may_contain",
-            "sensitive": true,
+            "sensitive": false,
             "place": "db.framework",
-            "protection": "neither",
-            "why": "short-lived and written only by the framework; a project that caches or queues a secret encrypts it first",
-            "use": "whatever the app cached"
+            "use": "an error message, which could repeat input"
         },
-        "cache.expiration": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.framework"
-        },
-        "cache_locks.key": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.framework"
-        },
-        "cache_locks.owner": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.framework"
-        },
-        "cache_locks.expiration": {
+        "failed_jobs.failed_at": {
             "personal": "not_personal",
             "sensitive": false,
             "place": "db.framework"
@@ -1271,16 +697,6 @@
             "sensitive": false,
             "place": "db.framework"
         },
-        "failed_jobs.connection": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.framework"
-        },
-        "failed_jobs.queue": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.framework"
-        },
         "failed_jobs.payload": {
             "personal": "may_contain",
             "sensitive": true,
@@ -1289,13 +705,7 @@
             "why": "short-lived and written only by the framework; a project that caches or queues a secret encrypts it first",
             "use": "the data a job carries: ids and a job context, which a project's job could extend"
         },
-        "failed_jobs.error": {
-            "personal": "may_contain",
-            "sensitive": false,
-            "place": "db.framework",
-            "use": "an error message, which could repeat input"
-        },
-        "failed_jobs.failed_at": {
+        "failed_jobs.queue": {
             "personal": "not_personal",
             "sensitive": false,
             "place": "db.framework"
@@ -1315,6 +725,26 @@
             "sensitive": false,
             "place": "db.framework"
         },
+        "job_batches.cancelled_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.framework"
+        },
+        "job_batches.created_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.framework"
+        },
+        "job_batches.failed_jobs": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.framework"
+        },
+        "job_batches.finished_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.framework"
+        },
         "job_batches.id": {
             "personal": "not_personal",
             "sensitive": false,
@@ -1325,7 +755,7 @@
             "sensitive": false,
             "place": "db.framework"
         },
-        "job_batches.total_jobs": {
+        "job_batches.options": {
             "personal": "not_personal",
             "sensitive": false,
             "place": "db.framework"
@@ -1335,55 +765,12 @@
             "sensitive": false,
             "place": "db.framework"
         },
-        "job_batches.failed_jobs": {
+        "job_batches.total_jobs": {
             "personal": "not_personal",
             "sensitive": false,
             "place": "db.framework"
-        },
-        "job_batches.options": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.framework"
-        },
-        "job_batches.created_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.framework"
-        },
-        "job_batches.cancelled_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.framework"
-        },
-        "job_batches.finished_at": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.framework"
-        },
-        "jobs.id": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.framework"
-        },
-        "jobs.queue": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.framework"
-        },
-        "jobs.payload": {
-            "personal": "may_contain",
-            "sensitive": true,
-            "place": "db.framework",
-            "protection": "neither",
-            "why": "short-lived and written only by the framework; a project that caches or queues a secret encrypts it first",
-            "use": "the data a job carries: ids and a job context, which a project's job could extend"
         },
         "jobs.attempts": {
-            "personal": "not_personal",
-            "sensitive": false,
-            "place": "db.framework"
-        },
-        "jobs.reserved_at": {
             "personal": "not_personal",
             "sensitive": false,
             "place": "db.framework"
@@ -1398,6 +785,164 @@
             "sensitive": false,
             "place": "db.framework"
         },
+        "jobs.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.framework"
+        },
+        "jobs.payload": {
+            "personal": "may_contain",
+            "sensitive": true,
+            "place": "db.framework",
+            "protection": "neither",
+            "why": "short-lived and written only by the framework; a project that caches or queues a secret encrypts it first",
+            "use": "the data a job carries: ids and a job context, which a project's job could extend"
+        },
+        "jobs.queue": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.framework"
+        },
+        "jobs.reserved_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.framework"
+        },
+        "link_tokens.created_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.link_tokens"
+        },
+        "link_tokens.expires_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.link_tokens"
+        },
+        "link_tokens.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.link_tokens"
+        },
+        "link_tokens.purpose": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.link_tokens"
+        },
+        "link_tokens.token_hash": {
+            "personal": "not_personal",
+            "sensitive": true,
+            "place": "db.link_tokens",
+            "protection": "hashed",
+            "why": "a link secret is only ever compared; single use"
+        },
+        "link_tokens.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.link_tokens"
+        },
+        "link_tokens.used_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.link_tokens"
+        },
+        "link_tokens.user_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.link_tokens",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "magic_link_sign_ins.created_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_methods"
+        },
+        "magic_link_sign_ins.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_methods"
+        },
+        "magic_link_sign_ins.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_methods"
+        },
+        "magic_link_sign_ins.user_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_methods",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "mcp_apps.access_expires_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp"
+        },
+        "mcp_apps.access_hash": {
+            "personal": "not_personal",
+            "sensitive": true,
+            "place": "db.mcp",
+            "protection": "hashed",
+            "why": "an access token is only ever compared"
+        },
+        "mcp_apps.client_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "mcp_apps.created_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp"
+        },
+        "mcp_apps.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp"
+        },
+        "mcp_apps.last_used_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp"
+        },
+        "mcp_apps.name": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp"
+        },
+        "mcp_apps.refresh_expires_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp"
+        },
+        "mcp_apps.refresh_hash": {
+            "personal": "not_personal",
+            "sensitive": true,
+            "place": "db.mcp",
+            "protection": "hashed",
+            "why": "a refresh token is only ever compared"
+        },
+        "mcp_apps.revoked_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp"
+        },
+        "mcp_apps.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp"
+        },
+        "mcp_apps.user_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "migrations.batch": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.framework"
+        },
         "migrations.id": {
             "personal": "not_personal",
             "sensitive": false,
@@ -1408,10 +953,255 @@
             "sensitive": false,
             "place": "db.framework"
         },
-        "migrations.batch": {
+        "oauth_clients.created_at": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.framework"
+            "place": "db.mcp"
+        },
+        "oauth_clients.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp"
+        },
+        "oauth_clients.name": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp"
+        },
+        "oauth_clients.redirect_uris": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp"
+        },
+        "oauth_clients.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp"
+        },
+        "oauth_codes.client_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "oauth_codes.code_challenge": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp"
+        },
+        "oauth_codes.code_hash": {
+            "personal": "not_personal",
+            "sensitive": true,
+            "place": "db.mcp",
+            "protection": "hashed",
+            "why": "an authorization code is only ever compared"
+        },
+        "oauth_codes.created_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp"
+        },
+        "oauth_codes.expires_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp"
+        },
+        "oauth_codes.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp"
+        },
+        "oauth_codes.redirect_uri": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp"
+        },
+        "oauth_codes.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp"
+        },
+        "oauth_codes.used_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp"
+        },
+        "oauth_codes.user_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.mcp",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "oidc_sign_ins.created_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_methods"
+        },
+        "oidc_sign_ins.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_methods"
+        },
+        "oidc_sign_ins.provider": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_methods"
+        },
+        "oidc_sign_ins.subject": {
+            "personal": "personal",
+            "sensitive": false,
+            "place": "db.sign_in_methods",
+            "why": "the provider's id of the person; looked up in the database to find the user, not a secret"
+        },
+        "oidc_sign_ins.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_methods"
+        },
+        "oidc_sign_ins.user_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_methods",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "passkey_challenges.challenge": {
+            "personal": "not_personal",
+            "sensitive": true,
+            "place": "db.factor_secrets",
+            "protection": "hashed",
+            "why": "a one-time challenge is only ever compared; the column holds its SHA-256"
+        },
+        "passkey_challenges.created_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_secrets"
+        },
+        "passkey_challenges.expires_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_secrets"
+        },
+        "passkey_challenges.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_secrets"
+        },
+        "passkey_challenges.purpose": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_secrets"
+        },
+        "passkey_challenges.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_secrets"
+        },
+        "passkey_challenges.used_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_secrets"
+        },
+        "passkey_challenges.user_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_secrets",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "passkey_credentials.created_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_secrets"
+        },
+        "passkey_credentials.credential_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_secrets",
+            "why": "a random id of a key pair, looked up at sign-in; not a secret"
+        },
+        "passkey_credentials.factor_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_secrets",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "passkey_credentials.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_secrets"
+        },
+        "passkey_credentials.public_key": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_secrets",
+            "why": "the public half of a key pair: public by design"
+        },
+        "passkey_credentials.sign_count": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_secrets"
+        },
+        "passkey_credentials.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.factor_secrets"
+        },
+        "password_sign_ins.created_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_methods"
+        },
+        "password_sign_ins.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_methods"
+        },
+        "password_sign_ins.password_hash": {
+            "personal": "not_personal",
+            "sensitive": true,
+            "place": "db.sign_in_methods",
+            "protection": "hashed",
+            "why": "a password is only ever compared; a slow password hash"
+        },
+        "password_sign_ins.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_methods"
+        },
+        "password_sign_ins.user_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_methods",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "protected_data_rotations.column_name": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.protected_data_rotations"
+        },
+        "protected_data_rotations.created_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.protected_data_rotations"
+        },
+        "protected_data_rotations.finished_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.protected_data_rotations"
+        },
+        "protected_data_rotations.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.protected_data_rotations"
+        },
+        "protected_data_rotations.position": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.protected_data_rotations"
+        },
+        "protected_data_rotations.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.protected_data_rotations"
         },
         "refreshed_database.fingerprint": {
             "personal": "not_personal",
@@ -1423,35 +1213,259 @@
             "sensitive": false,
             "place": "db.framework"
         },
-        "protected_data_rotations.id": {
+        "service_accounts.created_at": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.protected_data_rotations"
+            "place": "db.service_accounts"
         },
-        "protected_data_rotations.created_at": {
+        "service_accounts.disabled_at": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.protected_data_rotations"
+            "place": "db.service_accounts"
         },
-        "protected_data_rotations.updated_at": {
+        "service_accounts.id": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.protected_data_rotations"
+            "place": "db.service_accounts"
         },
-        "protected_data_rotations.column_name": {
+        "service_accounts.name": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.protected_data_rotations"
+            "place": "db.service_accounts",
+            "why": "a label for a machine"
         },
-        "protected_data_rotations.position": {
+        "service_accounts.updated_at": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.protected_data_rotations"
+            "place": "db.service_accounts"
         },
-        "protected_data_rotations.finished_at": {
+        "sessions.id": {
             "personal": "not_personal",
             "sensitive": false,
-            "place": "db.protected_data_rotations"
+            "place": "db.sessions"
+        },
+        "sessions.ip_address": {
+            "personal": "personal",
+            "sensitive": false,
+            "place": "db.sessions"
+        },
+        "sessions.last_activity": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sessions"
+        },
+        "sessions.payload": {
+            "personal": "may_contain",
+            "sensitive": true,
+            "place": "db.sessions",
+            "protection": "neither",
+            "why": "holds only an opaque row id and a CSRF token that are useless without the signed cookie, and it expires with the session; the cookie itself is encrypted",
+            "use": "the framework's serialised session: ids and flash messages, which can repeat what a person typed"
+        },
+        "sessions.user_agent": {
+            "personal": "personal",
+            "sensitive": false,
+            "place": "db.sessions"
+        },
+        "sessions.user_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sessions",
+            "why": "an id that points at another table"
+        },
+        "sign_in_attempts.completed_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_attempts"
+        },
+        "sign_in_attempts.completed_steps": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_attempts"
+        },
+        "sign_in_attempts.created_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_attempts"
+        },
+        "sign_in_attempts.expires_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_attempts"
+        },
+        "sign_in_attempts.factors_proven": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_attempts"
+        },
+        "sign_in_attempts.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_attempts"
+        },
+        "sign_in_attempts.ip_address": {
+            "personal": "personal",
+            "sensitive": false,
+            "place": "db.sign_in_attempts"
+        },
+        "sign_in_attempts.method": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_attempts"
+        },
+        "sign_in_attempts.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_attempts"
+        },
+        "sign_in_attempts.user_agent": {
+            "personal": "personal",
+            "sensitive": false,
+            "place": "db.sign_in_attempts"
+        },
+        "sign_in_attempts.user_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_attempts",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "sign_in_log.created_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_log"
+        },
+        "sign_in_log.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_log"
+        },
+        "sign_in_log.ip_address": {
+            "personal": "personal",
+            "sensitive": false,
+            "place": "db.sign_in_log"
+        },
+        "sign_in_log.method": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_log"
+        },
+        "sign_in_log.outcome": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_log"
+        },
+        "sign_in_log.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_log"
+        },
+        "sign_in_log.user_agent": {
+            "personal": "personal",
+            "sensitive": false,
+            "place": "db.sign_in_log"
+        },
+        "sign_in_log.user_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_log",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "user_sessions.created_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.user_sessions"
+        },
+        "user_sessions.factors_proven": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.user_sessions"
+        },
+        "user_sessions.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.user_sessions"
+        },
+        "user_sessions.ip_address": {
+            "personal": "personal",
+            "sensitive": false,
+            "place": "db.user_sessions"
+        },
+        "user_sessions.last_seen_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.user_sessions"
+        },
+        "user_sessions.method": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.user_sessions"
+        },
+        "user_sessions.proven": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.user_sessions"
+        },
+        "user_sessions.revoked_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.user_sessions"
+        },
+        "user_sessions.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.user_sessions"
+        },
+        "user_sessions.user_agent": {
+            "personal": "personal",
+            "sensitive": false,
+            "place": "db.user_sessions"
+        },
+        "user_sessions.user_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.user_sessions",
+            "why": "an id that points at another table; it identifies nobody without that table"
+        },
+        "users.created_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.users"
+        },
+        "users.disabled_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.users"
+        },
+        "users.email": {
+            "personal": "personal",
+            "sensitive": false,
+            "place": "db.users",
+            "why": "looked up in the database at sign-in, so it cannot be encrypted; it is not a secret"
+        },
+        "users.erased_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.users"
+        },
+        "users.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.users"
+        },
+        "users.is_admin": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.users"
+        },
+        "users.name": {
+            "personal": "personal",
+            "sensitive": false,
+            "place": "db.users"
+        },
+        "users.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.users"
         }
     }
 }

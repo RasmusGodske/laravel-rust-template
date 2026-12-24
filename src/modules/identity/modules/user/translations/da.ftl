@@ -68,3 +68,4 @@ identity-user-settings-card-users-description = Hvem der må logge ind, og hvem 
 identity-user-profile-name-hint = Det navn, andre i tjenesten ser for dig.
 identity-user-invite-name-hint = Det navn, personen er kendt under, for eksempel Ada Lovelace.
 identity-user-invite-email-hint = Adressen invitationen sendes til, for eksempel ada@example.com.
+identity-user-user-refusal-reason-only-a-sign-in-through-a-provider = Kun login gennem en identitetsudbyder kan gøre det.

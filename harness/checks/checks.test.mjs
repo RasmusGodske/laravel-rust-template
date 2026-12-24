@@ -1724,6 +1724,26 @@ test('secrets-list: names in .env.example and #[env] are asked for, the built-in
     );
 });
 
+test('secrets-list: a declared setting and an env.get in a provider are asked for', () => {
+    passes('secrets-list', {
+        'secrets.json': SECRET_ENTRY(),
+        'src/modules/x/services/declare.rs':
+            'AppSettingDeclaration { name: "x.k", environment_name: "API_KEY", default_value: "" }\n',
+    });
+    passes('secrets-list', {
+        'secrets.json': SECRET_ENTRY(),
+        'src/modules/x/services/provider.rs': 'let keys = env.get::<String>("API_KEY");\n',
+    });
+    catches(
+        'secrets-list',
+        {
+            'secrets.json': '{"naming_order":"n","entries":{}}',
+            'src/modules/x/services/declare.rs': 'AppSettingDeclaration { environment_name: "API_KEY" }\n',
+        },
+        ['API_KEY'],
+    );
+});
+
 test('secrets-list: an entry without its notes fails', () => {
     catches(
         'secrets-list',

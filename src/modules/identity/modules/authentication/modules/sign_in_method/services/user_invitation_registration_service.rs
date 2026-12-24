@@ -7,10 +7,13 @@ use crate::modules::identity::modules::user::{UserInvitationFuture, UserInvitati
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method) struct UserInvitationRegistrationService;
 
 impl UserInvitationRegistrationService {
-    fn open(actor: &Actor) -> bool {
-        RegistrationCreationOnBehalfService::new(actor)
-            .invite_any_check()
-            .is_allowed()
+    fn open(actor: &Actor) -> UserInvitationFuture<'_> {
+        Box::pin(async move {
+            Ok(RegistrationCreationOnBehalfService::new(actor)
+                .invite_any_check()
+                .await?
+                .is_allowed())
+        })
     }
 
     fn invite<'a>(actor: &'a Actor, input: UserNewInput) -> UserInvitationFuture<'a> {

@@ -68,3 +68,4 @@ identity-user-settings-card-users-description = Who may sign in, and who is an a
 identity-user-profile-name-hint = The name other people in this service see for you.
 identity-user-invite-name-hint = The name the person is known by, for example Ada Lovelace.
 identity-user-invite-email-hint = The address the invitation goes to, for example ada@example.com.
+identity-user-user-refusal-reason-only-a-sign-in-through-a-provider = Only the sign-in through an identity provider can do this.

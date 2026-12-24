@@ -6,7 +6,7 @@ pub use crate::modules::identity::modules::authentication::modules::sign_in_meth
 };
 pub use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::password::data_views::PasswordResetDataView;
 pub use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::password::services::{
-    PasswordSignInDeletionService, PasswordSignInUpdateService, PasswordVerifyQueryService,
+    PasswordSignInDeletionService, PasswordSignInQueryService, PasswordSignInUpdateService, PasswordVerifyQueryService,
 };
 pub use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::password::views::PasswordResetViewData;
 

@@ -27,7 +27,11 @@ export function asked(root) {
         for (const match of read(root, '.env.example').matchAll(/^#?\s*([A-Z][A-Z0-9_]*)=/gm))
             add(match[1], '.env.example');
     for (const file of filesWith(root, 'src', ['.rs']))
-        for (const match of read(root, file).matchAll(/#\[env\(\s*"([A-Z][A-Z0-9_]*)"/g)) add(match[1], file);
+        for (const match of read(root, file).matchAll(
+            // `#[env("X")]` on a config field, `environment_name: "X"` in a declared setting, `env.get::<T>("X")` in a service provider.
+            /#\[env\(\s*"([A-Z][A-Z0-9_]*)"|environment_name:\s*"([A-Z][A-Z0-9_]*)"|\benv\s*\.get::<[A-Za-z]+>\(\s*"([A-Z][A-Z0-9_]*)"/g,
+        ))
+            add(match[1] ?? match[2] ?? match[3], file);
     return names;
 }
 

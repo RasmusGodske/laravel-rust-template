@@ -7,7 +7,7 @@ Reasons, in order:
 Not here: the settings themselves (each card opens its own page).
 -->
 <script setup lang="ts">
-import { Bot, Inbox, Plug, Settings, Users } from 'lucide-vue-next';
+import { Bot, Inbox, KeyRound, Plug, Settings, Users } from 'lucide-vue-next';
 import type { Component } from 'vue';
 import { EmptyState } from '@/stock-components/patterns/EmptyState';
 import { IndexFrame } from '@/stock-components/patterns/IndexFrame';
@@ -21,7 +21,7 @@ const props = defineProps<SettingsIndex & { componentEnvironment: ComponentEnvir
 const t = useTranslate(() => props.componentEnvironment);
 
 /** The icons a card may name, from the stock set's icon library; a name that is not here draws the settings icon. */
-const icons: Record<string, Component> = { Users, Bot, Plug, Settings };
+const icons: Record<string, Component> = { Users, Bot, KeyRound, Plug, Settings };
 const iconOf = (name: string): Component => icons[name] ?? Settings;
 </script>
 

@@ -38,7 +38,7 @@ impl<'a> OidcFakeLinkCreationOnBehalfService<'a> {
             .is_allowed(),
             404,
         )?;
-        let Some(user_id) = OidcFakeLinkCreationService::link_chosen(email).await? else {
+        let Some(user_id) = OidcFakeLinkCreationService::link_chosen(self.actor, email).await? else {
             return Ok(OidcFakeOutcome::UnknownUser);
         };
         // The provider brings its own second factor.

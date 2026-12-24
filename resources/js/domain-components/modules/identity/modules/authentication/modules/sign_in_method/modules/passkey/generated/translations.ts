@@ -4,13 +4,14 @@ import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvir
 
 /** The Fluent source of each language. */
 export const translationSources: Record<string, string> = {
-    "da": "identity-authentication-sign-in-method-passkey-passkey-refusal-reason-signing-in-with-a-passkey = Login med en adgangsnøgle er ikke slået til her.\n",
-    "en": "identity-authentication-sign-in-method-passkey-passkey-refusal-reason-signing-in-with-a-passkey = Signing in with a passkey is not switched on here.\n",
+    "da": "identity-authentication-sign-in-method-passkey-passkey-refusal-reason-signing-in-with-a-passkey = Login med en adgangsnøgle er ikke slået til her.\nidentity-authentication-sign-in-method-passkey-method-label = Adgangsnøgle\n",
+    "en": "identity-authentication-sign-in-method-passkey-passkey-refusal-reason-signing-in-with-a-passkey = Signing in with a passkey is not switched on here.\nidentity-authentication-sign-in-method-passkey-method-label = Passkey\n",
 };
 
 /** The keys of this module's messages (those of the source language, en). */
 export type IdentityAuthenticationSignInMethodPasskeyTranslationKey =
-    | "identity-authentication-sign-in-method-passkey-passkey-refusal-reason-signing-in-with-a-passkey";
+    | "identity-authentication-sign-in-method-passkey-passkey-refusal-reason-signing-in-with-a-passkey"
+    | "identity-authentication-sign-in-method-passkey-method-label";
 
 /** The translate function of an environment given as a prop, typed with this module's keys: a key that does not exist fails the type check. */
 export const useTranslate = (environment: () => ComponentEnvironment) => translatorOf<IdentityAuthenticationSignInMethodPasskeyTranslationKey>(environment);

@@ -25,7 +25,7 @@ const emit = defineEmits<{
     password: [email: string, password: string];
     magicLink: [email: string];
     forgotPassword: [email: string];
-    oidc: [provider: string];
+    method: [href: string];
     passkey: [];
     signUp: [];
 }>();
@@ -62,14 +62,14 @@ const form = reactive({ email: '', password: '' });
                 t('identity-authentication-sign-in-method-sign-in-sign-in-with-a-passkey')
             }}</Button>
         </div>
-        <div v-if="oidc_providers.length > 0" class="flex flex-col gap-2">
+        <div v-if="method_buttons.length > 0" class="flex flex-col gap-2">
             <Button
-                v-for="provider in oidc_providers"
-                :key="provider"
+                v-for="button in method_buttons"
+                :key="button.href"
                 variant="outline"
-                @click="emit('oidc', provider)"
+                @click="emit('method', button.href)"
             >
-                {{ t('identity-authentication-sign-in-method-sign-in-continue-with', { provider }) }}
+                {{ t('identity-authentication-sign-in-method-sign-in-continue-with', { provider: button.label }) }}
             </Button>
         </div>
         <Button v-if="sign_up_check.refusal === null" variant="ghost" @click="emit('signUp')">{{
