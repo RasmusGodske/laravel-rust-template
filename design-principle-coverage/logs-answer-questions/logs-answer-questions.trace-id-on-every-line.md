@@ -3,4 +3,4 @@ status: not-yet
 version: 1.0.0
 ---
 
-Not decided yet. The template's server writes its log lines with `tracing` and has no log events, shared details or check of its own; how this rule is kept in Rust is a piece of its own (a way to write a log line and a check that keeps it, chosen for Rust). Until then no check or lens looks for it.
+The framework puts a request id and the app version on every line of a request and of the jobs it queues (see the app_version module); there is no trace id of Proto's own across work started by other work, and no check that a line carries one.

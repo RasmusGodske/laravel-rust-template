@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { fixture, goodModule, readme } from '../lib/fixture.mjs';
 import { checks } from './index.mjs';
+import { collect as collectLogEvents, render as renderLogEvents } from '../log-events/generate.mjs';
 
 // The tests set what they need themselves: what CI exports for the real run must not leak into them.
 delete process.env.SUPPRESSIONS_BASE_FILE;
@@ -437,6 +438,13 @@ test('no-personal-data-in-logs: a log line with a key, a credential or a one-tim
             ['a log line carries'],
         );
     }
+});
+test('no-personal-data-in-logs: a log_event line with an email field fails as a tracing line does', () => {
+    catches(
+        'no-personal-data-in-logs',
+        { 'src/lib.rs': 'fn f() { crate::log_event!(info, "user.signed_in", email = %user.email); }\n' },
+        ['a log line carries'],
+    );
 });
 test('no-personal-data-in-logs: ids pass', () => {
     passes('no-personal-data-in-logs', {
@@ -1998,4 +2006,54 @@ test('page-purpose: a page with no purpose, a purpose with no reasons and a moda
     passes('page-purpose', {
         [path('Books')]: page(good.replace('-->', 'Modal: remove a book: one confirmation.\n-->'), '<Modal />'),
     });
+});
+
+test('log-events: a direct tracing call, a name of another module, a repeated name, details in the message and a stale list fail', () => {
+    const file = (body) => ({
+        'src/modules/book/services/book_service.rs': `fn f() {\n${body}\n}\n`,
+    });
+    const list = (names) =>
+        `---\ndescription: x\n---\n\n# Log events\n\nGenerated from every \`log_event!\` in \`src/\`: do not edit. A line is named \`<module>.<what_happened>\`, takes its details as fields, and is written only with the macro of the\n[log_event module](../src/modules/support/modules/runtime/modules/log_event/README.md).\n\n| Event | Level | Written in |\n| --- | --- | --- |\n${names}\n`;
+    const row = (name, level = 'info') => `| \`${name}\` | ${level} | \`src/modules/book/services/book_service.rs\` |`;
+    catches('log-events', { ...file('    tracing::info!("hello");') }, ['with `tracing` directly']);
+    catches(
+        'log-events',
+        {
+            ...file('    crate::log_event!(info, "loan.lent", book = 1);'),
+            'docs/log-events.md': list(row('loan.lent')),
+        },
+        ['should start with `book.`'],
+    );
+    catches(
+        'log-events',
+        { ...file('    crate::log_event!(info, "book.lent");\n    crate::log_event!(info, "book.lent");') },
+        ['is used twice'],
+    );
+    catches('log-events', { ...file('    crate::log_event!(info, "book.lent", book = 1, "book {id} lent");') }, [
+        'details in its message',
+    ]);
+    catches(
+        'log-events',
+        { ...file('    crate::log_event!(info, "book.lent", book = 1);'), 'docs/log-events.md': list('') },
+        ['out of date'],
+    );
+    catches('log-events', { ...file('    crate::log_event!(fatal, "book.lent");') }, ['is not a level of a log line']);
+    catches('log-events', { ...file('    crate::log_event!(info, "Book lent");') }, [
+        'is not `<module>.<what_happened>`',
+    ]);
+    catches('log-events', { ...file('    use tracing::{info, warn};') }, ['with `tracing` directly']);
+    // A nested module owns its lines under its own name, not its parent's.
+    catches(
+        'log-events',
+        {
+            'src/modules/book/modules/loan/services/loan_service.rs':
+                'fn f() {\n    crate::log_event!(info, "book.lent");\n}\n',
+        },
+        ['should start with `loan.`'],
+    );
+    // The list the generator writes is the list the check accepts.
+    const root = fixture(file('    crate::log_event!(info, "book.lent", book = 1, "a book was lent");'));
+    mkdirSync(join(root, 'docs'), { recursive: true });
+    writeFileSync(join(root, 'docs/log-events.md'), renderLogEvents(collectLogEvents(root)));
+    assert.deepEqual(byName['log-events'].run(root), []);
 });

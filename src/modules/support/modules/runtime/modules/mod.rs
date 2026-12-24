@@ -4,6 +4,7 @@ pub mod backup_monitor;
 pub mod error_tracking;
 pub mod job_monitor;
 pub mod jobs;
+pub mod log_event;
 pub mod outbound_mail;
 pub mod protected_data;
 pub mod secure_defaults;

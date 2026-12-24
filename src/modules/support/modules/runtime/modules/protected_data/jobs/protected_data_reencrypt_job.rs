@@ -41,7 +41,9 @@ impl ContextJob for ProtectedDataReencryptJob {
 impl ProtectedDataReencryptJob {
     async fn handle(self) -> laravel::Result<()> {
         let more = ProtectedDataUpdateService::reencrypt_batches(BATCHES_PER_RUN).await?;
-        tracing::info!(
+        crate::log_event!(
+            info,
+            "protected_data.reencrypt_run",
             job = REENCRYPT_JOB,
             started_by = self.context.started_by(),
             more,

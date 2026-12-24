@@ -20,7 +20,12 @@ impl MonitorCheckInService {
             .await
             .is_err()
         {
-            tracing::warn!(job = job_key, "the monitor could not be reached");
+            crate::log_event!(
+                warn,
+                "job_monitor.unreachable",
+                job = job_key,
+                "the monitor could not be reached"
+            );
         }
     }
 }

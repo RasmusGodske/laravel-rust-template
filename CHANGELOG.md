@@ -10,6 +10,15 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.20.0
+
+Logs answer questions, for Rust: `log_event!` and a check that keeps it (the logs-answer-questions principle of design-principles 7.17).
+
+- **A new module `support/runtime/log_event`:** one way to write a log line, `log_event!(level, "<module>.<what_happened>", field = value)`; the macro adds the `event` field to a `tracing` event and nothing else. A name per kind of line; details are fields, not words in the sentence.
+- **The check `log-events`** fails a direct `tracing::info!`/`warn!`/... outside the module, a name that is not `<module>.<what>`, a name used twice, and a message that interpolates; and `docs/log-events.md`, the list of every event, is **generated** (`npm run log-events:generate`) and the check fails when it is out of date. The template's own log lines (app version, job monitor, backup monitor, error reports, jobs, translation, protected data) now use it.
+- **Coverage:** the rules this makes true (declared by its module, details in fields, every line has a log event, only declared events, people by id only, and the other ones it keeps) are `checked`; what it does not do (a trace id across queued work, the actor and the trigger on every line, work over many items) stays `not-yet`, said so.
+- *Catch up:* take the module, `harness/checks/log-events.mjs` with its page and tests, `harness/log-events/generate.mjs`, the `package.json` script and the line in `AGENTS.md`; change each of your own `tracing::...!` calls to `log_event!` (the check names them) and run the generator.
+
 ## 0.19.0
 
 A UX lens in the AI review: a changed page is held against the UX principles, on the pictures the change keeps.

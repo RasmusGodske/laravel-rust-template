@@ -275,6 +275,14 @@
                 "check": "harness/checks/page-purpose.mjs"
             },
             "note": "a purpose comment at the top of every page file; modals named"
+        },
+        "log-events": {
+            "files": {
+                "check": "harness/checks/log-events.mjs",
+                "generator": "harness/log-events/generate.mjs",
+                "list": "docs/log-events.md"
+            },
+            "note": "log_event! is the only way to write a log line; its name starts with its module; the list is generated and kept current"
         }
     },
     "lenses": {

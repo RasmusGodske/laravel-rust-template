@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: checked
+check: log-events
 version: 1.0.0
 ---
 
-Not decided yet. The template's server writes its log lines with `tracing` and has no log events, shared details or check of its own; how this rule is kept in Rust is a piece of its own (a way to write a log line and a check that keeps it, chosen for Rust). Until then no check or lens looks for it.
+The macro takes the name as a literal and the generated list holds every name the code uses, so a line can only be a listed event; the check fails a name that is not `<module>.<what_happened>` or is used twice. The name is declared where the line is written, not in a separate declaration: the principle's second half (a line can use only an event its module declared) is met by the list being generated from the lines themselves.

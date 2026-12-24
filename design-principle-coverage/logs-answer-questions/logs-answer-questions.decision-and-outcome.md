@@ -3,4 +3,4 @@ status: not-yet
 version: 1.0.0
 ---
 
-Not decided yet. The template's server writes its log lines with `tracing` and has no log events, shared details or check of its own; how this rule is kept in Rust is a piece of its own (a way to write a log line and a check that keeps it, chosen for Rust). Until then no check or lens looks for it.
+Not built. The way to write a line (`log_event!`, a name, fields) is in place; what this rule asks about when a line is worth writing, its level, who handles a problem or how many lines a piece of work writes is a judgement no check or lens holds yet.
