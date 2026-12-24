@@ -2079,3 +2079,31 @@ test('ux-decisions: a shared component given a key that is not on the list fails
         ['`form-placement.huge` is not a UX decision'],
     );
 });
+
+test('ux-decisions: a key both retired and live, a missing when, a malformed key, an unknown screen and an old file that does not exist fail', () => {
+    catches('ux-decisions', UX_FILES(UX_LIST(undefined, "'form-placement.small'")), [
+        '`form-placement.small` is retired and also on the list',
+    ]);
+    catches('ux-decisions', UX_FILES(UX_LIST().replace("when: 'up to 3 fields'", "when: ''")), [
+        '`form-placement.small` says nothing about when it is the case',
+    ]);
+    catches(
+        'ux-decisions',
+        UX_FILES(UX_LIST().replace('small:', "'Small Form':"), [
+            'form-placement.Small Form',
+            'form-placement.large',
+            'form-placement.small',
+        ]),
+        ['is not a key: <question>.<situation>'],
+    );
+    catches(
+        'ux-decisions',
+        UX_FILES(undefined, undefined, '<!--\nUX decisions: form-placement.small@tablet\n-->\n<template></template>'),
+        ['`form-placement.small@tablet` is not a UX decision'],
+    );
+    catches(
+        'ux-decisions',
+        UX_FILES(undefined, undefined, undefined, ['resources/js/domain-components/gone/GonePurePage.vue']),
+        ['`resources/js/domain-components/gone/GonePurePage.vue` is listed but does not exist'],
+    );
+});

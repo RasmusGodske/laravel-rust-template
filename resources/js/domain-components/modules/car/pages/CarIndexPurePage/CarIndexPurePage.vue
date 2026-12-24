@@ -63,7 +63,7 @@ UX decisions: collection-display.can-grow, row-actions-display.several, empty-di
     <IndexFrame :title="t('car-index-cars')" :description="t('car-index-every-car-in-the-fleet')">
         <template #icon><Car class="size-5" /></template>
         <template v-if="create_check.refusal === null" #actions>
-            <Button @click="emit('create')"><Plus class="size-4" />{{ t('car-index-new-car') }}</Button>
+            <Button @click="emit('create')"><Plus class="size-4" />{{ t('car-index-create-car') }}</Button>
         </template>
 
         <TablePanel v-if="isEmpty" ux-decision="collection-display.can-grow">
@@ -74,7 +74,7 @@ UX decisions: collection-display.can-grow, row-actions-display.several, empty-di
                 :description="t('car-index-create-the-first-one')"
             >
                 <Button v-if="create_check.refusal === null" @click="emit('create')"
-                    ><Plus class="size-4" />{{ t('car-index-new-car') }}</Button
+                    ><Plus class="size-4" />{{ t('car-index-create-car') }}</Button
                 >
             </EmptyState>
         </TablePanel>

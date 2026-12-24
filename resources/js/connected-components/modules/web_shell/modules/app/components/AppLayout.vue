@@ -24,9 +24,11 @@ const environment = useComponentEnvironment();
 const t = useTranslate(() => environment);
 // What a person did and what came of it ("Saved.") is a toast in the corner, never a banner in the page (UX decision `action-feedback.worked`).
 const toasts = useToasts();
+// Watched by the props of each visit, not by the message: the same "Saved." twice in a row is two answers, and each is a toast.
 watch(
-    () => page.props.status,
-    (status) => {
+    () => page.props,
+    (props) => {
+        const status = props.status;
         if (typeof status === 'string' && status !== '') toasts.show(status);
     },
     { immediate: true },

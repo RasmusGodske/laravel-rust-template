@@ -15,6 +15,8 @@ test('saving the name is answered by a toast in the corner, not a banner in the 
     try {
         await profile.rename(`${original} Toast`);
         await profile.assertSavedInAToast();
+        await profile.rename(`${original} Toast`);
+        await profile.assertSavedTwice();
     } finally {
         await profile.rename(original);
     }

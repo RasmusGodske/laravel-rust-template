@@ -22,4 +22,11 @@ export class ProfilePage extends PageObject {
         await expect(toast).toHaveAttribute('data-ux-decision', 'action-feedback.worked');
         await expect(this.page.getByRole('status').filter({ hasText: /saved/i })).toHaveCount(1);
     }
+
+    /** The same message after a second save is a second toast: each answer is shown. */
+    async assertSavedTwice(): Promise<void> {
+        await expect(
+            this.page.getByTestId('toast-region').getByRole('status').filter({ hasText: /saved/i }),
+        ).toHaveCount(2);
+    }
 }
