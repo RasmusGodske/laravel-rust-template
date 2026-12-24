@@ -11,8 +11,10 @@ export class CarShowPage extends PageObject {
         this.landmark = carName;
     }
 
-    async assertDescribedAs(description: string): Promise<void> {
-        await expect(this.page.getByText(description)).toBeVisible();
+    /** The facts of the car: its make and its model year. */
+    async assertDescribedAs(make: string, modelYear: number): Promise<void> {
+        await expect(this.page.getByText(make, { exact: true })).toBeVisible();
+        await expect(this.page.getByText(String(modelYear), { exact: true })).toBeVisible();
     }
 
     async edit(): Promise<void> {
