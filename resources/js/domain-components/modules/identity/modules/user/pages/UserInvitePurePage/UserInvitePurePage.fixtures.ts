@@ -2,7 +2,7 @@ import type { IdentityUserUserInvite } from '@/domain-components/modules/identit
 
 export const userInviteFixture: IdentityUserUserInvite = {
     breadcrumbs: [
-        { label: 'Users', href: '/adm/users' },
+        { label: 'Users', href: '/app/settings/users' },
         { label: 'Invite a user', href: null },
     ],
     invite_check: { refusal: null },

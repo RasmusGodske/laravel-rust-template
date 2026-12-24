@@ -7,16 +7,14 @@
 //! | signing in | `/auth` | rate limit, public shell | `auth/` |
 //! | local tools | `/dev` | rate limit, public shell | `dev.rs` |
 //! | the app | `/app` | signed in, app shell | `app/` |
-//! | administration | `/adm` | signed in, admin, admin shell | `adm/` |
+//! | old administration addresses | `/adm` | redirects into the app | `adm/` |
 //! | the phone | `/mobile` | mobile shell, then its own two segments | `mobile/` |
 
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
 use crate::modules::identity::modules::authentication::require_signed_in;
-use crate::modules::identity::modules::user::require_admin;
 use crate::modules::support::modules::runtime::modules::web_areas::WebArea;
-use crate::modules::web_shell::modules::admin::in_admin_shell;
 use crate::modules::web_shell::modules::app::in_app_shell;
 use crate::modules::web_shell::modules::mobile::in_mobile_shell;
 use crate::modules::web_shell::modules::public::in_public_shell;
@@ -44,12 +42,8 @@ pub fn routes(route: &mut Router) {
         .middleware(in_app_shell)
         .group(app::routes);
 
-    route
-        .prefix(WebArea::Admin.segment())
-        .middleware(require_signed_in)
-        .middleware(require_admin)
-        .middleware(in_admin_shell)
-        .group(adm::routes);
+    // The administration is gone; its old addresses lead to where the pages are now.
+    route.prefix(WebArea::Admin.segment()).group(adm::routes);
 
     route
         .prefix(WebArea::Mobile.segment())

@@ -8,12 +8,13 @@ pub use crate::modules::identity::modules::user::data::{
 pub use crate::modules::identity::modules::user::data_views::{
     UserActivityDataView, UserIndexDataView, UserInviteDataView, UserProfileDataView,
 };
-pub use crate::modules::identity::modules::user::middleware::require_admin::require_admin;
 pub use crate::modules::identity::modules::user::services::on_behalf::{
     ProtectedDataQueryOnBehalfService, ProtectedDataUpdateOnBehalfService, UserCreationOnBehalfService,
     UserDeletionOnBehalfService, UserQueryOnBehalfService, UserUpdateOnBehalfService,
 };
-pub use crate::modules::identity::modules::user::services::{UserAdministratorResolutionService, UserIdentityService};
+pub use crate::modules::identity::modules::user::services::{
+    UserAdministratorResolutionService, UserBreadcrumbQueryService, UserIdentityService,
+};
 pub use crate::modules::identity::modules::user::views::{
     UserActivityViewData, UserIndexViewData, UserInviteViewData, UserProfileViewData,
 };

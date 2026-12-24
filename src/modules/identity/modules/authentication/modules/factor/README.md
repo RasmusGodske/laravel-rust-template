@@ -12,6 +12,8 @@ depends_on:
     reason: The admin page carries the breadcrumb trail type.
   - module: activity
     reason: A reset writes an entry, and entries about factors are visible to whoever may manage actors.
+  - module: settings
+    reason: The page of a person's factors hangs under Settings, so its trail starts with the settings module's step.
   - module: support/runtime/web_areas
     reason: The link a verification mails is the path of a route found from its handler.
   - module: support/runtime/outbound_mail

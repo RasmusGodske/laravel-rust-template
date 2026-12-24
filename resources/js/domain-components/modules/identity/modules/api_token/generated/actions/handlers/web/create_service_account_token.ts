@@ -3,12 +3,12 @@
 
 import { action as $action, type ParamValue as $Value } from '@/domain-components/modules/support/modules/development/modules/typegen/generated/wayfinder';
 
-/** `POST /adm/service-accounts/{id}/tokens`: `app::modules::identity::modules::api_token::handlers::web::create_service_account_token::create_service_account_token` */
+/** `POST /app/settings/service-accounts/{id}/tokens`: `app::modules::identity::modules::api_token::handlers::web::create_service_account_token::create_service_account_token` */
 export const createServiceAccountToken = $action<{ id: $Value } | [id: $Value] | $Value, ['post']>({
     handler: 'app::modules::identity::modules::api_token::handlers::web::create_service_account_token::create_service_account_token',
     methods: ['post'],
-    uri: '/adm/service-accounts/{id}/tokens',
-    segments: ['adm', 'service-accounts', ['', { name: 'id' }], 'tokens'],
+    uri: '/app/settings/service-accounts/{id}/tokens',
+    segments: ['app', 'settings', 'service-accounts', ['', { name: 'id' }], 'tokens'],
 });
 
 export default { createServiceAccountToken };

@@ -4,7 +4,7 @@ import { PageObject } from '../../../../../../../browser/support/PageObject';
 /** identity/user/UserInvite: the page that invites a user (domain-components/modules/identity/modules/user/pages/UserInvitePurePage). */
 export class UserInvitePage extends PageObject {
     readonly landmark = 'Invite a user';
-    readonly path = '/adm/users/create';
+    readonly path = '/app/settings/users/create';
 
     async invite(person: { name: string; email: string }): Promise<void> {
         await this.field('Name').fill(person.name);

@@ -2,7 +2,7 @@ import type { IdentityServiceAccountServiceAccountNew } from '@/domain-component
 
 export const serviceAccountNewFixture: IdentityServiceAccountServiceAccountNew = {
     breadcrumbs: [
-        { label: 'Service accounts', href: '/adm/service-accounts' },
+        { label: 'Service accounts', href: '/app/settings/service-accounts' },
         { label: 'New service account', href: null },
     ],
     create_check: { refusal: null },

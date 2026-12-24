@@ -14,7 +14,10 @@ async fn seeding_an_empty_database_succeeds_and_the_printed_login_works(app: App
         .form([("email", "admin@example.com"), ("password", "dev-password-1234")])
         .await;
     response.assert_redirect_to("/app");
-    app.get("/adm/users").with_cookies_from(&response).await.assert_ok();
+    app.get("/app/settings/users")
+        .with_cookies_from(&response)
+        .await
+        .assert_ok();
 
     // An admin, a normal user and twelve more people, three service accounts, twenty cars and their activity.
     assert_eq!(laravel::db::table("users").count().await?, 14);

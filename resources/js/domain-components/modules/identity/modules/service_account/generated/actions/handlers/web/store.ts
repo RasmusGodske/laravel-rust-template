@@ -3,12 +3,12 @@
 
 import { action as $action } from '@/domain-components/modules/support/modules/development/modules/typegen/generated/wayfinder';
 
-/** `POST /adm/service-accounts`: `app::modules::identity::modules::service_account::handlers::web::store::store` */
+/** `POST /app/settings/service-accounts`: `app::modules::identity::modules::service_account::handlers::web::store::store` */
 export const store = $action<void, ['post']>({
     handler: 'app::modules::identity::modules::service_account::handlers::web::store::store',
     methods: ['post'],
-    uri: '/adm/service-accounts',
-    segments: ['adm', 'service-accounts'],
+    uri: '/app/settings/service-accounts',
+    segments: ['app', 'settings', 'service-accounts'],
 });
 
 export default { store };

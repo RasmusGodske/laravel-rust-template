@@ -2,8 +2,10 @@
 // The frame of every signed-in page: sidebar, header, breadcrumbs and the user menu. One instance lives across
 // navigation (Inertia layout props), so a visit swaps only the page. Its data is the `shell` the app shell shares;
 // the title and breadcrumbs come from the page that is shown.
-import { Link, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
+import { Car, Circle, Settings } from 'lucide-vue-next';
 import { computed } from 'vue';
+import { NavItem } from '@/stock-components/primitives/NavItem';
 import { Banner } from '@/stock-components/primitives/Banner';
 import UserAccountMenu from '@/connected-components/modules/identity/modules/user/components/UserAccountMenu.vue';
 import { AppShell } from '@/stock-components/shells/AppShell';
@@ -17,6 +19,11 @@ const props = withDefaults(defineProps<{ title: string; breadcrumbs: Breadcrumb[
 
 const page = usePage();
 const environment = useComponentEnvironment();
+const icons = { car: Car, settings: Settings } as const;
+/** The icon of a place in the navigation: the module that owns the place names it (the `icon` of its entry); this map is where the icon names a service uses meet components. */
+const iconFor = (name: string) => icons[name as keyof typeof icons] ?? Circle;
+const isActive = (href: string) =>
+    page.url === href || page.url.startsWith(`${href}/`) || page.url.startsWith(`${href}?`);
 const shell = computed(() => (page.props.shell?.kind === 'app' ? page.props.shell : null));
 const trail = computed(() => props.breadcrumbs.map((crumb) => ({ name: crumb.label, link: crumb.href ?? undefined })));
 </script>
@@ -29,16 +36,19 @@ const trail = computed(() => props.breadcrumbs.map((crumb) => ({ name: crumb.lab
             </div>
         </template>
         <template #nav>
-            <nav class="flex flex-col gap-1 p-2">
-                <Link
+            <div class="flex flex-col gap-1 p-2">
+                <NavItem
                     v-for="entry in shell?.navigation ?? []"
                     :key="entry.href"
+                    :component-environment="environment"
                     :href="entry.href"
-                    class="rounded-md px-3 py-2 text-sm text-foreground hover:bg-accent"
+                    :active="isActive(entry.href)"
+                    :tooltip="entry.label"
                 >
+                    <template #icon><component :is="iconFor(entry.icon)" /></template>
                     {{ entry.label }}
-                </Link>
-            </nav>
+                </NavItem>
+            </div>
         </template>
         <template #sidebar-footer>
             <UserAccountMenu v-if="shell" :person="shell.signed_in_as" />

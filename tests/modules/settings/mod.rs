@@ -20,13 +20,13 @@ async fn an_admin_sees_the_cards_the_modules_handed_over_in_order_and_a_normal_u
         .has_count("cards", 2)
         .scope("cards.0", |card| {
             card.equals("key", "users")
-                .equals("href", "/adm/users")
+                .equals("href", "/app/settings/users")
                 .equals("icon", "Users")
                 .etc()
         })
         .scope("cards.1", |card| {
             card.equals("key", "service-accounts")
-                .equals("href", "/adm/service-accounts")
+                .equals("href", "/app/settings/service-accounts")
                 .etc()
         });
     app.get("/app/settings")

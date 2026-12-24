@@ -1,6 +1,8 @@
 use crate::modules::identity::modules::actor::Actor;
+use crate::modules::identity::modules::user::services::UserBreadcrumbQueryService;
 use crate::modules::identity::modules::user::services::on_behalf::UserCreationOnBehalfService;
 use crate::modules::identity::modules::user::views::UserInviteViewData;
+use crate::modules::settings::SettingsBreadcrumbQueryService;
 use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use crate::modules::web_shell::modules::breadcrumb::Breadcrumb;
 
@@ -17,10 +19,8 @@ impl<'a> UserInviteDataView<'a> {
     pub async fn view(&self) -> UserInviteViewData {
         UserInviteViewData {
             breadcrumbs: vec![
-                Breadcrumb::link(
-                    &TranslationQueryService::text_now("identity-user-users-users", &[]),
-                    "/adm/users",
-                ),
+                SettingsBreadcrumbQueryService::crumb(),
+                UserBreadcrumbQueryService::crumb(),
                 Breadcrumb::current(&TranslationQueryService::text_now(
                     "identity-user-users-invite-a-user",
                     &[],

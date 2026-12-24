@@ -4,7 +4,7 @@ import { PageObject } from '../../../../../../../browser/support/PageObject';
 /** identity/user/Users: the admin's list of users (domain-components/modules/identity/modules/user/pages/UsersPurePage). */
 export class UsersPage extends PageObject {
     readonly landmark = 'Users';
-    readonly path = '/adm/users';
+    readonly path = '/app/settings/users';
 
     private row(email: string) {
         return this.page.getByRole('row').filter({ hasText: email });
@@ -28,7 +28,7 @@ export class UsersPage extends PageObject {
 
     /** The activity page of a person is open: its address holds the actor's id. */
     async assertActivityPageOpen(): Promise<void> {
-        await this.assertPath(/\/adm\/actors\/[0-9a-f-]{36}\/activity/);
+        await this.assertPath(/\/app\/settings\/users\/[0-9a-f-]{36}\/activity/);
     }
 
     async startInvite(): Promise<void> {
@@ -52,8 +52,34 @@ export class UsersPage extends PageObject {
         await expect(this.page.getByRole('columnheader', { name: 'Status' })).toBeVisible();
         await expect(this.page.getByText(/^\d+ users?$/)).toBeVisible();
         await expect(this.page.getByRole('heading', { level: 1, name: 'Users' })).toHaveCount(1);
-        await expect(this.page.locator('[data-testid="app-layout--breadcrumb-trail"]')).toHaveCount(0);
+        // The trail above the page starts at Settings, where its card is.
+        await expect(
+            this.page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Settings' }),
+        ).toBeVisible();
         await expect(this.page.getByRole('button', { name: /back/i })).toHaveCount(0);
         await expect(this.page.getByLabel('Email', { exact: true })).toHaveCount(0);
+    }
+
+    /** Opens the address and sees that it is refused: an ordinary person is not let into the people's page. */
+    async assertRefused(): Promise<void> {
+        const response = await this.page.goto(this.path);
+        expect(response?.status()).toBe(403);
+    }
+
+    /** The old address of the administration: where it leads now. */
+    async openOldAddress(): Promise<void> {
+        await this.go('/adm/users');
+    }
+
+    /** The page is in the ordinary frame: its sidebar is the app's, and the old administration's sidebar is not there. */
+    async assertInTheOrdinaryFrame(): Promise<void> {
+        const sidebar = this.page.locator('[data-sidebar="sidebar"]').first();
+        await expect(sidebar.getByRole('link', { name: 'Cars', exact: true })).toBeVisible();
+        await expect(sidebar.getByRole('link', { name: 'Settings', exact: true })).toBeVisible();
+        await expect(this.page.getByText(/ administration$/)).toHaveCount(0);
+    }
+
+    async goBackToSettingsByTheTrail(): Promise<void> {
+        await this.page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Settings' }).click();
     }
 }

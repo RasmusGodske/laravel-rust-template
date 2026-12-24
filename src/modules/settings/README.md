@@ -12,6 +12,8 @@ depends_on:
     reason: "Its page carries the breadcrumb trail type."
   - module: support/runtime/translation
     reason: "The page's own words are translated."
+  - module: support/runtime/web_areas
+    reason: "The first step of the trail of a page that hangs under Settings finds the settings page's address from its handler."
 ---
 
 # Settings
@@ -28,3 +30,5 @@ asks every hook in the order the cards give (`order`, then the title) and draws 
 - A card holds: a `key` (stable, for tests), the `title`, one line of `description`, the name of an `icon` from the stock set's icon library
   that the page knows (a name it does not know draws the settings icon), the `href` (the path of a route found from its handler, never written out)
   and, if the module wants, a `count`.
+
+A page that hangs under Settings (a list of the people, say) starts its trail with `SettingsBreadcrumbQueryService::crumb()`: the word and the address are this module's, so no other module writes either.

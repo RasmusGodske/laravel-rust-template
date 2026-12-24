@@ -12,6 +12,17 @@ export class AppLayout extends ComponentObject {
         await expect(this.page.getByRole('link', { name: label, exact: true }).first()).toBeVisible();
     }
 
+    /** The entry of the place the person is in is the one marked as current. */
+    async assertNavigationCurrent(label: string): Promise<void> {
+        const current = this.page.locator('[data-sidebar="sidebar"]').first().locator('[data-active="true"]');
+        await expect(current).toHaveCount(1);
+        await expect(current).toContainText(label);
+    }
+
+    async assertNavigationLacks(label: string): Promise<void> {
+        await expect(this.page.getByRole('link', { name: label, exact: true })).toHaveCount(0);
+    }
+
     async openPersonalSettings(): Promise<void> {
         // The account at the foot of the sidebar is one button that opens a menu.
         await this.page.getByRole('button', { name: 'Account', exact: true }).click();
@@ -52,5 +63,16 @@ export class AppLayout extends ComponentObject {
                 { timeout: 5000 },
             )
             .toBeLessThan(3);
+    }
+
+    /** Folded to the strip, every entry of the sidebar shows an icon: no entry is left as cut-off words. */
+    async assertEveryEntryHasAnIconWhenFolded(): Promise<void> {
+        const entries = this.page.locator('[data-sidebar="sidebar"]').first().locator('a[data-sidebar="menu-button"]');
+        await expect(entries.first()).toBeVisible();
+        const count = await entries.count();
+        expect(count).toBeGreaterThan(1);
+        for (let index = 0; index < count; index++) {
+            await expect(entries.nth(index).locator('svg').first()).toBeVisible();
+        }
     }
 }

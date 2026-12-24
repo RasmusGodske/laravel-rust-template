@@ -3,12 +3,12 @@
 
 import { action as $action, type ParamValue as $Value } from '@/domain-components/modules/support/modules/development/modules/typegen/generated/wayfinder';
 
-/** `POST /adm/users/{id}/erase`: `app::modules::identity::modules::user::handlers::web::erase::erase` */
+/** `POST /app/settings/users/{id}/erase`: `app::modules::identity::modules::user::handlers::web::erase::erase` */
 export const erase = $action<{ id: $Value } | [id: $Value] | $Value, ['post']>({
     handler: 'app::modules::identity::modules::user::handlers::web::erase::erase',
     methods: ['post'],
-    uri: '/adm/users/{id}/erase',
-    segments: ['adm', 'users', ['', { name: 'id' }], 'erase'],
+    uri: '/app/settings/users/{id}/erase',
+    segments: ['app', 'settings', 'users', ['', { name: 'id' }], 'erase'],
 });
 
 export default { erase };

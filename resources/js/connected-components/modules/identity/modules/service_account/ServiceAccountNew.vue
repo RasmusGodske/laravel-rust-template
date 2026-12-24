@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import { useForm } from '@inertiajs/vue3';
-import AdminLayout from '@/connected-components/modules/web_shell/modules/admin/components/AdminLayout.vue';
+import AppLayout from '@/connected-components/modules/web_shell/modules/app/components/AppLayout.vue';
 import { ServiceAccountNewPurePage } from '@/domain-components/modules/identity/modules/service_account/pages/ServiceAccountNewPurePage';
 import { store } from '@/domain-components/modules/identity/modules/service_account/generated/actions/handlers/web';
 import type { IdentityServiceAccountServiceAccountNew } from '@/domain-components/modules/identity/modules/service_account/generated/pages';
@@ -12,7 +12,7 @@ const form = useForm({ name: '' });
 // The trail above the page (Service accounts / New service account) is the way back; the page's own header says its name.
 defineOptions({
     layout: (props: IdentityServiceAccountServiceAccountNew) => [
-        AdminLayout,
+        AppLayout,
         { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs, titleInBar: false },
     ],
 });
