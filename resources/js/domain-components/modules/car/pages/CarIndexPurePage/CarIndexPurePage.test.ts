@@ -19,6 +19,19 @@ describe('CarIndexPurePage', () => {
         expect(screen.getByText('No cars yet')).toBeTruthy();
     });
 
+    it('does not tell a person who may not create cars to create the first one, with no button to do it', () => {
+        render(CarIndexPurePage, {
+            props: {
+                ...carIndexEmptyFixture,
+                create_check: carIndexReadOnlyFixture.create_check,
+                componentEnvironment: desktopEnvironment(),
+            },
+        });
+        expect(screen.queryByRole('button', { name: 'Create car' })).toBeNull();
+        expect(screen.queryByText('Create the first one.')).toBeNull();
+        expect(screen.getByText('Cars show up here when someone creates one.')).toBeTruthy();
+    });
+
     it('shows the new button only to whoever may create', () => {
         const { unmount } = render(CarIndexPurePage, {
             props: { ...carIndexReadOnlyFixture, componentEnvironment: desktopEnvironment() },
