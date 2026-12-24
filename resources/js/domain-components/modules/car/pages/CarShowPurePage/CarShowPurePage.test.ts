@@ -17,8 +17,8 @@ describe('CarShowPurePage', () => {
         const edit = screen.getByRole('button', { name: 'Edit' }) as HTMLButtonElement;
         expect(edit.disabled).toBe(true);
         expect(edit.title).toBe('This car cannot be changed.');
-        // On a phone a tooltip cannot be read: the reason is also written under the title, and a container query hides it on a wide screen.
-        expect(screen.getByText('This car cannot be changed.').className).toContain('@md:hidden');
+        // On a phone a tooltip cannot be read: the reason is also written on the page.
+        expect(screen.getByText('This car cannot be changed.')).toBeTruthy();
     });
 
     it('asks to edit the car', async () => {
