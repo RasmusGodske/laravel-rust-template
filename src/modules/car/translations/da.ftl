@@ -21,7 +21,6 @@ car-car-refusal-reason-cars-from-before-1900-are = Biler fra før 1900 er beskyt
 car-car-edit-form-data-view-edit = Rediger
 car-car-new-form-data-view-new-car = Opret bil
 car-index-search = Søg i biler
-car-index-actions = Handlinger
 car-index-clear-all = Ryd alle
 car-index-count-label = { $count ->
     [one] bil

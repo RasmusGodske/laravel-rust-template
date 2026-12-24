@@ -8,7 +8,7 @@ Held against: the list of UX decisions ([docs/ux-decisions.md](../../ux-decision
 
 | Page | Keys it names | Before | After |
 |---|---|---|---|
-| Cars (`/app/cars`) | `collection-display.can-grow`, `row-actions-display.several`, `empty-display.made-elsewhere`, `empty-display.nothing-matches`, `page-actions-placement.main`, `new-thing-wording.made-now`, `column-sorting.*` | `before-cars-desktop.png`, `before-cars-mobile.png`, `before-cars-nothing-matches-*.png` ("New car") | `after-cars-*.png`, `after-cars-nothing-matches-*.png` ("Create car") |
+| Cars (`/app/cars`) | `collection-display.can-grow`, `row-actions-display.one`, `empty-display.made-elsewhere`, `empty-display.nothing-matches`, `page-actions-placement.main`, `new-thing-wording.made-now`, `column-sorting.*` | `before-cars-desktop.png`, `before-cars-mobile.png`, `before-cars-nothing-matches-*.png` ("New car") | `after-cars-*.png`, `after-cars-nothing-matches-*.png` ("Create car") |
 | A car | `page-actions-placement.main`, `unavailable-display.blocked-now`, `record-sections-display.little-to-show` | `before-car-*.png` | `after-car-*.png` (the reason a car cannot be changed is a tooltip on a wide screen and written under the title on a phone) |
 | Create car (the form) | `form-placement.small`, `new-thing-wording.made-now`, `action-feedback.failed` | `before-car-create-*.png` (a page of its own: "New car", "Save" and "Cancel") | `after-car-create-*.png` (a dialog over the list, "Create car" as title and finishing button; a refusal stays at the field with the dialog open) |
 | Personal settings | `action-feedback.worked` | `before-profile-saved-*.png` (a banner across the page) | `after-profile-saved-*.png` (a toast in the corner, closable, gone after a few seconds) |

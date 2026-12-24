@@ -21,7 +21,6 @@ car-car-refusal-reason-cars-from-before-1900-are = Cars from before 1900 are pro
 car-car-edit-form-data-view-edit = Edit
 car-car-new-form-data-view-new-car = Create car
 car-index-search = Search cars
-car-index-actions = Actions
 car-index-clear-all = Clear all
 car-index-count-label = { $count ->
     [one] car
