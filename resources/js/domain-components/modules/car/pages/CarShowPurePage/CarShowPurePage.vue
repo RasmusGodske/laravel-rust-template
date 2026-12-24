@@ -27,7 +27,7 @@ const editing = defineModel<boolean>('editing', { default: false });
 </script>
 
 <!--
-UX decisions: form-placement.small, page-actions-placement.main, unavailable-display.blocked-now, record-sections-display.little-to-show
+UX decisions: form-placement.small, action-feedback.worked, action-feedback.failed, page-actions-placement.main, unavailable-display.blocked-now, record-sections-display.little-to-show
 -->
 <template>
     <section class="@container flex flex-col gap-6">

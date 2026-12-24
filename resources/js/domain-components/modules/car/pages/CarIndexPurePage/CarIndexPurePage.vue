@@ -72,7 +72,7 @@ const actionsOf = (row: CarListRow) => [
 </script>
 
 <!--
-UX decisions: form-placement.small, collection-display.can-grow, row-actions-display.several, empty-display.made-elsewhere, empty-display.nothing-matches, page-actions-placement.main, new-thing-wording.made-now, unavailable-display.never-allowed, column-sorting.quick-and-useful, column-sorting.slow-or-unused
+UX decisions: form-placement.small, action-feedback.worked, action-feedback.failed, collection-display.can-grow, row-actions-display.several, empty-display.made-elsewhere, empty-display.nothing-matches, page-actions-placement.main, new-thing-wording.made-now, unavailable-display.never-allowed, column-sorting.quick-and-useful, column-sorting.slow-or-unused
 -->
 <template>
     <IndexFrame :title="t('car-index-cars')" :description="t('car-index-every-car-in-the-fleet')">

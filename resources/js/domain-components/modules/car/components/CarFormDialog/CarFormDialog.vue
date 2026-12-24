@@ -6,7 +6,7 @@ Reasons, in order:
   1. Say what the car is: its name, make and model year.
   2. Finish: "Create car" for a new one, "Save" for a change.
 Not here: the list of cars and the car's own page (the dialog opens over them).
-UX decisions: form-placement.small, new-thing-wording.made-now, action-feedback.failed
+UX decisions: form-placement.small, new-thing-wording.made-now, action-feedback.failed, action-feedback.worked
 -->
 <script setup lang="ts">
 import { reactive, watch } from 'vue';

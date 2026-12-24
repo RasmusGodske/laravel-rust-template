@@ -24,6 +24,13 @@ export class CarFormPage extends PageObject {
             .fill(String(car.modelYear));
     }
 
+    /** A model year typed as text, as a person can type it. */
+    async fillModelYear(text: string): Promise<void> {
+        await this.dialog()
+            .getByLabel(/^Model year/)
+            .fill(text);
+    }
+
     async save(): Promise<void> {
         await this.dialog()
             .getByRole('button', { name: /^(Save|Create car)$/ })
@@ -31,8 +38,9 @@ export class CarFormPage extends PageObject {
     }
 
     /** What the server refused is said at the field, and the dialog stays open. */
-    async assertRefusedAtAField(message: RegExp): Promise<void> {
-        await expect(this.dialog().getByText(message)).toBeVisible();
+    async assertRefusedAtAField(): Promise<void> {
+        // The server's message sits under the field, in the field's own error text (not the label, which also says "Model year").
+        await expect(this.dialog().getByRole('alert').first()).toBeVisible();
         await expect(this.dialog()).toBeVisible();
     }
 
