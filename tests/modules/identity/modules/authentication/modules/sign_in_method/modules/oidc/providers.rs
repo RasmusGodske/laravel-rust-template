@@ -364,3 +364,32 @@ async fn a_saved_secret_is_not_sent_to_a_new_issuer_unless_the_secret_is_typed_a
     assert_eq!(issuer().await?, ["https://evil.example.net"]);
     Ok(())
 }
+
+fn app_with_a_valid_and_an_invalid_provider_key_in_the_environment() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("OIDC_PROVIDERS", "staff,Bad Key,2fast"),
+            ("OIDC_STAFF_NAME", "Staff"),
+            ("OIDC_STAFF_ISSUER", "https://login.example.com/"),
+            ("OIDC_STAFF_CLIENT_ID", "app"),
+            ("OIDC_STAFF_CLIENT_SECRET", "a-secret-from-the-environment"),
+        ])
+        .create()
+}
+
+/// A key is lowercase words joined with underscores: one that is not is left out, and the valid ones beside it stay.
+#[laravel::test(app = app_with_a_valid_and_an_invalid_provider_key_in_the_environment)]
+async fn a_provider_key_that_is_not_a_key_is_left_out_and_the_valid_one_beside_it_stays(
+    app: Application,
+) -> laravel::Result<()> {
+    user_with_password("root@example.com", true).await;
+    let admin = sign_in(&app, "root@example.com").await;
+    app.get(PAGE)
+        .with_cookies_from(&admin)
+        .await
+        .assert_inertia()
+        .component("identity/authentication/sign_in_method/oidc/Index")
+        .has_count("providers", 1)
+        .equals("providers.0.key", "staff");
+    Ok(())
+}
