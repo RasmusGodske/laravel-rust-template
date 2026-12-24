@@ -21,3 +21,5 @@ identity-authentication-sign-in-method-sign-up-if-that-was-possible-your = Hvis 
 identity-authentication-sign-in-method-sign-in-method-refusal-reason-sign-up-is-closed-here = Tilmelding er lukket her.
 identity-authentication-sign-in-method-sign-in-method-refusal-reason-creating-users-is-not-switched = Oprettelse af brugere er ikke slået til her.
 identity-authentication-sign-in-method-sign-in-method-sign-up-data-view-sign-up = Tilmeld dig
+identity-authentication-sign-in-method-sign-up-name-hint = Navnet andre ser for dig, for eksempel Ada Lovelace.
+identity-authentication-sign-in-method-sign-up-email-hint = Adressen du logger ind med, for eksempel ada@example.com.

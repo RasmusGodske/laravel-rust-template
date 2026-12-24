@@ -62,8 +62,8 @@ impl ServiceProvider for OidcEnvironmentProviderService {
                     );
                     return None;
                 }
-                let up = key.to_uppercase();
-                let name = |part: &str| format!("OIDC_{up}_{part}");
+                let upper_key = key.to_uppercase();
+                let name = |part: &str| format!("OIDC_{upper_key}_{part}");
                 let groups_claim = Self::text(env, &name("GROUPS_CLAIM"));
                 Some(OidcProviderConfig {
                     key: key.to_owned(),
