@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The model list page: what every list page of a service is made of. The frame says what the page is and holds its action; the body is one table panel
-// (search, the table, the count at the foot) or, with nothing listed yet, an empty state with the same action. Making a car is a page of its own, never a form
-// left open on the list, and no button takes the person back: the trail above is the way back.
+// (search, the table, the count at the foot) or, with nothing listed yet, an empty state with the same action. Making a car (3 fields) is a dialog opened by the
+// button (UX decision `form-placement.small`), never a form left open on the list, and no button takes the person back: the trail above is the way back.
 import { Car, ExternalLink, Inbox, Plus, SearchX } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';
@@ -12,19 +12,34 @@ import { FilterBar } from '@/stock-components/patterns/FilterBar';
 import { IndexFrame } from '@/stock-components/patterns/IndexFrame';
 import { TablePanel, TablePanelFooter } from '@/stock-components/patterns/TablePanel';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
-import type { CarIndex } from '../../generated/pages';
+import { CarFormDialog } from '../../components/CarFormDialog';
+import type { CarFormValues, CarIndex } from '../../generated/pages';
 
 import { useTranslate } from '@/domain-components/modules/car/generated/translations';
 
 type CarListRow = CarIndex['cars'][number];
 
-const props = defineProps<CarIndex & { componentEnvironment: ComponentEnvironment }>();
+const props = withDefaults(
+    defineProps<
+        CarIndex & {
+            /** What the server refused when a car was made, by field. */
+            errors?: Partial<Record<keyof CarFormValues, string>>;
+            processing?: boolean;
+            componentEnvironment: ComponentEnvironment;
+        }
+    >(),
+    { errors: () => ({}), processing: false },
+);
 const t = useTranslate(() => props.componentEnvironment);
 
 const emit = defineEmits<{
-    create: [];
+    submit: [values: CarFormValues];
     open: [id: string];
 }>();
+
+/** The dialog that makes a car is open (the connected page closes it when the car is saved). */
+const creating = defineModel<boolean>('creating', { default: false });
+const emptyCar: CarFormValues = { name: '', make: '', model_year: '' };
 
 const search = ref('');
 const sort = ref<{ key: string; dir: 'asc' | 'desc' }>({ key: 'name', dir: 'asc' });
@@ -57,13 +72,13 @@ const actionsOf = (row: CarListRow) => [
 </script>
 
 <!--
-UX decisions: collection-display.can-grow, row-actions-display.several, empty-display.made-elsewhere, empty-display.nothing-matches, page-actions-placement.main, new-thing-wording.made-now, unavailable-display.never-allowed, column-sorting.quick-and-useful, column-sorting.slow-or-unused
+UX decisions: form-placement.small, collection-display.can-grow, row-actions-display.several, empty-display.made-elsewhere, empty-display.nothing-matches, page-actions-placement.main, new-thing-wording.made-now, unavailable-display.never-allowed, column-sorting.quick-and-useful, column-sorting.slow-or-unused
 -->
 <template>
     <IndexFrame :title="t('car-index-cars')" :description="t('car-index-every-car-in-the-fleet')">
         <template #icon><Car class="size-5" /></template>
         <template v-if="create_check.refusal === null" #actions>
-            <Button @click="emit('create')"><Plus class="size-4" />{{ t('car-index-create-car') }}</Button>
+            <Button @click="creating = true"><Plus class="size-4" />{{ t('car-index-create-car') }}</Button>
         </template>
 
         <TablePanel v-if="isEmpty" ux-decision="collection-display.can-grow">
@@ -77,7 +92,7 @@ UX decisions: collection-display.can-grow, row-actions-display.several, empty-di
                         : t('car-index-cars-show-up-here')
                 "
             >
-                <Button v-if="create_check.refusal === null" @click="emit('create')"
+                <Button v-if="create_check.refusal === null" @click="creating = true"
                     ><Plus class="size-4" />{{ t('car-index-create-car') }}</Button
                 >
             </EmptyState>
@@ -135,5 +150,15 @@ UX decisions: collection-display.can-grow, row-actions-display.several, empty-di
                 />
             </template>
         </TablePanel>
+
+        <CarFormDialog
+            v-model="creating"
+            mode="create"
+            :values="emptyCar"
+            :errors="errors"
+            :processing="processing"
+            :component-environment="componentEnvironment"
+            @submit="(values) => emit('submit', values)"
+        />
     </IndexFrame>
 </template>

@@ -1,17 +1,43 @@
+import { expect } from '@playwright/test';
 import { PageObject } from '../../../../../browser/support/PageObject';
 
-/** car/Form: new car and edit car share it (domain-components/modules/car/pages/CarFormPurePage). */
+/** car/Form: making a car (from the list) and changing one (from the car) is a dialog over the page (domain-components/modules/car/components/CarFormDialog). */
 export class CarFormPage extends PageObject {
     readonly landmark = /^(Create|Edit) car$/;
-    readonly path = '/app/cars/create';
+    readonly path = '/app/cars';
+
+    private dialog() {
+        return this.page.getByRole('dialog');
+    }
+
+    /** The dialog is open, with its title. */
+    override async assertLoaded(): Promise<void> {
+        await expect(this.dialog()).toBeVisible();
+        await expect(this.dialog().getByRole('heading', { name: this.landmark })).toBeVisible();
+    }
 
     async fill(car: { name: string; make: string; modelYear: number }): Promise<void> {
-        await this.field('Name').fill(car.name);
-        await this.field('Make').fill(car.make);
-        await this.field('Model year').fill(String(car.modelYear));
+        await this.dialog().getByLabel(/^Name/).fill(car.name);
+        await this.dialog().getByLabel(/^Make/).fill(car.make);
+        await this.dialog()
+            .getByLabel(/^Model year/)
+            .fill(String(car.modelYear));
     }
 
     async save(): Promise<void> {
-        await this.button(/^(Save|Create car)$/).click();
+        await this.dialog()
+            .getByRole('button', { name: /^(Save|Create car)$/ })
+            .click();
+    }
+
+    /** What the server refused is said at the field, and the dialog stays open. */
+    async assertRefusedAtAField(message: RegExp): Promise<void> {
+        await expect(this.dialog().getByText(message)).toBeVisible();
+        await expect(this.dialog()).toBeVisible();
+    }
+
+    /** A refusal leaves the person where they were: the dialog is over the cars list, and no car page was opened. */
+    async assertStillOverTheList(): Promise<void> {
+        await expect(this.page).toHaveURL(/\/app\/cars$/);
     }
 }

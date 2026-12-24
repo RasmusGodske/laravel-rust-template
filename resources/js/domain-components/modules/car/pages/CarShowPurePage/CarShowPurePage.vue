@@ -2,18 +2,32 @@
 import { Button } from '@/stock-components/primitives/Button';
 import { PageHeader } from '@/stock-components/patterns/PageHeader';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
-import type { CarShow } from '../../generated/pages';
+import { CarFormDialog } from '../../components/CarFormDialog';
+import type { CarFormValues, CarShow } from '../../generated/pages';
 
 import { useTranslate } from '@/domain-components/modules/car/generated/translations';
 
-const props = defineProps<CarShow & { componentEnvironment: ComponentEnvironment }>();
+const props = withDefaults(
+    defineProps<
+        CarShow & {
+            /** What the server refused when the car was changed, by field. */
+            errors?: Partial<Record<keyof CarFormValues, string>>;
+            processing?: boolean;
+            componentEnvironment: ComponentEnvironment;
+        }
+    >(),
+    { errors: () => ({}), processing: false },
+);
 const t = useTranslate(() => props.componentEnvironment);
 
-const emit = defineEmits<{ edit: [id: string] }>();
+const emit = defineEmits<{ update: [values: CarFormValues] }>();
+
+/** The dialog that changes the car is open (the connected page closes it when the car is saved). */
+const editing = defineModel<boolean>('editing', { default: false });
 </script>
 
 <!--
-UX decisions: page-actions-placement.main, unavailable-display.blocked-now, record-sections-display.little-to-show
+UX decisions: form-placement.small, page-actions-placement.main, unavailable-display.blocked-now, record-sections-display.little-to-show
 -->
 <template>
     <section class="@container flex flex-col gap-6">
@@ -23,7 +37,7 @@ UX decisions: page-actions-placement.main, unavailable-display.blocked-now, reco
                 <Button
                     :disabled="update_check.refusal !== null"
                     :title="update_check.refusal?.message"
-                    @click="emit('edit', car.id)"
+                    @click="editing = true"
                     >{{ t('car-show-edit') }}</Button
                 >
             </template>
@@ -38,5 +52,14 @@ UX decisions: page-actions-placement.main, unavailable-display.blocked-now, reco
             <dt class="text-muted-foreground">{{ t('car-show-model-year') }}</dt>
             <dd class="text-foreground">{{ car.model_year }}</dd>
         </dl>
+        <CarFormDialog
+            v-model="editing"
+            mode="edit"
+            :values="{ name: car.name, make: car.make, model_year: String(car.model_year) }"
+            :errors="errors"
+            :processing="processing"
+            :component-environment="componentEnvironment"
+            @submit="(values) => emit('update', values)"
+        />
     </section>
 </template>

@@ -1,9 +1,16 @@
-import { render, screen, waitFor } from '@testing-library/vue';
+import { render, screen, waitFor, within } from '@testing-library/vue';
 import userEvent from '@testing-library/user-event';
 import { desktopEnvironment } from '@/domain-components/modules/support/modules/testing/componentEnvironment';
 import { describe, expect, it } from 'vitest';
 import { CarIndexPurePage } from '.';
 import { carIndexEmptyFixture, carIndexFixture, carIndexReadOnlyFixture } from './CarIndexPurePage.fixtures';
+
+/** A dialog is drawn into the environment's viewport: one that is in the page, as in the app. */
+const withViewport = () => {
+    const viewport = document.createElement('div');
+    document.body.appendChild(viewport);
+    return desktopEnvironment({ viewport });
+};
 
 describe('CarIndexPurePage', () => {
     it('lists the cars', () => {
@@ -46,10 +53,36 @@ describe('CarIndexPurePage', () => {
         const { emitted } = render(CarIndexPurePage, {
             props: { ...carIndexFixture, componentEnvironment: desktopEnvironment() },
         });
-        await userEvent.click(screen.getByText('Create car'));
         await userEvent.click(screen.getByText('Beetle'));
-        expect(emitted().create).toHaveLength(1);
         expect(emitted().open).toEqual([['0191e0d0-0000-7000-8000-000000000002']]);
+    });
+
+    it('makes a car in a dialog opened by the button: its fields, its one button, and what was typed goes to the page', async () => {
+        const { emitted } = render(CarIndexPurePage, {
+            props: { ...carIndexFixture, componentEnvironment: withViewport() },
+        });
+        expect(screen.queryByRole('dialog')).toBeNull();
+        await userEvent.click(screen.getByRole('button', { name: 'Create car' }));
+        const dialog = await screen.findByRole('dialog');
+        expect(within(dialog).getByRole('heading', { name: 'Create car' })).toBeTruthy();
+        await userEvent.type(within(dialog).getByLabelText(/Name/), 'Fiesta');
+        await userEvent.type(within(dialog).getByLabelText(/Make/), 'Ford');
+        await userEvent.type(within(dialog).getByLabelText(/Model year/), '1988');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Create car' }));
+        expect(emitted().submit).toEqual([[{ name: 'Fiesta', make: 'Ford', model_year: '1988' }]]);
+    });
+
+    it('shows what the server refused at the field of the dialog', async () => {
+        render(CarIndexPurePage, {
+            props: {
+                ...carIndexFixture,
+                creating: true,
+                errors: { model_year: 'The model year must be a year.' },
+                componentEnvironment: withViewport(),
+            },
+        });
+        const dialog = await screen.findByRole('dialog');
+        expect(within(dialog).getByText('The model year must be a year.')).toBeTruthy();
     });
 
     it('searches by name, make and year, and says when nothing fits', async () => {
