@@ -67,7 +67,7 @@ const visibleCars = computed(() => {
 </script>
 
 <!--
-UX decisions: form-placement.small, action-feedback.worked, action-feedback.failed, collection-display.can-grow, row-actions-display.one, empty-display.made-elsewhere, empty-display.nothing-matches, page-actions-placement.main, new-thing-wording.made-now, unavailable-display.never-allowed, column-sorting.quick-and-useful, column-sorting.slow-or-unused
+UX decisions: form-placement.small, action-feedback.worked, action-feedback.failed, collection-display.can-grow, row-actions-display.one, empty-display.nothing-yet, empty-display.nothing-matches, page-actions-placement.main, new-thing-wording.made-now, unavailable-display.never-allowed, column-sorting.quick-and-useful, column-sorting.slow-or-unused
 -->
 <template>
     <IndexFrame :title="t('car-index-cars')" :description="t('car-index-every-car-in-the-fleet')">
@@ -78,7 +78,7 @@ UX decisions: form-placement.small, action-feedback.worked, action-feedback.fail
 
         <TablePanel v-if="isEmpty" ux-decision="collection-display.can-grow">
             <EmptyState
-                ux-decision="empty-display.made-elsewhere"
+                ux-decision="empty-display.nothing-yet"
                 :icon="Inbox"
                 :title="t('car-index-no-cars-yet')"
                 :description="

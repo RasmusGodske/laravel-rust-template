@@ -85,6 +85,18 @@ describe('CarIndexPurePage', () => {
         expect(within(dialog).getByText('The model year must be a year.')).toBeTruthy();
     });
 
+    it('has one action on a row, a button that opens that car, and not a menu', async () => {
+        const { emitted } = render(CarIndexPurePage, {
+            props: { ...carIndexFixture, componentEnvironment: desktopEnvironment() },
+        });
+        expect(screen.queryByRole('button', { name: 'Actions' })).toBeNull();
+        const buttons = screen.getAllByRole('button', { name: 'Open' });
+        expect(buttons).toHaveLength(2);
+        // The rows are in name order: Beetle, then Estate.
+        await userEvent.click(buttons[1]!);
+        expect(emitted().open).toEqual([['0191e0d0-0000-7000-8000-000000000001']]);
+    });
+
     it('searches by name, make and year, and says when nothing fits', async () => {
         render(CarIndexPurePage, { props: { ...carIndexFixture, componentEnvironment: desktopEnvironment() } });
         await userEvent.type(screen.getByRole('textbox', { name: 'Search cars' }), 'volks');
