@@ -65,3 +65,4 @@ identity-authentication-sign-in-method-oidc-method-off-description = Off: no pro
 identity-authentication-sign-in-method-oidc-provider-remove-consequences = Removing this provider stops people signing in through it. Their links to it stay: adding a provider with the same key brings them back.
 identity-authentication-sign-in-method-oidc-provider-remove-confirm = Remove the provider
 identity-authentication-sign-in-method-oidc-provider-remove-keep = Keep it
+identity-authentication-sign-in-method-oidc-provider-secret-needed-for-new-issuer = The issuer is on another address: type the client secret again, so the saved one is not sent there.

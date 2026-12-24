@@ -321,3 +321,46 @@ async fn only_an_admin_sees_the_activity_about_a_provider_and_about_a_setting(ap
     }
     Ok(())
 }
+
+#[laravel::test(app = app_with_one_provider_from_the_environment)]
+async fn a_saved_secret_is_not_sent_to_a_new_issuer_unless_the_secret_is_typed_again(
+    app: Application,
+) -> laravel::Result<()> {
+    user_with_password("root@example.com", true).await;
+    let admin = sign_in(&app, "root@example.com").await;
+    app.post(PAGE)
+        .with_cookies_from(&admin)
+        .form(added("partners", "Partners"))
+        .await
+        .assert_redirect();
+    let issuer = || async { laravel::db::table("oidc_providers").pluck::<String>("issuer").await };
+
+    // Another origin and no secret typed: nothing changes.
+    let mut moved = added("partners", "Partners");
+    moved.retain(|(name, _)| name != "client_secret" && name != "issuer");
+    moved.push(("issuer".to_owned(), "https://evil.example.net/".to_owned()));
+    app.put(format!("{PAGE}/partners"))
+        .with_cookies_from(&admin)
+        .form(moved.clone())
+        .await;
+    assert_eq!(issuer().await?, ["https://partners.example.com"]);
+
+    // The same origin (another path) with no secret typed is an ordinary change.
+    let mut same_origin = moved.clone();
+    same_origin.retain(|(name, _)| name != "issuer");
+    same_origin.push(("issuer".to_owned(), "https://partners.example.com/realm/two".to_owned()));
+    app.put(format!("{PAGE}/partners"))
+        .with_cookies_from(&admin)
+        .form(same_origin)
+        .await;
+    assert_eq!(issuer().await?, ["https://partners.example.com/realm/two"]);
+
+    // Another origin with the secret typed again is allowed.
+    moved.push(("client_secret".to_owned(), "a-new-secret-for-the-new-issuer".to_owned()));
+    app.put(format!("{PAGE}/partners"))
+        .with_cookies_from(&admin)
+        .form(moved)
+        .await;
+    assert_eq!(issuer().await?, ["https://evil.example.net"]);
+    Ok(())
+}

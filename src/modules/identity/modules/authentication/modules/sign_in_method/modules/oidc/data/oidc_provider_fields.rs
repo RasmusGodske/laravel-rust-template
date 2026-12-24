@@ -23,6 +23,17 @@ impl OidcProviderFields {
         }
     }
 
+    /// `https://host:port` of an address, and nothing after it: the place a secret may be sent to.
+    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) fn origin_of(
+        address: &str,
+    ) -> String {
+        let (scheme, rest) = address.split_once("://").unwrap_or(("", address));
+        format!(
+            "{scheme}://{}",
+            rest.split(['/', '?', '#']).next().unwrap_or_default().to_lowercase()
+        )
+    }
+
     /// The claim that holds groups: what the person typed, or `groups`.
     pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) fn groups_claim_of(
         typed: Option<&str>,

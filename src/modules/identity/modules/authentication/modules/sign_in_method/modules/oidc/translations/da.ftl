@@ -65,3 +65,4 @@ identity-authentication-sign-in-method-oidc-method-off-description = Fra: ingen 
 identity-authentication-sign-in-method-oidc-provider-remove-consequences = Når udbyderen fjernes, kan ingen længere logge ind med den. Personernes forbindelser til den bliver stående: tilføjes en udbyder med samme nøgle igen, er de tilbage.
 identity-authentication-sign-in-method-oidc-provider-remove-confirm = Fjern udbyderen
 identity-authentication-sign-in-method-oidc-provider-remove-keep = Behold den
+identity-authentication-sign-in-method-oidc-provider-secret-needed-for-new-issuer = Udbyderen ligger på en anden adresse: skriv klienthemmeligheden igen, så den gemte ikke sendes dertil.

@@ -53,6 +53,17 @@ impl<'a> OidcProviderUpdateOnBehalfService<'a> {
             .clone()
             .map(|secret| secret.trim().to_owned())
             .filter(|secret| !secret.is_empty());
+        // The stored secret is sent to the issuer's own origin. A new origin with no secret typed would send the stored one somewhere it was never
+        // entered for, so the secret is asked for again.
+        if secret.is_none() && OidcProviderFields::origin_of(&issuer) != OidcProviderFields::origin_of(&row.issuer) {
+            return Err(OidcProviderRecordError::Invalid {
+                field: "client_secret",
+                message: TranslationQueryService::text_now(
+                    "identity-authentication-sign-in-method-oidc-provider-secret-needed-for-new-issuer",
+                    &[],
+                ),
+            });
+        }
         OidcProviderUpdateService::change(
             self.actor,
             row,
