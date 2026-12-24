@@ -10,6 +10,19 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.11.1
+
+The dev instance opens from a machine that is not the one it runs on, runs what a queued or scheduled job needs, and starts from a fresh clone without a stumble. All of it lifted from a service built on the template (its dev scripts), with what is that service's own left out.
+
+- **`npm run dev:built` and `TRUSTED_PROXIES`:** the dev mode loads its scripts from `localhost:5173`, so behind a workspace address (a proxy that ends https) the page was blank. `dev:built` serves the built frontend in place of Vite (`DEV_BUILT=1 npm run dev:start` starts that way); `TRUSTED_PROXIES` (`*` or networks, default none) says whose `X-Forwarded-*` headers the app believes. Registered in `.env.example` and `secrets.json`; tested both ways.
+- **`dev:start` starts a queue worker and a scheduler,** as it said it did, and the image's entrypoint runs both beside the server, each started again if it stops. `dev:status` and `dev:stop` know them.
+- **`dev:start` checks the key on every run,** not only when `.env` is made, and stops with a message when `key:generate` fails (a first run that failed half way used to leave an `.env` with no key and one line scrolled past).
+- **The dev container:** `"init": true` (process 1 collects ended children), and the two named volumes (cargo's registry, sccache) are made writable by the user when the container is created.
+- **`.config/nextest.toml` runs a failed test again, up to twice.** About one full run in three failed one unrelated test with "database is locked" (the framework's boot, laravel-rust 0.3.0, writes under another test's read snapshot; no busy timeout waits that out). nextest names a retried test FLAKY in its summary, so it stays visible; remove the file when the framework is fixed.
+- **The AI review follows a branch from round to round.** `review.yml` checks out the pull request's own head commit, not the merge commit GitHub makes for the run. A round remembers the commit it reviewed; a merge commit exists only in its own run, so the next round could not find it and every push started again at round 1 (in the first service built on the template one pull request took 22 runs of the review because of it). *Catch up:* add `ref: ${{ github.event.pull_request.head.sha }}` to the checkout step of `.github/workflows/review.yml`.
+- **`docs/dev-environment.md` and the README** say how to start the dev container without VS Code, and how a port is reached from a machine that is not a laptop.
+- *Catch up:* take `harness/dev/{built,start,status,stop,lib}.sh`, `harness/docker/entrypoint.sh`, the `dev:built` script, `src/config/proxies.rs` with its two lines in `src/config/mod.rs` and `src/routes/mod.rs`, `TRUSTED_PROXIES` in `.env.example` and `secrets.json`, the devcontainer's `init` and `postCreateCommand`, `.config/nextest.toml`, and the test `secure_defaults/trusted_proxies.rs`. If your `start.sh` starts other processes, keep them.
+
 ## 0.11.0
 
 Backups and restore. The template runs no backups and names no provider; it states what a project's database must offer and watches that it keeps doing so.

@@ -5,7 +5,8 @@ It is opinionated about structure, security, access and activity, and it ships t
 and CI that make shortcuts fail.
 
 Start with one command, in the dev container: `dev:start` installs, migrates, seeds and runs
-the app, and prints the URL and the dev login.
+the app, and prints the URL and the dev login. Without VS Code, the dev container is started with
+`devcontainer up --workspace-folder .` (see [Dev environment](docs/dev-environment.md)).
 
 ## Where to read next
 

@@ -37,6 +37,26 @@ wait_for_port() {
     return 1
 }
 
+# A setting of `.env`, empty when it is not there.
+env_value() { grep -E "^$1=" "$ROOT/.env" 2>/dev/null | tail -1 | cut -d= -f2-; }
+
+# Sets a setting of `.env`: replaces its line, or adds one.
+set_env() {
+    if grep -qE "^$1=" "$ROOT/.env"; then
+        sed -i "s|^$1=.*|$1=$2|" "$ROOT/.env"
+    else
+        echo "$1=$2" >>"$ROOT/.env"
+    fi
+}
+
+# The app needs a key. Checked on every start, not only when `.env` is made: a first run that stopped half way leaves an `.env` with an empty key, and
+# the server then stops later with a message that has nothing to do with it.
+ensure_app_key() {
+    grep -q '^APP_KEY=.\+' "$ROOT/.env" && return 0
+    (cd "$ROOT" && cargo run --quiet -- key:generate >/dev/null) || { echo "key:generate failed: the app has no usable key (run: cargo run -- key:generate)" >&2; return 1; }
+    grep -q '^APP_KEY=.\+' "$ROOT/.env" || { echo "APP_KEY is still empty after key:generate" >&2; return 1; }
+}
+
 start_process() {
     local name="$1"; shift
     if pid_alive "$name"; then return; fi

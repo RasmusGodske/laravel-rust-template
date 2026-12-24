@@ -14,6 +14,7 @@
         "dev:stop": "bash harness/dev/stop.sh",
         "dev:status": "bash harness/dev/status.sh",
         "dev:reset": "bash harness/dev/reset.sh",
+        "dev:built": "bash harness/dev/built.sh",
         "qa": "bash harness/qa.sh",
         "types:generate": "bash harness/typegen/generate.sh",
         "types:verify": "bash harness/typegen/generate.sh --check",

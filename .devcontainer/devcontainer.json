@@ -2,6 +2,7 @@
     "name": "app-template",
     "build": { "dockerfile": "Dockerfile", "context": ".." },
     "remoteUser": "dev",
+    "init": true,
     "forwardPorts": [8000, 5173],
     "portsAttributes": {
         "8000": { "label": "app" },
@@ -11,6 +12,7 @@
         "source=app-template-cargo,target=/home/dev/.cargo/registry,type=volume",
         "source=app-template-sccache,target=/home/dev/.cache/sccache,type=volume"
     ],
+    "postCreateCommand": "sudo chown -R \"$(id -u):$(id -g)\" /home/dev/.cargo/registry /home/dev/.cache/sccache",
     "containerEnv": {
         "CARGO_INCREMENTAL": "0"
     },
