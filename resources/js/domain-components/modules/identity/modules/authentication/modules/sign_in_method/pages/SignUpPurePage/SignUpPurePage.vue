@@ -1,3 +1,12 @@
+<!--
+Purpose: Create an account
+Who: a person coming to this service for the first time, where anyone may sign up.
+Job: make an account.
+Reasons, in order:
+  1. Give the name and the email.
+  2. Choose a password.
+Not here: signing in (the other page).
+-->
 <script setup lang="ts">
 import { reactive } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';

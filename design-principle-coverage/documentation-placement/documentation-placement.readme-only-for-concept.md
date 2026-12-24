@@ -1,7 +1,7 @@
 ---
 status: checked
 check: module-shape
-version: 1.1.2
+version: 1.1.3
 ---
 
 READMEs are required for modules; extra READMEs elsewhere are not scanned.

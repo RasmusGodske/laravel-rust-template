@@ -1,3 +1,11 @@
+<!--
+Purpose: Sign in on the phone
+Who: a person on a phone, coming to this service.
+Job: sign in.
+Reasons, in order:
+  1. Sign in with the way they use.
+Not here: making an account.
+-->
 <script setup lang="ts">
 import { reactive } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';

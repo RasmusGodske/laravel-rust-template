@@ -1,7 +1,7 @@
 ---
 status: checked
 check: tests-mirror-modules
-version: 1.0.2
+version: 1.1.0
 ---
 
 Tests live under tests/modules or tests/browser, named roots.

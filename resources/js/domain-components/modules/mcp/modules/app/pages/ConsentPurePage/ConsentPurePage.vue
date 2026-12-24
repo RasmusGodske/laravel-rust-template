@@ -1,3 +1,12 @@
+<!--
+Purpose: Connect an app
+Who: a person signed in to this service, asked by an app to let it act as them.
+Job: decide whether the app may act as them.
+Reasons, in order:
+  1. Allow it.
+  2. Refuse it.
+Not here: what the app will do once allowed (it is said in one line above).
+-->
 <script setup lang="ts">
 import { Button } from '@/stock-components/primitives/Button';
 import { PageHeader } from '@/stock-components/patterns/PageHeader';

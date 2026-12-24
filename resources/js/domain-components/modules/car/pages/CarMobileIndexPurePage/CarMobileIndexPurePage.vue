@@ -1,3 +1,11 @@
+<!--
+Purpose: Cars, on a phone
+Who: a person with the phone app open, wanting the cars at a glance.
+Job: see which cars there are.
+Reasons, in order:
+  1. See the cars, one under the other.
+Not here: searching, sorting or changing a car (the full list and its pages are on the web).
+-->
 <script setup lang="ts">
 import { Inbox } from 'lucide-vue-next';
 import { EmptyState } from '@/stock-components/patterns/EmptyState';

@@ -1,3 +1,11 @@
+<!--
+Purpose: Choose a new password
+Who: a person who asked to reset their password and opened the link.
+Job: set a new password.
+Reasons, in order:
+  1. Choose the new password.
+Not here: signing in (the other page).
+-->
 <script setup lang="ts">
 import { ref } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';

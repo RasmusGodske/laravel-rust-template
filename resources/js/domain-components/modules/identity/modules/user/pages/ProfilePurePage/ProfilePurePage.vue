@@ -1,3 +1,12 @@
+<!--
+Purpose: Personal settings
+Who: a person signed in to this service, looking after their own account.
+Job: change the name they are known by.
+Reasons, in order:
+  1. Change the name shown for them.
+  2. See which email the account is for.
+Not here: how they sign in and prove it is them (Security).
+-->
 <script setup lang="ts">
 import { ref } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';

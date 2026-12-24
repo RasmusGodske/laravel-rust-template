@@ -1,3 +1,11 @@
+<!--
+Purpose: New service account
+Who: an admin of this service, setting up a machine that will act on its behalf.
+Job: make one service account.
+Reasons, in order:
+  1. Give it a name that says what it is for.
+Not here: its tokens (made after, from the list).
+-->
 <script setup lang="ts">
 import { Bot } from 'lucide-vue-next';
 import { ref } from 'vue';
