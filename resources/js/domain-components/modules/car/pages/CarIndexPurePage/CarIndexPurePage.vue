@@ -71,7 +71,11 @@ UX decisions: collection-display.can-grow, row-actions-display.several, empty-di
                 ux-decision="empty-display.made-elsewhere"
                 :icon="Inbox"
                 :title="t('car-index-no-cars-yet')"
-                :description="t('car-index-create-the-first-one')"
+                :description="
+                    create_check.refusal === null
+                        ? t('car-index-create-the-first-one')
+                        : t('car-index-cars-show-up-here')
+                "
             >
                 <Button v-if="create_check.refusal === null" @click="emit('create')"
                     ><Plus class="size-4" />{{ t('car-index-create-car') }}</Button

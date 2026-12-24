@@ -30,3 +30,4 @@ car-index-count-label = { $count ->
 car-index-no-match-title = No car matches
 car-index-no-match-description = Nothing fits the search. Clear it to see every car.
 car-form-create = Create car
+car-index-cars-show-up-here = Cars show up here when someone creates one.

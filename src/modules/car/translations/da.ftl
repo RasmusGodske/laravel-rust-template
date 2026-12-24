@@ -30,3 +30,4 @@ car-index-count-label = { $count ->
 car-index-no-match-title = Ingen bil passer
 car-index-no-match-description = Intet passer til søgningen. Ryd den for at se alle biler.
 car-form-create = Opret bil
+car-index-cars-show-up-here = Biler vises her, når nogen opretter en.
