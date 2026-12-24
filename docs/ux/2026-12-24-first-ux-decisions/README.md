@@ -1,0 +1,16 @@
+---
+description: "The pass that held the cars pages and personal settings to the first UX decisions: what changed, what was left, and the pictures before and after (desktop and phone)."
+---
+
+# The first UX decisions, 24 Dec 2026
+
+Held against: the list of UX decisions ([docs/ux-decisions.md](../../ux-decisions.md)).
+
+| Page | Keys it names | Before | After |
+|---|---|---|---|
+| Cars (`/app/cars`) | `collection-display.can-grow`, `row-actions-display.several`, `empty-display.made-elsewhere`, `empty-display.nothing-matches`, `page-actions-placement.main`, `new-thing-wording.made-now`, `column-sorting.*` | `before-cars-desktop.png`, `before-cars-mobile.png`, `before-cars-nothing-matches-*.png` ("New car") | `after-cars-*.png`, `after-cars-nothing-matches-*.png` ("Create car") |
+| A car | `page-actions-placement.main`, `unavailable-display.blocked-now`, `record-sections-display.little-to-show` | `before-car-*.png` | `after-car-*.png` (the reason a car cannot be changed is a tooltip on a wide screen and written under the title on a phone) |
+| Create car (the form page) | the word only (`new-thing-wording.made-now`) | `before-car-create-*.png` ("New car", "Save") | `after-car-create-*.png` ("Create car" as title and finishing button) |
+| Personal settings | `action-feedback.worked` | `before-profile-saved-*.png` (a banner across the page) | `after-profile-saved-*.png` (a toast in the corner, closable, gone after a few seconds) |
+
+- **Not held, said so:** the car form has 3 fields, which the list puts in a dialog (`form-placement.small`), so it is on `harness/ux-decisions/old-files.json` with the other pages that do not say their keys yet. The empty list of the activity page and of Settings fit none of the three empty situations exactly (nothing is made there): they use `empty-display.nothing-yet`, and a situation of their own may be needed. The toast stands at the foot of the page's content, not of the window. A failed action is still shown in a banner on the sign-in pages: `action-feedback.failed` (a message at the field or button) is not built there yet.

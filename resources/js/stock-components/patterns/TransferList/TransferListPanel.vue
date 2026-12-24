@@ -91,7 +91,7 @@ function nameOf(row: TRow): string {
 </script>
 
 <template>
-    <TablePanel class="min-w-0" :data-testid="`transfer-list--${side}`">
+    <TablePanel ux-decision="collection-display.can-grow" class="min-w-0" :data-testid="`transfer-list--${side}`">
         <template #toolbar>
             <div class="flex w-full flex-col gap-3">
                 <div class="flex items-center justify-between gap-3">
@@ -140,7 +140,7 @@ function nameOf(row: TRow): string {
         </template>
 
         <div v-if="panel.errorOnly" :data-testid="`transfer-list--${side}--empty`">
-            <EmptyState :icon="icon" :title="t('stock-transfer-list-panel-couldnt-load', { things: noun.many })" :description="panel.error ?? undefined">
+            <EmptyState ux-decision="empty-display.nothing-yet" :icon="icon" :title="t('stock-transfer-list-panel-couldnt-load', { things: noun.many })" :description="panel.error ?? undefined">
                 <Button variant="outline" @click="() => emit('retry')">{{ t('stock-transfer-list-panel-try-again') }}</Button>
             </EmptyState>
         </div>
@@ -197,7 +197,7 @@ function nameOf(row: TRow): string {
                     </template>
                     <template #empty>
                         <div v-if="panel.empty" :data-testid="`transfer-list--${side}--empty`">
-                            <EmptyState :icon="icon" :title="panel.empty.title" :description="panel.empty.description" />
+                            <EmptyState ux-decision="empty-display.nothing-yet" :icon="icon" :title="panel.empty.title" :description="panel.empty.description" />
                         </div>
                         <div v-else class="h-24" aria-hidden="true" />
                     </template>

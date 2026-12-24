@@ -130,11 +130,11 @@ test('globs: ** crosses folders, * does not, {a,b} chooses', () => {
     assert.ok(globToRegExp('resources/js/**/*.{ts,vue}').test('resources/js/a/b.vue'));
 });
 
-test('the template ships five lenses, each with triggers and numbered points', () => {
+test('the template ships six lenses, each with triggers and numbered points', () => {
     const lenses = loadLenses(REPO);
     assert.deepEqual(
         lenses.map((lens) => lens.name),
-        ['acting-on-behalf', 'deep-modules', 'naming', 'security', 'tests'],
+        ['acting-on-behalf', 'deep-modules', 'naming', 'security', 'tests', 'ux-decisions'],
     );
     for (const lens of lenses) assert.ok(lens.triggers.length > 0 && lens.points.length >= 5, lens.name);
     assert.ok(existsSync(join(REPO, 'REVIEW.md')));

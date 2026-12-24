@@ -4,12 +4,14 @@
 // the title and breadcrumbs come from the page that is shown.
 import { usePage } from '@inertiajs/vue3';
 import { Car, Circle, Settings } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { NavItem } from '@/stock-components/primitives/NavItem';
-import { Banner } from '@/stock-components/primitives/Banner';
+import { ToastRegion } from '@/stock-components/patterns/ToastRegion';
+import { useToasts } from '@/stock-components/lib/toasts';
 import UserAccountMenu from '@/connected-components/modules/identity/modules/user/components/UserAccountMenu.vue';
 import { AppShell } from '@/stock-components/shells/AppShell';
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
+import { useTranslate } from '@/domain-components/modules/web_shell/modules/app/generated/translations';
 import type { Breadcrumb } from '@/domain-components/modules/web_shell/modules/breadcrumb/generated/pages';
 
 // `titleInBar`: false on a page whose own header (an `IndexFrame`) says its name, so the top bar holds only the toggle (and a trail when there is one).
@@ -19,6 +21,16 @@ const props = withDefaults(defineProps<{ title: string; breadcrumbs: Breadcrumb[
 
 const page = usePage();
 const environment = useComponentEnvironment();
+const t = useTranslate(() => environment);
+// What a person did and what came of it ("Saved.") is a toast in the corner, never a banner in the page (UX decision `action-feedback.worked`).
+const toasts = useToasts();
+watch(
+    () => page.props.status,
+    (status) => {
+        if (typeof status === 'string' && status !== '') toasts.show(status);
+    },
+    { immediate: true },
+);
 const icons = { car: Car, settings: Settings } as const;
 /** The icon of a place in the navigation: the module that owns the place names it (the `icon` of its entry); this map is where the icon names a service uses meet components. */
 const iconFor = (name: string) => icons[name as keyof typeof icons] ?? Circle;
@@ -53,7 +65,7 @@ const trail = computed(() => props.breadcrumbs.map((crumb) => ({ name: crumb.lab
         <template #sidebar-footer>
             <UserAccountMenu v-if="shell" :person="shell.signed_in_as" />
         </template>
-        <Banner v-if="page.props.status" intent="info" class="mb-4">{{ page.props.status }}</Banner>
         <slot />
+        <ToastRegion :dismiss-label="t('web-shell-app-layout-close-notice')" />
     </AppShell>
 </template>

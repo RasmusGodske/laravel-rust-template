@@ -7,3 +7,12 @@ test('the profile page loads without JavaScript errors', async ({ page }) => {
     const profile = await new ProfilePage(page).visit();
     await profile.assertNoJavaScriptErrors();
 });
+
+test('saving the name is answered by a toast in the corner, not a banner in the page', async ({ page }) => {
+    await signInAsAdmin(page);
+    const profile = await new ProfilePage(page).visit();
+    const original = await profile.currentName();
+    await profile.rename(`${original} Toast`);
+    await profile.assertSavedInAToast();
+    await profile.rename(original);
+});

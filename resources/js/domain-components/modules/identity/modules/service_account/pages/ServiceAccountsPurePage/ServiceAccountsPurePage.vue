@@ -78,8 +78,9 @@ const actionsOf = (account: ServiceAccountListRow) =>
             <code>{{ new_secret }}</code></Banner
         >
 
-        <TablePanel v-if="hasNoAccounts">
+        <TablePanel v-if="hasNoAccounts" ux-decision="collection-display.can-grow">
             <EmptyState
+                ux-decision="empty-display.made-elsewhere"
                 :icon="Inbox"
                 :title="t('identity-service-account-service-accounts-none-title')"
                 :description="t('identity-service-account-service-accounts-none-description')"
@@ -92,7 +93,7 @@ const actionsOf = (account: ServiceAccountListRow) =>
             </EmptyState>
         </TablePanel>
 
-        <TablePanel v-else>
+        <TablePanel v-else ux-decision="collection-display.can-grow">
             <template #toolbar>
                 <FilterBar
                     v-model:search="search"
@@ -106,6 +107,7 @@ const actionsOf = (account: ServiceAccountListRow) =>
 
             <EmptyState
                 v-if="visibleAccounts.length === 0"
+                ux-decision="empty-display.nothing-matches"
                 :icon="SearchX"
                 :title="t('identity-service-account-service-accounts-no-match-title')"
                 :description="t('identity-service-account-service-accounts-no-match-description')"
@@ -135,6 +137,7 @@ const actionsOf = (account: ServiceAccountListRow) =>
                 <template #cell-actions="{ row }">
                     <div class="flex justify-end">
                         <ActionMenu
+                            ux-decision="row-actions-display.several"
                             :component-environment="componentEnvironment"
                             :label="t('identity-service-account-service-accounts-actions')"
                             :items="actionsOf(row)"

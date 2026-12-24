@@ -1971,3 +1971,111 @@ test('module-shape: a translations folder is a role folder, and a folder with an
     passes('module-shape', goodModule('car', { 'src/modules/car/translations/en.ftl': 'car-title = Cars\n' }));
     catches('module-shape', goodModule('car', { 'src/modules/car/helpers/mod.rs': '' }), ['helpers']);
 });
+
+const UX_LIST = (extra = '', retired = '') => `
+export const screens = ['wide', 'phone'] as const;
+export const uxDecisions = {
+    'form-placement': {
+        decides: 'where a form opens',
+        covers: 'forms for making something',
+        doesNotCover: 'search fields',
+        situations: {
+            small: { when: 'up to 3 fields', answers: { wide: 'dialog', phone: 'full-screen-dialog' } },
+            large: { when: 'more than 3 fields', answers: { wide: 'page', phone: 'page' } },${extra}
+        },
+    },
+} as const;
+export const retiredKeys: readonly string[] = [${retired}];
+`;
+const UX_FILES = (
+    list = UX_LIST(),
+    keys = ['form-placement.large', 'form-placement.small'],
+    page = '<!--\nUX decisions: form-placement.small\n-->\n<template></template>',
+    old = [],
+) => ({
+    'resources/js/stock-components/ux-decisions/uxDecisions.ts': list,
+    'harness/ux-decisions/keys.json': JSON.stringify(keys),
+    'harness/ux-decisions/old-files.json': JSON.stringify({ files: old }),
+    'resources/js/domain-components/modules/car/pages/A/APurePage.vue': page,
+});
+
+test('ux-decisions: a complete list, a page that says its keys and a page that needs none pass', () => {
+    passes('ux-decisions', UX_FILES());
+    passes(
+        'ux-decisions',
+        UX_FILES(undefined, undefined, '<!--\nUX decisions: none needed\n-->\n<template></template>'),
+    );
+    passes(
+        'ux-decisions',
+        UX_FILES(undefined, undefined, '<!--\nUX decisions: form-placement.small@phone\n-->\n<template></template>'),
+    );
+});
+
+test('ux-decisions: a question without a description, a situation without an answer for a screen and an answer in the key fail', () => {
+    catches(
+        'ux-decisions',
+        UX_FILES(
+            UX_LIST()
+                .replace("covers: 'forms for making something',", "covers: '',")
+                .replace("answers: { wide: 'page', phone: 'page' }", "answers: { wide: 'page', phone: '' }")
+                .replace('large:', 'page:')
+                .replace('} as const;\nexport const retired', '} as const;\nexport const retired'),
+            ['form-placement.large', 'form-placement.page', 'form-placement.small'],
+        ),
+        ['has no `covers`', 'has no answer for the screen `phone`', 'names its own answer'],
+    );
+});
+
+test('ux-decisions: a key gone from the list without being retired fails, a retired one passes, and a new one must be written down', () => {
+    catches(
+        'ux-decisions',
+        UX_FILES(UX_LIST().replace(/\n\s+large:.*\n/, '\n'), ['form-placement.large', 'form-placement.small']),
+        ['`form-placement.large` is gone from the list without being retired'],
+    );
+    passes(
+        'ux-decisions',
+        UX_FILES(UX_LIST(undefined, "'form-placement.large'").replace(/\n\s+large:.*\n/, '\n'), [
+            'form-placement.large',
+            'form-placement.small',
+        ]),
+    );
+    catches(
+        'ux-decisions',
+        UX_FILES(UX_LIST("\n            tiny: { when: 'one field', answers: { wide: 'inline', phone: 'inline' } },")),
+        ['`form-placement.tiny` is not in harness/ux-decisions/keys.json'],
+    );
+});
+
+test('ux-decisions: a page with no line, a key that is not on the list and a page on the old list that now says its keys fail', () => {
+    catches('ux-decisions', UX_FILES(undefined, undefined, '<template></template>'), [
+        'does not say which UX decisions it rests on',
+    ]);
+    catches(
+        'ux-decisions',
+        UX_FILES(undefined, undefined, '<!--\nUX decisions: form-placment.small\n-->\n<template></template>'),
+        ['`form-placment.small` is not a UX decision (the closest is `form-placement.small`)'],
+    );
+    catches(
+        'ux-decisions',
+        UX_FILES(undefined, undefined, undefined, ['resources/js/domain-components/modules/car/pages/A/APurePage.vue']),
+        ['take it off harness/ux-decisions/old-files.json'],
+    );
+    passes(
+        'ux-decisions',
+        UX_FILES(undefined, undefined, '<template></template>', [
+            'resources/js/domain-components/modules/car/pages/A/APurePage.vue',
+        ]),
+    );
+});
+
+test('ux-decisions: a shared component given a key that is not on the list fails', () => {
+    catches(
+        'ux-decisions',
+        {
+            ...UX_FILES(),
+            'resources/js/domain-components/modules/car/pages/A/Other.vue':
+                '<template><Thing ux-decision="form-placement.huge" /></template>',
+        },
+        ['`form-placement.huge` is not a UX decision'],
+    );
+});

@@ -13,6 +13,7 @@ the app, and prints the URL and the dev login. Without VS Code, the dev containe
 - [AGENTS.md](AGENTS.md): the commands, and where the rules live.
 - [Modules](docs/modules.md): how code is laid out, one folder per module.
 - [Module layout](docs/module-layout.md): the role folders inside a module, the services, the routes tree and what the checks enforce.
+- [UX decisions](docs/ux-decisions.md): the list of choices about what a person sees and does that every page follows, and how to change it.
 - [Checks](docs/checks.md): every check that fails the build, and how to fix it.
 - [Translations](docs/translations.md): the app's own text in several languages, one Fluent file per module and language, and layout that follows the reading direction.
 - [Design principles](docs/design-principles.md): how the template stands on each rule of the principles package.

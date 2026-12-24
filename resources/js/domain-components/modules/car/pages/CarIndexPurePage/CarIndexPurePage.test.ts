@@ -23,17 +23,17 @@ describe('CarIndexPurePage', () => {
         const { unmount } = render(CarIndexPurePage, {
             props: { ...carIndexReadOnlyFixture, componentEnvironment: desktopEnvironment() },
         });
-        expect(screen.queryByText('New car')).toBeNull();
+        expect(screen.queryByText('Create car')).toBeNull();
         unmount();
         render(CarIndexPurePage, { props: { ...carIndexFixture, componentEnvironment: desktopEnvironment() } });
-        expect(screen.getByText('New car')).toBeTruthy();
+        expect(screen.getByText('Create car')).toBeTruthy();
     });
 
     it('asks to open a car and to create one', async () => {
         const { emitted } = render(CarIndexPurePage, {
             props: { ...carIndexFixture, componentEnvironment: desktopEnvironment() },
         });
-        await userEvent.click(screen.getByText('New car'));
+        await userEvent.click(screen.getByText('Create car'));
         await userEvent.click(screen.getByText('Beetle'));
         expect(emitted().create).toHaveLength(1);
         expect(emitted().open).toEqual([['0191e0d0-0000-7000-8000-000000000002']]);

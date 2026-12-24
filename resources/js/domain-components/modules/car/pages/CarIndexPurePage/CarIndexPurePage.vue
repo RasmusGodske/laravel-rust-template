@@ -56,6 +56,9 @@ const actionsOf = (row: CarListRow) => [
 ];
 </script>
 
+<!--
+UX decisions: collection-display.can-grow, row-actions-display.several, empty-display.made-elsewhere, empty-display.nothing-matches, page-actions-placement.main, new-thing-wording.made-now, column-sorting.quick-and-useful, column-sorting.slow-or-unused
+-->
 <template>
     <IndexFrame :title="t('car-index-cars')" :description="t('car-index-every-car-in-the-fleet')">
         <template #icon><Car class="size-5" /></template>
@@ -63,8 +66,9 @@ const actionsOf = (row: CarListRow) => [
             <Button @click="emit('create')"><Plus class="size-4" />{{ t('car-index-new-car') }}</Button>
         </template>
 
-        <TablePanel v-if="isEmpty">
+        <TablePanel v-if="isEmpty" ux-decision="collection-display.can-grow">
             <EmptyState
+                ux-decision="empty-display.made-elsewhere"
                 :icon="Inbox"
                 :title="t('car-index-no-cars-yet')"
                 :description="t('car-index-create-the-first-one')"
@@ -75,7 +79,7 @@ const actionsOf = (row: CarListRow) => [
             </EmptyState>
         </TablePanel>
 
-        <TablePanel v-else>
+        <TablePanel v-else ux-decision="collection-display.can-grow">
             <template #toolbar>
                 <FilterBar
                     v-model:search="search"
@@ -89,6 +93,7 @@ const actionsOf = (row: CarListRow) => [
 
             <EmptyState
                 v-if="visibleCars.length === 0"
+                ux-decision="empty-display.nothing-matches"
                 :icon="SearchX"
                 :title="t('car-index-no-match-title')"
                 :description="t('car-index-no-match-description')"
@@ -110,6 +115,7 @@ const actionsOf = (row: CarListRow) => [
                 <template #cell-actions="{ row }">
                     <div class="flex justify-end" @click.stop @keydown.stop>
                         <ActionMenu
+                            ux-decision="row-actions-display.several"
                             :component-environment="componentEnvironment"
                             :label="t('car-index-actions')"
                             :items="actionsOf(row)"

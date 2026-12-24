@@ -52,15 +52,16 @@ const visibleEvents = computed(() => {
     >
         <template #icon><History class="size-5" /></template>
 
-        <TablePanel v-if="hasNoEvents">
+        <TablePanel v-if="hasNoEvents" ux-decision="collection-display.can-grow">
             <EmptyState
+                ux-decision="empty-display.nothing-yet"
                 :icon="History"
                 :title="t('identity-user-activity-nothing-yet')"
                 :description="t('identity-user-activity-this-actor-has-not-changed')"
             />
         </TablePanel>
 
-        <TablePanel v-else>
+        <TablePanel v-else ux-decision="collection-display.can-grow">
             <template #toolbar>
                 <FilterBar
                     v-model:search="search"
@@ -74,6 +75,7 @@ const visibleEvents = computed(() => {
 
             <EmptyState
                 v-if="visibleEvents.length === 0"
+                ux-decision="empty-display.nothing-matches"
                 :icon="SearchX"
                 :title="t('identity-user-activity-no-match-title')"
                 :description="t('identity-user-activity-no-match-description')"

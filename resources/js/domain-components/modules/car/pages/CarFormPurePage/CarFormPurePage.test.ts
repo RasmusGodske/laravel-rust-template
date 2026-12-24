@@ -15,7 +15,7 @@ describe('CarFormPurePage', () => {
                 processing: false,
             },
         });
-        expect(screen.getByRole('heading', { name: 'New car' })).toBeTruthy();
+        expect(screen.getByRole('heading', { name: 'Create car' })).toBeTruthy();
         unmount();
         render(CarFormPurePage, {
             props: {

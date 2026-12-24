@@ -16,6 +16,9 @@ const emit = defineEmits<{ submit: [name: string] }>();
 const name = ref(props.name);
 </script>
 
+<!--
+UX decisions: action-feedback.worked
+-->
 <template>
     <section class="flex max-w-xl flex-col gap-6">
         <PageHeader :title="t('identity-user-profile-personal-settings')" :description="email" />

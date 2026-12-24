@@ -29,6 +29,7 @@ export function renderTablePanel(options: TablePanelOptions = {}): TablePanelHar
     const { toolbar, selection, footer } = options;
 
     const utils = render(TablePanel, {
+        props: { uxDecision: 'collection-display.can-grow' },
         slots: {
             default: () => h('div', { 'data-testid': 'panel-body' }, 'BODY'),
             ...(toolbar !== undefined && { toolbar: () => h('span', toolbar) }),

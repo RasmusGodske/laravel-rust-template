@@ -40,7 +40,9 @@ const values = reactive<CarFormValues>({ ...props.values });
                 <TextInput v-model="values.model_year" />
             </FormField>
             <div class="flex gap-2">
-                <Button type="submit" :loading="processing">{{ t('car-form-save') }}</Button>
+                <Button type="submit" :loading="processing">{{
+                    car_id === null ? t('car-form-create') : t('car-form-save')
+                }}</Button>
                 <Button variant="outline" @click="emit('cancel')">{{ t('car-form-cancel') }}</Button>
             </div>
         </form>

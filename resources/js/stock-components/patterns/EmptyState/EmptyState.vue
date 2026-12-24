@@ -11,8 +11,15 @@
  * slot provides action buttons below the description.
  */
 import type { Component, PropType } from 'vue';
+import type { SituationsAnsweredBy } from '@/stock-components/ux-decisions';
+
 
 defineProps({
+    /** The UX decision this component is the answer to (the list: `ux-decisions/uxDecisions.ts`); it accepts only the situations it answers. */
+    uxDecision: {
+        type: String as PropType<SituationsAnsweredBy<'reason-and-same-button' | 'reason-and-link-button' | 'says-so-and-clear-button'>>,
+        required: true,
+    },
     /** Lucide icon component, e.g. `import { Inbox } from 'lucide-vue-next'` */
     icon: {
         // A Lucide icon is a function component, other components are objects.
@@ -33,7 +40,7 @@ defineProps({
 </script>
 
 <template>
-    <div class="flex flex-col items-center justify-center gap-4 py-12 text-center">
+    <div class="flex flex-col items-center justify-center gap-4 py-12 text-center" :data-ux-decision="uxDecision">
         <component :is="icon" class="size-16 opacity-70 text-body" aria-hidden="true" />
         <div class="space-y-1">
             <p class="font-medium text-body">{{ title }}</p>
