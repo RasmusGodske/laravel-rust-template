@@ -2,9 +2,10 @@
 // The model list page: what every list page of a service is made of. The frame says what the page is and holds its action; the body is one table panel
 // (search, the table, the count at the foot) or, with nothing listed yet, an empty state with the same action. Making a car (3 fields) is a dialog opened by the
 // button (UX decision `form-placement.small`), never a form left open on the list, and no button takes the person back: the trail above is the way back.
-import { Car, Inbox, Plus, SearchX } from 'lucide-vue-next';
+import { Car, ChevronRight, Inbox, Plus, SearchX } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';
+import { ListRow } from '@/stock-components/primitives/ListRow';
 import { DataTable, type DataTableColumn } from '@/stock-components/patterns/DataTable';
 import { EmptyState } from '@/stock-components/patterns/EmptyState';
 import { FilterBar } from '@/stock-components/patterns/FilterBar';
@@ -39,6 +40,9 @@ const emit = defineEmits<{
 /** The dialog that makes a car is open (the connected page closes it when the car is saved). */
 const creating = defineModel<boolean>('creating', { default: false });
 const emptyCar: CarFormValues = { name: '', make: '', model_year: '' };
+
+/** A narrow screen (a phone) gets rows, not a table. */
+const onPhone = computed(() => props.componentEnvironment.width < 640);
 
 const search = ref('');
 const sort = ref<{ key: string; dir: 'asc' | 'desc' }>({ key: 'name', dir: 'asc' });
@@ -114,6 +118,21 @@ UX decisions: form-placement.small, action-feedback.worked, action-feedback.fail
             >
                 <Button variant="outline" @click="search = ''">{{ t('car-index-clear-all') }}</Button>
             </EmptyState>
+            <!-- On a phone the answer is rows with the search above, and a tap on a row opens it (`collection-display.can-grow@phone`): no table to cut off. -->
+            <ul v-else-if="onPhone" class="divide-y divide-border" data-testid="car-rows">
+                <ListRow
+                    v-for="car in visibleCars"
+                    :key="car.id"
+                    clickable
+                    :title="car.name"
+                    :subtitle="`${car.make}, ${car.model_year}`"
+                    @click="emit('open', car.id)"
+                >
+                    <template #trailing
+                        ><ChevronRight class="size-4 text-muted-foreground" aria-hidden="true"
+                    /></template>
+                </ListRow>
+            </ul>
             <DataTable
                 v-else
                 :rows="visibleCars"

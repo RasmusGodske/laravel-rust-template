@@ -48,4 +48,18 @@ export class CarFormPage extends PageObject {
     async assertStillOverTheList(): Promise<void> {
         await expect(this.page).toHaveURL(/\/app\/cars$/);
     }
+
+    /** On a phone the dialog fills the screen (`form-placement.small@phone`). */
+    async assertFillsTheScreen(): Promise<void> {
+        const box = await this.dialog().boundingBox();
+        const window = this.page.viewportSize()!;
+        expect(box!.width, 'the dialog is as wide as the window').toBeGreaterThanOrEqual(window.width - 2);
+        expect(box!.height, 'the dialog is as high as the window').toBeGreaterThanOrEqual(window.height - 2);
+    }
+
+    /** The dialog has a Cancel beside the button that finishes, and it closes the dialog. */
+    async cancel(): Promise<void> {
+        await this.dialog().getByRole('button', { name: 'Cancel' }).click();
+        await expect(this.dialog()).toHaveCount(0);
+    }
 }

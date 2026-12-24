@@ -24,3 +24,26 @@ test('a model year typed as words is refused at the field, and the dialog stays 
     await form.assertRefusedAtAField();
     await form.assertStillOverTheList();
 });
+
+test('the dialog has a Cancel that closes it and leaves the list as it was', async ({ page }) => {
+    await signInAsAdmin(page);
+    const list = await new CarIndexPage(page).visit();
+    await list.startNewCar();
+    const form = new CarFormPage(page);
+    await form.assertLoaded();
+    await form.cancel();
+    await form.assertStillOverTheList();
+});
+
+test.describe('on a phone', () => {
+    test.use({ viewport: { width: 390, height: 844 } });
+
+    test('the dialog fills the screen', async ({ page }) => {
+        await signInAsAdmin(page);
+        const list = await new CarIndexPage(page).visit();
+        await list.startNewCar();
+        const form = new CarFormPage(page);
+        await form.assertLoaded();
+        await form.assertFillsTheScreen();
+    });
+});

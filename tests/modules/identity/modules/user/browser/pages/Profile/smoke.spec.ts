@@ -28,3 +28,24 @@ test('a name the server refuses is said at the field, not saved and not answered
     await profile.rename('');
     await profile.assertRefusedAtTheNameField();
 });
+
+for (const [screen, viewport] of [
+    ['a desktop', { width: 1280, height: 800 }],
+    ['a phone', { width: 390, height: 844 }],
+] as const) {
+    test.describe(`on ${screen}`, () => {
+        test.use({ viewport });
+
+        test('the toast is in the window’s corner and does not cover the Save button', async ({ page }) => {
+            await signInAsAdmin(page);
+            const profile = await new ProfilePage(page).visit();
+            const original = await profile.currentName();
+            try {
+                await profile.rename(`${original} Corner`);
+                await profile.assertToastClearOfTheControls();
+            } finally {
+                await profile.rename(original);
+            }
+        });
+    });
+}

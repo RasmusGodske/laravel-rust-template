@@ -54,4 +54,23 @@ export class CarIndexPage extends PageObject {
         const breaches = await this.page.evaluate(() => (window as unknown as { __breaches: string[] }).__breaches);
         expect(breaches).toEqual([]);
     }
+
+    /** On a phone the list is rows with the search above, and no table: nothing is cut off and no Open button is squeezed to a letter. */
+    async assertRowsAndNotATable(): Promise<void> {
+        await expect(this.page.getByTestId('car-rows')).toBeVisible();
+        await expect(this.page.getByRole('table')).toHaveCount(0);
+        await expect(this.page.getByRole('textbox', { name: 'Search cars' })).toBeVisible();
+        const rows = this.page.getByTestId('car-rows');
+        const box = await rows.boundingBox();
+        const window = this.page.viewportSize()!;
+        expect(box!.x + box!.width, 'the rows fit the window').toBeLessThanOrEqual(window.width + 1);
+    }
+
+    /** A tap on a row opens the car. */
+    async tapRow(name: string): Promise<void> {
+        await this.page
+            .getByTestId('car-rows')
+            .getByRole('button', { name: new RegExp(name) })
+            .click();
+    }
 }

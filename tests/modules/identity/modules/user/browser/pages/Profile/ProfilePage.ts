@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { PageObject } from '../../../../../../../browser/support/PageObject';
 
 /** user/Profile: personal settings. */
@@ -39,5 +39,34 @@ export class ProfilePage extends PageObject {
                 .first(),
         ).toBeVisible();
         await expect(this.page.getByTestId('toast-region').getByRole('status')).toHaveCount(0);
+    }
+
+    /** The toast is in the window's lower corner, on the end side, and covers none of the page's controls (the Save button above all). */
+    async assertToastClearOfTheControls(): Promise<void> {
+        const toast = this.page.getByTestId('toast-region').getByRole('status').first();
+        await expect(toast).toBeVisible();
+        const box = async (locator: ReturnType<Page['locator']>) => {
+            const found = await locator.boundingBox();
+            expect(found, 'the element has a place on the screen').not.toBeNull();
+            return found!;
+        };
+        const toastBox = await box(toast);
+        const saveBox = await box(this.button('Save'));
+        const window = this.page.viewportSize()!;
+        const overlaps =
+            toastBox.x < saveBox.x + saveBox.width &&
+            saveBox.x < toastBox.x + toastBox.width &&
+            toastBox.y < saveBox.y + saveBox.height &&
+            saveBox.y < toastBox.y + toastBox.height;
+        expect(
+            overlaps,
+            `the toast ${JSON.stringify(toastBox)} covers the Save button ${JSON.stringify(saveBox)}`,
+        ).toBe(false);
+        expect(toastBox.y + toastBox.height, 'the toast is at the foot of the window').toBeGreaterThan(
+            window.height - 80,
+        );
+        expect(toastBox.x + toastBox.width, 'the toast is at the end side of the window').toBeGreaterThan(
+            window.width - 40,
+        );
     }
 }

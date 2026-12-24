@@ -97,6 +97,19 @@ describe('CarIndexPurePage', () => {
         expect(emitted().open).toEqual([['0191e0d0-0000-7000-8000-000000000001']]);
     });
 
+    it('is rows on a phone, with the search above and no table, and a tap on a row opens the car', async () => {
+        const phone = desktopEnvironment({ width: 390, height: 844, formFactor: 'phone' });
+        const { emitted } = render(CarIndexPurePage, {
+            props: { ...carIndexFixture, componentEnvironment: phone },
+        });
+        expect(screen.queryByRole('table')).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Open' })).toBeNull();
+        expect(screen.getByRole('textbox', { name: 'Search cars' })).toBeTruthy();
+        await userEvent.click(screen.getByText('Beetle'));
+        expect(emitted().open).toEqual([['0191e0d0-0000-7000-8000-000000000002']]);
+        expect(screen.getByText('Volkswagen, 1969')).toBeTruthy();
+    });
+
     it('searches by name, make and year, and says when nothing fits', async () => {
         render(CarIndexPurePage, { props: { ...carIndexFixture, componentEnvironment: desktopEnvironment() } });
         await userEvent.type(screen.getByRole('textbox', { name: 'Search cars' }), 'volks');

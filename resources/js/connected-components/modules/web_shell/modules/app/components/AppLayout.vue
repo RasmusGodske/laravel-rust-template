@@ -68,6 +68,6 @@ const trail = computed(() => props.breadcrumbs.map((crumb) => ({ name: crumb.lab
             <UserAccountMenu v-if="shell" :person="shell.signed_in_as" />
         </template>
         <slot />
-        <ToastRegion :dismiss-label="t('web-shell-app-layout-close-notice')" />
+        <ToastRegion :component-environment="environment" :dismiss-label="t('web-shell-app-layout-close-notice')" />
     </AppShell>
 </template>
