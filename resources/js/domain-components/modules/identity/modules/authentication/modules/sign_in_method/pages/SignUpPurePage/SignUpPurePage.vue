@@ -28,10 +28,18 @@ const form = reactive({ name: '', email: '', password: '' });
 <template>
     <GuestFrame :title="t('identity-authentication-sign-in-method-sign-up-create-an-account')">
         <form class="flex flex-col gap-4" @submit.prevent="emit('submit', form.name, form.email, form.password)">
-            <FormField :label="t('identity-authentication-sign-in-method-sign-up-name')" required>
+            <FormField
+                :label="t('identity-authentication-sign-in-method-sign-up-name')"
+                :hint="t('identity-authentication-sign-in-method-sign-up-name-hint')"
+                required
+            >
                 <TextInput v-model="form.name" />
             </FormField>
-            <FormField :label="t('identity-authentication-sign-in-method-sign-up-email')" required>
+            <FormField
+                :label="t('identity-authentication-sign-in-method-sign-up-email')"
+                :hint="t('identity-authentication-sign-in-method-sign-up-email-hint')"
+                required
+            >
                 <TextInput v-model="form.email" type="email" autocomplete="email" />
             </FormField>
             <FormField

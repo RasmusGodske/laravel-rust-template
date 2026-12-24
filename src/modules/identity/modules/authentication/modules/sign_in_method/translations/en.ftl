@@ -21,3 +21,5 @@ identity-authentication-sign-in-method-sign-up-if-that-was-possible-your = If th
 identity-authentication-sign-in-method-sign-in-method-refusal-reason-sign-up-is-closed-here = Sign-up is closed here.
 identity-authentication-sign-in-method-sign-in-method-refusal-reason-creating-users-is-not-switched = Creating users is not switched on here.
 identity-authentication-sign-in-method-sign-in-method-sign-up-data-view-sign-up = Sign up
+identity-authentication-sign-in-method-sign-up-name-hint = The name people see for you, for example Ada Lovelace.
+identity-authentication-sign-in-method-sign-up-email-hint = The address you will sign in with, for example ada@example.com.

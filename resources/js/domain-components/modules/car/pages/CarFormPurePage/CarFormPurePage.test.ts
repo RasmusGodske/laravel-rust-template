@@ -28,6 +28,23 @@ describe('CarFormPurePage', () => {
         expect(screen.getByRole('heading', { name: 'Edit car' })).toBeTruthy();
     });
 
+    it('says what a valid value looks like under each field, and has no Cancel (the trail is the way out)', () => {
+        render(CarFormPurePage, {
+            props: {
+                ...carFormNewFixture,
+                componentEnvironment: desktopEnvironment(),
+                errors: noErrors,
+                processing: false,
+            },
+        });
+        expect(screen.getByText('What the car is called here, for example Family estate.')).toBeTruthy();
+        expect(screen.getByText('Who made it, for example Volvo.')).toBeTruthy();
+        expect(screen.getByText('The year it was built, for example 1998.')).toBeTruthy();
+        expect(screen.getByText('A car of the fleet: its name, make and model year.')).toBeTruthy();
+        expect(screen.queryByRole('button', { name: /cancel|back/i })).toBeNull();
+        expect(screen.getAllByRole('button', { name: 'Save' })).toHaveLength(1);
+    });
+
     it('submits what was typed', async () => {
         const { emitted } = render(CarFormPurePage, {
             props: {
