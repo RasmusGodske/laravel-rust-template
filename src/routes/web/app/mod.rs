@@ -11,9 +11,19 @@ mod mcp_authorization;
 mod passkey;
 mod profile;
 mod security;
+mod service_accounts;
+mod settings;
+mod users;
 
 pub fn routes(route: &mut Router) {
     route.prefix("/cars").group(cars::routes);
+    // Who may open the settings is the settings module's authorization service's call; the route is as the others of the app.
+    route.prefix("/settings").group(settings::routes);
+    // The administration lives in the app, under Settings: the people and the machines. Who may open them is each page's on-behalf service's call.
+    route.prefix("/settings/users").group(users::routes);
+    route
+        .prefix("/settings/service-accounts")
+        .group(service_accounts::routes);
     route.group(profile::routes);
     route.group(security::routes);
     route.group(authenticator_code::routes);

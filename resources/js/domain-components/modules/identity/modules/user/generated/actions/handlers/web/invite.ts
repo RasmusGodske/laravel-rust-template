@@ -3,12 +3,12 @@
 
 import { action as $action } from '@/domain-components/modules/support/modules/development/modules/typegen/generated/wayfinder';
 
-/** `POST /adm/users`: `app::modules::identity::modules::user::handlers::web::invite::invite` */
+/** `POST /app/settings/users`: `app::modules::identity::modules::user::handlers::web::invite::invite` */
 export const invite = $action<void, ['post']>({
     handler: 'app::modules::identity::modules::user::handlers::web::invite::invite',
     methods: ['post'],
-    uri: '/adm/users',
-    segments: ['adm', 'users'],
+    uri: '/app/settings/users',
+    segments: ['app', 'settings', 'users'],
 });
 
 export default { invite };

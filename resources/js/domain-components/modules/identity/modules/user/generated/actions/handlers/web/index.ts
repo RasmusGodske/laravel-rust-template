@@ -3,12 +3,12 @@
 
 import { action as $action } from '@/domain-components/modules/support/modules/development/modules/typegen/generated/wayfinder';
 
-/** `GET|HEAD /adm/users`: `app::modules::identity::modules::user::handlers::web::index::index` */
+/** `GET|HEAD /app/settings/users`: `app::modules::identity::modules::user::handlers::web::index::index` */
 export const index = $action<void, ['get', 'head']>({
     handler: 'app::modules::identity::modules::user::handlers::web::index::index',
     methods: ['get', 'head'],
-    uri: '/adm/users',
-    segments: ['adm', 'users'],
+    uri: '/app/settings/users',
+    segments: ['app', 'settings', 'users'],
 });
 
 export default { index };

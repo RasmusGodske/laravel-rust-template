@@ -1,7 +1,6 @@
 use serde::Serialize;
 use ts_rs::TS;
 
-use crate::modules::web_shell::modules::admin::WebShellAdminLayout;
 use crate::modules::web_shell::modules::app::WebShellAppLayout;
 use crate::modules::web_shell::modules::mobile::WebShellMobileLayout;
 use crate::modules::web_shell::modules::public::WebShellPublicLayout;
@@ -12,6 +11,5 @@ use crate::modules::web_shell::modules::public::WebShellPublicLayout;
 pub enum WebShellLayout {
     Public(WebShellPublicLayout),
     App(WebShellAppLayout),
-    Admin(WebShellAdminLayout),
     Mobile(WebShellMobileLayout),
 }

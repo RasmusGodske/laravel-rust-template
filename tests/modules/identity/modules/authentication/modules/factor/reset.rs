@@ -18,7 +18,7 @@ async fn an_admin_resets_one_factor_the_person_is_signed_out_and_told_by_email(
 
     // The admin has no factor of their own, so a fresh sign-in counts as verified.
     let admin = sign_in(&app, "root@example.com").await;
-    let target = format!("/adm/users/{person}/factors/reset");
+    let target = format!("/app/settings/users/{person}/factors/reset");
     app.post(&target)
         .with_cookies_from(&admin)
         .form([("factor_id", phone.to_string().as_str())])
@@ -55,7 +55,7 @@ async fn an_admin_with_a_factor_must_verify_before_resetting_anyone(app: Applica
     let admin = sign_in(&app, "root@example.com").await;
 
     let refused = app
-        .post(format!("/adm/users/{person}/factors/reset"))
+        .post(format!("/app/settings/users/{person}/factors/reset"))
         .with_cookies_from(&admin)
         .await;
     refused.assert_status(403);
@@ -116,10 +116,10 @@ async fn verifying_with_a_factor_lets_the_admin_reset(app: Application) -> larav
         .form([("kind", "email_code"), ("code", code.as_str())])
         .await;
 
-    app.post(format!("/adm/users/{person}/factors/reset"))
+    app.post(format!("/app/settings/users/{person}/factors/reset"))
         .with_cookies_from(&admin)
         .await
-        .assert_redirect_to(format!("/adm/users/{person}/factors"));
+        .assert_redirect_to(format!("/app/settings/users/{person}/factors"));
     assert!(FactorQueryService::active_kinds(person).await?.is_empty());
     Ok(())
 }

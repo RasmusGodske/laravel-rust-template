@@ -51,6 +51,11 @@ step "browser tests type check" npx tsc --noEmit -p tests/browser/tsconfig.json
 if [[ "$MODE" != "fast" ]]; then
     step "component tests"    npx vitest run
 fi
+# CI has a job of its own that clicks through the built image; here, on a machine, the same tests run against a server of their own, so a green
+# `qa` is a green CI.
+if [[ "$MODE" != "fast" && -z "${CI:-}" ]]; then
+    step "browser tests"      npm run test:browser
+fi
 
 echo
 echo "── qa summary ──"

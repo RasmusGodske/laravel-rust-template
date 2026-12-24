@@ -1,4 +1,5 @@
 use crate::modules::identity::modules::actor::Actor;
+use crate::modules::settings::SettingsQueryOnBehalfService;
 use crate::modules::web_shell::WebShellSignedInUserDataView;
 use crate::modules::web_shell::modules::app::config::WebShellAppNavigation;
 use crate::modules::web_shell::modules::app::data::WebShellAppLayout;
@@ -20,7 +21,12 @@ impl<'a> WebShellAppLayoutDataView<'a> {
         };
         Ok(Some(WebShellAppLayout {
             app_name: laravel::config().app.name.clone(),
-            navigation: WebShellAppNavigation::entries()?,
+            navigation: WebShellAppNavigation::entries(
+                SettingsQueryOnBehalfService::new(self.actor)
+                    .list_any_check()
+                    .await
+                    .is_allowed(),
+            )?,
             signed_in_as,
         }))
     }

@@ -15,7 +15,7 @@ The paths of the app form a tree of funnels. Every prefix is a junction where be
 /app/cars/create
 /app/cars/{car}/edit
 /app/settings/security
-/adm/users                     administrators
+/app/settings/users                signed in, administrators (the people; the machines are /app/settings/service-accounts)
 /mobile/auth/sign-in           the phone, public
 /mobile/app/cars               the phone, signed in
 /api/oauth/token               stateless: API, webhooks, MCP
@@ -23,7 +23,7 @@ The paths of the app form a tree of funnels. Every prefix is a junction where be
 
 ## The rules
 
-1. **Every path starts with its area**: `/auth`, `/app`, `/adm`, `/dev`, `/mobile`. The prefix is written once, in `WebArea` (`support/runtime/web_areas`), and set once, in a route barrel.
+1. **Every path starts with its area**: `/auth`, `/app`, `/adm` (only redirects to the old administration's new places), `/dev`, `/mobile`. The prefix is written once, in `WebArea` (`support/runtime/web_areas`), and set once, in a route barrel.
 2. **Directly under an area sit only protection segments, never features**: the mobile area has `/mobile/auth` and `/mobile/app`; `/app` and `/adm` are each one segment. Public content sits at the root. A feature is always one level further down.
 3. **A prefix has one access level and one stack**: the middleware of every route under it is the same, attached at the prefix in a barrel and never on a single route. The stacks are in the table below.
 4. **No route removes what a parent added**: `without_middleware` does not exist in the app. A route that must not have a prefix's middleware does not belong under that prefix.
@@ -40,7 +40,7 @@ The paths of the app form a tree of funnels. Every prefix is a junction where be
 | signing in | `/auth` | rate limit | public | `src/routes/web/auth/` |
 | local tools | `/dev` | rate limit | public | `src/routes/web/dev.rs` |
 | the app | `/app` | signed in | app | `src/routes/web/app/` |
-| administration | `/adm` | signed in, admin | admin | `src/routes/web/adm/` |
+| old administration addresses | `/adm` | none: redirects into the app | none | `src/routes/web/adm/` |
 | the phone, signing in | `/mobile/auth` | rate limit | mobile | `src/routes/web/mobile/auth/` |
 | the phone, signed in | `/mobile/app` | signed in on the phone | mobile | `src/routes/web/mobile/app/` |
 

@@ -8,8 +8,10 @@ depends_on:
     reason: The navigation's links are the paths of routes, found from their handlers.
   - module: car
     reason: The navigation links to the cars list, found from its handler.
+  - module: settings
+    reason: The navigation links to the settings page, for administrators, found from its handler.
   - module: support/runtime/translation
-    reason: The app layout's menu entries (personal settings, security, administration, sign out) are translated.
+    reason: The navigation's entries are translated.
 ---
 
 # App shell

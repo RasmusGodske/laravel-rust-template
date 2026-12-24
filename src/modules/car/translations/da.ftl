@@ -20,3 +20,12 @@ car-car-refusal-reason-only-an-admin-can-remove = Kun en administrator kan fjern
 car-car-refusal-reason-cars-from-before-1900-are = Biler fra før 1900 er beskyttede og kan ikke fjernes.
 car-car-edit-form-data-view-edit = Rediger
 car-car-new-form-data-view-new-car = Ny bil
+car-index-search = Søg i biler
+car-index-actions = Handlinger
+car-index-clear-all = Ryd alle
+car-index-count-label = { $count ->
+    [one] bil
+   *[other] biler
+}
+car-index-no-match-title = Ingen bil passer
+car-index-no-match-description = Intet passer til søgningen. Ryd den for at se alle biler.

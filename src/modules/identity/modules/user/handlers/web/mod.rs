@@ -1,4 +1,5 @@
 mod activity;
+mod create;
 mod disable;
 mod enable;
 mod erase;
@@ -9,6 +10,7 @@ mod set_admin;
 mod update_profile;
 
 pub use activity::activity;
+pub use create::create;
 pub use disable::disable;
 pub use enable::enable;
 pub use erase::erase;

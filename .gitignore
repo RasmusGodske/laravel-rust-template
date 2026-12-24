@@ -15,13 +15,14 @@
 /node_modules
 /public/build
 /public/hot
-/storage/framework/sessions/
 /target
 Thumbs.db
-/storage/app/*.sqlite
-/storage/app/erased-user-ids.txt
-/storage/logs
-/storage/framework
 /.sccache
 .review/
-/storage/screenshots
+
+# Everything under storage/ is made by running the app (logs, data, pictures, build output, a repository a test made) and stays out of a commit:
+# only the placeholder of a folder is kept.
+/storage/*
+!/storage/app
+/storage/app/*
+!/storage/app/.gitignore

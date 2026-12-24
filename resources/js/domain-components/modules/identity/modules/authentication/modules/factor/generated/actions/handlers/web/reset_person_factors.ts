@@ -3,12 +3,12 @@
 
 import { action as $action, type ParamValue as $Value } from '@/domain-components/modules/support/modules/development/modules/typegen/generated/wayfinder';
 
-/** `POST /adm/users/{id}/factors/reset`: `app::modules::identity::modules::authentication::modules::factor::handlers::web::reset_person_factors::reset_person_factors` */
+/** `POST /app/settings/users/{id}/factors/reset`: `app::modules::identity::modules::authentication::modules::factor::handlers::web::reset_person_factors::reset_person_factors` */
 export const resetPersonFactors = $action<{ id: $Value } | [id: $Value] | $Value, ['post']>({
     handler: 'app::modules::identity::modules::authentication::modules::factor::handlers::web::reset_person_factors::reset_person_factors',
     methods: ['post'],
-    uri: '/adm/users/{id}/factors/reset',
-    segments: ['adm', 'users', ['', { name: 'id' }], 'factors', 'reset'],
+    uri: '/app/settings/users/{id}/factors/reset',
+    segments: ['app', 'settings', 'users', ['', { name: 'id' }], 'factors', 'reset'],
 });
 
 export default { resetPersonFactors };

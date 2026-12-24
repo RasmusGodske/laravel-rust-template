@@ -10,9 +10,83 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.16.0
+
+There is no separate administration area: its pages are in the app, under Settings, in the ordinary frame: a separate area with its own sidebar was an odd second place to look, and its folded sidebar showed cut-off words and no icons.
+
+- **The pages move:** Users, a person's Activity and Two-factor, inviting a user, Service accounts and making one are at `/app/settings/users[...]` and `/app/settings/service-accounts[...]`, with a trail that starts at Settings (a person has no page of their own, so Activity and Two-factor hang under Users). They are reached from their cards on the Settings page.
+- **`/adm/...` answers with a redirect** to the new address, for every page it had, so a bookmark still works. A service that was never published can delete `src/routes/web/adm`.
+- **Access is each page's own:** the `require_admin` middleware and the admin web shell are deleted; each page's on-behalf and authorization service decides (an ordinary user gets 403 on the list; the invite and make-service-account forms say why they cannot). The route tree's rule that a stack is set once, at the prefix, stays.
+- **Deleted:** the `web_shell/admin` module (layout, navigation, translations, tests) and the test about the admin area. The `breadcrumb` services of `identity/user` and `settings` give the trail's first steps, so no page writes an address of another module.
+- **The sidebar's entries have icons** (`NavItem`, the icon chosen by the last word of the address in `AppLayout`), so the folded strip of icons says what each entry is.
+- *Catch up:* take `src/routes/web/**`, the data views of `identity/**` that build the trails, the new breadcrumb services, `docs/paths.md`, `docs/modules.md` and the browser page objects of the moved pages; delete `web_shell/admin`. A link of yours to `/adm/...` keeps working through the redirects; point it at the new address.
+
+## 0.15.1
+
+A page that holds a `DataTable` no longer asks the browser to evaluate a string, which its policy forbids. Found in a service built on the template, where the console reported "the page's settings blocked a JavaScript eval (script-src)" on every list page.
+
+- **`vite.config.ts`** answers the one library that did it: `vuedraggable` (under the stock `Sortable`, which a `DataTable` brings in) found the global object with `new Function('return this')()`, caught the refusal, and left a violation in the browser's report. A small plugin tells code in `node_modules` that the global object is `globalThis`. **The policy is not loosened**: `unsafe-eval` is added nowhere.
+- A browser test opens the cars list and fails on any `securitypolicyviolation`. Checked both ways: it fails without the plugin and passes with it.
+- *Catch up:* add the `withoutEval` plugin to `vite.config.ts`. If a library of yours needs eval in earnest, the answer is another library, not the policy.
+
+## 0.15.0
+
+Settings: a page of cards for the whole service, for administrators whose only responsibility is to link to the settings pages of other modules: each page belongs to its own module, and the settings module reaches out to the others, not the other way.
+
+- **A `settings` module** that owns nothing but the page (`/app/settings`): a grid of the stock `LinkCard` (an icon in a round tile, a name, one line) on the stock `IndexFrame`. It knows no setting. A module that has settings registers a `SettingsCardHook` where it lives (`inventory`, as the template does for who may see entries about a subject) and the page asks for the cards in order. **A module that is deleted takes its card with it**; deleting the settings module leaves every other page working.
+- **Cards on day one:** Users and Service accounts, handed over by `identity/user` and `identity/service_account`. A project's own modules add theirs the same way (the authentication settings of a later version do).
+- **Who may open it** is a registered answer too (`SettingsAccessHook`): the user module says "whoever manages the users", so the settings module knows no roles, and the entry in the navigation asks the same question as the page.
+- **The navigation has a Settings entry for administrators;** the account menu loses its Administration entry (the account menu is for you: personal settings, your security, your session).
+- *Catch up:* take `src/modules/settings/**`, its pure and connected pages, the two card registrations (`user_settings_card_service.rs`, `service_account_settings_card_service.rs`), the navigation entry in `web_shell/app` and its `settings_card` count, the route, and the change of `UserAccountMenu`. A service that has no administration deletes the module and the two registrations.
+
+## 0.14.0
+
+The template's own administration pages are on the list frame, which were plain lists with a form left open and five buttons on every row.
+
+- **Users** (`/adm/users`): a table (name, email, role, status as a mark with a word), search, a role filter and a status filter with "Clear all", sorting, the count at the foot, a click on a row opens the person's activity, and what were five buttons on every row is **one menu** (Activity, Two-factor, Make or Remove admin, Enable or Disable, Erase). Inviting a user is **a page of its own** (`/adm/users/create`), not a form left open on the list.
+- **Service accounts:** the same shape; making one is a page of its own (`/adm/service-accounts/create`; the handler that saves is now `store`, as in the other modules); a token's secret is shown once above the table.
+- **A person's activity** is a table too (what happened, the event, about, done by, when), with search and the count.
+- No back button and no Cancel on these pages: the trail is the way back. The administration layout takes `titleInBar` like the app's.
+- *Catch up:* take the three connected and pure pages of `identity/user`, the two of `identity/service_account`, the new data views and view structs and the `create`/`store` handlers with their routes (`src/routes/web/adm`), the translations, and `harness/dev/screenshot-pages.mjs`. The handler of a service account's form is renamed (`create` shows the page, `store` saves): a project that links to it by name follows the generated actions.
+
+## 0.13.0
+
+A list page has the shape that people expect of an index page: an icon, a description of what it is, the action at the top right, a table with filters and a designed empty state; the template's own list page is the model.
+
+- **Stock pattern `IndexFrame`** (`stock-components/patterns/IndexFrame`): an icon tile, the page's name (the page's one `h1`), a line that says what the page is, the page's action at the top right, and a body. It is the frame and nothing more: the body is whatever the page puts there, usually the stock `TablePanel` (search and filters, the table, the count at the foot) or an `EmptyState`, equally a grid of cards. With `AppShell`'s new `titleInBar` set to false the name reads once and the top bar holds only the toggle (and a trail when there is one). Its library page (`index.ppg`, two artboards) shows both bodies in Proto.
+- **The cars list is built on it:** a table (name, make, model year) with search, sorting, a menu at the end of each row, the count at the foot, an empty state with the same action, and a second one when the search finds nothing. A click on a row opens the car. Making a car is its own page, as before; there is no Cancel and no back button.
+- **`TablePanelFooter`** takes `count` and `countLabel` (a plain "6 cars"); **`Badge`** takes `dot` and `pulse` (a status that is a mark with a word); **the options of a filter open over the page,** not inside the bar (the filter bar grew by 40 pixels with each open filter, the options beside the trigger).
+- *Catch up:* take `IndexFrame`, the three small changes to `TablePanelFooter`, `Badge` and `Popover`, `AppShell`'s `titleInBar`, `AppLayout`'s `titleInBar`, and rebuild each list page of yours on the frame the way `CarIndexPurePage` is; its connected page passes `titleInBar: false` and no breadcrumbs.
+
+## 0.12.0
+
+The account at the foot of the sidebar is one button that opens a menu: a more modern shape, where actions a person does not need now are not on show.
+
+- **Stock pattern `AccountMenu`** (`stock-components/patterns/AccountMenu`): an avatar, a name, a second line, a small chevron, and a menu that opens from it (the stock `DropdownMenu`). In the strip of icons the avatar alone, the menu opening beside it. It knows nothing of users or sign-in: it is handed its entries in groups (a text, an icon of the stock set's library, an id) and says which was chosen. **A project adds to it** through two slots, `extra` (groups, entries or content of its own, as menu parts) and `footer` (a version line, say); the template shows no version line itself.
+- **`UserAccountMenu`** in `identity/user`'s domain components: Personal settings, Security, Administration (only for a person who may open it), Sign out; the email alone at the top. Its connected twin takes the person to the page a choice names. The stock `AppShell` holds no account: it has its slot at the foot of the sidebar, which `AppLayout` and `AdminLayout` fill. The old foot (name, loose links, a Sign out button) and its texts are gone.
+- **The administration area's way back to the app** is an entry of the same menu ("Back to the app"), not a second link.
+- **The avatar is centred in the strip** (the foot's margin is dropped when the sidebar is folded).
+- *Catch up:* take the three component folders, `AppShell.vue`'s one class, the two layouts' foot, the translations of `identity/user`, `web_shell` and the stock set, and the page object of the layout in the browser tests. A project that wrote its own foot keeps it.
+
+## 0.11.3
+
+The app speaks `APP_LANGUAGE` (English) to everyone, whatever the browser asks. A first user got a Danish page he did not want. A person's own setting still wins, and a project that wants the browser followed turns one setting on.
+
+- **`APP_LANGUAGE_FROM_BROWSER`** (default `false`, in `secrets.json`): the browser's `Accept-Language` is read only when it is on. Tests for both; the browser spec expects English from a Danish browser.
+- *Catch up:* take `translation_config.rs`, `translation_language_header.rs`, the tests and the setting's entry in `secrets.json`. A project that depends on the old behaviour sets `APP_LANGUAGE_FROM_BROWSER=true`.
+
+## 0.11.2
+
+Browser tests no longer fill the dev instance, `qa` runs them, and `storage/` is ignored as a whole. Found in a service built on the template.
+
+- **`npm run test:browser`** (`harness/dev/browser-tests.sh`) starts a server, a queue worker and a database (`app_browser`) of its own, on port 8001, runs Playwright against them and removes the database after. It starts Postgres if it is not running. What a test makes (users, rows) is never in the instance you look at.
+- **`npm run qa` runs them** (not in `qa -- fast`, and not in CI, which has its job for the built image), so a green `qa` on a machine is a green CI.
+- **`.gitignore` ignores everything under `storage/`** but the placeholder of `storage/app/`: build output, a repository a test cloned and pictures were taken into a commit by `git add -A` twice. `start_postgres` moved into `harness/dev/lib.sh` so both scripts share it.
+- *Catch up:* take `harness/dev/browser-tests.sh`, `start_postgres` in `lib.sh` and its use in `start.sh`, the `test:browser` script and the `qa.sh` step, and the `storage/` rule of `.gitignore` (check `git status` for a folder under `storage/` you meant to keep).
+
 ## 0.11.1
 
-The dev instance opens from a machine that is not the one it runs on, runs what a queued or scheduled job needs, and starts from a fresh clone without a stumble. All of it lifted from a service built on the template (its dev scripts), with what is that service's own left out.
+The dev instance opens from a machine that is not the one it runs on, runs what a queued or scheduled job needs, and starts from a fresh clone without a stumble. All of it found in a service built on the template.
 
 - **`npm run dev:built` and `TRUSTED_PROXIES`:** the dev mode loads its scripts from `localhost:5173`, so behind a workspace address (a proxy that ends https) the page was blank. `dev:built` serves the built frontend in place of Vite (`DEV_BUILT=1 npm run dev:start` starts that way); `TRUSTED_PROXIES` (`*` or networks, default none) says whose `X-Forwarded-*` headers the app believes. Registered in `.env.example` and `secrets.json`; tested both ways.
 - **`dev:start` starts a queue worker and a scheduler,** as it said it did, and the image's entrypoint runs both beside the server, each started again if it stops. `dev:status` and `dev:stop` know them.

@@ -5,7 +5,7 @@ pub enum WebArea {
     Auth,
     /// The signed-in app.
     App,
-    /// Administration: signed in, then an admin.
+    /// The old administration's addresses, which only redirect into the app.
     Admin,
     /// Tools that run only where the app runs locally.
     Dev,

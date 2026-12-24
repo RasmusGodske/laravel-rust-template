@@ -2,7 +2,7 @@ import type { IdentityUserActivity } from '@/domain-components/modules/identity/
 
 export const activityFixture: IdentityUserActivity = {
     breadcrumbs: [
-        { label: 'Users', href: '/admin/users' },
+        { label: 'Users', href: '/app/settings/users' },
         { label: 'Activity', href: null },
     ],
     actor_id: 'u1',
@@ -17,7 +17,7 @@ export const activityFixture: IdentityUserActivity = {
             performer_id: 't1',
             subject_type: 'car',
             subject_id: 'c1',
-            at: '2026-01-15 12:00',
+            at: '2026-01-15 12:00:00',
         },
     ],
 };

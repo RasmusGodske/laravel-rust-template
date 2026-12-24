@@ -17,6 +17,7 @@ export const usersFixture: IdentityUserUsers = {
     ],
 };
 
+export const usersEmptyFixture: IdentityUserUsers = { ...usersFixture, users: [] };
 export const usersClosedFixture: IdentityUserUsers = {
     ...usersFixture,
     invite_check: { refusal: { reason_key: 'user.invitations_closed', message: 'Invitations are closed.' } },

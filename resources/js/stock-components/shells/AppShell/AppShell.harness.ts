@@ -15,6 +15,7 @@ import { createComponentEnvironment } from '@/stock-components/testing/component
 interface AppShellProps {
     title?: string;
     breadcrumbs?: Breadcrumb[];
+    titleInBar?: boolean;
     fillHeight?: boolean;
     fullWidth?: boolean;
     edgeToEdgeOnPhone?: boolean;

@@ -16,6 +16,7 @@ interface BadgeOptions {
     intent?: BadgeIntent;
     variant?: BadgeVariant;
     class?: string;
+    dot?: boolean;
     slot?: string;
 }
 
@@ -32,12 +33,13 @@ function badgeApi(utils: RenderResult, slot: string): BadgeHarness {
 
 /** Render a Badge with the given props and slot content. */
 export function renderBadge(slot: string, options: BadgeOptions = {}): BadgeHarness {
-    const { intent, variant, class: cls } = options;
+    const { intent, variant, class: cls, dot } = options;
     return badgeApi(
         render(Badge, {
             props: {
                 ...(intent !== undefined && { intent }),
                 ...(variant !== undefined && { variant }),
+                ...(dot !== undefined && { dot }),
                 ...(cls !== undefined && { class: cls }),
             },
             slots: { default: slot },

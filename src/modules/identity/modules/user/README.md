@@ -2,6 +2,10 @@
 description: Who someone is, and the admin pages that manage users. A user has an id, a name, an email and an admin flag, and can be disabled or erased. It holds no password and knows nothing of how anyone signs in.
 level: platform
 depends_on:
+  - module: support/runtime/web_areas
+    reason: The card of the settings page links to the page of the list, found from its handler.
+  - module: settings
+    reason: The module hands the settings page its card, where it lives, so the page knows nothing of it.
   - module: support/runtime/action_check
     reason: Every may and can question answers with an action check.
   - module: activity
@@ -41,9 +45,10 @@ token here: sign-in methods are built on top of the user in the
 - The `UserQuery/Creation/Update/DeletionOnBehalfService` are what the admin pages and the personal
   settings page call; `UserQueryOnBehalfService::manage_actors_check` is the admin question other
   modules ask.
-- `require_admin` is the admin check of the admin space: the authorization service's say.
-- `handlers/web/` holds the admin pages for users (list, invite, make admin, disable, enable, erase,
-  an actor's activity) and the personal settings page; `src/routes/web/adm/users.rs` and
+- There is no admin area and no admin middleware: the people and the machines are pages of the ordinary app under Settings (`/app/settings/users`, `/app/settings/service-accounts`, their cards on the settings page), and who may open one is the authorization service's say, as everywhere. The old `/adm` addresses redirect.
+- **The list** (`/app/settings/users`, trail `Settings / Users`) has the shape of an index page, on the stock `IndexFrame`: a table (name, email, role, status as a mark with a word) with search, a filter for the role and one for the status, the count at the foot, one menu on each row (activity, two-factor, make or remove admin, enable or disable, erase: what the buttons on a row were) and an empty state for each case. **Inviting a user is a page of its own** (`/app/settings/users/create`), the trail `Users / Invite a user` is its way back, and there is no back button anywhere. Both are the template's own screens, with nothing of a product in them.
+- `handlers/web/` holds the admin pages for users (list, the page that invites, invite, make admin, disable, enable, erase,
+  an actor's activity) and the personal settings page; `src/routes/web/app/users.rs` and
   `src/routes/web/app/profile.rs` mount them.
 - **The list of erased people.** Each erasure appends the id and the date (never a name) to `ERASED_USER_IDS_FILE`. The file must live
   outside the database and its backups, on a volume of its own or copied away by the operator. After any restore run

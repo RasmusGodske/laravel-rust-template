@@ -4,5 +4,6 @@ mod activity;
 mod car;
 mod identity;
 mod mcp;
+mod settings;
 mod support;
 mod web_shell;

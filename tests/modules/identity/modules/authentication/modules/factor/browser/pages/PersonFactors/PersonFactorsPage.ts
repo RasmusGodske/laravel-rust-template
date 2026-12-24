@@ -5,7 +5,7 @@ import { PageObject } from '../../../../../../../../../browser/support/PageObjec
 export class PersonFactorsPage extends PageObject {
     readonly landmark = 'Two-factor';
     /** The page has an id in its path: it is reached from the users page. */
-    readonly path = '/adm/users';
+    readonly path = '/app/settings/users';
 
     async assertShowsFactorsAndActivity(): Promise<void> {
         await expect(this.page.getByRole('heading', { name: 'Factors' })).toBeVisible();
