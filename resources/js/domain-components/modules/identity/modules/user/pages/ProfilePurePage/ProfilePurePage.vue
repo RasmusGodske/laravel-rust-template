@@ -9,7 +9,16 @@ import type { IdentityUserProfile } from '@/domain-components/modules/identity/m
 
 import { useTranslate } from '@/domain-components/modules/identity/modules/user/generated/translations';
 
-const props = defineProps<IdentityUserProfile & { componentEnvironment: ComponentEnvironment }>();
+const props = withDefaults(
+    defineProps<
+        IdentityUserProfile & {
+            /** What the server refused, by field: shown at the field and kept until it is put right (`action-feedback.failed`). */
+            errors?: Partial<Record<'name', string>>;
+            componentEnvironment: ComponentEnvironment;
+        }
+    >(),
+    { errors: () => ({}) },
+);
 const t = useTranslate(() => props.componentEnvironment);
 
 const emit = defineEmits<{ submit: [name: string] }>();
@@ -17,13 +26,13 @@ const name = ref(props.name);
 </script>
 
 <!--
-UX decisions: action-feedback.worked
+UX decisions: action-feedback.worked, action-feedback.failed
 -->
 <template>
     <section class="flex max-w-xl flex-col gap-6">
         <PageHeader :title="t('identity-user-profile-personal-settings')" :description="email" />
         <form class="flex flex-col gap-4" @submit.prevent="emit('submit', name)">
-            <FormField :label="t('identity-user-profile-name')" required>
+            <FormField :label="t('identity-user-profile-name')" :error="errors.name" required>
                 <TextInput v-model="name" />
             </FormField>
             <Button type="submit">{{ t('identity-user-profile-save') }}</Button>
