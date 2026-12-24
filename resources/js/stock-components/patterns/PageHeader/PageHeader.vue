@@ -38,9 +38,9 @@ defineProps({
 </script>
 
 <template>
-    <div class="flex flex-wrap items-start justify-between gap-4">
+    <div class="flex items-start justify-between gap-4">
         <!-- Left: optional icon tile + title/description block -->
-        <div class="flex min-w-0 flex-1 basis-[300px] items-start gap-3">
+        <div class="flex min-w-0 flex-1 items-start gap-3">
             <!-- Icon tile (filled via #icon slot). 44px brand tile; the glyph is ~20px. -->
             <div
                 v-if="$slots.icon"

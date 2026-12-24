@@ -73,4 +73,12 @@ export class CarIndexPage extends PageObject {
             .getByRole('button', { name: new RegExp(name) })
             .click();
     }
+
+    /** The page's main action is at the top right, on a wide screen and on a phone (`page-actions-placement.main`). */
+    async assertMainActionAtTheTopRight(): Promise<void> {
+        const box = await this.button('Create car').boundingBox();
+        const window = this.page.viewportSize()!;
+        expect(box!.x + box!.width, 'at the end side of the window').toBeGreaterThan(window.width - 40);
+        expect(box!.y, 'in the page header, not under it').toBeLessThan(120);
+    }
 }

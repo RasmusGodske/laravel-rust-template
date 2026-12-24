@@ -9,6 +9,7 @@ test('the cars list loads, with a car the test made, without JavaScript errors',
     await signInAsAdmin(page);
     const name = unique('Smoke car');
     const list = await new CarIndexPage(page).visit();
+    await list.assertMainActionAtTheTopRight();
     await list.startNewCar();
     const form = new CarFormPage(page);
     await form.fill({ name, make: 'Volvo', modelYear: 1998 });
@@ -32,6 +33,7 @@ test.describe('on a phone', () => {
         await form.save();
         await list.visit();
         await list.assertRowsAndNotATable();
+        await list.assertMainActionAtTheTopRight();
         await list.tapRow(name);
         await new CarShowPage(page, name).assertIsCarPage();
     });
