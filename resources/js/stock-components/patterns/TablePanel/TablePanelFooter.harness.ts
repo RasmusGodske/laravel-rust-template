@@ -24,11 +24,13 @@ interface TablePanelFooterOptions {
     page?: number;
     total?: number;
     perPage?: number;
+    count?: number;
+    countLabel?: string;
     slotSummary?: string;
 }
 
 export function renderTablePanelFooter(options: TablePanelFooterOptions = {}): TablePanelFooterHarness {
-    const { summary, links, page, total, perPage, slotSummary } = options;
+    const { summary, links, page, total, perPage, count, countLabel, slotSummary } = options;
 
     const chosenPages: number[] = [];
     const utils = render(TablePanelFooter, {
@@ -39,6 +41,8 @@ export function renderTablePanelFooter(options: TablePanelFooterOptions = {}): T
             ...(page !== undefined && { page }),
             ...(total !== undefined && { total }),
             ...(perPage !== undefined && { perPage }),
+            ...(count !== undefined && { count }),
+            ...(countLabel !== undefined && { countLabel }),
         },
         ...(slotSummary !== undefined && { slots: { summary: slotSummary } }),
     });

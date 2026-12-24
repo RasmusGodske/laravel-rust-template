@@ -18,6 +18,18 @@ import { useDesignSystemLocale } from '@/stock-components/lib/locale';
 /** The page's handler for a chosen page; a prop holds a list of them when a parent merges its own listener in. */
 
 const props = defineProps({
+    /**
+     * A plain count of what the panel lists ("6 projects"): `count` is the number, `countLabel` the word after it, in the
+     * right singular or plural, which the page knows and the footer does not. Used when there is no `summary` and no page.
+     */
+    count: {
+        type: Number,
+        default: undefined,
+    },
+    countLabel: {
+        type: String,
+        default: undefined,
+    },
     /** Pre-formatted range summary, e.g. "Showing 1–8 of 18". */
     summary: {
         type: String,
@@ -64,13 +76,17 @@ const defaultSummary = computed(() => {
     return `Showing ${format.format(from)}–${format.format(to)} of ${format.format(props.total)}`;
 });
 
+const countSummary = computed(() =>
+    props.count === undefined ? undefined : `${new Intl.NumberFormat(locale).format(props.count)}${props.countLabel ? ` ${props.countLabel}` : ''}`,
+);
+
 const showControlled = computed(() => props.page !== undefined && props.total !== undefined && props.perPage !== undefined);
 </script>
 
 <template>
     <div class="flex flex-wrap items-center justify-between gap-3">
         <p class="text-sm text-muted-foreground">
-            <slot name="summary">{{ summary ?? defaultSummary }}</slot>
+            <slot name="summary">{{ summary ?? countSummary ?? defaultSummary }}</slot>
         </p>
         <Pagination v-if="links && links.length > 0" :links="links" />
         <Pagination v-else-if="showControlled" :page="page" :total="total" :perPage="perPage" @page="emit('page', $event)" />

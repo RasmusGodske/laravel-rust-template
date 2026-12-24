@@ -10,6 +10,15 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.13.0
+
+A list page has the shape of a Prowi index page (Rasmus, 18 Dec: "each index page has a description of what it is. It has an icon. It has this menu to the top right. The table actually has filters, and it has an empty part"), and the template's own list page is the model. Drawn and tried in Proto first, then lifted.
+
+- **Stock pattern `IndexFrame`** (`stock-components/patterns/IndexFrame`): an icon tile, the page's name (the page's one `h1`), a line that says what the page is, the page's action at the top right, and a body. It is the frame and nothing more: the body is whatever the page puts there, usually the stock `TablePanel` (search and filters, the table, the count at the foot) or an `EmptyState`, equally a grid of cards. With `AppShell`'s new `titleInBar` set to false the name reads once and the top bar holds only the toggle (and a trail when there is one). Its library page (`index.ppg`, two artboards) shows both bodies in Proto.
+- **The cars list is built on it:** a table (name, make, model year) with search, sorting, a menu at the end of each row, the count at the foot, an empty state with the same action, and a second one when the search finds nothing. A click on a row opens the car. Making a car is its own page, as before; there is no Cancel and no back button.
+- **`TablePanelFooter`** takes `count` and `countLabel` (a plain "6 cars"); **`Badge`** takes `dot` and `pulse` (a status that is a mark with a word); **the options of a filter open over the page,** not inside the bar (the filter bar grew by 40 pixels with each open filter, the options beside the trigger).
+- *Catch up:* take `IndexFrame`, the three small changes to `TablePanelFooter`, `Badge` and `Popover`, `AppShell`'s `titleInBar`, `AppLayout`'s `titleInBar`, and rebuild each list page of yours on the frame the way `CarIndexPurePage` is; its connected page passes `titleInBar: false` and no breadcrumbs.
+
 ## 0.12.0
 
 The account at the foot of the sidebar is one button that opens a menu, as in Prowi's LLM proxy (Rasmus, 18 Dec: "you don't see actions that you don't need necessarily"). Drawn and tried in Proto first, then lifted.

@@ -58,6 +58,14 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
+    /**
+     * Whether the top bar shows the title when no `breadcrumbs` are given. A page whose own header says its name (an
+     * IndexFrame) passes false so the name reads once; the bar then holds only the toggle, and a trail when there is one.
+     */
+    titleInBar: {
+        type: Boolean,
+        default: true,
+    },
     fullWidth: {
         type: Boolean,
         default: false,
@@ -128,7 +136,8 @@ const t = useTranslate(() => props.componentEnvironment);
                                             <span>{{ t('stock-app-shell-toggle-sidebar') }}</span>
                                         </TooltipContent>
                                     </Tooltip>
-                                    <AppShellBreadcrumbs :crumbs="breadcrumbs" :fallbackTitle="title" class="flex-1 min-w-0" />
+                                    <AppShellBreadcrumbs v-if="titleInBar || breadcrumbs.length > 0" :crumbs="breadcrumbs" :fallbackTitle="title" class="flex-1 min-w-0" />
+                                    <div v-else class="flex-1" />
                                     <div v-if="$slots['topbar-actions']" class="flex items-center gap-2 shrink-0">
                                         <slot name="topbar-actions" />
                                     </div>

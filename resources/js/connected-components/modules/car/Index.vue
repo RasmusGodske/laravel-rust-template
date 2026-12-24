@@ -8,10 +8,11 @@ import type { CarIndex } from '@/domain-components/modules/car/generated/pages';
 
 const environment = useComponentEnvironment();
 const props = defineProps<CarIndex>();
+// A list page's own header says its name, so the top bar says nothing: no trail above it, no second title.
 defineOptions({
     layout: (props: CarIndex) => [
         AppLayout,
-        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs },
+        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: [], titleInBar: false },
     ],
 });
 </script>

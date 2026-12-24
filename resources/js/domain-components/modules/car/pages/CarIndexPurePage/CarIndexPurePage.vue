@@ -1,12 +1,22 @@
 <script setup lang="ts">
-import { Inbox } from 'lucide-vue-next';
+// The model list page: what every list page of a service is made of. The frame says what the page is and holds its action; the body is one table panel
+// (search, the table, the count at the foot) or, with nothing listed yet, an empty state with the same action. Making a car is a page of its own, never a form
+// left open on the list, and no button takes the person back: the trail above is the way back.
+import { Car, ExternalLink, Inbox, Plus, SearchX } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';
+import { ActionMenu } from '@/stock-components/primitives/DropdownMenu';
+import { DataTable, type DataTableColumn } from '@/stock-components/patterns/DataTable';
 import { EmptyState } from '@/stock-components/patterns/EmptyState';
-import { PageHeader } from '@/stock-components/patterns/PageHeader';
+import { FilterBar } from '@/stock-components/patterns/FilterBar';
+import { IndexFrame } from '@/stock-components/patterns/IndexFrame';
+import { TablePanel, TablePanelFooter } from '@/stock-components/patterns/TablePanel';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import type { CarIndex } from '../../generated/pages';
 
 import { useTranslate } from '@/domain-components/modules/car/generated/translations';
+
+type CarListRow = CarIndex['cars'][number];
 
 const props = defineProps<CarIndex & { componentEnvironment: ComponentEnvironment }>();
 const t = useTranslate(() => props.componentEnvironment);
@@ -15,29 +25,105 @@ const emit = defineEmits<{
     create: [];
     open: [id: string];
 }>();
+
+const search = ref('');
+const sort = ref<{ key: string; dir: 'asc' | 'desc' }>({ key: 'name', dir: 'asc' });
+
+const columns = computed<DataTableColumn<CarListRow>[]>(() => [
+    { key: 'name', label: t('car-form-name'), sortable: true },
+    { key: 'make', label: t('car-form-make'), sortable: true },
+    { key: 'model_year', label: t('car-form-model-year'), sortable: true, align: 'right' },
+    { key: 'actions', label: '', width: '56px' },
+]);
+
+const isEmpty = computed(() => props.cars.length === 0);
+const activeCount = computed(() => (search.value.trim() ? 1 : 0));
+
+const visibleCars = computed(() => {
+    const needle = search.value.trim().toLowerCase();
+    const matching = props.cars.filter(
+        (row) => needle === '' || `${row.name} ${row.make} ${row.model_year}`.toLowerCase().includes(needle),
+    );
+    const direction = sort.value.dir === 'asc' ? 1 : -1;
+    const key = (row: CarListRow) =>
+        sort.value.key === 'model_year' ? row.model_year : String(row[sort.value.key as 'name' | 'make']).toLowerCase();
+
+    return [...matching].sort((a, b) => (key(a) < key(b) ? -direction : key(a) > key(b) ? direction : 0));
+});
+
+const actionsOf = (row: CarListRow) => [
+    { label: t('car-index-open'), icon: ExternalLink, onSelect: () => emit('open', row.id) },
+];
 </script>
 
 <template>
-    <section class="flex flex-col gap-6">
-        <PageHeader :title="t('car-index-cars')" :description="t('car-index-every-car-in-the-fleet')">
-            <template v-if="create_check.refusal === null" #actions>
-                <Button @click="emit('create')">{{ t('car-index-new-car') }}</Button>
+    <IndexFrame :title="t('car-index-cars')" :description="t('car-index-every-car-in-the-fleet')">
+        <template #icon><Car class="size-5" /></template>
+        <template v-if="create_check.refusal === null" #actions>
+            <Button @click="emit('create')"><Plus class="size-4" />{{ t('car-index-new-car') }}</Button>
+        </template>
+
+        <TablePanel v-if="isEmpty">
+            <EmptyState
+                :icon="Inbox"
+                :title="t('car-index-no-cars-yet')"
+                :description="t('car-index-create-the-first-one')"
+            >
+                <Button v-if="create_check.refusal === null" @click="emit('create')"
+                    ><Plus class="size-4" />{{ t('car-index-new-car') }}</Button
+                >
+            </EmptyState>
+        </TablePanel>
+
+        <TablePanel v-else>
+            <template #toolbar>
+                <FilterBar
+                    v-model:search="search"
+                    searchable
+                    :search-placeholder="t('car-index-search')"
+                    :search-aria-label="t('car-index-search')"
+                    :active-count="activeCount"
+                    @clear-all="search = ''"
+                />
             </template>
-        </PageHeader>
-        <EmptyState
-            v-if="cars.length === 0"
-            :icon="Inbox"
-            :title="t('car-index-no-cars-yet')"
-            :description="t('car-index-create-the-first-one')"
-        />
-        <ul v-else class="divide-y divide-border rounded-lg border border-border bg-card">
-            <li v-for="car in cars" :key="car.id" class="flex items-center justify-between gap-4 px-4 py-3">
-                <div class="min-w-0">
-                    <p class="truncate font-medium text-foreground">{{ car.name }}</p>
-                    <p class="truncate text-sm text-muted-foreground">{{ car.make }}, {{ car.model_year }}</p>
-                </div>
-                <Button variant="outline" size="sm" @click="emit('open', car.id)">{{ t('car-index-open') }}</Button>
-            </li>
-        </ul>
-    </section>
+
+            <EmptyState
+                v-if="visibleCars.length === 0"
+                :icon="SearchX"
+                :title="t('car-index-no-match-title')"
+                :description="t('car-index-no-match-description')"
+            >
+                <Button variant="outline" @click="search = ''">{{ t('car-index-clear-all') }}</Button>
+            </EmptyState>
+            <DataTable
+                v-else
+                :rows="visibleCars"
+                :columns="columns"
+                row-key="id"
+                :sort="sort"
+                @sort="(key, dir) => (sort = { key, dir })"
+                @row-click="(row) => emit('open', row.id)"
+            >
+                <template #cell-name="{ row }"
+                    ><span class="font-medium text-foreground">{{ row.name }}</span></template
+                >
+                <template #cell-actions="{ row }">
+                    <div class="flex justify-end" @click.stop @keydown.stop>
+                        <ActionMenu
+                            :component-environment="componentEnvironment"
+                            :label="t('car-index-actions')"
+                            :items="actionsOf(row)"
+                        />
+                    </div>
+                </template>
+            </DataTable>
+
+            <template #footer>
+                <TablePanelFooter
+                    :count="visibleCars.length"
+                    :count-label="t('car-index-count-label', { count: visibleCars.length })"
+                />
+            </template>
+        </TablePanel>
+    </IndexFrame>
 </template>
