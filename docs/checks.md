@@ -51,6 +51,7 @@ links its page here. Every check has a fixture in its test that breaks the rule.
 - [event-keys](../harness/docs/checks/event-keys.md)
 - [seed-through-services](../harness/docs/checks/seed-through-services.md)
 - [navigation-file](../harness/docs/checks/navigation-file.md)
+- [page-purpose](../harness/docs/checks/page-purpose.md)
 - [deterministic-tests](../harness/docs/checks/deterministic-tests.md)
 - [mcp-tools-mounted](../harness/docs/checks/mcp-tools-mounted.md)
 - [review-lenses](../harness/docs/checks/review-lenses.md)

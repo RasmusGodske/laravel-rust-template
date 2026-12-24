@@ -1,3 +1,13 @@
+<!--
+Purpose: Service accounts
+Who: an admin of this service, looking after the machines that act on its behalf.
+Job: find a service account and open what can be done to it.
+Reasons, in order:
+  1. Find a service account and see whether it works (search).
+  2. Make a new one.
+  3. Open what can be done to one: tokens, disable.
+Not here: what a machine did (its activity page).
+-->
 <script setup lang="ts">
 import { serviceAccountRowActions } from './serviceAccountRowActions';
 import { Bot, Inbox, KeyRound, Plus, SearchX, ToggleLeft, ToggleRight } from 'lucide-vue-next';

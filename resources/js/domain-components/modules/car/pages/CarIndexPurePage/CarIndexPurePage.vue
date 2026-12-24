@@ -1,3 +1,14 @@
+<!--
+Purpose: Cars
+Who: a person who looks after the fleet, looking for a car.
+Job: find a car and open it.
+Reasons, in order:
+  1. Find a car (search, sort) and see how many there are.
+  2. Add a car (the action at the top right, or in the empty state).
+  3. Open a car to read or change it.
+Not here: the form for a car (its own page).
+UX decisions: form-placement.small, action-feedback.worked, action-feedback.failed, collection-display.can-grow, row-actions-display.one, empty-display.nothing-yet, empty-display.nothing-to-make, empty-display.nothing-matches, page-actions-placement.main, new-thing-wording.made-now, unavailable-display.never-allowed, column-sorting.quick-and-useful, column-sorting.slow-or-unused
+-->
 <script setup lang="ts">
 // The model list page: what every list page of a service is made of. The frame says what the page is and holds its action; the body is one table panel
 // (search, the table, the count at the foot) or, with nothing listed yet, an empty state with the same action. Making a car (3 fields) is a dialog opened by the
@@ -70,9 +81,6 @@ const visibleCars = computed(() => {
 });
 </script>
 
-<!--
-UX decisions: form-placement.small, action-feedback.worked, action-feedback.failed, collection-display.can-grow, row-actions-display.one, empty-display.nothing-yet, empty-display.nothing-to-make, empty-display.nothing-matches, page-actions-placement.main, new-thing-wording.made-now, unavailable-display.never-allowed, column-sorting.quick-and-useful, column-sorting.slow-or-unused
--->
 <template>
     <IndexFrame :title="t('car-index-cars')" :description="t('car-index-every-car-in-the-fleet')">
         <template #icon><Car class="size-5" /></template>

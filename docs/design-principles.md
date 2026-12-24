@@ -29,6 +29,15 @@ shows what moved: `npx design-principles whatsnew`, and the coverage check lists
 When a check or lens is added, point the rules it covers at it and move them from `not-yet`.
 A rule is `checked` only when a failing fixture proves the check catches a breach.
 
+## Families
+
+The principles come in families (`code`, `ux`, `shared`, `operations`). `design-principle-coverage/sources.json` names the ones
+adopted here: **`code`, `ux` and `shared`**. `operations` is not: the package describes it as the principles for *how an application is run*
+(where it is hosted, how its data is kept and recovered, who may reach what, how one thing is kept apart from another) and asks it of a
+project by name only. What is in this repository is the application template; where an instance of it is hosted, backed up and
+watched is the business of the repository that deploys it, so its two principles (`any-moment-can-be-restored`, `operators-can-look`) are asked of that
+repository and not of this one. Adopting `operations` later is a line in `sources.json` and `coverage init`; no key changes.
+
 ## One decision
 
 [`every-action-through-a-service.four-base-services`](../design-principle-coverage/every-action-through-a-service/every-action-through-a-service.four-base-services.md)

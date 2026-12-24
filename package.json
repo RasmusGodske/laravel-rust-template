@@ -50,7 +50,7 @@
     },
     "devDependencies": {
         "@playwright/test": "1.58.2",
-        "@rasmusgodske/design-principles": "7.5.0",
+        "@rasmusgodske/design-principles": "7.17.1",
         "@tailwindcss/vite": "4.3.5",
         "@testing-library/user-event": "14.6.13",
         "@testing-library/vue": "8.1.0",

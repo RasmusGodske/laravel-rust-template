@@ -2118,3 +2118,31 @@ test('ux-decisions: a dialog that does not say which UX decisions it rests on fa
         ['ThingDialog.vue: the page does not say which UX decisions it rests on'],
     );
 });
+
+test('page-purpose: a page with no purpose, a purpose with no reasons and a modal nobody explains fail', () => {
+    const page = (comment, extra = '') =>
+        `${comment}<script setup lang="ts"></script>\n<template><div>${extra}</div></template>\n`;
+    const good =
+        '<!--\nPurpose: Books\nWho: a librarian\nJob: find a book\nReasons, in order:\n  1. Find a book.\n-->\n';
+    const path = (name) => `resources/js/domain-components/modules/book/pages/${name}PurePage/${name}PurePage.vue`;
+    passes('page-purpose', { [path('Books')]: page(good) });
+    catches('page-purpose', { [path('Books')]: page('') }, ['has no purpose']);
+    catches(
+        'page-purpose',
+        { [path('Books')]: page('<!--\nPurpose: Books\nWho: a librarian\nReasons, in order:\n-->\n') },
+        ['"Job:"', 'lists no reason'],
+    );
+    catches(
+        'page-purpose',
+        {
+            [path('Books')]: page(
+                '<!--\nPurpose: Books\nWho: a librarian\nJob:\nReasons, in order:\n  1. Find a book.\n-->\n',
+            ),
+        },
+        ['"Job:"'],
+    );
+    catches('page-purpose', { [path('Books')]: page(good, '<Modal />') }, ['no "Modal:" line']);
+    passes('page-purpose', {
+        [path('Books')]: page(good.replace('-->', 'Modal: remove a book: one confirmation.\n-->'), '<Modal />'),
+    });
+});

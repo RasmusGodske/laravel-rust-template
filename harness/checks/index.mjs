@@ -45,6 +45,7 @@ import * as personalDataRegister from './personal-data-register.mjs';
 import * as protectedData from './protected-data.mjs';
 import * as translations from './translations.mjs';
 import * as uxDecisions from './ux-decisions.mjs';
+import * as pagePurpose from './page-purpose.mjs';
 
 /** Every check, in the order `qa` runs them. A check is a `meta` and a `run(root)` that returns problems. */
 export const checks = [
@@ -95,4 +96,5 @@ export const checks = [
     protectedData,
     translations,
     uxDecisions,
+    pagePurpose,
 ];

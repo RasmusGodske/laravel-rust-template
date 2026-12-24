@@ -1,7 +1,7 @@
 ---
 status: review
 lens: tests
-version: 1.0.2
+version: 1.1.0
 ---
 
 Judged in review.

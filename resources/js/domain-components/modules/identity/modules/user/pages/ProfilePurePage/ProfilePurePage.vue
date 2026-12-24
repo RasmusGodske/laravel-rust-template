@@ -1,3 +1,13 @@
+<!--
+Purpose: Personal settings
+Who: a person signed in to this service, looking after their own account.
+Job: change the name they are known by.
+Reasons, in order:
+  1. Change the name shown for them.
+  2. See which email the account is for.
+Not here: how they sign in and prove it is them (Security).
+UX decisions: action-feedback.worked, action-feedback.failed
+-->
 <script setup lang="ts">
 import { ref } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';
@@ -25,9 +35,6 @@ const emit = defineEmits<{ submit: [name: string] }>();
 const name = ref(props.name);
 </script>
 
-<!--
-UX decisions: action-feedback.worked, action-feedback.failed
--->
 <template>
     <section class="flex max-w-xl flex-col gap-6">
         <PageHeader :title="t('identity-user-profile-personal-settings')" :description="email" />

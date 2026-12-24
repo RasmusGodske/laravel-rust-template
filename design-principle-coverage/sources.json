@@ -1,4 +1,9 @@
 {
+    "families": [
+        "code",
+        "ux",
+        "shared"
+    ],
     "checks": {
         "ambient-actor": {
             "files": {
@@ -268,6 +273,12 @@
                 "module": "src/modules/support/modules/runtime/modules/backup_monitor/README.md"
             },
             "note": "the age of the newest restore point, the unknowable case, and the check-in"
+        },
+        "page-purpose": {
+            "files": {
+                "check": "harness/checks/page-purpose.mjs"
+            },
+            "note": "a purpose comment at the top of every page file; modals named"
         }
     },
     "lenses": {
