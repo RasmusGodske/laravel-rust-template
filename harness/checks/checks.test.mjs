@@ -2107,3 +2107,14 @@ test('ux-decisions: a key both retired and live, a missing when, a malformed key
         ['`resources/js/domain-components/gone/GonePurePage.vue` is listed but does not exist'],
     );
 });
+
+test('ux-decisions: a dialog that does not say which UX decisions it rests on fails, like a page', () => {
+    catches(
+        'ux-decisions',
+        {
+            ...UX_FILES(),
+            'resources/js/domain-components/modules/car/components/ThingDialog.vue': '<template><div /></template>',
+        },
+        ['ThingDialog.vue: the page does not say which UX decisions it rests on'],
+    );
+});

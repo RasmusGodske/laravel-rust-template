@@ -21,3 +21,10 @@ test('saving the name is answered by a toast in the corner, not a banner in the 
         await profile.rename(original);
     }
 });
+
+test('a name the server refuses is said at the field, not saved and not answered by a toast', async ({ page }) => {
+    await signInAsAdmin(page);
+    const profile = await new ProfilePage(page).visit();
+    await profile.rename('');
+    await profile.assertRefusedAtTheNameField();
+});

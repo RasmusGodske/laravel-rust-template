@@ -29,4 +29,15 @@ export class ProfilePage extends PageObject {
             this.page.getByTestId('toast-region').getByRole('status').filter({ hasText: /saved/i }),
         ).toHaveCount(2);
     }
+
+    /** A rejected save is said at the name field and stays there until the name is put right: nothing is saved and no toast says it was. */
+    async assertRefusedAtTheNameField(): Promise<void> {
+        await expect(
+            this.page
+                .getByText(/name/i)
+                .filter({ hasText: /required|empty|must|may not|cannot/i })
+                .first(),
+        ).toBeVisible();
+        await expect(this.page.getByTestId('toast-region').getByRole('status')).toHaveCount(0);
+    }
 }
