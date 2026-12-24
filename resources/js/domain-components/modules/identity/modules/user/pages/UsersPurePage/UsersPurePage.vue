@@ -13,6 +13,7 @@ import {
     Users,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import { listedUsers, statusOf } from './listedUsers';
 import { userRowActions } from './userRowActions';
 import { Badge, type BadgeIntent } from '@/stock-components/primitives/Badge';
 import { Button } from '@/stock-components/primitives/Button';
@@ -49,7 +50,6 @@ const roleFilter = ref<string | null>(null);
 const statusFilter = ref<string | null>(null);
 const sort = ref<{ key: string; dir: 'asc' | 'desc' }>({ key: 'name', dir: 'asc' });
 
-const statusOf = (user: UserListRow): UserStatus => (user.erased ? 'erased' : user.disabled ? 'disabled' : 'active');
 const statuses: { value: UserStatus; intent: BadgeIntent; label: () => string }[] = [
     { value: 'active', intent: 'success', label: () => t('identity-user-users-status-active') },
     { value: 'disabled', intent: 'warning', label: () => t('identity-user-users-status-disabled') },
@@ -75,19 +75,14 @@ const activeCount = computed(
     () => (search.value.trim() ? 1 : 0) + (roleFilter.value ? 1 : 0) + (statusFilter.value ? 1 : 0),
 );
 
-const visibleUsers = computed(() => {
-    const needle = search.value.trim().toLowerCase();
-    const matching = props.users.filter(
-        (user) =>
-            (needle === '' || `${user.name} ${user.email}`.toLowerCase().includes(needle)) &&
-            (roleFilter.value === null || (user.is_admin ? 'admin' : 'member') === roleFilter.value) &&
-            (statusFilter.value === null || statusOf(user) === statusFilter.value),
-    );
-    const direction = sort.value.dir === 'asc' ? 1 : -1;
-    const key = (user: UserListRow) => (sort.value.key === 'email' ? user.email : user.name).toLowerCase();
-
-    return [...matching].sort((a, b) => (key(a) < key(b) ? -direction : key(a) > key(b) ? direction : 0));
-});
+const visibleUsers = computed(() =>
+    listedUsers(props.users, {
+        search: search.value,
+        role: roleFilter.value,
+        status: statusFilter.value,
+        sort: sort.value,
+    }),
+);
 
 function clearAll() {
     search.value = '';
