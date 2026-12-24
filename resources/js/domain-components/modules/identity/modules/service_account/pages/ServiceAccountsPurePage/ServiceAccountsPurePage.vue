@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { serviceAccountRowActions } from './serviceAccountRowActions';
 import { Bot, Inbox, KeyRound, Plus, SearchX, ToggleLeft, ToggleRight } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { Badge } from '@/stock-components/primitives/Badge';
@@ -52,24 +53,12 @@ const visibleAccounts = computed(() => {
     });
 });
 
-const actionsOf = (account: ServiceAccountListRow) => [
-    {
-        label: t('identity-service-account-service-accounts-make-a-token'),
-        icon: KeyRound,
-        onSelect: () => emit('createToken', account.id, TOKEN.name, TOKEN.days),
-    },
-    account.disabled
-        ? {
-              label: t('identity-service-account-service-accounts-enable'),
-              icon: ToggleRight,
-              onSelect: () => emit('enable', account.id),
-          }
-        : {
-              label: t('identity-service-account-service-accounts-disable'),
-              icon: ToggleLeft,
-              onSelect: () => emit('disable', account.id),
-          },
-];
+const actionsOf = (account: ServiceAccountListRow) =>
+    serviceAccountRowActions(account, t, {
+        createToken: (id) => emit('createToken', id, TOKEN.name, TOKEN.days),
+        enable: (id) => emit('enable', id),
+        disable: (id) => emit('disable', id),
+    });
 </script>
 
 <template>

@@ -13,6 +13,7 @@ import {
     Users,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import { userRowActions } from './userRowActions';
 import { Badge, type BadgeIntent } from '@/stock-components/primitives/Badge';
 import { Button } from '@/stock-components/primitives/Button';
 import { ActionMenu } from '@/stock-components/primitives/DropdownMenu';
@@ -94,37 +95,15 @@ function clearAll() {
     statusFilter.value = null;
 }
 
-/** What a row's menu offers: what the buttons on a row did before, nothing new. An erased user has no person left to act on. */
-const actionsOf = (user: UserListRow) => [
-    { label: t('identity-user-users-activity'), icon: Activity, onSelect: () => emit('activity', user.id) },
-    { label: t('identity-user-users-two-factor'), icon: ShieldCheck, onSelect: () => emit('twoFactor', user.id) },
-    ...(user.erased
-        ? []
-        : [
-              {
-                  label: user.is_admin ? t('identity-user-users-remove-admin') : t('identity-user-users-make-admin'),
-                  icon: user.is_admin ? ShieldOff : ShieldPlus,
-                  onSelect: () => emit('setAdmin', user.id, !user.is_admin),
-              },
-              user.disabled
-                  ? {
-                        label: t('identity-user-users-enable'),
-                        icon: ToggleRight,
-                        onSelect: () => emit('enable', user.id),
-                    }
-                  : {
-                        label: t('identity-user-users-disable'),
-                        icon: ToggleLeft,
-                        onSelect: () => emit('disable', user.id),
-                    },
-              {
-                  label: t('identity-user-users-erase'),
-                  icon: Trash2,
-                  intent: 'destructive' as const,
-                  onSelect: () => emit('erase', user.id),
-              },
-          ]),
-];
+const actionsOf = (user: UserListRow) =>
+    userRowActions(user, t, {
+        activity: (id) => emit('activity', id),
+        twoFactor: (id) => emit('twoFactor', id),
+        setAdmin: (id, makeAdmin) => emit('setAdmin', id, makeAdmin),
+        disable: (id) => emit('disable', id),
+        enable: (id) => emit('enable', id),
+        erase: (id) => emit('erase', id),
+    });
 </script>
 
 <template>
