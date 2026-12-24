@@ -10,6 +10,7 @@ Not here: the other providers (the list), the people who signed in through it (U
 -->
 <script setup lang="ts">
 import { Plug, Trash2 } from 'lucide-vue-next';
+import { ref } from 'vue';
 import { Banner } from '@/stock-components/primitives/Banner';
 import { Button } from '@/stock-components/primitives/Button';
 import { IndexFrame } from '@/stock-components/patterns/IndexFrame';
@@ -34,6 +35,9 @@ const emit = defineEmits<{
     save: [values: Record<string, string | boolean>];
     remove: [];
 }>();
+
+/** Removing asks once more, in the page: the consequences are named, and nothing is removed until the second press. */
+const confirming = ref(false);
 </script>
 
 <template>
@@ -43,10 +47,23 @@ const emit = defineEmits<{
     >
         <template #icon><Plug class="size-5" /></template>
         <template v-if="delete_check.refusal === null && provider.source === 'saved'" #actions>
-            <Button variant="destructive" @click="emit('remove')"
+            <Button v-if="!confirming" variant="destructive" @click="confirming = true"
                 ><Trash2 class="size-4" />{{ t('identity-authentication-sign-in-method-oidc-provider-remove') }}</Button
             >
         </template>
+        <Banner v-if="confirming" intent="warning">
+            <p>{{ t('identity-authentication-sign-in-method-oidc-provider-remove-consequences') }}</p>
+            <div class="mt-3 flex gap-2">
+                <Button variant="destructive" :loading="processing" @click="emit('remove')"
+                    ><Trash2 class="size-4" />{{
+                        t('identity-authentication-sign-in-method-oidc-provider-remove-confirm')
+                    }}</Button
+                >
+                <Button variant="outline" @click="confirming = false">{{
+                    t('identity-authentication-sign-in-method-oidc-provider-remove-keep')
+                }}</Button>
+            </div>
+        </Banner>
         <Banner v-if="provider.source === 'deployment'" intent="info">{{
             t('identity-authentication-sign-in-method-oidc-provider-set-by-the-deployment')
         }}</Banner>

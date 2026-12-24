@@ -62,3 +62,6 @@ identity-authentication-sign-in-method-oidc-providers-is-not-active = Not active
 identity-authentication-sign-in-method-oidc-provider-last-way-in = This is the only way people can sign in now: switch on another method, or another provider, first.
 identity-authentication-sign-in-method-oidc-method-on-description = On: at least one provider is active. Its settings are on this page.
 identity-authentication-sign-in-method-oidc-method-off-description = Off: no provider is active. Add one, or switch one on, to turn it on.
+identity-authentication-sign-in-method-oidc-provider-remove-consequences = Removing this provider stops people signing in through it. Their links to it stay: adding a provider with the same key brings them back.
+identity-authentication-sign-in-method-oidc-provider-remove-confirm = Remove the provider
+identity-authentication-sign-in-method-oidc-provider-remove-keep = Keep it

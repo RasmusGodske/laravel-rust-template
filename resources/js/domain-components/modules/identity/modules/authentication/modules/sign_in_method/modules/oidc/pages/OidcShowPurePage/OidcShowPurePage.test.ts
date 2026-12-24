@@ -20,6 +20,13 @@ describe('OidcShowPurePage', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Save' }));
         expect(emitted().save).toHaveLength(1);
         await userEvent.click(screen.getByRole('button', { name: /Remove/ }));
+        // Nothing is removed by the first press: the consequences are named and the second press does it.
+        expect(emitted().remove).toBeUndefined();
+        expect(screen.getByText(/stops people signing in through it/)).toBeTruthy();
+        await userEvent.click(screen.getByRole('button', { name: 'Keep it' }));
+        expect(screen.queryByText(/stops people signing in through it/)).toBeNull();
+        await userEvent.click(screen.getByRole('button', { name: /Remove/ }));
+        await userEvent.click(screen.getByRole('button', { name: 'Remove the provider' }));
         expect(emitted().remove).toHaveLength(1);
     });
 

@@ -25,5 +25,6 @@ export class OidcShowPage extends PageObject {
 
     async remove(): Promise<void> {
         await this.button('Remove provider').click();
+        await this.button('Remove the provider').click();
     }
 }

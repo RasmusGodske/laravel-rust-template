@@ -62,3 +62,6 @@ identity-authentication-sign-in-method-oidc-providers-is-not-active = Ikke aktiv
 identity-authentication-sign-in-method-oidc-provider-last-way-in = Det er den eneste måde, folk kan logge ind på nu: slå en anden metode eller udbyder til først.
 identity-authentication-sign-in-method-oidc-method-on-description = Til: mindst én udbyder er aktiv. Dens indstillinger er på siden.
 identity-authentication-sign-in-method-oidc-method-off-description = Fra: ingen udbyder er aktiv. Tilføj en, eller slå en til, for at slå den til.
+identity-authentication-sign-in-method-oidc-provider-remove-consequences = Når udbyderen fjernes, kan ingen længere logge ind med den. Personernes forbindelser til den bliver stående: tilføjes en udbyder med samme nøgle igen, er de tilbage.
+identity-authentication-sign-in-method-oidc-provider-remove-confirm = Fjern udbyderen
+identity-authentication-sign-in-method-oidc-provider-remove-keep = Behold den
