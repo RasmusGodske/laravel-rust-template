@@ -55,6 +55,8 @@ defineOptions({
         AppLayout,
         { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs, titleInBar: false },
     ],
+    // The shell's shared `problem` (what the server said) arrives as an attribute: it is read from the page, and must not fall through onto the page below.
+    inheritAttrs: false,
 });
 
 const paths = {
@@ -158,7 +160,7 @@ async function verifyWithPasskey() {
         :component-environment="environment"
         :authenticator-setup="authenticatorSetup"
         :email-code-sent="emailCodeSent"
-        :problem="problem"
+        :client-problem="problem"
         :server-problem="serverProblem"
         :paths="paths"
         :processing="processing"

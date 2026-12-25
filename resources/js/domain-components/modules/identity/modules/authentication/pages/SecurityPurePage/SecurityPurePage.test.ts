@@ -271,7 +271,7 @@ describe('SecurityPurePage', () => {
             props: {
                 ...securityFixture,
                 section: 'factors',
-                problem: 'verify_first',
+                clientProblem: 'verify_first',
                 componentEnvironment: desktopEnvironment(),
             },
         });
@@ -280,7 +280,7 @@ describe('SecurityPurePage', () => {
             props: {
                 ...securityFixture,
                 section: 'factors',
-                problem: 'did_not_work',
+                clientProblem: 'did_not_work',
                 componentEnvironment: desktopEnvironment({ locale: 'da' }),
             },
         });
@@ -421,7 +421,9 @@ describe('SecurityPurePage', () => {
         expect(within(dialog).getByText('We sent it again to martin@example.com.')).toBeTruthy();
         unmount();
         // a failed resend says what went wrong and does not claim it sent
-        const failed = render(SecurityPurePage, { props: { ...base, processing: false, problem: 'did_not_work' } });
+        const failed = render(SecurityPurePage, {
+            props: { ...base, processing: false, clientProblem: 'did_not_work' },
+        });
         await userEvent.click(screen.getAllByText('Set up')[1]!);
         const second = await screen.findByRole('dialog');
         await userEvent.click(within(second).getByRole('button', { name: 'Send again' }));

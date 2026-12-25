@@ -62,7 +62,7 @@ const props = defineProps<
         /** What the server said did not work (a wrong code), once: shown where the person did it. */
         serverProblem?: string | null;
         /** Why the last try did not work, or that it did. */
-        problem?: 'verify_first' | 'did_not_work' | null;
+        clientProblem?: 'verify_first' | 'did_not_work' | null;
         /** Where each section's page is, by section: `factors`, `sessions`, `tokens`, `apps`. */
         paths?: Record<string, string>;
         /** A request of this page is on its way: the dialogs show it and cannot be sent twice. */
@@ -95,9 +95,9 @@ const factorActions = (factor: { id: string; name: string }) => {
 const problemText = computed(() =>
     props.serverProblem
         ? props.serverProblem
-        : props.problem === 'verify_first'
+        : props.clientProblem === 'verify_first'
           ? t('identity-authentication-security-verify-first')
-          : props.problem === 'did_not_work'
+          : props.clientProblem === 'did_not_work'
             ? t('identity-authentication-security-did-not-work')
             : null,
 );

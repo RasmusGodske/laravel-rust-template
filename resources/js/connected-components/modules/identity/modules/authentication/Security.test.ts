@@ -21,9 +21,10 @@ vi.mock('@/connected-components/modules/identity/modules/authentication/factorRe
 
 import Security from './Security.vue';
 
-const mount = () =>
+const mount = (attrs: Record<string, unknown> = {}) =>
     render(Security, {
         props: { ...securityNoFactorsFixture, section: 'factors' },
+        attrs,
         global: {
             provide: { [ComponentEnvironmentKey as symbol]: { ...desktopEnvironment(), viewport: document.body } },
         },
@@ -42,6 +43,17 @@ describe('Security (the connected page)', () => {
         await vi.waitFor(() => expect(within(dialog).getByText('That did not work. Try again.')).toBeTruthy());
         expect(screen.queryByRole('dialog')).not.toBeNull();
         expect(within(dialog).queryByText(/We sent it again/)).toBeNull();
+    });
+
+    it('keeps the try that failed here apart from the words the server sent (the shell passes its own `problem`)', async () => {
+        posts.push({ ok: true });
+        mount({ problem: 'Words from the server.' });
+        await userEvent.click(screen.getAllByText('Set up')[1]!);
+        const dialog = await screen.findByRole('dialog');
+        posts.push({ ok: false });
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Send again' }));
+        // The failed resend is the page's own finding, and the shell's attribute did not replace it.
+        await vi.waitFor(() => expect(within(dialog).getByText('That did not work. Try again.')).toBeTruthy());
     });
 
     it('shows the same words from the server again when a new answer comes after they were dismissed', async () => {
