@@ -162,8 +162,11 @@ const passkeyNameError = computed(() =>
 );
 const resent = ref(false);
 const resending = ref(false);
+/** The last thing tried was sending the code again, and it failed: said beside that button, not at the code field. */
+const resendFailed = ref(false);
 function sendAgain(): void {
     resent.value = false;
+    resendFailed.value = false;
     resending.value = true;
     emit('beginSetup', 'email_code');
 }
@@ -173,6 +176,7 @@ watch(
     (busy) => {
         if (!busy && resending.value) {
             resent.value = problemText.value === null;
+            resendFailed.value = problemText.value !== null;
             resending.value = false;
         }
     },
@@ -323,7 +327,10 @@ const renameDialog = computed({
     },
 });
 watch(emailCodeDialog, (open) => {
-    if (!open) resent.value = false;
+    if (!open) {
+        resent.value = false;
+        resendFailed.value = false;
+    }
 });
 // A verification that worked (nothing is refused any more) closes the verify dialog; a wrong code leaves it open with what was typed.
 watch(
@@ -913,11 +920,10 @@ function openSetup(kind: FactorKind) {
             :processing="processing ?? false"
             @submit="createApiToken"
         >
-            <Banner v-if="problemText" intent="destructive">{{ problemText }}</Banner>
             <FormField
                 :label="t('identity-authentication-security-token-name')"
                 :hint="t('identity-authentication-security-token-name-hint')"
-                :error="nameError"
+                :error="nameError || problemText || undefined"
                 required
             >
                 <TextInput v-model="form.name" @blur="nameTouched = true" />
@@ -948,11 +954,10 @@ function openSetup(kind: FactorKind) {
             :cancel-label="t('identity-authentication-security-cancel')"
             @submit="submitRename"
         >
-            <Banner v-if="problemText" intent="destructive">{{ problemText }}</Banner>
             <FormField
                 :label="t('identity-authentication-security-name')"
                 :hint="t('identity-authentication-security-passkey-name-hint')"
-                :error="renameError"
+                :error="renameError || problemText || undefined"
                 required
             >
                 <TextInput v-if="renaming" v-model="renaming.name" @blur="touched['rename'] = true" />
@@ -970,13 +975,12 @@ function openSetup(kind: FactorKind) {
             :cancel-label="t('identity-authentication-security-cancel')"
             @submit="submitVerify"
         >
-            <Banner v-if="problemText" intent="destructive">{{ problemText }}</Banner>
             <FormField
                 :label="
                     t('identity-authentication-security-code-of-kind', { kind: verifying ? kindLabels[verifying] : '' })
                 "
                 :hint="t('identity-authentication-security-code-hint')"
-                :error="verifyCodeError"
+                :error="verifyCodeError || problemText || undefined"
                 required
             >
                 <TextInput
@@ -999,11 +1003,10 @@ function openSetup(kind: FactorKind) {
             :cancel-label="t('identity-authentication-security-cancel')"
             @submit="!passkeyNameError && emit('addPasskey', passkeyName.value)"
         >
-            <Banner v-if="problemText" intent="destructive">{{ problemText }}</Banner>
             <FormField
                 :label="t('identity-authentication-security-name-this-passkey')"
                 :hint="t('identity-authentication-security-passkey-name-hint')"
-                :error="passkeyNameError"
+                :error="passkeyNameError || problemText || undefined"
             >
                 <TextInput v-model="passkeyName.value" />
             </FormField>
@@ -1020,7 +1023,6 @@ function openSetup(kind: FactorKind) {
             :cancel-label="t('identity-authentication-security-cancel')"
             @submit="submitCode('authenticator_code')"
         >
-            <Banner v-if="problemText" intent="destructive">{{ problemText }}</Banner>
             <template v-if="authenticatorSetup">
                 <img
                     :src="svgDataUri(authenticatorSetup.qr_svg)"
@@ -1035,7 +1037,7 @@ function openSetup(kind: FactorKind) {
             <FormField
                 :label="t('identity-authentication-security-code-from-the-app')"
                 :hint="t('identity-authentication-security-code-hint')"
-                :error="authenticatorCodeError"
+                :error="authenticatorCodeError || problemText || undefined"
                 required
             >
                 <TextInput
@@ -1057,11 +1059,10 @@ function openSetup(kind: FactorKind) {
             :cancel-label="t('identity-authentication-security-cancel')"
             @submit="submitCode('email_code')"
         >
-            <Banner v-if="problemText" intent="destructive">{{ problemText }}</Banner>
             <FormField
                 :label="t('identity-authentication-security-code-we-emailed-you')"
                 :hint="t('identity-authentication-security-code-hint')"
-                :error="emailCodeError"
+                :error="emailCodeError || (resendFailed ? undefined : problemText) || undefined"
                 required
             >
                 <TextInput
@@ -1074,6 +1075,9 @@ function openSetup(kind: FactorKind) {
                 <Button type="button" variant="ghost" size="sm" :disabled="processing" @click="sendAgain">{{
                     t('identity-authentication-security-send-again')
                 }}</Button>
+                <p v-if="resendFailed && problemText" class="mt-1 text-sm text-destructive" role="alert">
+                    {{ problemText }}
+                </p>
                 <p v-if="resent" class="mt-1 text-sm text-muted-foreground" role="status">
                     {{ t('identity-authentication-security-sent-again', { email }) }}
                 </p>
