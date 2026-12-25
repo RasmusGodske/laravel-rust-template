@@ -229,6 +229,23 @@ describe('SecurityPurePage', () => {
         expect(emitted().verify).toEqual([['authenticator_code', '123456']]);
     });
 
+    it('closes the verify dialog when the answer says it is verified, and not before', async () => {
+        const base = {
+            ...securityStaleFixture,
+            section: 'factors' as const,
+            componentEnvironment: { ...desktopEnvironment(), viewport: document.body },
+        };
+        const { rerender } = render(SecurityPurePage, { props: base });
+        await userEvent.click(screen.getAllByText('Enter a code')[0]!);
+        expect(await screen.findByRole('dialog')).toBeTruthy();
+        // Still refused (a wrong code): the dialog stays, with what was typed.
+        await rerender({ ...base });
+        expect(screen.queryByRole('dialog')).not.toBeNull();
+        // Nothing is refused any more: it worked, and the dialog is gone.
+        await rerender({ ...base, change_factors_check: securityFixture.change_factors_check });
+        await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    });
+
     it('says what went wrong from the problem the connected twin reports, in the language of the environment', () => {
         const english = render(SecurityPurePage, {
             props: {

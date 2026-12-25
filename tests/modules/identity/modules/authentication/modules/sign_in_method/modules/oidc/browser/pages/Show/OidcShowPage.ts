@@ -24,11 +24,14 @@ export class OidcShowPage extends PageObject {
     }
 
     async remove(): Promise<void> {
+        const label = await this.page.getByRole('heading', { level: 1 }).innerText();
         // Removing is in the page's Actions menu, and asks once more in a dialog that names what stops working.
         await this.button('Actions').click();
         await this.page.getByRole('menuitem', { name: 'Remove provider' }).click();
         // The question is titled with the provider, not with the act.
-        await expect(this.page.getByRole('alertdialog').getByRole('heading', { name: /^Remove .+\?$/ })).toBeVisible();
+        await expect(
+            this.page.getByRole('alertdialog').getByRole('heading', { name: `Remove ${label}?` }),
+        ).toBeVisible();
         await this.page.getByRole('button', { name: 'Remove the provider' }).click();
     }
 }
