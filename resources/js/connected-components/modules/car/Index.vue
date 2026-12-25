@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import { router, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import AppLayout from '@/connected-components/modules/web_shell/modules/app/components/AppLayout.vue';
 import { CarIndexPurePage } from '@/domain-components/modules/car/pages/CarIndexPurePage';
 import { show, store } from '@/domain-components/modules/car/generated/actions/handlers/web';
@@ -19,6 +19,10 @@ defineOptions({
 
 const creating = ref(false);
 const form = useForm<CarFormValues>({ name: '', make: '', model_year: '' });
+// What the server refused last time is not shown again when the dialog is opened anew.
+watch(creating, (open) => {
+    if (open) form.clearErrors();
+});
 function create(values: CarFormValues) {
     form.name = values.name;
     form.make = values.make;

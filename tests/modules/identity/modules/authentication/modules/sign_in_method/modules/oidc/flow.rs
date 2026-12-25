@@ -579,6 +579,55 @@ async fn a_provider_whose_token_endpoint_is_not_the_issuers_is_not_sent_the_secr
     Ok(())
 }
 
+/// A provider an admin added, whose configuration is the document `discovery` says; the visitor is sent out only if it is a sound one.
+async fn add_a_provider_with_this_configuration(
+    app: &Application,
+    issuer: &str,
+    discovery: serde_json::Value,
+) -> client::HttpFake {
+    let admin = sign_in_admin(app).await;
+    let address = format!(
+        "{}/.well-known/openid-configuration",
+        issuer.trim_start_matches("https://").trim_start_matches("http://")
+    );
+    let http = client::fake().with(address.as_str(), discovery).with("*", 200);
+    app.post("/app/settings/sign-in/oidc")
+        .with_cookies_from(&admin)
+        .form([
+            ("key", "odd"),
+            ("label", "Odd"),
+            ("issuer", issuer),
+            ("client_id", CLIENT_ID),
+            ("client_secret", "test-client-secret"),
+        ])
+        .await
+        .assert_redirect();
+    app.put("/app/settings/sign-in")
+        .with_cookies_from(&admin)
+        .form([("methods", "password,oidc")])
+        .await;
+    http
+}
+
+#[laravel::test(app = ::app::modules::support::modules::testing::create)]
+async fn a_configuration_that_names_another_issuer_is_not_believed_and_the_visitor_is_not_sent_out(
+    app: Application,
+) -> laravel::Result<()> {
+    let http = add_a_provider_with_this_configuration(
+        &app,
+        "https://odd.example.com",
+        json!({
+            "issuer": "https://impostor.example.com",
+            "authorization_endpoint": "https://odd.example.com/authorize",
+            "token_endpoint": "https://odd.example.com/token",
+        }),
+    )
+    .await;
+    app.get("/auth/sign-in/oidc/odd").await.assert_not_found();
+    http.assert_not_sent(|request| request.url().contains("/token"));
+    Ok(())
+}
+
 async fn sign_in_admin(app: &Application) -> laravel::testing::TestResponse {
     user_with_password("root@example.com", true).await;
     sign_in(app, "root@example.com").await

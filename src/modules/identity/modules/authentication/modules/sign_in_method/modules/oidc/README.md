@@ -14,6 +14,8 @@ depends_on:
     reason: "Whether OIDC is on is a sign-in setting; the pages' trails pass through the Sign-in page; the method registers its own page with the overview."
   - module: support/runtime/web_areas
     reason: "The address the provider sends the visitor back to is found from the callback handler."
+  - crate: inventory
+    reason: "Its hook, its settings, its table columns and its visibility registrations are submitted at compile time."
   - crate: base64
     reason: "The ID token's claims and the PKCE challenge are base64url."
   - crate: sha2

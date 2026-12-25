@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import { router, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import AppLayout from '@/connected-components/modules/web_shell/modules/app/components/AppLayout.vue';
 import { UsersPurePage } from '@/domain-components/modules/identity/modules/user/pages/UsersPurePage';
 import {
@@ -27,6 +27,10 @@ defineOptions({
 
 const inviting = ref(false);
 const form = useForm({ name: '', email: '', make_admin: false });
+// What the server refused last time is not shown again when the dialog is opened anew.
+watch(inviting, (open) => {
+    if (open) form.clearErrors();
+});
 function sendInvitation(values: { name: string; email: string; make_admin: boolean }) {
     form.name = values.name;
     form.email = values.email;

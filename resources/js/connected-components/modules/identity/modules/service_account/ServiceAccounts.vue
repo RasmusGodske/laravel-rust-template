@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import { router, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import AppLayout from '@/connected-components/modules/web_shell/modules/app/components/AppLayout.vue';
 import { ServiceAccountsPurePage } from '@/domain-components/modules/identity/modules/service_account/pages/ServiceAccountsPurePage';
 import {
@@ -24,6 +24,10 @@ defineOptions({
 
 const creating = ref(false);
 const form = useForm({ name: '' });
+// What the server refused last time is not shown again when the dialog is opened anew.
+watch(creating, (open) => {
+    if (open) form.clearErrors();
+});
 function create(name: string) {
     form.name = name;
     // A refusal stays at the field with the dialog open; an account that is saved closes it.
