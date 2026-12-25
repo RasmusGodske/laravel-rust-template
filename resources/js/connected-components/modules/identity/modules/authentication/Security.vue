@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue';
+import { useToasts } from '@/stock-components/lib/toasts';
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import { router, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/connected-components/modules/web_shell/modules/app/components/AppLayout.vue';
@@ -49,6 +50,7 @@ import type { IdentityAuthenticationSecurity } from '@/domain-components/modules
 type AuthenticatorSetup = { otpauth_uri: string; secret: string; qr_svg: string };
 
 const environment = useComponentEnvironment();
+const toasts = useToasts();
 const props = defineProps<IdentityAuthenticationSecurity>();
 defineOptions({
     layout: (props: IdentityAuthenticationSecurity) => [
@@ -164,6 +166,7 @@ async function verifyWithPasskey() {
         :server-problem="serverProblem"
         :paths="paths"
         :processing="processing"
+        @say="(message) => toasts.show(message)"
         @revoke-session="(id) => send(revokeSession(id))"
         @revoke-token="(id) => send(revokeToken(id))"
         @revoke-mcp-app="(id) => send(revokeMcpApp(id))"

@@ -114,6 +114,8 @@ const anyDialogOpen = computed(
 const kindLabels = computed(() => factorKindLabelsOf(() => props.componentEnvironment));
 
 const emit = defineEmits<{
+    /** Something worked and the person is told, in words: the connected page shows it as a toast. */
+    say: [message: string];
     revokeSession: [id: string];
     createToken: [name: string, expiresInDays: number];
     revokeToken: [id: string];
@@ -176,6 +178,8 @@ watch(
     (busy) => {
         if (!busy && resending.value) {
             resent.value = problemText.value === null;
+            // It worked: said as a toast, like every action that worked (`action-feedback.worked`), not as a line in the dialog.
+            if (resent.value) emit('say', t('identity-authentication-security-sent-again', { email: props.email }));
             resendFailed.value = problemText.value !== null;
             resending.value = false;
         }
@@ -1217,9 +1221,6 @@ function openSetup(kind: FactorKind) {
                 }}</Button>
                 <p v-if="resendFailed && problemText" class="mt-1 text-sm text-destructive" role="alert">
                     {{ problemText }}
-                </p>
-                <p v-if="resent" class="mt-1 text-sm text-muted-foreground" role="status">
-                    {{ t('identity-authentication-security-sent-again', { email }) }}
                 </p>
             </div>
         </FormDialog>

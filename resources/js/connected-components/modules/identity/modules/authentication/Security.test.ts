@@ -22,6 +22,7 @@ vi.mock('@/connected-components/modules/identity/modules/authentication/factorRe
     useAPasskey: vi.fn(),
 }));
 
+import { useToasts } from '@/stock-components/lib/toasts';
 import Security from './Security.vue';
 
 const mount = (attrs: Record<string, unknown> = {}) =>
@@ -46,6 +47,7 @@ describe('Security (the connected page)', () => {
         await vi.waitFor(() => expect(within(dialog).getByText('That did not work. Try again.')).toBeTruthy());
         expect(screen.queryByRole('dialog')).not.toBeNull();
         expect(within(dialog).queryByText(/We sent it again/)).toBeNull();
+        expect(useToasts().toasts.map((toast) => toast.message)).toEqual([]);
     });
 
     it('keeps the try that failed here apart from the words the server sent (the shell passes its own `problem`)', async () => {

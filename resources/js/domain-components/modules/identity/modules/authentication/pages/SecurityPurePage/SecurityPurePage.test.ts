@@ -411,14 +411,16 @@ describe('SecurityPurePage', () => {
             emailCodeSent: true,
             componentEnvironment: { ...desktopEnvironment(), viewport: document.body },
         } as const;
-        const { rerender, unmount } = render(SecurityPurePage, { props: { ...base, processing: false } });
+        const { rerender, unmount, emitted } = render(SecurityPurePage, { props: { ...base, processing: false } });
         await userEvent.click(screen.getAllByText('Set up')[1]!);
         const dialog = await screen.findByRole('dialog');
         await userEvent.click(within(dialog).getByRole('button', { name: 'Send again' }));
         expect(within(dialog).queryByText(/We sent it again/)).toBeNull();
         await rerender({ processing: true });
         await rerender({ processing: false });
-        expect(within(dialog).getByText('We sent it again to martin@example.com.')).toBeTruthy();
+        // Said as a toast (the connected page shows it), not as a line in the dialog.
+        expect(emitted().say).toEqual([['We sent it again to martin@example.com.']]);
+        expect(within(dialog).queryByText(/We sent it again/)).toBeNull();
         unmount();
         // a failed resend says what went wrong and does not claim it sent
         const failed = render(SecurityPurePage, {
