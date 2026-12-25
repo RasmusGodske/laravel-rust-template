@@ -66,3 +66,4 @@ identity-authentication-sign-in-method-oidc-provider-remove-consequences = Når 
 identity-authentication-sign-in-method-oidc-provider-remove-confirm = Fjern udbyderen
 identity-authentication-sign-in-method-oidc-provider-remove-keep = Behold den
 identity-authentication-sign-in-method-oidc-provider-secret-needed-for-new-issuer = Udbyderen ligger på en anden adresse: skriv klienthemmeligheden igen, så den gemte ikke sendes dertil.
+identity-authentication-sign-in-method-oidc-providers-open = Åbn

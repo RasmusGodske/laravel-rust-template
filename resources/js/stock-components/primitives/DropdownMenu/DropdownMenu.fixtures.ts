@@ -89,7 +89,7 @@ export const actionMenuStories: ActionMenuStory[] = [
         name: 'ActionMenuDefault',
         args: {
             open: true,
-            label: 'Row actions',
+            label: 'Actions',
             align: 'end',
             items: [
                 { label: 'Edit', onSelect: () => {} },

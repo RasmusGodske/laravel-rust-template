@@ -5,10 +5,14 @@ import { describe, expect, it } from 'vitest';
 import { OidcShowPurePage } from '.';
 import { oidcShowByDeploymentFixture, oidcShowFixture } from './OidcShowPurePage.fixtures';
 
-const show = (fixture = oidcShowFixture) =>
-    render(OidcShowPurePage, {
-        props: { ...fixture, errors: {}, processing: false, componentEnvironment: desktopEnvironment() },
+const show = (fixture = oidcShowFixture) => {
+    // The confirmation opens in the viewport it is given, as it does on the page.
+    const viewport = document.createElement('div');
+    document.body.appendChild(viewport);
+    return render(OidcShowPurePage, {
+        props: { ...fixture, errors: {}, processing: false, componentEnvironment: desktopEnvironment({ viewport }) },
     });
+};
 
 describe('OidcShowPurePage', () => {
     it('shows an added provider with its key fixed, a secret only as set, and a way to change and to remove it', async () => {

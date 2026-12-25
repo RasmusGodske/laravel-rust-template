@@ -7,12 +7,15 @@ Reasons, in order:
   2. See that the deployment sets it, when it does: then nothing here can be changed.
   3. Remove it (an added provider only).
 Not here: the other providers (the list), the people who signed in through it (Users).
+Modal: asks once more before the provider is removed, and names what stops working with it.
+UX decisions: action-feedback.failed, action-confirmation.reaches-further, page-actions-placement.rest
 -->
 <script setup lang="ts">
 import { Plug, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
 import { Banner } from '@/stock-components/primitives/Banner';
 import { Button } from '@/stock-components/primitives/Button';
+import { ConfirmDialog } from '@/stock-components/patterns/ConfirmDialog';
 import { IndexFrame } from '@/stock-components/patterns/IndexFrame';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import { OidcProviderForm } from '../../components/OidcProviderForm';
@@ -36,7 +39,7 @@ const emit = defineEmits<{
     remove: [];
 }>();
 
-/** Removing asks once more, in the page: the consequences are named, and nothing is removed until the second press. */
+/** Removing asks once more, in a dialog: the consequences are named, and nothing is removed until the second press. */
 const confirming = ref(false);
 </script>
 
@@ -47,23 +50,21 @@ const confirming = ref(false);
     >
         <template #icon><Plug class="size-5" /></template>
         <template v-if="delete_check.refusal === null && provider.source === 'saved'" #actions>
-            <Button v-if="!confirming" variant="destructive" @click="confirming = true"
+            <Button variant="destructive" @click="confirming = true"
                 ><Trash2 class="size-4" />{{ t('identity-authentication-sign-in-method-oidc-provider-remove') }}</Button
             >
         </template>
-        <Banner v-if="confirming" intent="warning">
-            <p>{{ t('identity-authentication-sign-in-method-oidc-provider-remove-consequences') }}</p>
-            <div class="mt-3 flex gap-2">
-                <Button variant="destructive" :loading="processing" @click="emit('remove')"
-                    ><Trash2 class="size-4" />{{
-                        t('identity-authentication-sign-in-method-oidc-provider-remove-confirm')
-                    }}</Button
-                >
-                <Button variant="outline" @click="confirming = false">{{
-                    t('identity-authentication-sign-in-method-oidc-provider-remove-keep')
-                }}</Button>
-            </div>
-        </Banner>
+        <ConfirmDialog
+            v-model:open="confirming"
+            ux-decision="action-confirmation.reaches-further"
+            destructive
+            :component-environment="componentEnvironment"
+            :title="t('identity-authentication-sign-in-method-oidc-provider-remove')"
+            :description="t('identity-authentication-sign-in-method-oidc-provider-remove-consequences')"
+            :confirm-label="t('identity-authentication-sign-in-method-oidc-provider-remove-confirm')"
+            :cancel-label="t('identity-authentication-sign-in-method-oidc-provider-remove-keep')"
+            @confirm="emit('remove')"
+        />
         <Banner v-if="provider.source === 'deployment'" intent="info">{{
             t('identity-authentication-sign-in-method-oidc-provider-set-by-the-deployment')
         }}</Banner>

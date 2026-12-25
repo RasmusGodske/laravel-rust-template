@@ -66,3 +66,4 @@ identity-authentication-sign-in-method-oidc-provider-remove-consequences = Remov
 identity-authentication-sign-in-method-oidc-provider-remove-confirm = Remove the provider
 identity-authentication-sign-in-method-oidc-provider-remove-keep = Keep it
 identity-authentication-sign-in-method-oidc-provider-secret-needed-for-new-issuer = The issuer is on another address: type the client secret again, so the saved one is not sent there.
+identity-authentication-sign-in-method-oidc-providers-open = Open

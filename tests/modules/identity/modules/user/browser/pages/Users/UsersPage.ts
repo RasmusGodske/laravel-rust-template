@@ -31,8 +31,25 @@ export class UsersPage extends PageObject {
         await this.assertPath(/\/app\/settings\/users\/[0-9a-f-]{36}\/activity/);
     }
 
-    async startInvite(): Promise<void> {
+    private dialog() {
+        return this.page.getByRole('dialog');
+    }
+
+    /** Invites a person the way a person does: a dialog over the list (`form-placement.small`), not a page of its own. */
+    async invite(person: { name: string; email: string }): Promise<void> {
         await this.button('Invite a user').click();
+        await expect(this.dialog()).toBeVisible();
+        await this.dialog().getByLabel(/^Name/).fill(person.name);
+        await this.dialog().getByLabel(/^Email/).fill(person.email);
+        await this.dialog().getByRole('button', { name: 'Invite', exact: true }).click();
+        await expect(this.dialog()).toHaveCount(0);
+    }
+
+    /** The dialog has a Cancel that closes it and leaves the list as it was. */
+    async assertInviteCanBeCancelled(): Promise<void> {
+        await this.button('Invite a user').click();
+        await this.dialog().getByRole('button', { name: 'Cancel' }).click();
+        await expect(this.dialog()).toHaveCount(0);
     }
 
     async search(text: string): Promise<void> {

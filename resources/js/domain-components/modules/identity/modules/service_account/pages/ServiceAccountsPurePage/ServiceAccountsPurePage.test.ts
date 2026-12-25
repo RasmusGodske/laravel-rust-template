@@ -10,8 +10,12 @@ import {
     serviceAccountsNewTokenFixture,
 } from './ServiceAccountsPurePage.fixtures';
 
-const show = (fixture = serviceAccountsFixture) =>
-    render(ServiceAccountsPurePage, { props: { ...fixture, componentEnvironment: desktopEnvironment() } });
+const show = (fixture = serviceAccountsFixture) => {
+    // The dialog opens in the viewport it is given, as it does on the page.
+    const viewport = document.createElement('div');
+    document.body.appendChild(viewport);
+    return render(ServiceAccountsPurePage, { props: { ...fixture, componentEnvironment: desktopEnvironment({ viewport }) } });
+};
 const names = () =>
     screen
         .getAllByRole('row')
@@ -42,12 +46,16 @@ describe('ServiceAccountsPurePage', () => {
         expect(names()).toHaveLength(2);
     });
 
-    it('has a menu on every row, and asks for a new account as a page of its own', async () => {
+    it('has a menu on every row, and makes an account in a dialog with a Cancel, not in a form on the list', async () => {
         const { emitted } = show();
         expect(screen.getAllByRole('button', { name: 'Actions' })).toHaveLength(2);
-        expect(screen.queryByLabelText(/Create service account/, { selector: 'input' })).toBeNull();
+        expect(screen.queryByLabelText(/^Name/, { selector: 'input' })).toBeNull();
         await userEvent.click(screen.getByRole('button', { name: 'Create service account' }));
-        expect(emitted().create).toHaveLength(1);
+        const dialog = await screen.findByRole('dialog');
+        expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeTruthy();
+        await userEvent.type(within(dialog).getByLabelText(/^Name/), 'Deploy bot');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Create service account' }));
+        expect(emitted().create).toEqual([['Deploy bot']]);
     });
 
     it('says what a service account is, and offers the first one, when there is none; and offers nothing to whoever may not', () => {

@@ -7,6 +7,7 @@ Reasons, in order:
   2. Set how people get an account.
   3. See whether OpenID Connect is on (it is, when a provider is active) and go to its providers.
 Not here: a method's own settings (their own pages), who is an admin (Users), a person's own passkeys and factors (their security page).
+UX decisions: action-feedback.worked
 -->
 <script setup lang="ts">
 import { ChevronRight, KeyRound } from 'lucide-vue-next';

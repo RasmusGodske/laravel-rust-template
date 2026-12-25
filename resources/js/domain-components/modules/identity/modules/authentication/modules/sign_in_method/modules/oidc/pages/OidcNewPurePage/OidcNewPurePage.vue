@@ -7,6 +7,7 @@ Reasons, in order:
   2. Say what to call its button, and under what short key (never changed after).
   3. Say which claim holds groups and which group makes admins (both optional).
 Not here: the providers the deployment sets (they come from its environment), the other providers (the list).
+UX decisions: form-placement.large, action-feedback.failed, new-thing-wording.already-exists
 -->
 <script setup lang="ts">
 import { Plug } from 'lucide-vue-next';

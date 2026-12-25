@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
-import { router } from '@inertiajs/vue3';
+import { router, useForm } from '@inertiajs/vue3';
+import { ref } from 'vue';
 import AppLayout from '@/connected-components/modules/web_shell/modules/app/components/AppLayout.vue';
 import { UsersPurePage } from '@/domain-components/modules/identity/modules/user/pages/UsersPurePage';
 import {
     activity,
-    create,
     disable as disableUser,
     enable as enableUser,
     erase as eraseUser,
+    invite,
     setAdmin,
 } from '@/domain-components/modules/identity/modules/user/generated/actions/handlers/web';
 import { personFactorsPage } from '@/domain-components/modules/identity/modules/authentication/modules/factor/generated/actions/handlers/web';
@@ -23,13 +24,26 @@ defineOptions({
         { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs, titleInBar: false },
     ],
 });
+
+const inviting = ref(false);
+const form = useForm({ name: '', email: '', make_admin: false });
+function sendInvitation(values: { name: string; email: string; make_admin: boolean }) {
+    form.name = values.name;
+    form.email = values.email;
+    form.make_admin = values.make_admin;
+    // A refusal stays at the field with the dialog open; an invitation that is sent closes it.
+    form.post(invite().url, { onSuccess: () => (inviting.value = false) });
+}
 </script>
 
 <template>
     <UsersPurePage
         v-bind="props"
+        v-model:inviting="inviting"
         :component-environment="environment"
-        @invite="router.visit(create())"
+        :errors="form.errors"
+        :processing="form.processing"
+        @invite="sendInvitation"
         @set-admin="(id, makeAdmin) => router.visit(setAdmin(id), { data: { make_admin: makeAdmin } })"
         @disable="(id) => router.visit(disableUser(id))"
         @enable="(id) => router.visit(enableUser(id))"

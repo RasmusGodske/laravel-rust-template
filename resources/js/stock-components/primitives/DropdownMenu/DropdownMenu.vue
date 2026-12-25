@@ -10,7 +10,7 @@
  *   v-model:open  — optional two-way open state; uncontrolled when not bound.
  *   align / side / sideOffset — where the panel sits against the trigger.
  *
- * For simple row-action "⋮" menus, prefer the ActionMenu preset.
+ * For the "Actions" menu of a row, prefer the ActionMenu preset.
  */
 import type { PropType, VNode } from 'vue';
 import { computed, ref, useSlots } from 'vue';

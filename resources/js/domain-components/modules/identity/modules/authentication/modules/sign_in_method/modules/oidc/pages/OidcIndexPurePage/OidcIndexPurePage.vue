@@ -7,6 +7,7 @@ Reasons, in order:
   2. Add a provider.
   3. Open a provider to change it or remove it; choose whether the sign-in page goes straight to the provider.
 Not here: a provider's own fields (its own page), which methods are on (Sign-in).
+UX decisions: collection-display.can-grow, row-actions-display.one, empty-display.nothing-yet, page-actions-placement.main, new-thing-wording.already-exists, unavailable-display.never-allowed, form-placement.large
 -->
 <script setup lang="ts">
 import { Inbox, Plug, Plus } from 'lucide-vue-next';
@@ -40,6 +41,7 @@ const columns = computed<DataTableColumn<Row>[]>(() => [
     { key: 'issuer', label: t('identity-authentication-sign-in-method-oidc-providers-issuer') },
     { key: 'active', label: t('identity-authentication-sign-in-method-oidc-providers-active') },
     { key: 'source', label: t('identity-authentication-sign-in-method-oidc-providers-source') },
+    { key: 'open', label: '', width: '96px' },
 ]);
 
 const sourceText = (row: Row): string =>
@@ -65,14 +67,15 @@ const goStraightByDeployment = computed(() => props.go_straight.source === 'depl
             >
         </template>
 
-        <TablePanel v-if="providers.length === 0">
+        <TablePanel v-if="providers.length === 0" ux-decision="collection-display.can-grow">
             <EmptyState
+                ux-decision="empty-display.nothing-yet"
                 :icon="Inbox"
                 :title="t('identity-authentication-sign-in-method-oidc-providers-empty-title')"
                 :description="t('identity-authentication-sign-in-method-oidc-providers-empty-description')"
             />
         </TablePanel>
-        <TablePanel v-else>
+        <TablePanel v-else ux-decision="collection-display.can-grow">
             <DataTable :rows="providers" :columns="columns" row-key="key">
                 <template #cell-label="{ row }">
                     <LinkButton
@@ -92,6 +95,18 @@ const goStraightByDeployment = computed(() => props.go_straight.source === 'depl
                 </template>
                 <template #cell-source="{ row }">
                     <Badge dot :intent="sourceIntent(row)">{{ sourceText(row) }}</Badge>
+                </template>
+                <!-- A row can only be opened: one button that says so (`row-actions-display.one`). -->
+                <template #cell-open="{ row }">
+                    <div class="flex justify-end">
+                        <LinkButton
+                            :href="row.open_path"
+                            variant="outline"
+                            size="sm"
+                            data-ux-decision="row-actions-display.one"
+                            >{{ t('identity-authentication-sign-in-method-oidc-providers-open') }}</LinkButton
+                        >
+                    </div>
                 </template>
             </DataTable>
             <template #footer>

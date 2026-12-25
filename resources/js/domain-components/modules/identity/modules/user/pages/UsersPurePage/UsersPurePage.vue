@@ -4,9 +4,10 @@ Who: an admin of this service, looking after who may use it.
 Job: find a person and change what they may do.
 Reasons, in order:
   1. Find a person (search, role and status) and see their role and whether they are active.
-  2. Invite a person.
+  2. Invite a person (a dialog opened by the action at the top right, or in the empty state).
   3. Open what can be done to one person (admin, disable, activity, factors): the row menu.
 Not here: a person's own profile and security (their own pages).
+UX decisions: collection-display.can-grow, row-actions-display.several, empty-display.nothing-yet, empty-display.nothing-matches, page-actions-placement.main, form-placement.small, action-feedback.failed, unavailable-display.never-allowed
 -->
 <script setup lang="ts">
 import {
@@ -28,6 +29,7 @@ import { userRowActions } from './userRowActions';
 import { Badge, type BadgeIntent } from '@/stock-components/primitives/Badge';
 import { Button } from '@/stock-components/primitives/Button';
 import { ActionMenu } from '@/stock-components/primitives/DropdownMenu';
+import { UserInviteDialog } from '../../components/UserInviteDialog';
 import { DataTable, type DataTableColumn } from '@/stock-components/patterns/DataTable';
 import { EmptyState } from '@/stock-components/patterns/EmptyState';
 import { FilterBar } from '@/stock-components/patterns/FilterBar';
@@ -42,11 +44,21 @@ import { useTranslate } from '@/domain-components/modules/identity/modules/user/
 type UserListRow = IdentityUserUsers['users'][number];
 type UserStatus = 'active' | 'disabled' | 'erased';
 
-const props = defineProps<IdentityUserUsers & { componentEnvironment: ComponentEnvironment }>();
+const props = withDefaults(
+    defineProps<
+        IdentityUserUsers & {
+            /** What the server refused when a person was invited, by field. */
+            errors?: Partial<Record<'name' | 'email' | 'make_admin', string>>;
+            processing?: boolean;
+            componentEnvironment: ComponentEnvironment;
+        }
+    >(),
+    { errors: () => ({}), processing: false },
+);
 const t = useTranslate(() => props.componentEnvironment);
 
 const emit = defineEmits<{
-    invite: [];
+    invite: [values: { name: string; email: string; make_admin: boolean }];
     setAdmin: [id: string, makeAdmin: boolean];
     disable: [id: string];
     enable: [id: string];
@@ -54,6 +66,9 @@ const emit = defineEmits<{
     twoFactor: [id: string];
     activity: [id: string];
 }>();
+
+/** The dialog that invites a person is open (the connected page closes it when the invitation is sent). */
+const inviting = defineModel<boolean>('inviting', { default: false });
 
 const search = ref('');
 const roleFilter = ref<string | null>(null);
@@ -115,17 +130,17 @@ const actionsOf = (user: UserListRow) =>
     <IndexFrame :title="t('identity-user-users-users')" :description="t('identity-user-users-disable-a-user-to-stop')">
         <template #icon><Users class="size-5" /></template>
         <template v-if="invite_check.refusal === null" #actions>
-            <Button @click="emit('invite')"><Plus class="size-4" />{{ t('identity-user-users-invite-a-user') }}</Button>
+            <Button @click="inviting = true"><Plus class="size-4" />{{ t('identity-user-users-invite-a-user') }}</Button>
         </template>
 
         <TablePanel v-if="hasNoUsers" ux-decision="collection-display.can-grow">
             <EmptyState
-                ux-decision="empty-display.made-elsewhere"
+                ux-decision="empty-display.nothing-yet"
                 :icon="Inbox"
                 :title="t('identity-user-users-no-users-title')"
                 :description="t('identity-user-users-no-users-description')"
             >
-                <Button v-if="invite_check.refusal === null" @click="emit('invite')"
+                <Button v-if="invite_check.refusal === null" @click="inviting = true"
                     ><Plus class="size-4" />{{ t('identity-user-users-invite-a-user') }}</Button
                 >
             </EmptyState>
@@ -205,5 +220,13 @@ const actionsOf = (user: UserListRow) =>
                 />
             </template>
         </TablePanel>
+
+        <UserInviteDialog
+            v-model="inviting"
+            :errors="errors"
+            :processing="processing"
+            :component-environment="componentEnvironment"
+            @submit="(values) => emit('invite', values)"
+        />
     </IndexFrame>
 </template>
