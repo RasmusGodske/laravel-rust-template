@@ -191,15 +191,16 @@ const actionsOf = (user: UserListRow) =>
                 <Button variant="outline" @click="clearAll">{{ t('identity-user-users-clear-all') }}</Button>
             </EmptyState>
             <ul v-else-if="onPhone" class="divide-y divide-border" data-testid="user-rows">
-                <ListRow
-                    v-for="user in visibleUsers"
-                    :key="user.id"
-                    :title="user.name"
-                    :subtitle="`${user.email} · ${user.is_admin ? t('identity-user-users-admin') : t('identity-user-users-member')}`"
-                >
-                    <template #trailing
-                        ><Badge dot :intent="statusEntry(user).intent">{{ statusEntry(user).label() }}</Badge></template
-                    >
+                <ListRow v-for="user in visibleUsers" :key="user.id" :title="user.name">
+                    <template #subtitle>
+                        <span class="block truncate">{{ user.email }}</span>
+                        <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <Badge dot :intent="statusEntry(user).intent">{{ statusEntry(user).label() }}</Badge>
+                            <span>{{
+                                user.is_admin ? t('identity-user-users-admin') : t('identity-user-users-member')
+                            }}</span>
+                        </span>
+                    </template>
                     <template #actions>
                         <ActionMenu
                             ux-decision="row-actions-display.several"
