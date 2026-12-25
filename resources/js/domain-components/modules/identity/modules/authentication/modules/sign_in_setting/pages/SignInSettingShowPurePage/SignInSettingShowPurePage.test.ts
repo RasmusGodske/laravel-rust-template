@@ -44,6 +44,22 @@ describe('SignInSettingShowPurePage', () => {
         expect(sent).not.toHaveProperty('methods');
     });
 
+    it('sends the methods that are ticked, and `none` (never an empty value) when the last one is unticked', async () => {
+        const { emitted } = show();
+        // Password and magic link are on, passkey is off: tick it, and the three are sent.
+        await userEvent.click(screen.getByLabelText('Passkey'));
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+        const sentFirst = (emitted().save as unknown[][])[0][0] as Record<string, string>;
+        expect(sentFirst.methods.split(',').sort()).toEqual(['magic_link', 'passkey', 'password']);
+        // Untick every one: `none` is sent, not an empty value that would be taken for nothing sent.
+        for (const name of ['Password', 'Magic link by email', 'Passkey']) {
+            await userEvent.click(screen.getByLabelText(name));
+        }
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+        const sentLast = (emitted().save as unknown[][])[1][0] as Record<string, string>;
+        expect(sentLast.methods).toBe('none');
+    });
+
     it('greys what the deployment sets and says which variable sets it', () => {
         show(signInSettingShowByDeploymentFixture);
         expect((screen.getByLabelText('Password') as HTMLInputElement).disabled).toBe(true);
