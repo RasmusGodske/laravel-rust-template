@@ -54,6 +54,33 @@ export class UsersPage extends PageObject {
         await expect(this.dialog()).toHaveCount(0);
     }
 
+    /** The question that is asked before a person is erased (an alert dialog). */
+    private confirmation() {
+        return this.page.getByRole('alertdialog');
+    }
+
+    /** Chooses Erase in the row's menu: nothing goes yet, a dialog asks first and names what goes with it. */
+    async startErasing(email: string): Promise<void> {
+        await this.choose(email, 'Erase');
+        await expect(this.confirmation()).toBeVisible();
+        await expect(this.confirmation().getByText(/removed for good/)).toBeVisible();
+    }
+
+    async keepThem(): Promise<void> {
+        await this.confirmation().getByRole('button', { name: 'Keep them' }).click();
+        await expect(this.confirmation()).toHaveCount(0);
+    }
+
+    async eraseForGood(): Promise<void> {
+        await this.confirmation().getByRole('button', { name: 'Erase for good' }).click();
+        await expect(this.confirmation()).toHaveCount(0);
+    }
+
+    async assertErased(email: string): Promise<void> {
+        await expect(this.page.getByText('Erased', { exact: true }).first()).toBeVisible();
+        await expect(this.row(email)).toHaveCount(0);
+    }
+
     async search(text: string): Promise<void> {
         await this.page.getByRole('textbox', { name: 'Search users' }).fill(text);
     }

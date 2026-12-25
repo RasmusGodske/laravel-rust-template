@@ -7,7 +7,8 @@ Reasons, in order:
   2. Invite a person (a dialog opened by the action at the top right, or in the empty state).
   3. Open what can be done to one person (admin, disable, activity, factors): the row menu.
 Not here: a person's own profile and security (their own pages).
-UX decisions: collection-display.can-grow, row-actions-display.several, empty-display.nothing-yet, empty-display.nothing-matches, page-actions-placement.main, form-placement.small, action-feedback.failed, unavailable-display.never-allowed
+Modal: invites one person (name, email, admin or not), and asks once more before a person is erased for good, naming what goes with it.
+UX decisions: collection-display.can-grow, row-actions-display.several, empty-display.nothing-yet, empty-display.nothing-matches, page-actions-placement.main, form-placement.small, action-feedback.worked, action-feedback.failed, action-confirmation.can-be-undone, action-confirmation.reaches-further, unavailable-display.never-allowed, column-sorting.quick-and-useful, column-sorting.slow-or-unused
 -->
 <script setup lang="ts">
 import {
@@ -30,6 +31,7 @@ import { Badge, type BadgeIntent } from '@/stock-components/primitives/Badge';
 import { Button } from '@/stock-components/primitives/Button';
 import { ActionMenu } from '@/stock-components/primitives/DropdownMenu';
 import { ListRow } from '@/stock-components/primitives/ListRow';
+import { ConfirmDialog } from '@/stock-components/patterns/ConfirmDialog';
 import { UserInviteDialog } from '../../components/UserInviteDialog';
 import { DataTable, type DataTableColumn } from '@/stock-components/patterns/DataTable';
 import { EmptyState } from '@/stock-components/patterns/EmptyState';
@@ -73,6 +75,15 @@ const inviting = defineModel<boolean>('inviting', { default: false });
 
 /** A narrow screen (a phone) gets rows, not a table (`collection-display.can-grow@phone`). */
 const onPhone = computed(() => props.componentEnvironment.width < 640);
+
+/** The person the admin chose to erase: nothing goes until the question is answered. */
+const erasingId = ref<string | null>(null);
+const erasing = computed({
+    get: () => erasingId.value !== null,
+    set: (open: boolean) => {
+        if (!open) erasingId.value = null;
+    },
+});
 
 const search = ref('');
 const roleFilter = ref<string | null>(null);
@@ -126,7 +137,7 @@ const actionsOf = (user: UserListRow) =>
         setAdmin: (id, makeAdmin) => emit('setAdmin', id, makeAdmin),
         disable: (id) => emit('disable', id),
         enable: (id) => emit('enable', id),
-        erase: (id) => emit('erase', id),
+        erase: (id) => (erasingId.value = id),
     });
 </script>
 
@@ -247,6 +258,18 @@ const actionsOf = (user: UserListRow) =>
                 />
             </template>
         </TablePanel>
+
+        <ConfirmDialog
+            v-model:open="erasing"
+            ux-decision="action-confirmation.reaches-further"
+            destructive
+            :component-environment="componentEnvironment"
+            :title="t('identity-user-users-erase-title')"
+            :description="t('identity-user-users-erase-consequences')"
+            :confirm-label="t('identity-user-users-erase-confirm')"
+            :cancel-label="t('identity-user-users-erase-keep')"
+            @confirm="() => erasingId !== null && emit('erase', erasingId)"
+        />
 
         <UserInviteDialog
             v-model="inviting"

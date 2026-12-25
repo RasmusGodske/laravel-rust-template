@@ -69,3 +69,7 @@ identity-user-profile-name-hint = Det navn, andre i tjenesten ser for dig.
 identity-user-invite-name-hint = Det navn, personen er kendt under, for eksempel Ada Lovelace.
 identity-user-invite-email-hint = Adressen invitationen sendes til, for eksempel ada@example.com.
 identity-user-user-refusal-reason-only-a-sign-in-through-a-provider = Kun login gennem en identitetsudbyder kan gøre det.
+identity-user-users-erase-title = Slet denne person?
+identity-user-users-erase-consequences = Navn og e-mail fjernes for altid, alle måder at logge ind på slettes, og alle sessioner og nøgler slutter. Aktiviteten beholder id'et, vist som "slettet bruger". Det kan ikke fortrydes.
+identity-user-users-erase-confirm = Slet for altid
+identity-user-users-erase-keep = Behold dem

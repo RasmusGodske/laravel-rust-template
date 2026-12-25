@@ -1,5 +1,6 @@
 import { test } from '@playwright/test';
 import { signInAsAdmin, ADMIN } from '../../../../../../../browser/support/session';
+import { unique } from '../../../../../../../browser/support/names';
 import { UsersPage } from './UsersPage';
 
 test('the users page loads, listing the signed-in admin, without JavaScript errors', async ({ page }) => {
@@ -19,4 +20,18 @@ test('a search narrows the users, and a row’s menu opens the activity of that 
     await users.assertListed(ADMIN.email);
     await users.openActivityOf(ADMIN.email);
     await users.assertActivityPageOpen();
+});
+
+test('erasing a person asks first, and nothing goes until the second press', async ({ page }) => {
+    await signInAsAdmin(page);
+    const users = await new UsersPage(page).visit();
+    const email = `${unique('erased').replace(/\W+/g, '-')}@example.com`;
+    await users.invite({ name: 'Person To Erase', email });
+    await users.assertListed(email);
+    await users.startErasing(email);
+    await users.keepThem();
+    await users.assertListed(email);
+    await users.startErasing(email);
+    await users.eraseForGood();
+    await users.assertErased(email);
 });

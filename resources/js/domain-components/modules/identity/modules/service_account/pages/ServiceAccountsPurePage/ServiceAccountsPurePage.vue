@@ -7,7 +7,7 @@ Reasons, in order:
   2. Create one (a dialog opened by the action at the top right, or in the empty state).
   3. Open what can be done to one: tokens, disable.
 Not here: what a machine did (its activity page).
-UX decisions: collection-display.can-grow, row-actions-display.several, empty-display.nothing-yet, empty-display.nothing-matches, page-actions-placement.main, form-placement.small, new-thing-wording.made-now, action-feedback.failed, unavailable-display.never-allowed
+UX decisions: collection-display.can-grow, row-actions-display.several, empty-display.nothing-yet, empty-display.nothing-matches, page-actions-placement.main, form-placement.small, new-thing-wording.made-now, action-feedback.worked, action-feedback.failed, action-confirmation.can-be-undone, unavailable-display.never-allowed, column-sorting.quick-and-useful, column-sorting.slow-or-unused
 -->
 <script setup lang="ts">
 import { serviceAccountRowActions } from './serviceAccountRowActions';
