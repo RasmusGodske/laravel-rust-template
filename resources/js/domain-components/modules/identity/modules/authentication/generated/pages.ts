@@ -9,13 +9,32 @@ import type { FactorRow } from '../modules/factor/generated/pages';
 import type { McpAppRow } from '../../../../mcp/modules/app/generated/pages';
 
 /**
+ * What the server accepts in the forms of the Security pages, so that the page checks against the server's numbers and holds no copy of them.
+ */
+export type AuthenticationSecurityLimits = { token_name_max_length: number, token_days_max: number, passkey_name_max_length: number, };
+
+/**
  * One signed-in device.
  */
-export type AuthenticationSessionRow = { id: string, method: AuthenticationSignInMethodKind, last_seen_at: string, current: boolean, };
+export type AuthenticationSessionRow = { id: string, method: AuthenticationSignInMethodKind, 
+/**
+ * What signed in, in a person's words: the browser and the system ("Firefox on Linux"); empty when the sign-in sent no user agent.
+ */
+device: string, 
+/**
+ * Where the sign-in came from, as the server saw it (an address): a place name needs a location lookup this service does not have; empty when unknown.
+ */
+ip_address: string, last_seen_at: string, current: boolean, };
 
 /** Sign-in and security: how the person signs in, their factors, where they are signed in, and their tokens. */
 export type IdentityAuthenticationSecurity = {
     breadcrumbs: Array<Breadcrumb>;
+    /** Which part of the page this is: empty for the page of cards, else `factors`, `sessions`, `tokens` or `apps`. */
+    section: string;
+    /** What the forms of these pages accept: the page checks against these numbers and holds no copy. */
+    limits: AuthenticationSecurityLimits;
+    /** The address the person's emails go to: the dialogs that send a code say where it went. */
+    email: string;
     sessions: Array<AuthenticationSessionRow>;
     tokens: Array<ApiTokenRow>;
     /** MCP clients the person connected through the browser. */

@@ -1,14 +1,45 @@
 import type { IdentityAuthenticationSecurity } from '@/domain-components/modules/identity/modules/authentication/generated/pages';
 
 export const securityFixture: IdentityAuthenticationSecurity = {
+    section: '',
+    limits: { token_name_max_length: 120, token_days_max: 365, passkey_name_max_length: 60 },
+    email: 'martin@example.com',
     breadcrumbs: [{ label: 'Security', href: null }],
     sessions: [
-        { id: 's1', method: 'password', last_seen_at: '2026-01-15 12:00', current: true },
-        { id: 's2', method: 'magic_link', last_seen_at: '2026-01-14 08:00', current: false },
+        {
+            id: 's1',
+            method: 'password',
+            device: 'Firefox on Linux',
+            ip_address: '203.0.113.7',
+            last_seen_at: '2026-01-15 12:00',
+            current: true,
+        },
+        {
+            id: 's2',
+            method: 'magic_link',
+            device: '',
+            ip_address: '',
+            last_seen_at: '2026-01-14 08:00',
+            current: false,
+        },
     ],
     tokens: [
-        { id: 't1', name: 'ci', expires_at: '2026-02-15', revoked: false, last_used_at: null },
-        { id: 't2', name: 'old', expires_at: '2026-01-01', revoked: true, last_used_at: null },
+        {
+            id: 't1',
+            name: 'ci',
+            expires_at: '2026-02-15',
+            revoked: false,
+            created_at: '2026-01-15 09:00',
+            last_used_at: null,
+        },
+        {
+            id: 't2',
+            name: 'old',
+            expires_at: '2026-01-01',
+            revoked: true,
+            created_at: '2025-12-01 09:00',
+            last_used_at: null,
+        },
     ],
     mcp_apps: [{ id: 'm1', name: 'Example client', connected_at: '2026-01-10', last_used_at: null, revoked: false }],
     new_secret: null,

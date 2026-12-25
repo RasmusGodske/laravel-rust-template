@@ -7,7 +7,7 @@ Reasons, in order:
 Not here: signing in (the other page).
 -->
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';
 import { TextInput } from '@/stock-components/primitives/TextInput';
 import { FormField } from '@/stock-components/patterns/FormField';
@@ -18,12 +18,22 @@ import type { IdentityAuthenticationSignInMethodPasswordResetPassword } from '@/
 import { useTranslate } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/modules/password/generated/translations';
 
 const props = defineProps<
-    IdentityAuthenticationSignInMethodPasswordResetPassword & { componentEnvironment: ComponentEnvironment }
+    IdentityAuthenticationSignInMethodPasswordResetPassword & {
+        componentEnvironment: ComponentEnvironment;
+        /** Counts the server's answers: each one empties the password and nothing else. */
+        answerCount?: number;
+    }
 >();
 const t = useTranslate(() => props.componentEnvironment);
 
 const emit = defineEmits<{ submit: [password: string] }>();
 const password = ref('');
+watch(
+    () => props.answerCount,
+    () => {
+        password.value = '';
+    },
+);
 </script>
 
 <template>

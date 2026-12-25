@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useGuestSend } from './useGuestSend';
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import { router } from '@inertiajs/vue3';
 import { useAPasskey } from '@/connected-components/modules/identity/modules/authentication/factorRequests';
@@ -22,6 +23,7 @@ function loadWholePage(href: string) {
 }
 
 const environment = useComponentEnvironment();
+const { send, answerCount } = useGuestSend();
 const props = defineProps<IdentityAuthenticationSignInMethodSignIn>();
 defineOptions({ layout: [PublicLayout] });
 
@@ -39,9 +41,10 @@ async function signInWithPasskey() {
     <SignInPurePage
         v-bind="props"
         :component-environment="environment"
-        @password="(email, password) => router.visit(signIn(), { data: { email, password } })"
-        @magic-link="(email) => router.visit(request(), { data: { email } })"
-        @forgot-password="(email) => router.visit(forgot(), { data: { email } })"
+        :answer-count="answerCount"
+        @password="(email, password) => send(signIn(), { email, password })"
+        @magic-link="(email) => send(request(), { email })"
+        @forgot-password="(email) => send(forgot(), { email })"
         @method="loadWholePage"
         @passkey="signInWithPasskey"
         @sign-up="router.visit(signUpPage())"

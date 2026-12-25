@@ -6,4 +6,8 @@ export * from './web/revoke_mcp_app';
 export * from './web/revoke_session';
 export * from './web/revoke_token';
 export * from './web/security';
+export * from './web/security_apps';
+export * from './web/security_factors';
+export * from './web/security_sessions';
+export * from './web/security_tokens';
 export * from './web/sign_out';

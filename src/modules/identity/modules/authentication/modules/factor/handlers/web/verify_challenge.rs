@@ -6,7 +6,7 @@ use crate::modules::identity::modules::authentication::modules::factor::data::{
     FactorContext, FactorKind, FactorVerifyInput,
 };
 use crate::modules::identity::modules::authentication::modules::factor::services::on_behalf::FactorVerifyUpdateOnBehalfService;
-use crate::modules::identity::modules::authentication::public::handlers::web::security;
+use crate::modules::identity::modules::authentication::public::handlers::web::security_factors;
 use crate::modules::identity::modules::authentication::{CurrentSessionQueryService, Visitor};
 use crate::modules::support::modules::runtime::modules::web_areas::RoutePathQueryService;
 
@@ -25,14 +25,17 @@ pub async fn verify_challenge(
     };
     if let Some(kind) = FactorKind::parse(&input.kind) {
         let path_of = |secret: &str| -> laravel::Result<String> {
-            Ok(format!("{}?link={secret}", RoutePathQueryService::of(security, ())?))
+            Ok(format!(
+                "{}?link={secret}",
+                RoutePathQueryService::of(security_factors, ())?
+            ))
         };
         FactorVerifyUpdateOnBehalfService::new(&actor)
             .challenge(kind, &ctx, &path_of)
             .await
             .map_err(laravel::Error::from)?;
     }
-    Ok(Redirect::route(security, ()).with(
+    Ok(Redirect::route(security_factors, ()).with(
         "status",
         TranslationQueryService::text_now(
             "identity-authentication-factor-verify-challenge-if-you-have-set-that",

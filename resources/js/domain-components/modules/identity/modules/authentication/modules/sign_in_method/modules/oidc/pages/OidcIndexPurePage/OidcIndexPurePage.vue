@@ -7,7 +7,7 @@ Reasons, in order:
   2. Add a provider.
   3. Open a provider to change it or remove it; choose whether the sign-in page goes straight to the provider.
 Not here: a provider's own fields (its own page), which methods are on (Sign-in).
-UX decisions: collection-display.can-grow, row-actions-display.one, empty-display.made-elsewhere, page-actions-placement.main, new-thing-wording.already-exists, unavailable-display.never-allowed, form-placement.large, action-feedback.worked, action-feedback.failed, column-sorting.slow-or-unused
+UX decisions: collection-display.can-grow, row-actions-display.one, empty-display.made-elsewhere, page-actions-placement.main, new-thing-wording.made-now, unavailable-display.never-allowed, form-placement.large, action-feedback.worked, action-feedback.failed, column-sorting.slow-or-unused
 -->
 <script setup lang="ts">
 import { Inbox, Plug, Plus } from 'lucide-vue-next';

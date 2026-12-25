@@ -10,10 +10,12 @@
  * field and the dialog stays open.
  *
  * - A Cancel button is always there, beside the button that finishes.
- * - `v-model` open or closed, `title`, `componentEnvironment` as for `Modal`.
+ * - `v-model:open` (or `v-model`) open or closed, `title`, `componentEnvironment` as for `Modal`.
+ * - Two ways to finish it: give `submitLabel` (and `processing`) and the dialog holds the form: the default slot is the fields, `submit` is emitted when it
+ *   is sent, and the page closes it when the server has answered well; or leave `submitLabel` out and put the form and its button in the slots yourself.
  * - `uxDecision` (required): only the situation this answers.
  */
-import { computed } from 'vue';
+import { computed, getCurrentInstance } from 'vue';
 import type { PropType } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';
 import { useTranslate } from '@/stock-components/lib/generated';
@@ -29,9 +31,27 @@ const props = defineProps({
     title: { type: String, required: true },
     description: { type: String, default: undefined },
     componentEnvironment: { type: Object as PropType<ComponentEnvironment>, required: true },
+    /** The button that finishes: with it the dialog holds the form itself (`submit`). */
+    submitLabel: { type: String, default: undefined },
+    /** The word on Cancel; the stock word when left out. */
+    cancelLabel: { type: String, default: undefined },
+    /** The button shows it is busy and cannot be pressed twice. */
+    processing: { type: Boolean, default: false },
 });
 
-const open = defineModel<boolean>({ default: false });
+defineEmits<{ submit: [] }>();
+
+// Open or closed: `v-model:open` or `v-model`, as the page writes it.
+const openModel = defineModel<boolean | undefined>('open', { default: undefined });
+const valueModel = defineModel<boolean>({ default: false });
+const asOpen = 'open' in (getCurrentInstance()?.vnode.props ?? {});
+const open = computed({
+    get: () => (asOpen ? (openModel.value ?? false) : valueModel.value),
+    set: (value: boolean) => {
+        if (asOpen) openModel.value = value;
+        else valueModel.value = value;
+    },
+});
 const t = useTranslate(() => props.componentEnvironment);
 
 /** On a phone the dialog fills the screen (`form-placement.small@phone`); on a wide screen it is a card over the page. */
@@ -49,10 +69,17 @@ const PHONE_CLASSES = 'inset-0 h-full max-h-full w-full max-w-full translate-x-0
         :size="onPhone ? 'full' : 'md'"
         :content-class="onPhone ? PHONE_CLASSES : undefined"
     >
-        <div class="flex flex-col gap-4">
+        <form v-if="submitLabel !== undefined" class="flex flex-col gap-4" @submit.prevent="$emit('submit')">
             <slot />
             <div class="flex justify-end gap-2">
-                <Button type="button" variant="outline" @click="open = false">{{ t('stock-form-dialog-cancel') }}</Button>
+                <Button type="button" variant="outline" @click="open = false">{{ cancelLabel ?? t('stock-form-dialog-cancel') }}</Button>
+                <Button type="submit" :loading="processing">{{ submitLabel }}</Button>
+            </div>
+        </form>
+        <div v-else class="flex flex-col gap-4">
+            <slot />
+            <div class="flex justify-end gap-2">
+                <Button type="button" variant="outline" @click="open = false">{{ cancelLabel ?? t('stock-form-dialog-cancel') }}</Button>
                 <slot name="footer" />
             </div>
         </div>

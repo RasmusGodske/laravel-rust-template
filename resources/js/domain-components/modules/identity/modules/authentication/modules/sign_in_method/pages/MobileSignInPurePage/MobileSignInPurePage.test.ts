@@ -28,4 +28,15 @@ describe('MobileSignInPurePage', () => {
         render(MobileSignInPurePage, { props: { ...mobileSignInFixture, componentEnvironment: phoneEnvironment() } });
         expect((screen.getByLabelText(/Password/) as HTMLInputElement).type).toBe('password');
     });
+
+    it('empties the password and keeps the rest when the server answers (a failed send keeps what was typed)', async () => {
+        const { rerender } = render(MobileSignInPurePage, {
+            props: { ...mobileSignInFixture, componentEnvironment: phoneEnvironment(), answerCount: 0 },
+        });
+        await userEvent.type(screen.getByLabelText(/Email/), 'ada@example.com');
+        await userEvent.type(screen.getByLabelText(/Password/), 'a secret nobody should keep');
+        await rerender({ answerCount: 1 });
+        expect((screen.getByLabelText(/Password/) as HTMLInputElement).value).toBe('');
+        expect((screen.getByLabelText(/Email/) as HTMLInputElement).value).toBe('ada@example.com');
+    });
 });

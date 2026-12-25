@@ -35,7 +35,7 @@ async fn email_links_are_set_up_with_one_click(app: Application) -> laravel::Res
     app.post("/app/settings/security/factors/email-link")
         .with_cookies_from(&response)
         .await
-        .assert_redirect_to("/app/settings/security");
+        .assert_redirect_to("/app/settings/security/factors");
     assert!(
         FactorQueryService::active_of_kind(user_id, FactorKind::EmailLink)
             .await?

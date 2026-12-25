@@ -2,7 +2,7 @@ use laravel::prelude::*;
 
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::{CurrentSessionQueryService, Visitor};
-use crate::modules::identity::modules::authentication::public::handlers::web::security;
+use crate::modules::identity::modules::authentication::public::handlers::web::security_factors;
 use crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code::data::AuthenticatorCodeInput;
 use crate::modules::identity::modules::authentication::modules::factor::modules::authenticator_code::services::on_behalf::AuthenticatorCodeSetupCreationOnBehalfService;
 use crate::modules::identity::modules::authentication::modules::factor::FactorContext;
@@ -23,5 +23,5 @@ pub async fn confirm_setup(
     AuthenticatorCodeSetupCreationOnBehalfService::new(&actor)
         .confirm(current.as_ref(), &ctx, &input.code)
         .await?;
-    Ok(Redirect::route(security, ()))
+    Ok(Redirect::route(security_factors, ()))
 }

@@ -3,16 +3,20 @@ use laravel::prelude::Session;
 
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::api_token::ApiTokenQueryOnBehalfService;
+use crate::modules::identity::modules::authentication::data::AuthenticationSecurityLimits;
 use crate::modules::identity::modules::authentication::data::{AuthenticationError, StepUpAction};
 use crate::modules::identity::modules::authentication::modules::factor::{
     FactorQueryOnBehalfService, FactorRefusalReason, FactorStepUpQueryOnBehalfService,
 };
 use crate::modules::identity::modules::authentication::modules::sign_in_setting::SignInSettingQueryService;
+use crate::modules::identity::modules::authentication::role_handlers::web::security;
 use crate::modules::identity::modules::authentication::services::CurrentSessionQueryService;
 use crate::modules::identity::modules::authentication::services::on_behalf::UserSessionQueryOnBehalfService;
 use crate::modules::identity::modules::authentication::views::AuthenticationSecurityViewData;
+use crate::modules::identity::modules::user::UserQueryOnBehalfService;
 use crate::modules::mcp::modules::app::McpAppQueryOnBehalfService;
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
+use crate::modules::support::modules::runtime::modules::web_areas::RoutePathQueryService;
 use crate::modules::web_shell::modules::breadcrumb::Breadcrumb;
 
 /// Personal security: it composes the on-behalf services' answers and decides nothing about who may see what.
@@ -25,13 +29,30 @@ impl<'a> AuthenticationSecurityDataView<'a> {
         Self { actor }
     }
 
+    /// The translation key of a section's name, or none for an unknown section (and for the page of cards).
+    fn section_title_key(section: &str) -> Option<&'static str> {
+        Some(match section {
+            "factors" => "identity-authentication-security-section-factors",
+            "sessions" => "identity-authentication-security-section-sessions",
+            "tokens" => "identity-authentication-security-section-tokens",
+            "apps" => "identity-authentication-security-section-apps",
+            _ => return None,
+        })
+    }
+
     /// `new_secret` is the secret of a token just made: shown once.
     pub async fn view(
         &self,
         session: &Session,
         new_secret: Option<String>,
         link_token: Option<String>,
+        section: &str,
     ) -> Result<AuthenticationSecurityViewData, AuthenticationError> {
+        let email = UserQueryOnBehalfService::new(self.actor)
+            .own_row()
+            .await
+            .map(|user| user.email)
+            .unwrap_or_default();
         let sessions = UserSessionQueryOnBehalfService::new(self.actor).own(session).await?;
         let tokens = ApiTokenQueryOnBehalfService::new(self.actor).own_rows().await?;
         let mcp_apps = McpAppQueryOnBehalfService::new(self.actor).list_own().await?;
@@ -58,16 +79,33 @@ impl<'a> AuthenticationSecurityDataView<'a> {
             .filter(|method| settings.method_enabled(method))
             .map(str::to_owned)
             .collect();
+        let security_breadcrumb = Breadcrumb::link(
+            &TranslationQueryService::text_now(
+                "identity-authentication-authentication-security-data-view-security",
+                &[],
+            ),
+            &RoutePathQueryService::of(security, ()).unwrap_or_default(),
+        );
+        let breadcrumbs = match Self::section_title_key(section) {
+            Some(key) => vec![
+                security_breadcrumb,
+                Breadcrumb::current(&TranslationQueryService::text_now(key, &[])),
+            ],
+            None => vec![Breadcrumb::current(&TranslationQueryService::text_now(
+                "identity-authentication-authentication-security-data-view-security",
+                &[],
+            ))],
+        };
         Ok(AuthenticationSecurityViewData {
+            section: section.to_owned(),
+            limits: AuthenticationSecurityLimits::current(),
+            email,
             sign_in_methods,
             factors,
             factor_activity,
             change_factors_check,
             link_token,
-            breadcrumbs: vec![Breadcrumb::current(&TranslationQueryService::text_now(
-                "identity-authentication-authentication-security-data-view-security",
-                &[],
-            ))],
+            breadcrumbs,
             sessions,
             tokens,
             mcp_apps,

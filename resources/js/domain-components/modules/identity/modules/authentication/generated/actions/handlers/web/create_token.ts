@@ -3,12 +3,12 @@
 
 import { action as $action } from '@/domain-components/modules/support/modules/development/modules/typegen/generated/wayfinder';
 
-/** `POST /app/settings/security/tokens`: `app::modules::identity::modules::authentication::handlers::web::create_token::create_token` */
+/** `POST /app/settings/security/tokens/create`: `app::modules::identity::modules::authentication::handlers::web::create_token::create_token` */
 export const createToken = $action<void, ['post']>({
     handler: 'app::modules::identity::modules::authentication::handlers::web::create_token::create_token',
     methods: ['post'],
-    uri: '/app/settings/security/tokens',
-    segments: ['app', 'settings', 'security', 'tokens'],
+    uri: '/app/settings/security/tokens/create',
+    segments: ['app', 'settings', 'security', 'tokens', 'create'],
 });
 
 export default { createToken };

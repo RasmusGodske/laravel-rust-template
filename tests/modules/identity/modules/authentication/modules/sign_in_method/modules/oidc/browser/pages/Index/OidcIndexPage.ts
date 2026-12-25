@@ -7,7 +7,7 @@ export class OidcIndexPage extends PageObject {
     readonly path = '/app/settings/sign-in/oidc';
 
     async addProvider(): Promise<void> {
-        await this.page.getByRole('link', { name: /Add provider/ }).click();
+        await this.page.getByRole('link', { name: /Create provider/ }).click();
     }
 
     async open(label: string): Promise<void> {

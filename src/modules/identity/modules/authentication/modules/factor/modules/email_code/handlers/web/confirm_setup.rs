@@ -5,7 +5,7 @@ use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::factor::modules::email_code::data::EmailCodeInput;
 use crate::modules::identity::modules::authentication::modules::factor::modules::email_code::services::on_behalf::EmailCodeSetupCreationOnBehalfService;
 use crate::modules::identity::modules::authentication::modules::factor::{FactorContext, FactorError};
-use crate::modules::identity::modules::authentication::public::handlers::web::security;
+use crate::modules::identity::modules::authentication::public::handlers::web::security_factors;
 use crate::modules::identity::modules::authentication::{CurrentSessionQueryService, Visitor};
 
 /// Checks the typed code and sets email codes up as a factor.
@@ -25,15 +25,15 @@ pub async fn confirm_setup(
         .confirm(current.as_ref(), &ctx, &input.code)
         .await
     {
-        Ok(_) => Ok(Redirect::route(security, ()).with(
+        Ok(_) => Ok(Redirect::route(security_factors, ()).with(
             "status",
             TranslationQueryService::text_now(
                 "identity-authentication-factor-email-code-confirm-setup-email-codes-are-set-up",
                 &[],
             ),
         )),
-        Err(FactorError::Invalid) => Ok(Redirect::route(security, ()).with(
-            "status",
+        Err(FactorError::Invalid) => Ok(Redirect::route(security_factors, ()).with(
+            "problem",
             TranslationQueryService::text_now(
                 "identity-authentication-factor-email-code-confirm-setup-that-code-did-not-work",
                 &[],

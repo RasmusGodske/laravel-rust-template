@@ -8,7 +8,7 @@ Reasons, in order:
 Not here: signing in (the other page).
 -->
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';
 import { TextInput } from '@/stock-components/primitives/TextInput';
 import { FormField } from '@/stock-components/patterns/FormField';
@@ -18,11 +18,22 @@ import type { IdentityAuthenticationSignInMethodSignUp } from '@/domain-componen
 
 import { useTranslate } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/generated/translations';
 
-const props = defineProps<IdentityAuthenticationSignInMethodSignUp & { componentEnvironment: ComponentEnvironment }>();
+const props = defineProps<
+    IdentityAuthenticationSignInMethodSignUp & {
+        componentEnvironment: ComponentEnvironment;
+        /** Counts the server's answers: each one empties the password and nothing else, so a failed send keeps what was typed. */ answerCount?: number;
+    }
+>();
 const t = useTranslate(() => props.componentEnvironment);
 
 const emit = defineEmits<{ submit: [name: string, email: string, password: string] }>();
 const form = reactive({ name: '', email: '', password: '' });
+watch(
+    () => props.answerCount,
+    () => {
+        form.password = '';
+    },
+);
 </script>
 
 <template>

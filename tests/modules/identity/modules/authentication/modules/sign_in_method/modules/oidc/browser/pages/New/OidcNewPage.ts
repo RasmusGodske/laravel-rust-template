@@ -2,7 +2,7 @@ import { PageObject } from '../../../../../../../../../../../browser/support/Pag
 
 /** identity/authentication/sign_in_method/oidc/New: the form that adds a provider (domain-components/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/pages/OidcNewPurePage). */
 export class OidcNewPage extends PageObject {
-    readonly landmark = 'Add provider';
+    readonly landmark = 'Create provider';
     readonly path = '/app/settings/sign-in/oidc/create';
 
     async add(provider: {
@@ -17,6 +17,6 @@ export class OidcNewPage extends PageObject {
         await this.field('Issuer').fill(provider.issuer);
         await this.field('Client id').fill(provider.clientId);
         await this.field('Client secret').fill(provider.secret);
-        await this.button('Add provider').click();
+        await this.button('Create provider').click();
     }
 }

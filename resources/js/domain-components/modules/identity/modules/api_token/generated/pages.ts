@@ -3,4 +3,4 @@
 /**
  * One token in a list. It never holds the secret.
  */
-export type ApiTokenRow = { id: string, name: string, expires_at: string, revoked: boolean, last_used_at: string | null, };
+export type ApiTokenRow = { id: string, name: string, expires_at: string, revoked: boolean, created_at: string, last_used_at: string | null, };

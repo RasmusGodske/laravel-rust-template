@@ -82,9 +82,11 @@ async fn a_revoked_app_is_refused_on_its_next_call(app: Application) {
         .assert_inertia()
         .has("mcp_apps");
     let ids: Vec<String> = laravel::db::table("mcp_apps").pluck("id").await.unwrap();
+    // Disconnecting leads back to the page that lists the apps.
     app.post(format!("/app/settings/security/mcp-apps/{}/revoke", ids[0]))
         .with_cookies_from(&session)
-        .await;
+        .await
+        .assert_redirect_to("/app/settings/security/apps");
     mcp(&app, access, "tools/list", json!({})).await.assert_unauthorized();
 }
 

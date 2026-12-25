@@ -10,6 +10,7 @@ pub struct ApiTokenRow {
     pub name: String,
     pub expires_at: String,
     pub revoked: bool,
+    pub created_at: String,
     pub last_used_at: Option<String>,
 }
 
@@ -20,6 +21,7 @@ impl ApiTokenRow {
             name: token.name.clone(),
             expires_at: token.expires_at.to_string(),
             revoked: token.revoked_at.is_some(),
+            created_at: token.created_at.to_string(),
             last_used_at: token.last_used_at.as_ref().map(ToString::to_string),
         }
     }

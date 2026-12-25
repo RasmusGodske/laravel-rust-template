@@ -19,8 +19,12 @@ impl inertia::Middleware for HandleInertiaRequests {
             .session()
             .ok()
             .and_then(|session| session.get::<String>("status"));
+        let problem = request
+            .session()
+            .ok()
+            .and_then(|session| session.get::<String>("problem"));
         Ok(
-            WebShellSharedDataView::view(status, TranslationLanguageQueryService::current())
+            WebShellSharedDataView::view(status, problem, TranslationLanguageQueryService::current())
                 .into_props()
                 .with(
                     "shell",

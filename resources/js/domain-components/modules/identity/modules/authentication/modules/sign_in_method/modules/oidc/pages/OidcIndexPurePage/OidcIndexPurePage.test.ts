@@ -26,14 +26,14 @@ describe('OidcIndexPurePage', () => {
 
     it('offers to add a provider as a link, and says there are none when there are none', () => {
         const listed = show();
-        expect(screen.getByRole('link', { name: /Add provider/ }).getAttribute('href')).toBe(
+        expect(screen.getByRole('link', { name: /Create provider/ }).getAttribute('href')).toBe(
             '/app/settings/sign-in/oidc/create',
         );
         listed.unmount();
         const { unmount } = show(oidcIndexEmptyFixture);
         expect(screen.getByText('No providers yet')).toBeTruthy();
         // Providers are added on a page of their own: the empty list says so and leads there (`empty-display.made-elsewhere`).
-        expect(screen.getAllByRole('link', { name: 'Add provider' })).toHaveLength(2);
+        expect(screen.getAllByRole('link', { name: 'Create provider' })).toHaveLength(2);
         unmount();
     });
 

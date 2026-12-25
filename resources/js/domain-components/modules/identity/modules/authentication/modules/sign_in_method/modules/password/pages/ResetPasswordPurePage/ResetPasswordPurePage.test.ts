@@ -28,4 +28,15 @@ describe('ResetPasswordPurePage', () => {
         });
         expect((screen.getByLabelText(/New password/) as HTMLInputElement).type).toBe('password');
     });
+
+    it('empties the password and keeps the rest when the server answers (a failed send keeps what was typed)', async () => {
+        const { rerender } = render(ResetPasswordPurePage, {
+            props: { ...resetPasswordFixture, componentEnvironment: desktopEnvironment(), answerCount: 0 },
+        });
+
+        await userEvent.type(screen.getByLabelText(/New password/), 'a secret nobody should keep');
+        await rerender({ answerCount: 1 });
+        expect((screen.getByLabelText(/New password/) as HTMLInputElement).value).toBe('');
+        expect(screen.getByLabelText(/New password/)).toBeTruthy();
+    });
 });
