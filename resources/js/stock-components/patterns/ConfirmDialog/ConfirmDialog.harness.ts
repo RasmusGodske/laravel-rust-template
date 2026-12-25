@@ -28,6 +28,7 @@ export function renderConfirmDialog(options: MountOptions = {}) {
             h(
                 ConfirmDialog,
                 {
+                    uxDecision: 'action-confirmation.only-itself',
                     closable: options.closable,
                     agent: options.agent ?? 'off',
                     componentEnvironment: createComponentEnvironment(),

@@ -19,7 +19,7 @@ const columns = [
         <IndexFrame v-bind="indexFrameHeader">
             <template #icon><Users class="size-5" /></template>
             <template #actions><Button><Plus class="size-4" />{{ words.newContact }}</Button></template>
-            <TablePanel>
+            <TablePanel ux-decision="collection-display.can-grow">
                 <template #toolbar><FilterBar searchable :searchPlaceholder="words.searchContacts" :searchAriaLabel="words.searchContacts" /></template>
                 <DataTable :rows="[...indexFrameDemoRows]" :columns="columns" rowKey="id" />
                 <template #footer><TablePanelFooter :count="3" :countLabel="words.contacts" /></template>

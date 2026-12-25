@@ -3,7 +3,7 @@ import type { CarForm } from '../../generated/pages';
 export const carFormNewFixture: CarForm = {
     breadcrumbs: [
         { label: 'Cars', href: '/cars' },
-        { label: 'New car', href: null },
+        { label: 'Create car', href: null },
     ],
     car_id: null,
     values: { name: '', make: '', model_year: '' },

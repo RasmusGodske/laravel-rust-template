@@ -5,6 +5,7 @@ Job: see which cars there are.
 Reasons, in order:
   1. See the cars, one under the other.
 Not here: searching, sorting or changing a car (the full list and its pages are on the web).
+UX decisions: collection-display.can-grow, empty-display.nothing-to-make
 -->
 <script setup lang="ts">
 import { Inbox } from 'lucide-vue-next';
@@ -22,6 +23,7 @@ const t = useTranslate(() => props.componentEnvironment);
     <section class="flex flex-col gap-4">
         <EmptyState
             v-if="cars.length === 0"
+            ux-decision="empty-display.nothing-to-make"
             :icon="Inbox"
             :title="t('car-mobile-index-no-cars-yet')"
             :description="t('car-mobile-index-cars-show-up-here')"

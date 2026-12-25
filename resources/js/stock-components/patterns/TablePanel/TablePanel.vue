@@ -1,9 +1,18 @@
 <script setup lang="ts">
+import type { PropType } from 'vue';
+import type { SituationsAnsweredBy } from '@/stock-components/ux-decisions';
 
+defineProps({
+    /** The UX decision this component is the answer to (the list: `ux-decisions/uxDecisions.ts`); it accepts only the situations it answers. */
+    uxDecision: {
+        type: String as PropType<SituationsAnsweredBy<'table-in-panel'>>,
+        required: true,
+    },
+});
 </script>
 
 <template>
-    <div class="flex flex-col overflow-hidden rounded-lg border border-border bg-card">
+    <div class="flex flex-col overflow-hidden rounded-lg border border-border bg-card" :data-ux-decision="uxDecision">
         <!-- Toolbar: search / filters / count summary -->
         <div v-if="$slots.toolbar" class="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
             <slot name="toolbar" />

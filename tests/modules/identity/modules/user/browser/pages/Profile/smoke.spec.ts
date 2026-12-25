@@ -1,6 +1,5 @@
 import { test } from '@playwright/test';
 import { signInAsAdmin } from '../../../../../../../browser/support/session';
-import { unique } from '../../../../../../../browser/support/names';
 import { ProfilePage } from './ProfilePage';
 
 test('the profile page loads without JavaScript errors', async ({ page }) => {
@@ -9,16 +8,44 @@ test('the profile page loads without JavaScript errors', async ({ page }) => {
     await profile.assertNoJavaScriptErrors();
 });
 
-test('saving a new name answers on the page: the name stays and the server says it was saved', async ({ page }) => {
+test('saving the name is answered by a toast in the corner, not a banner in the page', async ({ page }) => {
     await signInAsAdmin(page);
     const profile = await new ProfilePage(page).visit();
-    const name = unique('Admin');
+    const original = await profile.currentName();
     try {
-        await profile.rename(name);
-        await profile.assertSavedAs(name);
+        await profile.rename(`${original} Toast`);
+        await profile.assertSavedInAToast();
+        await profile.rename(`${original} Toast`);
+        await profile.assertSavedTwice();
     } finally {
-        // The seeded admin is every browser test's signed-in person: the name goes back.
-        await profile.rename('Dev Admin');
-        await profile.assertSavedAs('Dev Admin');
+        await profile.rename(original);
     }
 });
+
+test('a name the server refuses is said at the field, not saved and not answered by a toast', async ({ page }) => {
+    await signInAsAdmin(page);
+    const profile = await new ProfilePage(page).visit();
+    await profile.rename('');
+    await profile.assertRefusedAtTheNameField();
+});
+
+for (const [screen, viewport] of [
+    ['a desktop', { width: 1280, height: 800 }],
+    ['a phone', { width: 390, height: 844 }],
+] as const) {
+    test.describe(`on ${screen}`, () => {
+        test.use({ viewport });
+
+        test('the toast is in the window’s corner and does not cover the Save button', async ({ page }) => {
+            await signInAsAdmin(page);
+            const profile = await new ProfilePage(page).visit();
+            const original = await profile.currentName();
+            try {
+                await profile.rename(`${original} Corner`);
+                await profile.assertToastClearOfTheControls();
+            } finally {
+                await profile.rename(original);
+            }
+        });
+    });
+}

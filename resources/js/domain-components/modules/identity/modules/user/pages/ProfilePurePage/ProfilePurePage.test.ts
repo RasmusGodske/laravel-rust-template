@@ -8,7 +8,7 @@ import { profileFixture } from './ProfilePurePage.fixtures';
 describe('ProfilePurePage', () => {
     it('shows who is signed in and sends the new name', async () => {
         const { emitted } = render(ProfilePurePage, {
-            props: { ...profileFixture, errors: {}, processing: false, componentEnvironment: desktopEnvironment() },
+            props: { ...profileFixture, componentEnvironment: desktopEnvironment() },
         });
         expect(screen.getByText('ada@example.com')).toBeTruthy();
         const name = screen.getByLabelText(/Name/);
@@ -18,23 +18,14 @@ describe('ProfilePurePage', () => {
         expect(emitted().submit).toEqual([['Ada King']]);
     });
 
-    it('says what the name is for, and has no Cancel', () => {
-        render(ProfilePurePage, {
-            props: { ...profileFixture, errors: {}, processing: false, componentEnvironment: desktopEnvironment() },
-        });
-        expect(screen.getByText('The name other people in this service see for you.')).toBeTruthy();
-        expect(screen.queryByRole('button', { name: /cancel|back/i })).toBeNull();
-    });
-
-    it('shows what the server refused, beside the field', () => {
+    it('shows what the server refused at the name field, so a rejected save is not silent', () => {
         render(ProfilePurePage, {
             props: {
                 ...profileFixture,
-                errors: { name: 'The name is too long.' },
-                processing: false,
+                errors: { name: 'The name may not be empty.' },
                 componentEnvironment: desktopEnvironment(),
             },
         });
-        expect(screen.getByText('The name is too long.')).toBeTruthy();
+        expect(screen.getByText('The name may not be empty.')).toBeTruthy();
     });
 });

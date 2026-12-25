@@ -4,8 +4,8 @@ import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvir
 
 /** The Fluent source of each language. */
 export const translationSources: Record<string, string> = {
-    "da": "car-form-name = Navn\ncar-form-make = Mærke\ncar-form-model-year = Modelår\ncar-form-save = Gem\ncar-index-cars = Biler\ncar-index-every-car-in-the-fleet = Alle bilerne i flåden.\ncar-index-new-car = Ny bil\ncar-index-no-cars-yet = Ingen biler endnu\ncar-index-create-the-first-one = Opret den første.\ncar-index-open = Åbn\ncar-mobile-index-no-cars-yet = Ingen biler endnu\ncar-mobile-index-cars-show-up-here = Biler vises her.\ncar-show-edit = Rediger\ncar-show-make = Mærke\ncar-show-model-year = Modelår\ncar-form-new-car = Ny bil\ncar-form-edit-car = Rediger bil\ncar-car-refusal-reason-only-an-admin-can-remove = Kun en administrator kan fjerne biler.\ncar-car-refusal-reason-cars-from-before-1900-are = Biler fra før 1900 er beskyttede og kan ikke fjernes.\ncar-car-edit-form-data-view-edit = Rediger\ncar-car-new-form-data-view-new-car = Ny bil\ncar-index-search = Søg i biler\ncar-index-actions = Handlinger\ncar-index-clear-all = Ryd alle\ncar-index-count-label = { $count ->\n    [one] bil\n   *[other] biler\n}\ncar-index-no-match-title = Ingen bil passer\ncar-index-no-match-description = Intet passer til søgningen. Ryd den for at se alle biler.\ncar-form-description = En bil i flåden: navn, mærke og modelår.\ncar-form-name-hint = Hvad bilen hedder her, for eksempel Familiebilen.\ncar-form-make-hint = Hvem der byggede den, for eksempel Volvo.\ncar-form-model-year-hint = Året den er bygget, for eksempel 1998.\n",
-    "en": "car-form-name = Name\ncar-form-make = Make\ncar-form-model-year = Model year\ncar-form-save = Save\ncar-index-cars = Cars\ncar-index-every-car-in-the-fleet = Every car in the fleet.\ncar-index-new-car = New car\ncar-index-no-cars-yet = No cars yet\ncar-index-create-the-first-one = Create the first one.\ncar-index-open = Open\ncar-mobile-index-no-cars-yet = No cars yet\ncar-mobile-index-cars-show-up-here = Cars show up here.\ncar-show-edit = Edit\ncar-show-make = Make\ncar-show-model-year = Model year\ncar-form-new-car = New car\ncar-form-edit-car = Edit car\ncar-car-refusal-reason-only-an-admin-can-remove = Only an admin can remove cars.\ncar-car-refusal-reason-cars-from-before-1900-are = Cars from before 1900 are protected and cannot be removed.\ncar-car-edit-form-data-view-edit = Edit\ncar-car-new-form-data-view-new-car = New car\ncar-index-search = Search cars\ncar-index-actions = Actions\ncar-index-clear-all = Clear all\ncar-index-count-label = { $count ->\n    [one] car\n   *[other] cars\n}\ncar-index-no-match-title = No car matches\ncar-index-no-match-description = Nothing fits the search. Clear it to see every car.\ncar-form-description = A car of the fleet: its name, make and model year.\ncar-form-name-hint = What the car is called here, for example Family estate.\ncar-form-make-hint = Who made it, for example Volvo.\ncar-form-model-year-hint = The year it was built, for example 1998.\n",
+    "da": "car-form-name = Navn\ncar-form-make = Mærke\ncar-form-model-year = Modelår\ncar-form-save = Gem\ncar-form-cancel = Annuller\ncar-index-cars = Biler\ncar-index-every-car-in-the-fleet = Alle bilerne i flåden.\ncar-index-create-car = Opret bil\ncar-index-no-cars-yet = Ingen biler endnu\ncar-index-create-the-first-one = Opret den første.\ncar-index-open = Åbn\ncar-mobile-index-no-cars-yet = Ingen biler endnu\ncar-mobile-index-cars-show-up-here = Biler vises her.\ncar-show-edit = Rediger\ncar-show-make = Mærke\ncar-show-model-year = Modelår\ncar-form-new-car = Opret bil\ncar-form-edit-car = Rediger bil\ncar-car-refusal-reason-only-an-admin-can-remove = Kun en administrator kan fjerne biler.\ncar-car-refusal-reason-cars-from-before-1900-are = Biler fra før 1900 er beskyttede og kan ikke fjernes.\ncar-car-edit-form-data-view-edit = Rediger\ncar-car-new-form-data-view-new-car = Opret bil\ncar-index-search = Søg i biler\ncar-index-clear-all = Ryd alle\ncar-index-count-label = { $count ->\n    [one] bil\n   *[other] biler\n}\ncar-index-no-match-title = Ingen bil passer\ncar-index-no-match-description = Intet passer til søgningen. Ryd den for at se alle biler.\ncar-form-create = Opret bil\ncar-index-cars-show-up-here = Biler vises her, når nogen opretter en.\n",
+    "en": "car-form-name = Name\ncar-form-make = Make\ncar-form-model-year = Model year\ncar-form-save = Save\ncar-form-cancel = Cancel\ncar-index-cars = Cars\ncar-index-every-car-in-the-fleet = Every car in the fleet.\ncar-index-create-car = Create car\ncar-index-no-cars-yet = No cars yet\ncar-index-create-the-first-one = Create the first one.\ncar-index-open = Open\ncar-mobile-index-no-cars-yet = No cars yet\ncar-mobile-index-cars-show-up-here = Cars show up here.\ncar-show-edit = Edit\ncar-show-make = Make\ncar-show-model-year = Model year\ncar-form-new-car = Create car\ncar-form-edit-car = Edit car\ncar-car-refusal-reason-only-an-admin-can-remove = Only an admin can remove cars.\ncar-car-refusal-reason-cars-from-before-1900-are = Cars from before 1900 are protected and cannot be removed.\ncar-car-edit-form-data-view-edit = Edit\ncar-car-new-form-data-view-new-car = Create car\ncar-index-search = Search cars\ncar-index-clear-all = Clear all\ncar-index-count-label = { $count ->\n    [one] car\n   *[other] cars\n}\ncar-index-no-match-title = No car matches\ncar-index-no-match-description = Nothing fits the search. Clear it to see every car.\ncar-form-create = Create car\ncar-index-cars-show-up-here = Cars show up here when someone creates one.\n",
 };
 
 /** The keys of this module's messages (those of the source language, en). */
@@ -14,9 +14,10 @@ export type CarTranslationKey =
     | "car-form-make"
     | "car-form-model-year"
     | "car-form-save"
+    | "car-form-cancel"
     | "car-index-cars"
     | "car-index-every-car-in-the-fleet"
-    | "car-index-new-car"
+    | "car-index-create-car"
     | "car-index-no-cars-yet"
     | "car-index-create-the-first-one"
     | "car-index-open"
@@ -32,15 +33,12 @@ export type CarTranslationKey =
     | "car-car-edit-form-data-view-edit"
     | "car-car-new-form-data-view-new-car"
     | "car-index-search"
-    | "car-index-actions"
     | "car-index-clear-all"
     | "car-index-count-label"
     | "car-index-no-match-title"
     | "car-index-no-match-description"
-    | "car-form-description"
-    | "car-form-name-hint"
-    | "car-form-make-hint"
-    | "car-form-model-year-hint";
+    | "car-form-create"
+    | "car-index-cars-show-up-here";
 
 /** The translate function of an environment given as a prop, typed with this module's keys: a key that does not exist fails the type check. */
 export const useTranslate = (environment: () => ComponentEnvironment) => translatorOf<CarTranslationKey>(environment);

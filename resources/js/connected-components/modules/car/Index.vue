@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
-import { router } from '@inertiajs/vue3';
+import { router, useForm } from '@inertiajs/vue3';
+import { ref } from 'vue';
 import AppLayout from '@/connected-components/modules/web_shell/modules/app/components/AppLayout.vue';
 import { CarIndexPurePage } from '@/domain-components/modules/car/pages/CarIndexPurePage';
-import { create, show } from '@/domain-components/modules/car/generated/actions/handlers/web';
-import type { CarIndex } from '@/domain-components/modules/car/generated/pages';
+import { show, store } from '@/domain-components/modules/car/generated/actions/handlers/web';
+import type { CarFormValues, CarIndex } from '@/domain-components/modules/car/generated/pages';
 
 const environment = useComponentEnvironment();
 const props = defineProps<CarIndex>();
@@ -15,13 +16,26 @@ defineOptions({
         { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: [], titleInBar: false },
     ],
 });
+
+const creating = ref(false);
+const form = useForm<CarFormValues>({ name: '', make: '', model_year: '' });
+function create(values: CarFormValues) {
+    form.name = values.name;
+    form.make = values.make;
+    form.model_year = values.model_year;
+    // A refusal stays at the field with the dialog open; a car that is saved takes the person to it.
+    form.post(store().url, { onSuccess: () => (creating.value = false) });
+}
 </script>
 
 <template>
     <CarIndexPurePage
         v-bind="props"
+        v-model:creating="creating"
         :component-environment="environment"
-        @create="router.visit(create())"
+        :errors="form.errors"
+        :processing="form.processing"
+        @submit="create"
         @open="(id) => router.visit(show(id))"
     />
 </template>

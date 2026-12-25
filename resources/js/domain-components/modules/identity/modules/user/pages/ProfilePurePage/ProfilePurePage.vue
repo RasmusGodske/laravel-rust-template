@@ -6,6 +6,7 @@ Reasons, in order:
   1. Change the name shown for them.
   2. See which email the account is for.
 Not here: how they sign in and prove it is them (Sign-in and security).
+UX decisions: action-feedback.worked, action-feedback.failed
 -->
 <script setup lang="ts">
 import { UserRound } from 'lucide-vue-next';
@@ -19,13 +20,17 @@ import type { IdentityUserProfile } from '@/domain-components/modules/identity/m
 
 import { useTranslate } from '@/domain-components/modules/identity/modules/user/generated/translations';
 
-const props = defineProps<
-    IdentityUserProfile & {
-        errors: Partial<Record<'name', string>>;
-        processing: boolean;
-        componentEnvironment: ComponentEnvironment;
-    }
->();
+const props = withDefaults(
+    defineProps<
+        IdentityUserProfile & {
+            /** What the server refused, by field: shown at the field and kept until it is put right (`action-feedback.failed`). */
+            errors?: Partial<Record<'name', string>>;
+            processing?: boolean;
+            componentEnvironment: ComponentEnvironment;
+        }
+    >(),
+    { errors: () => ({}), processing: false },
+);
 const t = useTranslate(() => props.componentEnvironment);
 
 const emit = defineEmits<{ submit: [name: string] }>();

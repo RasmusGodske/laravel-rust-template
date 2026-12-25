@@ -45,17 +45,17 @@ describe('ServiceAccountsPurePage', () => {
     it('has a menu on every row, and asks for a new account as a page of its own', async () => {
         const { emitted } = show();
         expect(screen.getAllByRole('button', { name: 'Actions' })).toHaveLength(2);
-        expect(screen.queryByLabelText(/New service account/, { selector: 'input' })).toBeNull();
-        await userEvent.click(screen.getByRole('button', { name: 'New service account' }));
+        expect(screen.queryByLabelText(/Create service account/, { selector: 'input' })).toBeNull();
+        await userEvent.click(screen.getByRole('button', { name: 'Create service account' }));
         expect(emitted().create).toHaveLength(1);
     });
 
     it('says what a service account is, and offers the first one, when there is none; and offers nothing to whoever may not', () => {
         const { unmount } = show(serviceAccountsEmptyFixture);
         expect(screen.getByText('No service accounts yet')).toBeTruthy();
-        expect(screen.getAllByRole('button', { name: 'New service account' })).toHaveLength(2);
+        expect(screen.getAllByRole('button', { name: 'Create service account' })).toHaveLength(2);
         unmount();
         show(serviceAccountsClosedFixture);
-        expect(screen.queryByRole('button', { name: 'New service account' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Create service account' })).toBeNull();
     });
 });

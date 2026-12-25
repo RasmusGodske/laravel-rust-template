@@ -10,7 +10,7 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
-## 0.21.0
+## 0.22.0
 
 Sign-in settings: a settings module, the Sign-in overview, and OpenID Connect with a list of providers: the template's sign-in works out of the box for the common setups with settings alone, and each setting is looked up in a fixed order. Nothing of any vendor is in it.
 
@@ -21,7 +21,7 @@ Sign-in settings: a settings module, the Sign-in overview, and OpenID Connect wi
 - Migrations `app_settings` and `oidc_providers`; both in the personal data register and the plans; the secrets check also reads `environment_name:` in a declaration.
 - *Catch up:* take the three modules' folders (`app_setting`, `sign_in_setting`, `oidc`), the registrations in the other methods, the sign-in data views and handler, the two migrations, the routes (`sign_in_settings.rs`, `sign_in_oidc.rs`), `secrets.json`, the register and the two plans, and the screenshot entries. A service that wants no OpenID Connect deletes the `oidc` folder; one that wants no sign-in settings page deletes `sign_in_setting` and keeps its environment variables.
 
-## 0.20.0
+## 0.21.0
 
 Page shapes: a form page, a detail page and the guest pages are built on shared frames, held against the UX principles, with the pictures kept in `docs/ux/`.
 
@@ -31,7 +31,7 @@ Page shapes: a form page, a detail page and the guest pages are built on shared 
 - `docs/ux/` keeps the pictures of a UX pass (the first: after-pictures of the pages above, desktop and phone).
 - *Catch up:* take the three stock patterns, rebuild each form page of yours on `IndexFrame` + `FormPanel` and each detail page on `IndexFrame` + `DetailPanel` the way the car pages are, and put the sign-in pages on `GuestFrame`.
 
-## 0.19.0
+## 0.20.0
 
 Logs answer questions, for Rust: `log_event!` and a check that keeps it (the logs-answer-questions principle of design-principles 7.17).
 
@@ -39,6 +39,19 @@ Logs answer questions, for Rust: `log_event!` and a check that keeps it (the log
 - **The check `log-events`** fails a direct `tracing::info!`/`warn!`/... outside the module, a name that is not `<module>.<what>`, a name used twice, and a message that interpolates; and `docs/log-events.md`, the list of every event, is **generated** (`npm run log-events:generate`) and the check fails when it is out of date. The template's own log lines (app version, job monitor, backup monitor, error reports, jobs, translation, protected data) now use it.
 - **Coverage:** the rules this makes true (declared by its module, details in fields, every line has a log event, only declared events, people by id only, and the other ones it keeps) are `checked`; what it does not do (a trace id across queued work, the actor and the trigger on every line, work over many items) stays `not-yet`, said so.
 - *Catch up:* take the module, `harness/checks/log-events.mjs` with its page and tests, `harness/log-events/generate.mjs`, the `package.json` script and the line in `AGENTS.md`; change each of your own `tracing::...!` calls to `log_event!` (the check names them) and run the generator.
+
+## 0.19.0
+
+The first UX decisions, enforced: a short list of choices about what a person sees and does that more than one page will face, answered once, with a check, typed components and a review lens that keep every page to it.
+
+- **The list** (`resources/js/stock-components/ux-decisions/uxDecisions.ts`) is **a starting list that a project is meant to change**: where a form opens (a dialog up to 3 fields, a page beyond), how a list is shown (a table in a panel when it can grow, a card when it stays small), the actions of a row (one button, or an "Actions" menu when rows can have more than one), what an empty list says (also when nothing can be made from here: `empty-display.nothing-to-make`, a situation added to the starting list because the activity, Settings and phone lists fit none of the others), what is asked before something goes (nothing when it can be undone, a dialog titled with the thing, the consequences listed and the name typed when more goes with it), how an outcome is shown (a toast when it worked, a message at the field when it did not), what is left out or greyed, where a page's actions sit, tabs for a thing with much to show, which column headings sort, and one word for making something new (**Create**; **Add** for putting something that exists into something else). Each question says what it covers and what it does not; each situation has an answer for each screen (wide, phone), and a missing answer does not compile. A key is `<question>.<situation>`, never renamed or reused: a key no longer needed goes into `retiredKeys`. Change an answer there and nowhere else.
+- **The check `ux-decisions` (R40)** fails a question without a description, a situation without an answer for a screen, a key lost without being retired, a page or dialog without a `UX decisions: <keys>` line in a comment beside its purpose (or `UX decisions: none needed`), and a key that is not on the list; with tests that catch and that do not catch. The pages that do not say it yet are on `harness/ux-decisions/old-files.json`, a list that only gets shorter. `npm run ux-decisions -- <key>` prints everything that rests on a key; `npm run ux-decisions:keys` records a new key.
+- **Typed components:** `TablePanel`, `ActionMenu`, `EmptyState` and `ConfirmDialog` take a required `uxDecision` that accepts only the situations they are the answer to (`collection-display.can-grow`, `row-actions-display.several`, the four of `empty-display`, the two confirmations). New: **`Toast`** and **`ToastRegion`** (`action-feedback.worked`; the region is a stock overlay fixed to the window's lower corner), **`SmallListCard`** (`collection-display.stays-small`) and **`FormDialog`** (`form-placement.small`: a card on a wide screen, the whole screen on a phone, with a Cancel), used by the cars. They name their decision in `data-ux-decision`.
+- **The toast replaces the "Saved." banner** in the signed-in layout: what the app says in a flash message after something worked is a toast in the corner for a few seconds. `useToasts().show(message)` makes one.
+- **"Create"** is the one word for making something new: the cars' button, title and finishing button, and the service accounts' button and token.
+- **A page header keeps its action at the top right on a phone too (`page-actions-placement.main`). A new review lens, `ux-decisions`,** reads the list and answers, for each key a changed page names, whether the page does what the answer says, and whether it made a choice that belongs on the list.
+- **A few real pages follow the list** and name their keys: the cars list (rows with the search above on a phone, a table on a wide screen), a car, the phone's cars list and personal settings, with before and after pictures in `docs/ux/`. Making a car (3 fields, which the list puts in a dialog) is a `FormDialog` opened by the button on the cars list, and changing one is the same dialog opened by Edit on the car's page; the old form pages stay reachable by address, on the old list, and go in a following change.
+- *Catch up:* take the `ux-decisions` folder, the check with `harness/lib/ux-decisions.mjs` and `harness/ux-decisions/`, the lens and its line in `REVIEW.md`, the typed prop of the four components and the new ones; put your own pages on `old-files.json` the first time the check names them, and bring them to the list one by one. Adopting the design-principles release that has the Decide Once principle is a separate change.
 
 ## 0.18.0
 
@@ -56,7 +69,6 @@ design-principles 7.5.0 to 7.17.1, with the families `code`, `ux` and `shared` (
 - **`design-principle-coverage/sources.json` names the families adopted:** `code`, `ux` and `shared`. `operations` is not: the package describes it as how an application is run (hosting, recovery, access, isolation) and asks it of a project by name only; where an instance is hosted and backed up is the business of the repository that deploys it. `docs/design-principles.md` says so.
 - **A coverage file for every new rule, written for the template and honest:** the UX, logs and page-purpose rules are `not-yet`, with the reason, until the pages are held against them, the review has a UX lens and logs have their event check (later changes); the bug-fix rule is `review` under the tests lens; the safe-maintenance-mode rules say rule by rule what the framework gives and what is missing (nothing is built). The files of the other rules moved to the installed version with `coverage bump`.
 - *Catch up:* `npm install -D @rasmusgodske/design-principles@7.17.1`, take `design-principle-coverage/` and `docs/design-principles.md` (the coverage files are the template's; a project reads each one again against its own code), run `npx design-principles coverage --strict`.
-
 ## 0.16.0
 
 There is no separate administration area: its pages are in the app, under Settings, in the ordinary frame: a separate area with its own sidebar was an odd second place to look, and its folded sidebar showed cut-off words and no icons.

@@ -118,8 +118,9 @@ const actionsOf = (user: UserListRow) =>
             <Button @click="emit('invite')"><Plus class="size-4" />{{ t('identity-user-users-invite-a-user') }}</Button>
         </template>
 
-        <TablePanel v-if="hasNoUsers">
+        <TablePanel v-if="hasNoUsers" ux-decision="collection-display.can-grow">
             <EmptyState
+                ux-decision="empty-display.made-elsewhere"
                 :icon="Inbox"
                 :title="t('identity-user-users-no-users-title')"
                 :description="t('identity-user-users-no-users-description')"
@@ -130,7 +131,7 @@ const actionsOf = (user: UserListRow) =>
             </EmptyState>
         </TablePanel>
 
-        <TablePanel v-else>
+        <TablePanel v-else ux-decision="collection-display.can-grow">
             <template #toolbar>
                 <FilterBar
                     v-model:search="search"
@@ -161,6 +162,7 @@ const actionsOf = (user: UserListRow) =>
 
             <EmptyState
                 v-if="visibleUsers.length === 0"
+                ux-decision="empty-display.nothing-matches"
                 :icon="SearchX"
                 :title="t('identity-user-users-no-match-title')"
                 :description="t('identity-user-users-no-match-description')"
@@ -187,6 +189,7 @@ const actionsOf = (user: UserListRow) =>
                 <template #cell-actions="{ row }">
                     <div class="flex justify-end">
                         <ActionMenu
+                            ux-decision="row-actions-display.several"
                             :component-environment="componentEnvironment"
                             :label="t('identity-user-users-actions')"
                             :items="actionsOf(row)"

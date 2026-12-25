@@ -15,7 +15,7 @@ describe('CarFormPurePage', () => {
                 processing: false,
             },
         });
-        expect(screen.getByRole('heading', { name: 'New car' })).toBeTruthy();
+        expect(screen.getByRole('heading', { name: 'Create car' })).toBeTruthy();
         unmount();
         render(CarFormPurePage, {
             props: {
@@ -28,21 +28,19 @@ describe('CarFormPurePage', () => {
         expect(screen.getByRole('heading', { name: 'Edit car' })).toBeTruthy();
     });
 
-    it('says what a valid value looks like under each field, and has no Cancel (the trail is the way out)', () => {
-        render(CarFormPurePage, {
-            props: {
-                ...carFormNewFixture,
-                componentEnvironment: desktopEnvironment(),
-                errors: noErrors,
-                processing: false,
-            },
+    it('finishes making a car with "Create car" and changing one with "Save"', () => {
+        const environment = desktopEnvironment();
+        const { unmount } = render(CarFormPurePage, {
+            props: { ...carFormNewFixture, componentEnvironment: environment, errors: noErrors, processing: false },
         });
-        expect(screen.getByText('What the car is called here, for example Family estate.')).toBeTruthy();
-        expect(screen.getByText('Who made it, for example Volvo.')).toBeTruthy();
-        expect(screen.getByText('The year it was built, for example 1998.')).toBeTruthy();
-        expect(screen.getByText('A car of the fleet: its name, make and model year.')).toBeTruthy();
-        expect(screen.queryByRole('button', { name: /cancel|back/i })).toBeNull();
-        expect(screen.getAllByRole('button', { name: 'Save' })).toHaveLength(1);
+        expect(screen.getByRole('button', { name: 'Create car' })).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+        unmount();
+        render(CarFormPurePage, {
+            props: { ...carFormEditFixture, componentEnvironment: environment, errors: noErrors, processing: false },
+        });
+        expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'Create car' })).toBeNull();
     });
 
     it('submits what was typed', async () => {

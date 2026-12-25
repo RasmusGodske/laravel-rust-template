@@ -120,6 +120,7 @@ export function stockLintConfig({ stockRoot = '' } = {}) {
                 ...all([
                     'primitives/Modal/**',
                     'patterns/ConfirmDialog/**',
+                    'patterns/ToastRegion/**',
                     'ui/{sheet,popover,tooltip}/**',
                     'primitives/ComponentEnvironmentRoot/**',
                 ]),

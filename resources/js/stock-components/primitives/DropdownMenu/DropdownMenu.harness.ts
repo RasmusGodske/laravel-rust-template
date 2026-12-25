@@ -235,6 +235,7 @@ export function renderActionMenu(
             setup() {
                 return () =>
                     h(ActionMenu, {
+                        uxDecision: 'row-actions-display.several',
                         componentEnvironment: createComponentEnvironment(),
                         open: openState.value,
                         'onUpdate:open': (v?: boolean) => {

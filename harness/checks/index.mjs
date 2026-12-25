@@ -44,6 +44,7 @@ import * as scheduledJobs from './scheduled-jobs.mjs';
 import * as personalDataRegister from './personal-data-register.mjs';
 import * as protectedData from './protected-data.mjs';
 import * as translations from './translations.mjs';
+import * as uxDecisions from './ux-decisions.mjs';
 import * as pagePurpose from './page-purpose.mjs';
 import * as logEvents from './log-events.mjs';
 
@@ -95,6 +96,7 @@ export const checks = [
     personalDataRegister,
     protectedData,
     translations,
+    uxDecisions,
     pagePurpose,
     logEvents,
 ];
