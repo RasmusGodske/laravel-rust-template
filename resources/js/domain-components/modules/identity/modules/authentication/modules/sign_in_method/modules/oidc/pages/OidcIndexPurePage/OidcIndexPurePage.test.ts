@@ -1,6 +1,9 @@
 import userEvent from '@testing-library/user-event';
 import { render, screen } from '@testing-library/vue';
-import { desktopEnvironment } from '@/domain-components/modules/support/modules/testing/componentEnvironment';
+import {
+    desktopEnvironment,
+    phoneEnvironment,
+} from '@/domain-components/modules/support/modules/testing/componentEnvironment';
 import { describe, expect, it } from 'vitest';
 import { OidcIndexPurePage } from '.';
 import { oidcIndexEmptyFixture, oidcIndexFixture } from './OidcIndexPurePage.fixtures';
@@ -36,5 +39,18 @@ describe('OidcIndexPurePage', () => {
         await userEvent.click(screen.getByRole('switch'));
         expect(emitted().goStraight).toEqual([[true]]);
         expect(screen.queryByRole('button', { name: /back/i })).toBeNull();
+    });
+
+    it('has an Open button on each row, where a row can only be opened', () => {
+        show();
+        expect(screen.getAllByRole('link', { name: 'Open' })).toHaveLength(oidcIndexFixture.providers.length);
+    });
+
+    it('is rows on a phone: no table, each row opens its provider', () => {
+        render(OidcIndexPurePage, { props: { ...oidcIndexFixture, componentEnvironment: phoneEnvironment() } });
+        expect(screen.queryByRole('table')).toBeNull();
+        expect(screen.getByTestId('provider-rows').querySelectorAll('li')).toHaveLength(
+            oidcIndexFixture.providers.length,
+        );
     });
 });

@@ -13,6 +13,7 @@ UX decisions: collection-display.can-grow, row-actions-display.one, empty-displa
 import { Inbox, Plug, Plus } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { Badge } from '@/stock-components/primitives/Badge';
+import { ListRow } from '@/stock-components/primitives/ListRow';
 import { Switch } from '@/stock-components/primitives/Switch';
 import { DataTable, type DataTableColumn } from '@/stock-components/patterns/DataTable';
 import { EmptyState } from '@/stock-components/patterns/EmptyState';
@@ -52,6 +53,9 @@ const sourceText = (row: Row): string =>
           : t('identity-authentication-sign-in-method-oidc-providers-added');
 const sourceIntent = (row: Row) => (row.source === 'deployment' ? 'neutral' : row.overridden ? 'warning' : 'success');
 
+/** A narrow screen (a phone) gets rows, not a table (`collection-display.can-grow@phone`). */
+const onPhone = computed(() => props.componentEnvironment.width < 640);
+
 const goStraightByDeployment = computed(() => props.go_straight.source === 'deployment');
 </script>
 
@@ -76,7 +80,24 @@ const goStraightByDeployment = computed(() => props.go_straight.source === 'depl
             />
         </TablePanel>
         <TablePanel v-else ux-decision="collection-display.can-grow">
-            <DataTable :rows="providers" :columns="columns" row-key="key">
+            <ul v-if="onPhone" class="divide-y divide-border" data-testid="provider-rows">
+                <ListRow
+                    v-for="row in providers"
+                    :key="row.key"
+                    :href="row.open_path"
+                    :title="row.label"
+                    :subtitle="row.issuer"
+                >
+                    <template #trailing
+                        ><Badge dot :intent="row.in_use ? 'success' : 'neutral'">{{
+                            row.in_use
+                                ? t('identity-authentication-sign-in-method-oidc-providers-is-active')
+                                : t('identity-authentication-sign-in-method-oidc-providers-is-not-active')
+                        }}</Badge></template
+                    >
+                </ListRow>
+            </ul>
+            <DataTable v-else :rows="providers" :columns="columns" row-key="key">
                 <template #cell-label="{ row }">
                     <LinkButton
                         :href="row.open_path"

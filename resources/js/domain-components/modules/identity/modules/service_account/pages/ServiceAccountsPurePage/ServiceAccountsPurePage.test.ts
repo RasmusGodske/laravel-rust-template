@@ -1,6 +1,9 @@
 import userEvent from '@testing-library/user-event';
 import { render, screen, within } from '@testing-library/vue';
-import { desktopEnvironment } from '@/domain-components/modules/support/modules/testing/componentEnvironment';
+import {
+    desktopEnvironment,
+    phoneEnvironment,
+} from '@/domain-components/modules/support/modules/testing/componentEnvironment';
 import { describe, expect, it } from 'vitest';
 import { ServiceAccountsPurePage } from '.';
 import {
@@ -14,7 +17,9 @@ const show = (fixture = serviceAccountsFixture) => {
     // The dialog opens in the viewport it is given, as it does on the page.
     const viewport = document.createElement('div');
     document.body.appendChild(viewport);
-    return render(ServiceAccountsPurePage, { props: { ...fixture, componentEnvironment: desktopEnvironment({ viewport }) } });
+    return render(ServiceAccountsPurePage, {
+        props: { ...fixture, componentEnvironment: desktopEnvironment({ viewport }) },
+    });
 };
 const names = () =>
     screen
@@ -65,5 +70,14 @@ describe('ServiceAccountsPurePage', () => {
         unmount();
         show(serviceAccountsClosedFixture);
         expect(screen.queryByRole('button', { name: 'Create service account' })).toBeNull();
+    });
+
+    it("is rows on a phone, with the search above and no table, and the row's Actions beside each", () => {
+        render(ServiceAccountsPurePage, {
+            props: { ...serviceAccountsFixture, componentEnvironment: phoneEnvironment() },
+        });
+        expect(screen.queryByRole('table')).toBeNull();
+        expect(screen.getByTestId('service-account-rows').querySelectorAll('li')).toHaveLength(2);
+        expect(screen.getAllByRole('button', { name: 'Actions' })).toHaveLength(2);
     });
 });

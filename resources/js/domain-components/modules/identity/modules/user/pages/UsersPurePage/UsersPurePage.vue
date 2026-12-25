@@ -29,6 +29,7 @@ import { userRowActions } from './userRowActions';
 import { Badge, type BadgeIntent } from '@/stock-components/primitives/Badge';
 import { Button } from '@/stock-components/primitives/Button';
 import { ActionMenu } from '@/stock-components/primitives/DropdownMenu';
+import { ListRow } from '@/stock-components/primitives/ListRow';
 import { UserInviteDialog } from '../../components/UserInviteDialog';
 import { DataTable, type DataTableColumn } from '@/stock-components/patterns/DataTable';
 import { EmptyState } from '@/stock-components/patterns/EmptyState';
@@ -69,6 +70,9 @@ const emit = defineEmits<{
 
 /** The dialog that invites a person is open (the connected page closes it when the invitation is sent). */
 const inviting = defineModel<boolean>('inviting', { default: false });
+
+/** A narrow screen (a phone) gets rows, not a table (`collection-display.can-grow@phone`). */
+const onPhone = computed(() => props.componentEnvironment.width < 640);
 
 const search = ref('');
 const roleFilter = ref<string | null>(null);
@@ -130,7 +134,9 @@ const actionsOf = (user: UserListRow) =>
     <IndexFrame :title="t('identity-user-users-users')" :description="t('identity-user-users-disable-a-user-to-stop')">
         <template #icon><Users class="size-5" /></template>
         <template v-if="invite_check.refusal === null" #actions>
-            <Button @click="inviting = true"><Plus class="size-4" />{{ t('identity-user-users-invite-a-user') }}</Button>
+            <Button @click="inviting = true"
+                ><Plus class="size-4" />{{ t('identity-user-users-invite-a-user') }}</Button
+            >
         </template>
 
         <TablePanel v-if="hasNoUsers" ux-decision="collection-display.can-grow">
@@ -184,6 +190,26 @@ const actionsOf = (user: UserListRow) =>
             >
                 <Button variant="outline" @click="clearAll">{{ t('identity-user-users-clear-all') }}</Button>
             </EmptyState>
+            <ul v-else-if="onPhone" class="divide-y divide-border" data-testid="user-rows">
+                <ListRow
+                    v-for="user in visibleUsers"
+                    :key="user.id"
+                    :title="user.name"
+                    :subtitle="`${user.email} · ${user.is_admin ? t('identity-user-users-admin') : t('identity-user-users-member')}`"
+                >
+                    <template #trailing
+                        ><Badge dot :intent="statusEntry(user).intent">{{ statusEntry(user).label() }}</Badge></template
+                    >
+                    <template #actions>
+                        <ActionMenu
+                            ux-decision="row-actions-display.several"
+                            :component-environment="componentEnvironment"
+                            :label="t('identity-user-users-actions')"
+                            :items="actionsOf(user)"
+                        />
+                    </template>
+                </ListRow>
+            </ul>
             <DataTable
                 v-else
                 :rows="visibleUsers"

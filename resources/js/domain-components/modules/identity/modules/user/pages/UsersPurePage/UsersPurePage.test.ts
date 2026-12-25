@@ -1,6 +1,9 @@
 import userEvent from '@testing-library/user-event';
 import { render, screen, within } from '@testing-library/vue';
-import { desktopEnvironment } from '@/domain-components/modules/support/modules/testing/componentEnvironment';
+import {
+    desktopEnvironment,
+    phoneEnvironment,
+} from '@/domain-components/modules/support/modules/testing/componentEnvironment';
 import { describe, expect, it } from 'vitest';
 import { UsersPurePage } from '.';
 import { usersClosedFixture, usersEmptyFixture, usersFixture } from './UsersPurePage.fixtures';
@@ -71,5 +74,12 @@ describe('UsersPurePage', () => {
         show(usersEmptyFixture);
         expect(screen.getByText('No users yet')).toBeTruthy();
         expect(screen.getAllByRole('button', { name: 'Invite a user' })).toHaveLength(2);
+    });
+
+    it("is rows on a phone, with the search above and no table, and the row's Actions beside each", () => {
+        render(UsersPurePage, { props: { ...usersFixture, componentEnvironment: phoneEnvironment() } });
+        expect(screen.queryByRole('table')).toBeNull();
+        expect(screen.getByTestId('user-rows').querySelectorAll('li')).toHaveLength(usersFixture.users.length);
+        expect(screen.getAllByRole('button', { name: 'Actions' })).toHaveLength(usersFixture.users.length);
     });
 });

@@ -17,6 +17,7 @@ import { Badge } from '@/stock-components/primitives/Badge';
 import { Banner } from '@/stock-components/primitives/Banner';
 import { Button } from '@/stock-components/primitives/Button';
 import { ActionMenu } from '@/stock-components/primitives/DropdownMenu';
+import { ListRow } from '@/stock-components/primitives/ListRow';
 import { ServiceAccountCreateDialog } from '../../components/ServiceAccountCreateDialog';
 import { DataTable, type DataTableColumn } from '@/stock-components/patterns/DataTable';
 import { EmptyState } from '@/stock-components/patterns/EmptyState';
@@ -55,6 +56,9 @@ const TOKEN = { name: 'deploy', days: 90 } as const;
 
 /** The dialog that makes a service account is open (the connected page closes it when the account is saved). */
 const creating = defineModel<boolean>('creating', { default: false });
+
+/** A narrow screen (a phone) gets rows, not a table (`collection-display.can-grow@phone`). */
+const onPhone = computed(() => props.componentEnvironment.width < 640);
 
 const search = ref('');
 const sort = ref<{ key: string; dir: 'asc' | 'desc' }>({ key: 'name', dir: 'asc' });
@@ -141,6 +145,25 @@ const actionsOf = (account: ServiceAccountListRow) =>
                     t('identity-service-account-service-accounts-clear-all')
                 }}</Button>
             </EmptyState>
+            <ul v-else-if="onPhone" class="divide-y divide-border" data-testid="service-account-rows">
+                <ListRow v-for="account in visibleAccounts" :key="account.id" :title="account.name">
+                    <template #trailing>
+                        <Badge dot :intent="account.disabled ? 'warning' : 'success'">{{
+                            account.disabled
+                                ? t('identity-service-account-service-accounts-status-disabled')
+                                : t('identity-service-account-service-accounts-status-active')
+                        }}</Badge>
+                    </template>
+                    <template #actions>
+                        <ActionMenu
+                            ux-decision="row-actions-display.several"
+                            :component-environment="componentEnvironment"
+                            :label="t('identity-service-account-service-accounts-actions')"
+                            :items="actionsOf(account)"
+                        />
+                    </template>
+                </ListRow>
+            </ul>
             <DataTable
                 v-else
                 :rows="visibleAccounts"
