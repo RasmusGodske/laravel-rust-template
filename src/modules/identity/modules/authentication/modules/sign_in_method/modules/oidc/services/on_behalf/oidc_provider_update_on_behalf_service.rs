@@ -32,9 +32,21 @@ impl<'a> OidcProviderUpdateOnBehalfService<'a> {
         let provider = OidcProviderQueryService::find(key)
             .await?
             .ok_or(OidcProviderRecordError::NotFound)?;
+        let secret = input
+            .client_secret
+            .clone()
+            .map(|secret| secret.trim().to_owned())
+            .filter(|secret| !secret.is_empty());
         if let Some(refusal) = ActionCheck::first_refusal([
             self.update_any_check().await,
-            OidcProviderUpdateService::can_change(key, &input.issuer, input.active.unwrap_or(provider.active)).await?,
+            OidcProviderUpdateService::can_change(
+                key,
+                &provider.issuer,
+                &input.issuer,
+                secret.is_some(),
+                input.active.unwrap_or(provider.active),
+            )
+            .await?,
         ])
         .refusal
         {
@@ -48,22 +60,6 @@ impl<'a> OidcProviderUpdateOnBehalfService<'a> {
                 field: "issuer",
                 message: TranslationQueryService::text_now(text_key, &[]),
             })?;
-        let secret = input
-            .client_secret
-            .clone()
-            .map(|secret| secret.trim().to_owned())
-            .filter(|secret| !secret.is_empty());
-        // The stored secret is sent to the issuer's own origin. A new origin with no secret typed would send the stored one somewhere it was never
-        // entered for, so the secret is asked for again.
-        if secret.is_none() && OidcProviderFields::origin_of(&issuer) != OidcProviderFields::origin_of(&row.issuer) {
-            return Err(OidcProviderRecordError::Invalid {
-                field: "client_secret",
-                message: TranslationQueryService::text_now(
-                    "identity-authentication-sign-in-method-oidc-provider-secret-needed-for-new-issuer",
-                    &[],
-                ),
-            });
-        }
         OidcProviderUpdateService::change(
             self.actor,
             row,

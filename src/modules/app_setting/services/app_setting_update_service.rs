@@ -4,6 +4,7 @@ use crate::modules::activity::ActivityCreationService;
 use crate::modules::app_setting::data::{AppSettingDeclaration, AppSettingError};
 use crate::modules::app_setting::events::AppSettingChanged;
 use crate::modules::app_setting::models::AppSettingRecord;
+use crate::modules::app_setting::services::AppSettingQueryService;
 use crate::modules::identity::modules::actor::Actor;
 
 /// The one place a saved setting is written, with its activity entry in the same transaction.
@@ -30,7 +31,10 @@ impl AppSettingUpdateService {
         declaration: &'static AppSettingDeclaration,
         new_value: String,
     ) -> laravel::Result<()> {
-        // The rule about the value holds whoever saves it: the writer runs it first.
+        // The rules hold whoever saves: the writer runs them first. What the deployment sets is never written, and a value keeps its declaration's rule.
+        if AppSettingQueryService::is_set_by_deployment(declaration.name).map_err(laravel::Error::from)? {
+            return Err(laravel::Error::msg("a setting the deployment sets is never written"));
+        }
         Self::check(declaration, &new_value).map_err(laravel::Error::from)?;
         laravel::db::transaction(async |_| {
             let name = declaration.name.to_owned();

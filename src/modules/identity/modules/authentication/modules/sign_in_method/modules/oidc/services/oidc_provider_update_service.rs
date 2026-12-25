@@ -14,17 +14,24 @@ use crate::modules::support::modules::runtime::modules::action_check::ActionChec
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) struct OidcProviderUpdateService;
 
 impl OidcProviderUpdateService {
-    /// May this provider be changed so (with this issuer) it is, or is not, active? Not one the deployment sets, not to an issuer that is no web address, and not
-    /// switched off while it is the only way people can sign in.
+    /// May this provider be changed so (with this issuer, with or without a new secret) it is, or is not, active? Not one the deployment sets, not to an issuer
+    /// that is no web address, not to an issuer on another origin without the secret typed again (the saved one would be sent there, where it was never
+    /// entered for), and not switched off while it is the only way people can sign in. The rules hold whoever changes it.
     pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn can_change(
         key: &str,
+        stored_issuer: &str,
         issuer: &str,
+        new_secret_given: bool,
         active: bool,
     ) -> laravel::Result<ActionCheck> {
         let refusal = if OidcProviderQueryService::is_set_by_deployment(key) {
             Some(OidcRefusalReason::ProviderSetByDeployment)
         } else if OidcProviderFields::checked_issuer(issuer).is_err() {
             Some(OidcRefusalReason::InvalidIssuer)
+        } else if !new_secret_given
+            && OidcProviderFields::origin_of(issuer) != OidcProviderFields::origin_of(stored_issuer)
+        {
+            Some(OidcRefusalReason::SecretNeededForNewIssuer)
         } else if !active && OidcProviderQueryService::is_the_last_way_in(key).await? {
             Some(OidcRefusalReason::LastWayIn)
         } else {
@@ -41,7 +48,11 @@ impl OidcProviderUpdateService {
     ) -> laravel::Result<()> {
         laravel::db::transaction(async |_| {
             let key = row.key.clone();
-            if let Some(refusal) = Self::can_change(&key, &fields.issuer, fields.active).await?.refusal {
+            let secret_given = fields.client_secret.is_some();
+            if let Some(refusal) = Self::can_change(&key, &row.issuer, &fields.issuer, secret_given, fields.active)
+                .await?
+                .refusal
+            {
                 return Err(laravel::Error::msg(refusal.message));
             }
             let OidcProviderFields {

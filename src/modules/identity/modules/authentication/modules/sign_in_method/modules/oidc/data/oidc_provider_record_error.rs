@@ -49,6 +49,7 @@ impl OidcProviderRecordError {
             (OidcRefusalReason::KeyTaken, "key"),
             (OidcRefusalReason::InvalidIssuer, "issuer"),
             (OidcRefusalReason::SecretNeeded, "client_secret"),
+            (OidcRefusalReason::SecretNeededForNewIssuer, "client_secret"),
         ]
         .into_iter()
         .find(|(reason, _)| refusal.reason_key == reason.key())
