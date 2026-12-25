@@ -1,7 +1,7 @@
 /**
  * A component's picture comes with the component: `import logo from './logo.svg'`, then `:src="logo"`. It is never named by an address
  * that starts at the server's root (`src="/img/logo.svg"`, `'/images/…'` in a script): that file lives in the app's public folder, so the
- * component draws only inside that app, and a design in Proto (or another app on the package) shows a broken image.
+ * component draws only inside that app, and a design shown outside the app (or another app on the package) shows a broken image.
  *
  * Flags a template attribute that loads a resource (`src`, `srcset`, `poster`) with a value starting with a single `/`, and a string
  * in a script that starts with `/img/`, `/images/`, `/build/`, `/storage/`, `/assets/` or `/fonts/`. A link's `href` is a page address,
