@@ -47,6 +47,26 @@ export class UsersPage extends PageObject {
         await expect(this.dialog()).toHaveCount(0);
     }
 
+    /** An invitation the server refuses (here: no name) says so at the field, and the dialog stays open. */
+    async inviteRefusedAtAField(person: { name: string; email: string }): Promise<void> {
+        await this.button('Invite a user').click();
+        await this.dialog().getByLabel(/^Name/).fill(person.name);
+        await this.dialog()
+            .getByLabel(/^Email/)
+            .fill(person.email);
+        await this.dialog().getByRole('button', { name: 'Invite', exact: true }).click();
+        await expect(this.dialog().getByRole('alert').first()).toBeVisible();
+    }
+
+    /** Cancel, then open the dialog anew: it is empty, and what the server refused last time is not shown again. */
+    async assertReopensEmptyAndWithoutTheRefusal(): Promise<void> {
+        await this.dialog().getByRole('button', { name: 'Cancel' }).click();
+        await expect(this.dialog()).toHaveCount(0);
+        await this.button('Invite a user').click();
+        await expect(this.dialog().getByLabel(/^Email/)).toHaveValue('');
+        await expect(this.dialog().getByRole('alert')).toHaveCount(0);
+    }
+
     /** The dialog has a Cancel that closes it and leaves the list as it was. */
     async assertInviteCanBeCancelled(): Promise<void> {
         await this.button('Invite a user').click();

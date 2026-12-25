@@ -35,3 +35,10 @@ test('erasing a person asks first, and nothing goes until the second press', asy
     await users.eraseForGood();
     await users.assertErased(email);
 });
+
+test('a refused invitation is shown at its field, and is gone when the dialog is opened anew', async ({ page }) => {
+    await signInAsAdmin(page);
+    const users = await new UsersPage(page).visit();
+    await users.inviteRefusedAtAField({ name: '', email: 'someone@example.com' });
+    await users.assertReopensEmptyAndWithoutTheRefusal();
+});
