@@ -38,13 +38,12 @@ defineProps({
 </script>
 
 <template>
-    <!-- Icon, title and the action sit on one row; the description is under them, as wide as the page on a phone (a narrow column beside the button squeezed it)
-         and under the title on a wide screen. -->
+    <!-- Icon, title and the action sit on one row; the description is under them all, at the page's full width (a narrow column beside the button squeezed it on a phone). -->
     <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2">
         <!-- Icon tile (filled via #icon slot). 44px brand tile; the glyph is ~20px. -->
         <div
             v-if="$slots.icon"
-            class="col-start-1 row-start-1 flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-subtle text-brand-subtle-foreground @md:row-span-2"
+            class="col-start-1 row-start-1 flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-subtle text-brand-subtle-foreground"
             aria-hidden="true"
         >
             <slot name="icon" />
@@ -65,7 +64,6 @@ defineProps({
         <p
             v-if="description"
             class="col-span-3 col-start-1 row-start-2 max-w-prose text-pretty text-sm text-muted-foreground"
-            :class="$slots.icon ? '@md:col-span-2 @md:col-start-2 @md:-mt-1' : '@md:col-span-2'"
         >
             {{ description }}
         </p>
