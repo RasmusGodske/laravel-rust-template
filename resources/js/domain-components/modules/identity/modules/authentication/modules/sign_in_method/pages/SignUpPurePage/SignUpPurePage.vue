@@ -12,7 +12,7 @@ import { reactive } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';
 import { TextInput } from '@/stock-components/primitives/TextInput';
 import { FormField } from '@/stock-components/patterns/FormField';
-import { PageHeader } from '@/stock-components/patterns/PageHeader';
+import { GuestFrame } from '@/stock-components/patterns/GuestFrame';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import type { IdentityAuthenticationSignInMethodSignUp } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/generated/pages';
 
@@ -26,23 +26,30 @@ const form = reactive({ name: '', email: '', password: '' });
 </script>
 
 <template>
-    <section class="mx-auto flex max-w-md flex-col gap-6">
-        <PageHeader :title="t('identity-authentication-sign-in-method-sign-up-create-an-account')" />
+    <GuestFrame :title="t('identity-authentication-sign-in-method-sign-up-create-an-account')">
         <form class="flex flex-col gap-4" @submit.prevent="emit('submit', form.name, form.email, form.password)">
-            <FormField :label="t('identity-authentication-sign-in-method-sign-up-name')" required>
+            <FormField
+                :label="t('identity-authentication-sign-in-method-sign-up-name')"
+                :hint="t('identity-authentication-sign-in-method-sign-up-name-hint')"
+                required
+            >
                 <TextInput v-model="form.name" />
             </FormField>
-            <FormField :label="t('identity-authentication-sign-in-method-sign-up-email')" required>
-                <TextInput v-model="form.email" />
+            <FormField
+                :label="t('identity-authentication-sign-in-method-sign-up-email')"
+                :hint="t('identity-authentication-sign-in-method-sign-up-email-hint')"
+                required
+            >
+                <TextInput v-model="form.email" type="email" autocomplete="email" />
             </FormField>
             <FormField
                 v-if="password"
                 :label="t('identity-authentication-sign-in-method-sign-up-password')"
                 :hint="t('identity-authentication-sign-in-method-sign-up-at-least-10-characters')"
             >
-                <TextInput v-model="form.password" />
+                <TextInput v-model="form.password" type="password" autocomplete="new-password" />
             </FormField>
             <Button type="submit">{{ t('identity-authentication-sign-in-method-sign-up-create-account') }}</Button>
         </form>
-    </section>
+    </GuestFrame>
 </template>

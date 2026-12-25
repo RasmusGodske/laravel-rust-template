@@ -1,12 +1,19 @@
 import userEvent from '@testing-library/user-event';
 import { render, screen, within } from '@testing-library/vue';
-import { desktopEnvironment } from '@/domain-components/modules/support/modules/testing/componentEnvironment';
+import {
+    desktopEnvironment,
+    phoneEnvironment,
+} from '@/domain-components/modules/support/modules/testing/componentEnvironment';
 import { describe, expect, it } from 'vitest';
 import { UsersPurePage } from '.';
 import { usersClosedFixture, usersEmptyFixture, usersFixture } from './UsersPurePage.fixtures';
 
-const show = (fixture = usersFixture) =>
-    render(UsersPurePage, { props: { ...fixture, componentEnvironment: desktopEnvironment() } });
+const show = (fixture = usersFixture) => {
+    // The dialog opens in the viewport it is given, as it does on the page.
+    const viewport = document.createElement('div');
+    document.body.appendChild(viewport);
+    return render(UsersPurePage, { props: { ...fixture, componentEnvironment: desktopEnvironment({ viewport }) } });
+};
 const names = () =>
     screen
         .getAllByRole('row')
@@ -47,12 +54,17 @@ describe('UsersPurePage', () => {
         expect(screen.getAllByRole('button', { name: 'Actions' })).toHaveLength(3);
     });
 
-    it('offers the invitation as a page of its own, only to whoever may invite, and has no form and no back button on the list', async () => {
+    it('opens the invitation in a dialog with a Cancel, only for whoever may invite, and leaves no form on the list', async () => {
         const { emitted, unmount } = show();
         expect(screen.queryByLabelText(/Email/, { selector: 'input' })).toBeNull();
         expect(screen.queryByRole('button', { name: /back/i })).toBeNull();
         await userEvent.click(screen.getByRole('button', { name: 'Invite a user' }));
-        expect(emitted().invite).toHaveLength(1);
+        const dialog = await screen.findByRole('dialog');
+        expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeTruthy();
+        await userEvent.type(within(dialog).getByLabelText(/^Name/), 'Ada Lovelace');
+        await userEvent.type(within(dialog).getByLabelText(/^Email/), 'ada@example.com');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Invite' }));
+        expect(emitted().invite).toEqual([[{ name: 'Ada Lovelace', email: 'ada@example.com', make_admin: false }]]);
         unmount();
         show(usersClosedFixture);
         expect(screen.queryByRole('button', { name: 'Invite a user' })).toBeNull();
@@ -62,5 +74,12 @@ describe('UsersPurePage', () => {
         show(usersEmptyFixture);
         expect(screen.getByText('No users yet')).toBeTruthy();
         expect(screen.getAllByRole('button', { name: 'Invite a user' })).toHaveLength(2);
+    });
+
+    it("is rows on a phone, with the search above and no table, and the row's Actions beside each", () => {
+        render(UsersPurePage, { props: { ...usersFixture, componentEnvironment: phoneEnvironment() } });
+        expect(screen.queryByRole('table')).toBeNull();
+        expect(screen.getByTestId('user-rows').querySelectorAll('li')).toHaveLength(usersFixture.users.length);
+        expect(screen.getAllByRole('button', { name: 'Actions' })).toHaveLength(usersFixture.users.length);
     });
 });

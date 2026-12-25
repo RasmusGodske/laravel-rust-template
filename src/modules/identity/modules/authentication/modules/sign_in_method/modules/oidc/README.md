@@ -1,22 +1,90 @@
 ---
-description: Signing in with an OpenID Connect provider (Google, Authentik or any other OAuth server set in config). An account is linked by the provider's user id, never by email alone.
+description: "Signing in with OpenID Connect providers, those the deployment sets (from its environment, never in the database) and the ones an admin adds (rows, the secret encrypted), merged by key. It owns the providers, their pages, the flow, and the link between a person and a provider by key."
 level: platform
 depends_on:
   - module: identity/actor
-    reason: A person who signs up with a provider is registered as an anonymous actor.
+    reason: The person who signs in is registered, and acts, as an anonymous actor until the account is found or made.
   - module: identity/user
-    reason: The method points at a user and may register one when sign-up is open.
+    reason: The method points at a user, registers one at the first sign-in, and may make a user an admin by the provider's group.
   - module: support/runtime/action_check
     reason: Its authorization answers and rules about the thing itself are action checks.
   - module: support/runtime/translation
     reason: The provider sign-in's refusals (account not linked, no such user) are translated.
+  - module: identity/authentication/sign_in_setting
+    reason: "Whether OIDC is on is a sign-in setting; the pages' trails pass through the Sign-in page; the method registers its own page with the overview."
+  - module: support/runtime/web_areas
+    reason: "The address the provider sends the visitor back to is found from the callback handler."
+  - crate: inventory
+    reason: "Its hook, its settings, its table columns and its visibility registrations are submitted at compile time."
+  - crate: base64
+    reason: "The ID token's claims and the PKCE challenge are base64url."
+  - crate: sha2
+    reason: "The PKCE challenge is the SHA-256 of the verifier."
+  - module: app_setting
+    reason: "The go-straight setting is declared there and read and saved through it; a setting's source (the deployment or saved) is its answer."
+  - module: settings
+    reason: "The pages' trails start with the settings module's step."
+  - module: web_shell/breadcrumb
+    reason: "Its pages carry the breadcrumb trail type."
+  - module: activity
+    reason: "Adding, changing and removing a provider write an entry in the same transaction, with the key and never the secret."
+  - module: support/runtime/protected_data
+    reason: "A saved client secret is a protected column: it moves to a new key with the others."
 ---
 
 # OIDC
 
-- Providers are set in config (`OIDC_PROVIDERS`, with their client id and secret in the environment).
-  The framework's social login does the redirect, state check and profile lookup.
-- A link is `(provider, subject)` in `oidc_sign_ins`. **An email is never enough** to link or sign in:
-  a person links a provider while signed in (from their settings), or creates an account with it when
-  sign-up is open.
-- In development and tests the framework's fake provider stands in, signing in as a chosen user.
+The module owns everything about OpenID Connect and nothing else knows OpenID Connect: the Sign-in overview links to its page, and the sign-in page shows its
+buttons, each through a registration (`SignInSettingMethodHook`, `SignInMethodButtonHook`), so removing this module leaves them as they were.
+
+## Providers
+
+Each provider has a **key** (`staff`: short, lowercase, underscores), a button **label**, an **issuer**, a **client id**, a **client secret**, a **groups claim**
+(default `groups`), an **admin group** (empty: this provider makes no one an admin) and an **Active** flag. Only an active provider has a button on the
+sign-in page, and **OpenID Connect is on when at least one provider is active** (it is not a method to tick; the overview only says whether it is on). The last
+provider that is the only way in (no method ticked, no other provider active) cannot be switched off or removed. They come from two places, merged by key:
+
+- **The deployment's** live only in the environment and are never written to the database. `OIDC_PROVIDERS` is a comma list of keys the deployment chooses
+  (`staff,partners`; the key is not the vendor's name: two Authentik applications are two keys). Each key has its own variables, with the key in capitals:
+
+  | Variable | What |
+  | --- | --- |
+  | `OIDC_<KEY>_NAME` | the button's label (the key when empty) |
+  | `OIDC_<KEY>_ISSUER` | the issuer's address |
+  | `OIDC_<KEY>_CLIENT_ID` | the client id |
+  | `OIDC_<KEY>_CLIENT_SECRET` | the client secret; or `OIDC_<KEY>_CLIENT_SECRET_FILE`, the path of a mounted file that holds it (Kubernetes) |
+  | `OIDC_<KEY>_GROUPS_CLAIM` | the claim that holds groups (default `groups`) |
+  | `OIDC_<KEY>_ADMIN_GROUP` | the group whose members are admins |
+  | `OIDC_<KEY>_ACTIVE` | `false` (or `0`, `no`, `off`) switches the provider off; anything else, or nothing, leaves it on |
+
+  There is no JSON variable. They show greyed on the page, "set by the deployment", and cannot be changed or removed there.
+- **The added ones** are rows in `oidc_providers`, one each, the secret encrypted with the application's key (a protected column) and never shown back.
+- **If the deployment and the database have the same key, the deployment wins**, and the row stays in the list marked "overridden" instead of being hidden. A
+  page refuses to add a key the deployment sets.
+
+**Never rename a key once people have signed in with it:** the link from a person to a provider (`oidc_sign_ins`: provider key, the provider's id for the
+person) hangs on the key. Removing a provider leaves the links; adding a provider with that key again brings them back.
+
+## Pages (admins only, under Settings / Sign-in)
+
+`/app/settings/sign-in/oidc`: the list of providers (deployment's greyed), "Add provider", and the one setting about OpenID Connect as a whole, whether the
+sign-in page goes **straight to the provider** (declared here as `oidc.go_straight`, `OIDC_GO_STRAIGHT`, read and saved through `app_setting`).
+`/create` adds one, `/{key}` opens one to change (its key never) or remove it. Changes are in the activity by key, never by secret.
+
+## The flow
+
+The authorization-code flow with PKCE, for the provider whose key is in the address (`/auth/sign-in/oidc/{key}`): the issuer's configuration is found at
+`/.well-known/openid-configuration` (its endpoints must be the issuer's own origin, over https outside development, and redirects are not followed); state,
+nonce and verifier are kept in the session and used once; the ID token (straight from the token endpoint over TLS, so its signature is not checked, as OpenID
+Connect Core 3.1.3.7 allows) is checked for issuer, audience, expiry and nonce; the groups come from the groups claim of the ID token, or the user-info endpoint.
+
+- **The account is made at the first sign-in** (a verified email, the name from the provider), whatever the sign-up setting says: the provider decides who comes
+  in. If an account with that **verified email** exists already, the provider is linked to it instead, but only where that email is vouched for: a provider
+  already vouched for it (the same person through another provider), or nobody got in with a credential of their own, a password (an account an admin invited).
+  An account somebody signed up for with a password is not linked by an email alone: somebody could have signed up with a victim's email and kept the password.
+  **An email is never enough without the provider's word that it is verified.**
+- **With an admin group set** on the provider, the person's admin flag follows the group at every sign-in (the last active admin keeps it). With none, admins
+  are managed in the app.
+- **Go straight**: with OpenID Connect the only method on, exactly one provider, and the setting on, the sign-in page sends the person there at once (not
+  when they come back with a message to read, so a refusal does not loop).
+- In development and tests the fake provider (`/dev/oidc`) stands in beside the providers, signing in as a chosen user.

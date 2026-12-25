@@ -10,12 +10,16 @@ import {
     signIn,
 } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/modules/password/generated/actions/handlers/web';
 import { request } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/modules/magic_link/generated/actions/handlers/web';
-import { redirect } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/generated/actions/handlers/web';
 import {
     options as passkeyOptions,
     signIn as passkeySignIn,
 } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/modules/passkey/generated/actions/handlers/web';
 import type { IdentityAuthenticationSignInMethodSignIn } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/generated/pages';
+
+/** A method's button leads to another site or to a server redirect: a whole page load, not an Inertia visit. */
+function loadWholePage(href: string) {
+    window.location.href = href;
+}
 
 const environment = useComponentEnvironment();
 const props = defineProps<IdentityAuthenticationSignInMethodSignIn>();
@@ -38,7 +42,7 @@ async function signInWithPasskey() {
         @password="(email, password) => router.visit(signIn(), { data: { email, password } })"
         @magic-link="(email) => router.visit(request(), { data: { email } })"
         @forgot-password="(email) => router.visit(forgot(), { data: { email } })"
-        @oidc="(provider) => router.visit(redirect(provider))"
+        @method="loadWholePage"
         @passkey="signInWithPasskey"
         @sign-up="router.visit(signUpPage())"
     />

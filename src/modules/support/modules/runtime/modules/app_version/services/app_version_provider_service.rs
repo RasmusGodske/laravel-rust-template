@@ -9,7 +9,12 @@ pub struct AppVersionProviderService;
 impl ServiceProvider for AppVersionProviderService {
     async fn boot(&self, _app: &Container) -> laravel::Result<()> {
         let current = AppVersion::current();
-        tracing::info!(app_version = current.version, commit = current.commit, "starting");
+        crate::log_event!(
+            info,
+            "app_version.started",
+            app_version = current.version,
+            commit = current.commit
+        );
         Ok(())
     }
 }

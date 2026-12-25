@@ -4,9 +4,10 @@ Who: an admin of this service, looking after the machines that act on its behalf
 Job: find a service account and open what can be done to it.
 Reasons, in order:
   1. Find a service account and see whether it works (search).
-  2. Make a new one.
+  2. Create one (a dialog opened by the action at the top right, or in the empty state).
   3. Open what can be done to one: tokens, disable.
 Not here: what a machine did (its activity page).
+UX decisions: collection-display.can-grow, row-actions-display.several, empty-display.nothing-yet, empty-display.nothing-matches, page-actions-placement.main, form-placement.small, new-thing-wording.made-now, action-feedback.worked, action-feedback.failed, action-confirmation.can-be-undone, unavailable-display.never-allowed, column-sorting.quick-and-useful, column-sorting.slow-or-unused
 -->
 <script setup lang="ts">
 import { serviceAccountRowActions } from './serviceAccountRowActions';
@@ -16,6 +17,8 @@ import { Badge } from '@/stock-components/primitives/Badge';
 import { Banner } from '@/stock-components/primitives/Banner';
 import { Button } from '@/stock-components/primitives/Button';
 import { ActionMenu } from '@/stock-components/primitives/DropdownMenu';
+import { ListRow } from '@/stock-components/primitives/ListRow';
+import { ServiceAccountCreateDialog } from '../../components/ServiceAccountCreateDialog';
 import { DataTable, type DataTableColumn } from '@/stock-components/patterns/DataTable';
 import { EmptyState } from '@/stock-components/patterns/EmptyState';
 import { FilterBar } from '@/stock-components/patterns/FilterBar';
@@ -28,11 +31,21 @@ import { useTranslate } from '@/domain-components/modules/identity/modules/servi
 
 type ServiceAccountListRow = IdentityServiceAccountServiceAccounts['accounts'][number];
 
-const props = defineProps<IdentityServiceAccountServiceAccounts & { componentEnvironment: ComponentEnvironment }>();
+const props = withDefaults(
+    defineProps<
+        IdentityServiceAccountServiceAccounts & {
+            /** What the server refused when an account was made, by field. */
+            errors?: Partial<Record<'name', string>>;
+            processing?: boolean;
+            componentEnvironment: ComponentEnvironment;
+        }
+    >(),
+    { errors: () => ({}), processing: false },
+);
 const t = useTranslate(() => props.componentEnvironment);
 
 const emit = defineEmits<{
-    create: [];
+    create: [name: string];
     disable: [id: string];
     enable: [id: string];
     createToken: [id: string, name: string, expiresInDays: number];
@@ -40,6 +53,12 @@ const emit = defineEmits<{
 
 /** The token a menu entry makes: named for what it is for and lasting three months, as the page always made it. */
 const TOKEN = { name: 'deploy', days: 90 } as const;
+
+/** The dialog that makes a service account is open (the connected page closes it when the account is saved). */
+const creating = defineModel<boolean>('creating', { default: false });
+
+/** A narrow screen (a phone) gets rows, not a table (`collection-display.can-grow@phone`). */
+const onPhone = computed(() => props.componentEnvironment.width < 640);
 
 const search = ref('');
 const sort = ref<{ key: string; dir: 'asc' | 'desc' }>({ key: 'name', dir: 'asc' });
@@ -78,7 +97,7 @@ const actionsOf = (account: ServiceAccountListRow) =>
     >
         <template #icon><Bot class="size-5" /></template>
         <template v-if="create_check.refusal === null" #actions>
-            <Button @click="emit('create')"
+            <Button @click="creating = true"
                 ><Plus class="size-4" />{{ t('identity-service-account-service-accounts-new-service-account') }}</Button
             >
         </template>
@@ -90,12 +109,12 @@ const actionsOf = (account: ServiceAccountListRow) =>
 
         <TablePanel v-if="hasNoAccounts" ux-decision="collection-display.can-grow">
             <EmptyState
-                ux-decision="empty-display.made-elsewhere"
+                ux-decision="empty-display.nothing-yet"
                 :icon="Inbox"
                 :title="t('identity-service-account-service-accounts-none-title')"
                 :description="t('identity-service-account-service-accounts-none-description')"
             >
-                <Button v-if="create_check.refusal === null" @click="emit('create')"
+                <Button v-if="create_check.refusal === null" @click="creating = true"
                     ><Plus class="size-4" />{{
                         t('identity-service-account-service-accounts-new-service-account')
                     }}</Button
@@ -126,6 +145,25 @@ const actionsOf = (account: ServiceAccountListRow) =>
                     t('identity-service-account-service-accounts-clear-all')
                 }}</Button>
             </EmptyState>
+            <ul v-else-if="onPhone" class="divide-y divide-border" data-testid="service-account-rows">
+                <ListRow v-for="account in visibleAccounts" :key="account.id" :title="account.name">
+                    <template #trailing>
+                        <Badge dot :intent="account.disabled ? 'warning' : 'success'">{{
+                            account.disabled
+                                ? t('identity-service-account-service-accounts-status-disabled')
+                                : t('identity-service-account-service-accounts-status-active')
+                        }}</Badge>
+                    </template>
+                    <template #actions>
+                        <ActionMenu
+                            ux-decision="row-actions-display.several"
+                            :component-environment="componentEnvironment"
+                            :label="t('identity-service-account-service-accounts-actions')"
+                            :items="actionsOf(account)"
+                        />
+                    </template>
+                </ListRow>
+            </ul>
             <DataTable
                 v-else
                 :rows="visibleAccounts"
@@ -165,5 +203,13 @@ const actionsOf = (account: ServiceAccountListRow) =>
                 />
             </template>
         </TablePanel>
+
+        <ServiceAccountCreateDialog
+            v-model="creating"
+            :errors="errors"
+            :processing="processing"
+            :component-environment="componentEnvironment"
+            @submit="(name) => emit('create', name)"
+        />
     </IndexFrame>
 </template>

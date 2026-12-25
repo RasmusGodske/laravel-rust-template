@@ -23,6 +23,8 @@ test('a model year typed as words is refused at the field, and the dialog stays 
     await form.save();
     await form.assertRefusedAtAField();
     await form.assertStillOverTheList();
+    // Cancelling and opening the dialog anew does not bring the refusal back.
+    await form.assertReopensWithoutTheRefusal(() => list.startNewCar());
 });
 
 test('the dialog has a Cancel that closes it and leaves the list as it was', async ({ page }) => {

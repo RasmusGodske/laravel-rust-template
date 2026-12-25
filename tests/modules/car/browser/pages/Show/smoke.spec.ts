@@ -16,6 +16,6 @@ test('a car page loads, for a car the test made, without JavaScript errors', asy
     await form.save();
     const show = new CarShowPage(page, name);
     await show.assertIsCarPage();
-    await show.assertDescribedAs('Saab, 1990');
+    await show.assertDescribedAs('Saab', 1990);
     await show.assertNoJavaScriptErrors();
 });

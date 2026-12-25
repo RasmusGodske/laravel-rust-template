@@ -14,6 +14,7 @@ Read [README.md](README.md) first. The rules live in [docs/modules.md](docs/modu
 | `cargo test` | Rust tests. They use SQLite; CI also runs them on Postgres. |
 | `npm run test:component` | Vitest component tests. |
 | `npm run screenshot -- /app/cars out.png` | Opens a page in the headless browser as the dev admin and saves a screenshot (and prints the page text). |
+| `npm run screenshot -- /app/cars out.png --phone` | The same on a phone (390 wide). |
 | `npm run screenshots` | Renders every page, on a desktop and on a phone, into `storage/screenshots/` with an `README.md`, as the dev admin. Pages that fail or raise a JavaScript error are listed. |
 | `npm run dev:reset` | Empties the dev database and seeds it again: the same believable data (a dozen people, service accounts, twenty cars and their activity) every time. |
 | `npm run review:run -- --base origin/main` | The AI review of your branch, one small reviewer per lens. See [REVIEW.md](REVIEW.md). |
@@ -38,6 +39,7 @@ Framework skills for Laravel for Rust are in `.agents/skills/` (`.claude/skills`
 - Pure pages and components make no requests; the connected twin does.
 - A list page is an `IndexFrame` (an icon, the name, one line that says what it is, the action at the top right, a table panel with search and the count), as the cars list is; no button takes the person back (the trail is the way back). Look at a page's picture (`npm run screenshot`) before calling it done.
 - A choice that more than one page will face (where a form opens, how an empty list reads, what is asked before something goes, how an outcome is shown, what making something is called) is on the list of UX decisions: a page names the keys it rests on in a `UX decisions:` line beside its purpose and does what the answers say; change an answer in the list, never in a page. See [UX decisions](docs/ux-decisions.md).
+- A log line is written with `log_event!(level, "<module>.<what_happened>", field = value)`, never with `tracing` directly; run `npm run log-events:generate` after adding one. See [log_event](src/modules/support/modules/runtime/modules/log_event/README.md).
 - Never edit generated files. Never add a suppression without a reason.
 - Text a person reads goes in `translations/*.ftl` (every language, same run) and is used through `t('<key>')`, never written in a page or a handler; layout uses `ms-`/`me-`/`start-`/`end-`, never left and right. See [translations](docs/translations.md).
 

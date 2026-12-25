@@ -2,8 +2,9 @@ use laravel::prelude::Session;
 use laravel::str::Uuid;
 
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::passkey::data::PasskeyRefusalReason;
+use crate::modules::identity::modules::authentication::modules::sign_in_setting::SignInSettingQueryService;
 use crate::modules::identity::modules::authentication::{
-    AuthenticationConfig, AuthenticationSignInMethodKind, SignInDoorService, SignInNext, Visitor,
+    AuthenticationSignInMethodKind, SignInDoorService, SignInNext, Visitor,
 };
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
 
@@ -12,15 +13,12 @@ pub(in crate::modules::identity::modules::authentication::modules::sign_in_metho
 
 impl PasskeySignInCreationService {
     /// Whether passkeys are a way to sign in here: a project switches methods on in config, whoever asks.
-    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::passkey) fn can_sign_in()
-    -> ActionCheck {
-        if laravel::config()
-            .section::<AuthenticationConfig>()
-            .method_enabled("passkey")
-        {
-            ActionCheck::allowed()
+    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::passkey) async fn can_sign_in()
+    -> laravel::Result<ActionCheck> {
+        if SignInSettingQueryService::current().await?.method_enabled("passkey") {
+            Ok(ActionCheck::allowed())
         } else {
-            ActionCheck::refused(PasskeyRefusalReason::SignInDisabled)
+            Ok(ActionCheck::refused(PasskeyRefusalReason::SignInDisabled))
         }
     }
 
@@ -30,7 +28,7 @@ impl PasskeySignInCreationService {
         user_id: Uuid,
         visitor: &Visitor,
     ) -> laravel::Result<SignInNext> {
-        if !Self::can_sign_in().is_allowed() {
+        if !Self::can_sign_in().await?.is_allowed() {
             return Ok(SignInNext::Refused);
         }
         SignInDoorService::complete_with_two_factors(session, user_id, AuthenticationSignInMethodKind::Passkey, visitor)

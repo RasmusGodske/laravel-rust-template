@@ -1,6 +1,7 @@
 ---
-status: not-yet
+status: checked
+check: log-events
 version: 1.0.0
 ---
 
-Not decided yet. The template's server writes its log lines with `tracing` and has no log events, shared details or check of its own; how this rule is kept in Rust is a piece of its own (a way to write a log line and a check that keeps it, chosen for Rust). Until then no check or lens looks for it.
+Every log line is written with `log_event!`, which gives it a name (`<module>.<what_happened>`) as a string literal; the `log-events` check fails a direct `tracing` call outside the log_event module and a fixture shows it. The name is stable by convention: nothing stops a rename, which would break whoever searches the old one.

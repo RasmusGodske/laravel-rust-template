@@ -31,4 +31,11 @@ describe('PersonFactorsPurePage', () => {
         expect(screen.getByText("Verify it's you first.")).toBeTruthy();
         expect((screen.getAllByText('Retire')[0]!.closest('button') as HTMLButtonElement).disabled).toBe(true);
     });
+
+    it('writes the times of a factor as people read them, not as the server stored them', () => {
+        render(PersonFactorsPurePage, {
+            props: { ...personFactorsFixture, componentEnvironment: desktopEnvironment() },
+        });
+        expect(screen.queryByText(/2026-01-14/)).toBeNull();
+    });
 });

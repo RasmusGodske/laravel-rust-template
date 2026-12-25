@@ -23,4 +23,9 @@ describe('MobileSignInPurePage', () => {
         expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull();
         expect(screen.getByText('Signing in with a password is switched off.')).toBeTruthy();
     });
+
+    it('keeps the password out of sight', () => {
+        render(MobileSignInPurePage, { props: { ...mobileSignInFixture, componentEnvironment: phoneEnvironment() } });
+        expect((screen.getByLabelText(/Password/) as HTMLInputElement).type).toBe('password');
+    });
 });

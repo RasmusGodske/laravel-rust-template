@@ -18,9 +18,14 @@ impl<'a> UserCreationOnBehalfService<'a> {
     /// May this actor invite a user right now: an admin, when the project allows invitations. A page shows the invite form by
     /// it.
     pub async fn invite_any_check(&self) -> ActionCheck {
-        let invitations_open = inventory::iter::<UserInvitationHook>
-            .into_iter()
-            .any(|hook| (hook.open)(self.actor));
+        let mut invitations_open = false;
+        for hook in inventory::iter::<UserInvitationHook> {
+            // A hook that cannot say is closed.
+            if (hook.open)(self.actor).await.unwrap_or(false) {
+                invitations_open = true;
+                break;
+            }
+        }
         ActionCheck::first_refusal([
             UserAuthorizationService::may_invite_any_user(self.actor).await,
             if invitations_open {

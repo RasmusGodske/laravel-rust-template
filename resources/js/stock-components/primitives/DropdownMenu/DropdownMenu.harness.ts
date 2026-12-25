@@ -216,7 +216,7 @@ export function renderGroupAndLabel(): GroupHarness {
 }
 
 /**
- * Renders an ActionMenu with a standard kebab trigger and an items list.
+ * Renders an ActionMenu with the "Actions" trigger and an items list.
  *
  * @param initialOpen  whether the menu starts open (default false)
  * @param items        MenuItemDescriptor descriptors
@@ -241,7 +241,7 @@ export function renderActionMenu(
                         'onUpdate:open': (v?: boolean) => {
                             openState.value = v ?? false;
                         },
-                        label: 'Row actions',
+                        label: 'Actions',
                         items,
                     });
             },
@@ -250,7 +250,7 @@ export function renderActionMenu(
 
     return {
         ...utils,
-        getTrigger: () => screen.getByRole('button', { name: 'Row actions' }),
+        getTrigger: () => screen.getByRole('button', { name: 'Actions' }),
         findMenu: () => screen.findByRole('menu'),
         isClosed: () => screen.queryByRole('menu') === null,
         findAllItems: async () => {

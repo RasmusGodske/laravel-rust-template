@@ -3,6 +3,7 @@ mod backup_monitor;
 mod error_tracking;
 mod job_monitor;
 mod jobs;
+mod log_event;
 mod outbound_mail;
 mod protected_data;
 mod secure_defaults;

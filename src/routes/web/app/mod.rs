@@ -13,6 +13,8 @@ mod profile;
 mod security;
 mod service_accounts;
 mod settings;
+mod sign_in_oidc;
+mod sign_in_settings;
 mod users;
 
 pub fn routes(route: &mut Router) {
@@ -20,6 +22,8 @@ pub fn routes(route: &mut Router) {
     // Who may open the settings is the settings module's authorization service's call; the route is as the others of the app.
     route.prefix("/settings").group(settings::routes);
     // The administration lives in the app, under Settings: the people and the machines. Who may open them is each page's on-behalf service's call.
+    route.prefix("/settings/sign-in").group(sign_in_settings::routes);
+    route.prefix("/settings/sign-in/oidc").group(sign_in_oidc::routes);
     route.prefix("/settings/users").group(users::routes);
     route
         .prefix("/settings/service-accounts")

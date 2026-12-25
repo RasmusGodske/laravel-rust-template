@@ -11,7 +11,7 @@ pub type UserInvitationFuture<'a> = Pin<Box<dyn Future<Output = laravel::Result<
 /// registers this hook, so the user module does not know it.
 pub struct UserInvitationHook {
     /// Whether this actor could invite someone right now.
-    pub open: fn(&Actor) -> bool,
+    pub open: for<'a> fn(&'a Actor) -> UserInvitationFuture<'a>,
     /// Invites; true when the user was created, false when refused.
     pub invite: for<'a> fn(&'a Actor, UserNewInput) -> UserInvitationFuture<'a>,
 }

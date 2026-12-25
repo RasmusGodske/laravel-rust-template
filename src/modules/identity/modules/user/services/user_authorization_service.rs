@@ -44,6 +44,18 @@ impl UserAuthorizationService {
         Self::may_manage_any_user(actor).await
     }
 
+    /// The identity provider's word about the admin flag is applied by the sign-in through that provider, whose visitor is not signed in yet: a person who is
+    /// signed in cannot use it to set their own flag.
+    pub(in crate::modules::identity::modules::user) fn may_follow_provider_admin_any_user(
+        actor: &Actor,
+    ) -> ActionCheck {
+        if matches!(actor.principal, Principal::Anonymous) {
+            ActionCheck::allowed()
+        } else {
+            ActionCheck::refused(UserRefusalReason::NotProviderSignIn)
+        }
+    }
+
     /// Everyone changes their own profile, and only their own.
     pub(in crate::modules::identity::modules::user) fn may_update_this_user_profile(
         actor: &Actor,

@@ -12,6 +12,8 @@ depends_on:
     reason: Its authorization answers and rules are action checks.
   - module: support/runtime/translation
     reason: The refusal reason for signing in with a passkey is translated.
+  - module: identity/authentication/sign_in_setting
+    reason: "Whether the passkey method is switched on is a sign-in setting."
 ---
 
 # Passkey sign-in

@@ -1,0 +1,12 @@
+mod oidc_provider_changed;
+mod oidc_provider_created;
+mod oidc_provider_removed;
+mod oidc_provider_subject;
+mod oidc_provider_visibility;
+mod oidc_sign_in_linked;
+
+pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_provider_changed::OidcProviderChanged;
+pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_provider_created::OidcProviderCreated;
+pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_provider_removed::OidcProviderRemoved;
+pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_provider_subject::OIDC_PROVIDER_SUBJECT;
+pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_sign_in_linked::OidcSignInLinked;

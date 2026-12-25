@@ -47,10 +47,10 @@ describe('ActionMenu', () => {
         expect(renderActionMenu(false).isClosed()).toBe(true);
     });
 
-    it('renders a kebab trigger button with the provided label', () => {
+    it('renders a trigger button that says Actions, not three dots', () => {
         const am = renderActionMenu(false);
         expect(am.getTrigger()).toBeTruthy();
-        expect(am.getTrigger().getAttribute('aria-label')).toBe('Row actions');
+        expect(am.getTrigger().textContent?.trim()).toBe('Actions');
     });
 
     it('opens the menu when the trigger is clicked', async () => {
@@ -81,7 +81,7 @@ describe('ActionMenu', () => {
 
     it('renders with aria-label on the trigger', () => {
         renderActionMenu(false);
-        const trigger = screen.getByRole('button', { name: 'Row actions' });
+        const trigger = screen.getByRole('button', { name: 'Actions' });
         expect(trigger).toBeTruthy();
     });
 });

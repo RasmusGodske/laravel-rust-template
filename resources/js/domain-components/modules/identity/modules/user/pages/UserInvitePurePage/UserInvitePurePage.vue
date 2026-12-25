@@ -14,6 +14,7 @@ import { Button } from '@/stock-components/primitives/Button';
 import { Checkbox } from '@/stock-components/primitives/Checkbox';
 import { TextInput } from '@/stock-components/primitives/TextInput';
 import { FormField } from '@/stock-components/patterns/FormField';
+import { FormPanel } from '@/stock-components/patterns/FormPanel';
 import { IndexFrame } from '@/stock-components/patterns/IndexFrame';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import type { IdentityUserUserInvite } from '@/domain-components/modules/identity/modules/user/generated/pages';
@@ -39,16 +40,27 @@ const values = reactive({ name: '', email: '', make_admin: false });
 <template>
     <IndexFrame :title="t('identity-user-users-invite-a-user')" :description="t('identity-user-invite-description')">
         <template #icon><UserPlus class="size-5" /></template>
-        <form
+        <FormPanel
             v-if="invite_check.refusal === null"
-            class="flex max-w-xl flex-col gap-5 rounded-lg border border-border bg-card p-6"
-            @submit.prevent="emit('invite', { ...values })"
+            :submit-label="t('identity-user-users-invite')"
+            :processing="processing"
+            @submit="emit('invite', { ...values })"
         >
-            <FormField :label="t('identity-user-users-name')" :error="errors.name" required>
+            <FormField
+                :label="t('identity-user-users-name')"
+                :hint="t('identity-user-invite-name-hint')"
+                :error="errors.name"
+                required
+            >
                 <TextInput v-model="values.name" />
             </FormField>
-            <FormField :label="t('identity-user-users-email')" :error="errors.email" required>
-                <TextInput v-model="values.email" />
+            <FormField
+                :label="t('identity-user-users-email')"
+                :hint="t('identity-user-invite-email-hint')"
+                :error="errors.email"
+                required
+            >
+                <TextInput v-model="values.email" type="email" autocomplete="off" />
             </FormField>
             <FormField
                 :label="t('identity-user-users-admin')"
@@ -57,10 +69,7 @@ const values = reactive({ name: '', email: '', make_admin: false });
             >
                 <Checkbox v-model="values.make_admin" />
             </FormField>
-            <div>
-                <Button type="submit" :loading="processing">{{ t('identity-user-users-invite') }}</Button>
-            </div>
-        </form>
+        </FormPanel>
         <p v-else class="text-sm text-muted-foreground">{{ invite_check.refusal.message }}</p>
     </IndexFrame>
 </template>

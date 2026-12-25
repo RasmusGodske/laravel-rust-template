@@ -3,6 +3,7 @@
 //! `modules/`. Declare a new top-level module here and nowhere else.
 
 pub mod activity;
+pub mod app_setting;
 pub mod car;
 pub mod identity;
 pub mod mcp;

@@ -14,7 +14,9 @@ import { Banner } from '@/stock-components/primitives/Banner';
 import { Button } from '@/stock-components/primitives/Button';
 import { TextInput } from '@/stock-components/primitives/TextInput';
 import { FormField } from '@/stock-components/patterns/FormField';
-import { PageHeader } from '@/stock-components/patterns/PageHeader';
+import { ShieldCheck } from 'lucide-vue-next';
+import { IndexFrame } from '@/stock-components/patterns/IndexFrame';
+import { formatWhen } from '@/stock-components/lib/formatWhen';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import {
     factorKindLabels as factorKindLabelsOf,
@@ -94,11 +96,11 @@ function openSetup(kind: FactorKind) {
 </script>
 
 <template>
-    <section class="flex flex-col gap-8">
-        <PageHeader
-            :title="t('identity-authentication-security-sign-in-and-security')"
-            :description="t('identity-authentication-security-how-you-sign-in-how')"
-        />
+    <IndexFrame
+        :title="t('identity-authentication-security-sign-in-and-security')"
+        :description="t('identity-authentication-security-how-you-sign-in-how')"
+    >
+        <template #icon><ShieldCheck class="size-5" /></template>
         <Banner v-if="problemText" intent="info">{{ problemText }}</Banner>
 
         <div class="flex flex-col gap-3">
@@ -193,8 +195,11 @@ function openSetup(kind: FactorKind) {
                             {{
                                 t('identity-authentication-security-factor-line', {
                                     name: factor.name,
-                                    added: factor.added_at,
-                                    lastUsed: factor.last_used_at ?? t('identity-authentication-security-never'),
+                                    added: formatWhen(factor.added_at, componentEnvironment),
+                                    lastUsed:
+                                        (factor.last_used_at
+                                            ? formatWhen(factor.last_used_at, componentEnvironment)
+                                            : null) ?? t('identity-authentication-security-never'),
                                 })
                             }}
                         </span>
@@ -299,7 +304,7 @@ function openSetup(kind: FactorKind) {
                         {{
                             t('identity-authentication-security-session-line', {
                                 method: session.method,
-                                lastSeen: session.last_seen_at,
+                                lastSeen: formatWhen(session.last_seen_at, componentEnvironment),
                             })
                         }}
                         <span v-if="session.current" class="text-muted-foreground">{{
@@ -328,7 +333,7 @@ function openSetup(kind: FactorKind) {
                                 ? 'identity-authentication-security-activity-by-other'
                                 : 'identity-authentication-security-activity',
                             {
-                                at: row.at,
+                                at: formatWhen(row.at, componentEnvironment),
                                 what: row.what,
                                 kind: kindLabels[row.kind as FactorKind] ?? row.kind,
                             },
@@ -352,7 +357,7 @@ function openSetup(kind: FactorKind) {
                             app.revoked
                                 ? 'identity-authentication-security-app-line-revoked'
                                 : 'identity-authentication-security-app-line',
-                            { name: app.name, connected: app.connected_at },
+                            { name: app.name, connected: formatWhen(app.connected_at, componentEnvironment) },
                         )
                     }}</span>
                     <Button v-if="!app.revoked" variant="outline" size="sm" @click="emit('revokeMcpApp', app.id)">{{
@@ -375,7 +380,7 @@ function openSetup(kind: FactorKind) {
                             token.revoked
                                 ? 'identity-authentication-security-token-line-revoked'
                                 : 'identity-authentication-security-token-line',
-                            { name: token.name, expires: token.expires_at },
+                            { name: token.name, expires: formatWhen(token.expires_at, componentEnvironment) },
                         )
                     }}</span>
                     <Button v-if="!token.revoked" variant="outline" size="sm" @click="emit('revokeToken', token.id)">{{
@@ -393,5 +398,5 @@ function openSetup(kind: FactorKind) {
                 <Button type="submit">{{ t('identity-authentication-security-make-a-token') }}</Button>
             </form>
         </div>
-    </section>
+    </IndexFrame>
 </template>

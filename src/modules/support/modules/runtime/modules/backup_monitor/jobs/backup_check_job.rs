@@ -34,7 +34,9 @@ impl ContextJob for BackupCheckJob {
 #[job]
 impl BackupCheckJob {
     async fn handle(self) -> laravel::Result<()> {
-        tracing::info!(
+        crate::log_event!(
+            info,
+            "backup_monitor.check_started",
             job = BackupCheckService::JOB,
             started_by = self.context.started_by(),
             "checking the newest restore point"

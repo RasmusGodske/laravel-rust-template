@@ -1,9 +1,23 @@
 mod callback;
+mod create;
+mod destroy;
 mod fake_choose;
 mod fake_sign_in_as;
+mod index;
 mod redirect;
+mod show;
+mod store;
+mod update;
+mod update_settings;
 
 pub use callback::callback;
+pub use create::create;
+pub use destroy::destroy;
 pub use fake_choose::fake_choose;
 pub use fake_sign_in_as::fake_sign_in_as;
+pub use index::index;
 pub use redirect::redirect;
+pub use show::show;
+pub use store::store;
+pub use update::update;
+pub use update_settings::update_settings;

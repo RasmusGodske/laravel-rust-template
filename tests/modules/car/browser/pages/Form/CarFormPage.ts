@@ -62,4 +62,12 @@ export class CarFormPage extends PageObject {
         await this.dialog().getByRole('button', { name: 'Cancel' }).click();
         await expect(this.dialog()).toHaveCount(0);
     }
+
+    /** Cancel, then open the dialog anew from the list: it is empty, and what the server refused last time is not shown again. */
+    async assertReopensWithoutTheRefusal(openAgain: () => Promise<void>): Promise<void> {
+        await this.cancel();
+        await openAgain();
+        await expect(this.dialog().getByLabel(/^Name/)).toHaveValue('');
+        await expect(this.dialog().getByRole('alert')).toHaveCount(0);
+    }
 }

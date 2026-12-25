@@ -1,0 +1,634 @@
+//! The flow against a test provider: discovery and the token endpoint are faked, and the ID token is made by the test with the nonce the visitor was sent
+//! out with. No outside service is called.
+
+use std::sync::{Arc, Mutex};
+
+use app::modules::identity::modules::testing::{sign_in, user_with_password};
+use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use laravel::http::client::{self, HttpFake};
+use laravel::testing::prelude::*;
+use serde_json::json;
+
+const ISSUER: &str = "https://idp.example.com";
+const CLIENT_ID: &str = "app-test-client";
+
+/// One provider, `staff`, set by the deployment, and OpenID Connect the only way in, going straight there.
+fn app_with_only_the_provider() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("AUTH_METHODS", "none"),
+            // Sign-up is open, and still nobody signs up: with only a provider on, accounts are made at the first sign-in.
+            ("AUTH_SIGN_UP", "open"),
+            ("OIDC_PROVIDERS", "staff"),
+            ("OIDC_STAFF_NAME", "Staff"),
+            ("OIDC_STAFF_ISSUER", ISSUER),
+            ("OIDC_STAFF_CLIENT_ID", CLIENT_ID),
+            ("OIDC_STAFF_CLIENT_SECRET", "test-client-secret"),
+            ("OIDC_STAFF_ADMIN_GROUP", "app-admins"),
+            ("OIDC_GO_STRAIGHT", "true"),
+        ])
+        .create()
+}
+
+/// What the test provider will say the next person is.
+#[derive(Clone)]
+struct Claims(Arc<Mutex<serde_json::Value>>);
+
+fn id_token(claims: &serde_json::Value) -> String {
+    let part = |value: &serde_json::Value| URL_SAFE_NO_PAD.encode(value.to_string());
+    format!("{}.{}.not-checked", part(&json!({ "alg": "RS256" })), part(claims))
+}
+
+/// The provider: its configuration, and a token endpoint that answers with an ID token for whatever `claims` holds. The nonce is filled in from the
+/// address the visitor was sent to.
+fn provider(claims: &Claims, nonce: &Arc<Mutex<String>>) -> HttpFake {
+    provider_with_user_info(claims, nonce, json!({ "sub": "nobody-in-particular" }))
+}
+
+/// The same provider, whose user-info endpoint answers with `info`.
+fn provider_with_user_info(claims: &Claims, nonce: &Arc<Mutex<String>>, info: serde_json::Value) -> HttpFake {
+    let (claims, nonce) = (claims.clone(), nonce.clone());
+    client::fake()
+        .with("idp.example.com/userinfo", info)
+        .with(
+            "idp.example.com/.well-known/openid-configuration",
+            json!({
+                "issuer": ISSUER,
+                "authorization_endpoint": "https://idp.example.com/authorize",
+                "token_endpoint": "https://idp.example.com/token",
+                "userinfo_endpoint": "https://idp.example.com/userinfo",
+            }),
+        )
+        .with("idp.example.com/token", move |_request: &client::Request| {
+            let mut all = claims.0.lock().unwrap().clone();
+            for (name, value) in [
+                ("iss", json!(ISSUER)),
+                ("aud", json!(CLIENT_ID)),
+                ("exp", json!(laravel::now().timestamp().as_second() + 600)),
+            ] {
+                if all.get(name).is_none() {
+                    all[name] = value;
+                }
+            }
+            if all.get("nonce").is_none() {
+                all["nonce"] = json!(nonce.lock().unwrap().clone());
+            }
+            json!({ "access_token": "an-access-token", "id_token": id_token(&all) })
+        })
+}
+
+fn query_of(location: &str, name: &str) -> String {
+    location
+        .split_once('?')
+        .map(|(_, query)| query)
+        .unwrap_or_default()
+        .split('&')
+        .find_map(|pair| pair.strip_prefix(&format!("{name}=")))
+        .unwrap_or_default()
+        .to_owned()
+}
+
+/// Sends the visitor out to the provider with this key and brings them back with a code and the state they were sent with (or another).
+async fn sign_in_through(
+    app: &Application,
+    key: &str,
+    nonce: &Arc<Mutex<String>>,
+    with_state: Option<&str>,
+) -> laravel::testing::TestResponse {
+    let out = app.get(format!("/auth/sign-in/oidc/{key}")).await;
+    let location = out.header("location").expect("sent to the provider").to_owned();
+    assert!(location.starts_with("https://idp.example.com/authorize?"), "{location}");
+    for required in [
+        "response_type=code",
+        "code_challenge_method=S256",
+        &format!("client_id={CLIENT_ID}"),
+    ] {
+        assert!(location.contains(required), "{required} is not in {location}");
+    }
+    *nonce.lock().unwrap() = query_of(&location, "nonce");
+    let state = with_state.map_or_else(|| query_of(&location, "state"), str::to_owned);
+    app.get(format!("/auth/sign-in/oidc/{key}/callback?code=the-code&state={state}"))
+        .with_cookies_from(&out)
+        .await
+}
+
+fn ada() -> serde_json::Value {
+    json!({ "sub": "idp-user-1", "name": "Ada Lovelace", "email": "ada@example.com", "email_verified": true, "groups": ["app-admins", "staff"] })
+}
+
+#[laravel::test(app = app_with_only_the_provider)]
+async fn the_account_is_made_at_the_first_sign_in_and_the_admin_group_decides_who_is_an_admin_at_every_one(
+    app: Application,
+) -> laravel::Result<()> {
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let http = provider(&claims, &nonce);
+    // Somebody else is an admin already, so that the person can lose the flag later.
+    user_with_password("root@example.com", true).await;
+
+    sign_in_through(&app, "staff", &nonce, None)
+        .await
+        .assert_redirect_to("/app");
+    // The token was asked for with the client's secret and the verifier of the challenge; they are in no response.
+    http.assert_sent(|request| {
+        request.url() == "https://idp.example.com/token"
+            && String::from_utf8_lossy(request.body()).contains("client_secret=test-client-secret")
+            && String::from_utf8_lossy(request.body()).contains("code_verifier=")
+    });
+    let user = || laravel::db::table("users").filter(laravel::db::col("email").eq("ada@example.com"));
+    assert_eq!(user().pluck::<String>("name").await?, ["Ada Lovelace"]);
+    assert_eq!(
+        user().pluck::<bool>("is_admin").await?,
+        [true],
+        "in the admin group: an admin"
+    );
+    // The link hangs on the provider's key.
+    let links: Vec<String> = laravel::db::table("oidc_sign_ins").pluck("provider").await?;
+    assert_eq!(links, ["staff"]);
+    // The link is in the activity of the provider, by the person's id and never an email.
+    let entries: Vec<String> = laravel::db::table("activity_entries").pluck("event_key").await?;
+    assert!(
+        entries.iter().any(|entry| entry == "oidc.person_linked"),
+        "the link is not in the activity: {entries:?}"
+    );
+
+    // The next sign-in is the same person, and the group is read again: out of it, no longer an admin.
+    *claims.0.lock().unwrap() = json!({ "sub": "idp-user-1", "name": "Ada Lovelace", "email": "ada@example.com", "email_verified": true, "groups": ["staff"] });
+    sign_in_through(&app, "staff", &nonce, None)
+        .await
+        .assert_redirect_to("/app");
+    assert_eq!(user().count().await?, 1);
+    assert_eq!(
+        user().pluck::<bool>("is_admin").await?,
+        [false],
+        "out of the admin group: not an admin"
+    );
+    Ok(())
+}
+
+#[laravel::test(app = app_with_only_the_provider)]
+async fn what_the_id_token_leaves_out_is_read_from_the_user_info_endpoint_of_the_same_person_only(
+    app: Application,
+) -> laravel::Result<()> {
+    // The ID token says who the person is and nothing else: no email, no groups.
+    let claims = Claims(Arc::new(Mutex::new(json!({ "sub": "idp-user-1" }))));
+    let nonce = Arc::new(Mutex::new(String::new()));
+
+    // The user-info endpoint answers for somebody else: it is not believed, and nobody is signed in.
+    let other = provider_with_user_info(
+        &claims,
+        &nonce,
+        json!({ "sub": "idp-user-9", "name": "Mallory", "email": "mallory@example.com", "email_verified": true, "groups": ["app-admins"] }),
+    );
+    sign_in_through(&app, "staff", &nonce, None)
+        .await
+        .assert_redirect_to("/auth/sign-in");
+    assert_eq!(laravel::db::table("users").count().await?, 0);
+    drop(other);
+
+    // It answers for the same person: the email, the name and the groups come from it, and the group makes them an admin.
+    let _http = provider_with_user_info(
+        &claims,
+        &nonce,
+        json!({ "sub": "idp-user-1", "name": "Ada Lovelace", "email": "ada@example.com", "email_verified": true, "groups": ["app-admins"] }),
+    );
+    sign_in_through(&app, "staff", &nonce, None)
+        .await
+        .assert_redirect_to("/app");
+    let user = laravel::db::table("users").filter(laravel::db::col("email").eq("ada@example.com"));
+    assert_eq!(user.pluck::<bool>("is_admin").await?, [true]);
+    Ok(())
+}
+
+/// Sign-up is closed (the default): an admin makes or invites every account.
+fn app_with_only_the_provider_and_invitations() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("AUTH_METHODS", "none"),
+            ("OIDC_PROVIDERS", "staff"),
+            ("OIDC_STAFF_ISSUER", ISSUER),
+            ("OIDC_STAFF_CLIENT_ID", CLIENT_ID),
+            ("OIDC_STAFF_CLIENT_SECRET", "test-client-secret"),
+        ])
+        .create()
+}
+
+/// Anyone may sign up with a password, and there are two providers too.
+fn app_with_open_sign_up_a_password_and_two_providers() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("AUTH_METHODS", "password"),
+            ("AUTH_SIGN_UP", "both"),
+            ("OIDC_PROVIDERS", "staff,partners"),
+            ("OIDC_STAFF_ISSUER", ISSUER),
+            ("OIDC_STAFF_CLIENT_ID", CLIENT_ID),
+            ("OIDC_STAFF_CLIENT_SECRET", "test-client-secret"),
+            ("OIDC_PARTNERS_ISSUER", ISSUER),
+            ("OIDC_PARTNERS_CLIENT_ID", CLIENT_ID),
+            ("OIDC_PARTNERS_CLIENT_SECRET", "test-client-secret"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = app_with_open_sign_up_a_password_and_two_providers)]
+async fn an_account_with_a_password_of_its_own_is_not_taken_over_by_an_email_alone_but_one_a_provider_vouched_for_is_linked(
+    app: Application,
+) -> laravel::Result<()> {
+    // Somebody signed up with Ada's email and a password of their own.
+    user_with_password("ada@example.com", false).await;
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider(&claims, &nonce);
+    let ada_rows = || laravel::db::table("users").filter(laravel::db::col("email").eq("ada@example.com"));
+
+    // Ada signs in through the provider with the verified email: the account is not linked to her, and nobody is signed in.
+    sign_in_through(&app, "staff", &nonce, None)
+        .await
+        .assert_redirect_to("/auth/sign-in");
+    assert_eq!(laravel::db::table("oidc_sign_ins").count().await?, 0);
+    assert_eq!(ada_rows().count().await?, 1);
+
+    // Another person, through a provider, makes an account; the same email through a second provider is linked to it: a provider vouched for it.
+    *claims.0.lock().unwrap() = json!({ "sub": "grace-1", "name": "Grace Hopper", "email": "grace@example.com", "email_verified": true, "groups": [] });
+    sign_in_through(&app, "staff", &nonce, None)
+        .await
+        .assert_redirect_to("/app");
+    // She has set a password of her own since: the account is still hers, because a provider vouched for it before.
+    let grace_id: String = laravel::db::table("users")
+        .filter(laravel::db::col("email").eq("grace@example.com"))
+        .pluck("id")
+        .await?
+        .remove(0);
+    app::modules::identity::modules::authentication::modules::sign_in_method::modules::password::PasswordSignInUpdateService::set(
+        grace_id.parse().unwrap(),
+        "a-password-of-her-own-1",
+    )
+    .await
+    .unwrap();
+    *claims.0.lock().unwrap() = json!({ "sub": "grace-2", "name": "Grace Hopper", "email": "grace@example.com", "email_verified": true, "groups": [] });
+    sign_in_through(&app, "partners", &nonce, None)
+        .await
+        .assert_redirect_to("/app");
+    let grace = laravel::db::table("users").filter(laravel::db::col("email").eq("grace@example.com"));
+    assert_eq!(grace.count().await?, 1);
+    let mut links: Vec<String> = laravel::db::table("oidc_sign_ins").pluck("provider").await?;
+    links.sort();
+    assert_eq!(links, ["partners", "staff"]);
+    Ok(())
+}
+
+#[laravel::test(app = app_with_only_the_provider_and_invitations)]
+async fn an_account_an_admin_invited_with_no_credential_is_linked_by_the_verified_email(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::modules::identity::modules::actor::Actor;
+    use app::modules::identity::modules::authentication::modules::sign_in_method::RegistrationCreationOnBehalfService;
+    let admin = user_with_password("root@example.com", true).await;
+    // The admin invites Ada: she has no password and no way in but the provider.
+    RegistrationCreationOnBehalfService::new(&Actor::user(admin))
+        .invite(serde_json::from_value(json!({ "name": "Ada", "email": "ada@example.com" })).unwrap())
+        .await
+        .unwrap();
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider(&claims, &nonce);
+
+    sign_in_through(&app, "staff", &nonce, None)
+        .await
+        .assert_redirect_to("/app");
+    assert_eq!(laravel::db::table("oidc_sign_ins").count().await?, 1);
+    let ada_rows = laravel::db::table("users").filter(laravel::db::col("email").eq("ada@example.com"));
+    assert_eq!(ada_rows.count().await?, 1, "the invited account, not a second one");
+    Ok(())
+}
+
+fn app_with_two_providers() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("AUTH_METHODS", "none"),
+            ("OIDC_PROVIDERS", "staff,partners"),
+            ("OIDC_STAFF_ISSUER", ISSUER),
+            ("OIDC_STAFF_CLIENT_ID", CLIENT_ID),
+            ("OIDC_STAFF_CLIENT_SECRET", "test-client-secret"),
+            ("OIDC_PARTNERS_ISSUER", ISSUER),
+            ("OIDC_PARTNERS_CLIENT_ID", CLIENT_ID),
+            ("OIDC_PARTNERS_CLIENT_SECRET", "test-client-secret"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = app_with_two_providers)]
+async fn a_sign_in_started_at_one_provider_is_not_finished_by_the_callback_of_another(
+    app: Application,
+) -> laravel::Result<()> {
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider(&claims, &nonce);
+
+    // The visitor is sent to `staff`, and a response comes back at the callback of `partners` with the right state: nobody is signed in.
+    let out = app.get("/auth/sign-in/oidc/staff").await;
+    let location = out.header("location").expect("sent to the provider").to_owned();
+    *nonce.lock().unwrap() = query_of(&location, "nonce");
+    let state = query_of(&location, "state");
+    app.get(format!(
+        "/auth/sign-in/oidc/partners/callback?code=the-code&state={state}"
+    ))
+    .with_cookies_from(&out)
+    .await
+    .assert_redirect_to("/auth/sign-in");
+    assert_eq!(laravel::db::table("users").count().await?, 0);
+    Ok(())
+}
+
+#[laravel::test(app = app_with_only_the_provider)]
+async fn the_last_active_admin_keeps_the_flag_when_the_providers_groups_say_otherwise(
+    app: Application,
+) -> laravel::Result<()> {
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider(&claims, &nonce);
+    let admin = || laravel::db::table("users").filter(laravel::db::col("email").eq("ada@example.com"));
+
+    // The first person in the admin group makes the account, and is the only admin there is.
+    sign_in_through(&app, "staff", &nonce, None)
+        .await
+        .assert_redirect_to("/app");
+    assert_eq!(admin().pluck::<bool>("is_admin").await?, [true]);
+    // The provider then says they are not in the group: they still sign in, and keep the flag, since nobody else is an admin.
+    *claims.0.lock().unwrap() = json!({ "sub": "idp-user-1", "name": "Ada Lovelace", "email": "ada@example.com", "email_verified": true, "groups": ["staff"] });
+    sign_in_through(&app, "staff", &nonce, None)
+        .await
+        .assert_redirect_to("/app");
+    assert_eq!(
+        admin().pluck::<bool>("is_admin").await?,
+        [true],
+        "the last admin keeps the flag"
+    );
+    Ok(())
+}
+
+#[laravel::test(app = app_with_only_the_provider)]
+async fn a_state_that_is_not_this_visitors_a_token_of_another_nonce_issuer_client_or_time_and_an_unverified_email_sign_nobody_in(
+    app: Application,
+) -> laravel::Result<()> {
+    let claims = Claims(Arc::new(Mutex::new(
+        json!({ "sub": "idp-user-2", "name": "Mallory", "email": "mallory@example.com", "email_verified": true, "groups": [] }),
+    )));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider(&claims, &nonce);
+
+    sign_in_through(&app, "staff", &nonce, Some("a-state-from-somewhere-else"))
+        .await
+        .assert_redirect_to("/auth/sign-in");
+    claims.0.lock().unwrap()["nonce"] = json!("a-nonce-of-another-visit");
+    sign_in_through(&app, "staff", &nonce, None)
+        .await
+        .assert_redirect_to("/auth/sign-in");
+    claims.0.lock().unwrap().as_object_mut().unwrap().remove("nonce");
+    for (claim, value) in [
+        ("iss", json!("https://impostor.example.com")),
+        ("aud", json!("another-client")),
+        ("exp", json!(laravel::now().timestamp().as_second() - 60)),
+    ] {
+        claims.0.lock().unwrap()[claim] = value;
+        sign_in_through(&app, "staff", &nonce, None)
+            .await
+            .assert_redirect_to("/auth/sign-in");
+        claims.0.lock().unwrap().as_object_mut().unwrap().remove(claim);
+    }
+    app.get("/auth/sign-in/oidc/staff/callback?code=x&state=y")
+        .await
+        .assert_redirect_to("/auth/sign-in");
+    // An email the provider has not verified makes no account.
+    claims.0.lock().unwrap()["email_verified"] = json!(false);
+    sign_in_through(&app, "staff", &nonce, None)
+        .await
+        .assert_redirect_to("/auth/sign-in");
+    // A key nobody has is not a provider.
+    app.get("/auth/sign-in/oidc/nobody").await.assert_not_found();
+    assert_eq!(laravel::db::table("users").count().await?, 0);
+    Ok(())
+}
+
+#[laravel::test(app = app_with_only_the_provider)]
+async fn with_exactly_one_provider_as_the_only_way_in_the_sign_in_page_goes_straight_there_nobody_signs_up_and_a_cancel_is_told(
+    app: Application,
+) -> laravel::Result<()> {
+    app.get("/auth/sign-in")
+        .await
+        .assert_redirect_to("/auth/sign-in/oidc/staff");
+    // No sign-up page, and no button to it: a person gets their account at the first sign-in.
+    app.get("/auth/sign-up").await.assert_not_found();
+    // At the provider the person cancelled: they come back without a code, and the sign-in page says so (it does not send them round again).
+    let out = app.get("/auth/sign-in/oidc/staff").await;
+    let cancelled = app
+        .get("/auth/sign-in/oidc/staff/callback")
+        .with_cookies_from(&out)
+        .await;
+    cancelled.assert_redirect_to("/auth/sign-in");
+    cancelled.assert_session_has("status", "The sign-in was cancelled at the provider.");
+    app.get("/auth/sign-in")
+        .with_cookies_from(&cancelled)
+        .await
+        .assert_inertia()
+        .component("identity/authentication/sign_in_method/SignIn");
+    Ok(())
+}
+
+fn app_with_two_providers_and_no_password() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("AUTH_METHODS", "none"),
+            ("OIDC_PROVIDERS", "staff,partners"),
+            ("OIDC_STAFF_NAME", "Staff"),
+            ("OIDC_STAFF_ISSUER", ISSUER),
+            ("OIDC_STAFF_CLIENT_ID", CLIENT_ID),
+            ("OIDC_STAFF_CLIENT_SECRET", "test-client-secret"),
+            ("OIDC_PARTNERS_NAME", "Partners"),
+            ("OIDC_PARTNERS_ISSUER", ISSUER),
+            ("OIDC_PARTNERS_CLIENT_ID", CLIENT_ID),
+            ("OIDC_PARTNERS_CLIENT_SECRET", "test-client-secret"),
+            ("OIDC_GO_STRAIGHT", "true"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = app_with_two_providers_and_no_password)]
+async fn with_two_providers_and_nothing_else_the_sign_in_page_does_not_go_straight_and_offers_both(
+    app: Application,
+) -> laravel::Result<()> {
+    let page = app.get("/auth/sign-in").await;
+    page.assert_inertia()
+        .component("identity/authentication/sign_in_method/SignIn")
+        .equals("method_buttons.0.label", "Staff")
+        .equals("method_buttons.1.label", "Partners");
+    Ok(())
+}
+
+fn app_with_one_provider_and_a_password() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("AUTH_METHODS", "password"),
+            ("OIDC_PROVIDERS", "staff"),
+            ("OIDC_STAFF_NAME", "Staff"),
+            ("OIDC_STAFF_ISSUER", ISSUER),
+            ("OIDC_STAFF_CLIENT_ID", CLIENT_ID),
+            ("OIDC_STAFF_CLIENT_SECRET", "test-client-secret"),
+            ("OIDC_GO_STRAIGHT", "true"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = app_with_one_provider_and_a_password)]
+async fn with_one_provider_and_a_password_too_the_sign_in_page_does_not_go_straight(
+    app: Application,
+) -> laravel::Result<()> {
+    app.get("/auth/sign-in")
+        .await
+        .assert_inertia()
+        .component("identity/authentication/sign_in_method/SignIn")
+        .equals("method_buttons.0.label", "Staff");
+    Ok(())
+}
+
+fn app_with_two_providers_and_passwords() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("AUTH_METHODS", "password,oidc"),
+            ("OIDC_PROVIDERS", "staff,partners"),
+            ("OIDC_STAFF_NAME", "Staff"),
+            ("OIDC_STAFF_ISSUER", ISSUER),
+            ("OIDC_STAFF_CLIENT_ID", CLIENT_ID),
+            ("OIDC_STAFF_CLIENT_SECRET", "test-client-secret"),
+            ("OIDC_PARTNERS_NAME", "Partners"),
+            ("OIDC_PARTNERS_ISSUER", ISSUER),
+            ("OIDC_PARTNERS_CLIENT_ID", CLIENT_ID),
+            ("OIDC_PARTNERS_CLIENT_SECRET", "test-client-secret"),
+            ("OIDC_GO_STRAIGHT", "true"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = app_with_two_providers_and_passwords)]
+async fn the_sign_in_page_has_a_button_for_each_provider_never_goes_straight_with_two_and_one_person_through_two_providers_is_one_account(
+    app: Application,
+) -> laravel::Result<()> {
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider(&claims, &nonce);
+
+    let page = app.get("/auth/sign-in").await;
+    page.assert_inertia()
+        .component("identity/authentication/sign_in_method/SignIn")
+        .has_count("method_buttons", 3)
+        .equals("method_buttons.0.label", "Staff")
+        .equals("method_buttons.0.href", "/auth/sign-in/oidc/staff")
+        .equals("method_buttons.1.label", "Partners")
+        // The fake provider of development is the last; it is not a provider and does not count for going straight.
+        .equals("method_buttons.2.label", "dev");
+
+    // The same verified email through the two providers: the first makes the account, the second is linked to it.
+    sign_in_through(&app, "staff", &nonce, None)
+        .await
+        .assert_redirect_to("/app");
+    *claims.0.lock().unwrap() = json!({ "sub": "partner-7", "name": "Ada L.", "email": "ada@example.com", "email_verified": true, "groups": [] });
+    sign_in_through(&app, "partners", &nonce, None)
+        .await
+        .assert_redirect_to("/app");
+    assert_eq!(laravel::db::table("users").count().await?, 1);
+    let mut links: Vec<String> = laravel::db::table("oidc_sign_ins").pluck("provider").await?;
+    links.sort();
+    assert_eq!(links, ["partners", "staff"]);
+    Ok(())
+}
+
+#[laravel::test(app = ::app::modules::support::modules::testing::create)]
+async fn a_provider_whose_token_endpoint_is_not_the_issuers_is_not_sent_the_secret_or_the_code(
+    app: Application,
+) -> laravel::Result<()> {
+    let admin = sign_in_admin(&app).await;
+    let http = client::fake()
+        .with(
+            "odd.example.com/.well-known/openid-configuration",
+            json!({
+                "issuer": "https://odd.example.com",
+                "authorization_endpoint": "https://odd.example.com/authorize",
+                "token_endpoint": "https://elsewhere.example.net/token",
+            }),
+        )
+        .with("*", 200);
+    // A provider an admin added, and OpenID Connect on: its configuration points the token endpoint at another host, so the visitor is not even sent out.
+    app.post("/app/settings/sign-in/oidc")
+        .with_cookies_from(&admin)
+        .form([
+            ("key", "odd"),
+            ("label", "Odd"),
+            ("issuer", "https://odd.example.com"),
+            ("client_id", CLIENT_ID),
+            ("client_secret", "test-client-secret"),
+        ])
+        .await
+        .assert_redirect();
+    app.put("/app/settings/sign-in")
+        .with_cookies_from(&admin)
+        .form([("methods", "password,oidc")])
+        .await;
+    app.get("/auth/sign-in/oidc/odd").await.assert_not_found();
+    http.assert_not_sent(|request| request.url().contains("elsewhere.example.net"));
+    Ok(())
+}
+
+/// A provider an admin added, whose configuration is the document `discovery` says; the visitor is sent out only if it is a sound one.
+async fn add_a_provider_with_this_configuration(
+    app: &Application,
+    issuer: &str,
+    discovery: serde_json::Value,
+) -> client::HttpFake {
+    let admin = sign_in_admin(app).await;
+    let address = format!(
+        "{}/.well-known/openid-configuration",
+        issuer.trim_start_matches("https://").trim_start_matches("http://")
+    );
+    let http = client::fake().with(address.as_str(), discovery).with("*", 200);
+    app.post("/app/settings/sign-in/oidc")
+        .with_cookies_from(&admin)
+        .form([
+            ("key", "odd"),
+            ("label", "Odd"),
+            ("issuer", issuer),
+            ("client_id", CLIENT_ID),
+            ("client_secret", "test-client-secret"),
+        ])
+        .await
+        .assert_redirect();
+    app.put("/app/settings/sign-in")
+        .with_cookies_from(&admin)
+        .form([("methods", "password,oidc")])
+        .await;
+    http
+}
+
+#[laravel::test(app = ::app::modules::support::modules::testing::create)]
+async fn a_configuration_that_names_another_issuer_is_not_believed_and_the_visitor_is_not_sent_out(
+    app: Application,
+) -> laravel::Result<()> {
+    let http = add_a_provider_with_this_configuration(
+        &app,
+        "https://odd.example.com",
+        json!({
+            "issuer": "https://impostor.example.com",
+            "authorization_endpoint": "https://odd.example.com/authorize",
+            "token_endpoint": "https://odd.example.com/token",
+        }),
+    )
+    .await;
+    app.get("/auth/sign-in/oidc/odd").await.assert_not_found();
+    http.assert_not_sent(|request| request.url().contains("/token"));
+    Ok(())
+}
+
+async fn sign_in_admin(app: &Application) -> laravel::testing::TestResponse {
+    user_with_password("root@example.com", true).await;
+    sign_in(app, "root@example.com").await
+}

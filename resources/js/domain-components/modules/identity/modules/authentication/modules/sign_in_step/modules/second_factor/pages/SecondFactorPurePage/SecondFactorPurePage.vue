@@ -13,7 +13,7 @@ import { Banner } from '@/stock-components/primitives/Banner';
 import { Button } from '@/stock-components/primitives/Button';
 import { TextInput } from '@/stock-components/primitives/TextInput';
 import { FormField } from '@/stock-components/patterns/FormField';
-import { PageHeader } from '@/stock-components/patterns/PageHeader';
+import { GuestFrame } from '@/stock-components/patterns/GuestFrame';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import {
     factorKindLabels as factorKindLabelsOf,
@@ -62,16 +62,14 @@ const passkeyName = reactive({ value: '' });
 </script>
 
 <template>
-    <section class="mx-auto flex max-w-md flex-col gap-6">
-        <PageHeader
-            :title="t('identity-authentication-sign-in-step-second-factor-second-factor-verify-it-s-you')"
-            :description="
-                factors.length > 0
-                    ? t('identity-authentication-sign-in-step-second-factor-use-one')
-                    : t('identity-authentication-sign-in-step-second-factor-set-up-one')
-            "
-        />
-
+    <GuestFrame
+        :title="t('identity-authentication-sign-in-step-second-factor-second-factor-verify-it-s-you')"
+        :description="
+            factors.length > 0
+                ? t('identity-authentication-sign-in-step-second-factor-use-one')
+                : t('identity-authentication-sign-in-step-second-factor-set-up-one')
+        "
+    >
         <Banner v-if="problemText" intent="destructive">{{ problemText }}</Banner>
 
         <div v-if="link_token && factors.length > 0" class="flex flex-col gap-2">
@@ -225,5 +223,5 @@ const passkeyName = reactive({ value: '' });
         <p v-else class="text-sm text-muted-foreground">
             {{ t('identity-authentication-sign-in-step-second-factor-second-factor-there-is-nothing-you-can') }}
         </p>
-    </section>
+    </GuestFrame>
 </template>

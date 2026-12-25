@@ -107,3 +107,11 @@ Search the log store for the actor id.
 ## `backups.database`
 
 Backups are not searched: the export is taken from the live database.
+
+## `db.app_settings`
+
+Not about a person.
+
+## `db.oidc_providers`
+
+Not about a person.

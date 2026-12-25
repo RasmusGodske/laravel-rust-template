@@ -14,3 +14,4 @@ identity-authentication-sign-in-method-password-reset-mail-body =
     Use this link to choose a new password. It works once and expires soon.
 
     { $link }
+identity-authentication-sign-in-method-password-method-label = Password

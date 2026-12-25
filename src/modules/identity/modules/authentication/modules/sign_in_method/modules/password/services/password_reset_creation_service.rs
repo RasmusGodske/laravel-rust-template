@@ -15,7 +15,7 @@ impl PasswordResetCreationService {
         email: &str,
         link_base: &str,
     ) -> laravel::Result<()> {
-        if !PasswordVerifyQueryService::can_sign_in().is_allowed() {
+        if !PasswordVerifyQueryService::can_sign_in().await?.is_allowed() {
             return Ok(());
         }
         let Some(identity) = UserIdentityService::find_by_email(email).await? else {

@@ -1,19 +1,41 @@
 import { expect } from '@playwright/test';
 import { PageObject } from '../../../../../../../browser/support/PageObject';
-import { ServiceAccountNewPage } from '../ServiceAccountNew/ServiceAccountNewPage';
 
 /** identity/service_account/ServiceAccounts: principals for machines (domain-components/modules/identity/modules/service_account/pages/ServiceAccountsPurePage). */
 export class ServiceAccountsPage extends PageObject {
     readonly landmark = 'Service accounts';
     readonly path = '/app/settings/service-accounts';
 
-    /** Makes one the way a person does: "Create service account" leads to a page of its own, which makes it. */
+    private dialog() {
+        return this.page.getByRole('dialog');
+    }
+
+    /** Makes one the way a person does: "Create service account" opens a dialog over the list (`form-placement.small`). */
     async create(name: string): Promise<void> {
         await this.button('Create service account').click();
-        const form = new ServiceAccountNewPage(this.page);
-        await form.assertLoaded();
-        await form.create(name);
-        await this.assertLoaded();
+        await expect(this.dialog()).toBeVisible();
+        await this.dialog().getByLabel(/^Name/).fill(name);
+        await this.dialog().getByRole('button', { name: 'Create service account' }).click();
+        await expect(this.dialog()).toHaveCount(0);
+    }
+
+    /** A name the server refuses (none) is said at the field, and the dialog stays open; Cancel and open it anew: empty, and no refusal. */
+    async assertRefusedAtTheNameAndGoneWhenReopened(): Promise<void> {
+        await this.button('Create service account').click();
+        await this.dialog().getByRole('button', { name: 'Create service account' }).click();
+        await expect(this.dialog().getByRole('alert').first()).toBeVisible();
+        await this.dialog().getByRole('button', { name: 'Cancel' }).click();
+        await expect(this.dialog()).toHaveCount(0);
+        await this.button('Create service account').click();
+        await expect(this.dialog().getByLabel(/^Name/)).toHaveValue('');
+        await expect(this.dialog().getByRole('alert')).toHaveCount(0);
+    }
+
+    /** The dialog has a Cancel that closes it and leaves the list as it was. */
+    async assertCreateCanBeCancelled(): Promise<void> {
+        await this.button('Create service account').click();
+        await this.dialog().getByRole('button', { name: 'Cancel' }).click();
+        await expect(this.dialog()).toHaveCount(0);
     }
 
     private row(name: string) {

@@ -14,3 +14,4 @@ identity-authentication-sign-in-method-password-reset-mail-body =
     Brug dette link til at vælge en ny adgangskode. Det virker én gang og udløber snart.
 
     { $link }
+identity-authentication-sign-in-method-password-method-label = Adgangskode

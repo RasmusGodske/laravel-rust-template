@@ -12,7 +12,7 @@ import { reactive } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';
 import { TextInput } from '@/stock-components/primitives/TextInput';
 import { FormField } from '@/stock-components/patterns/FormField';
-import { PageHeader } from '@/stock-components/patterns/PageHeader';
+import { GuestFrame } from '@/stock-components/patterns/GuestFrame';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import type { IdentityAuthenticationSignInMethodSignIn } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/generated/pages';
 
@@ -25,7 +25,7 @@ const emit = defineEmits<{
     password: [email: string, password: string];
     magicLink: [email: string];
     forgotPassword: [email: string];
-    oidc: [provider: string];
+    method: [href: string];
     passkey: [];
     signUp: [];
 }>();
@@ -34,14 +34,13 @@ const form = reactive({ email: '', password: '' });
 </script>
 
 <template>
-    <section class="mx-auto flex max-w-md flex-col gap-6">
-        <PageHeader :title="t('identity-authentication-sign-in-method-sign-in-sign-in')" />
+    <GuestFrame :title="t('identity-authentication-sign-in-method-sign-in-sign-in')">
         <form v-if="password" class="flex flex-col gap-4" @submit.prevent="emit('password', form.email, form.password)">
             <FormField :label="t('identity-authentication-sign-in-method-sign-in-email')" required>
-                <TextInput v-model="form.email" />
+                <TextInput v-model="form.email" type="email" autocomplete="email" />
             </FormField>
             <FormField :label="t('identity-authentication-sign-in-method-sign-in-password')" required>
-                <TextInput v-model="form.password" />
+                <TextInput v-model="form.password" type="password" autocomplete="current-password" />
             </FormField>
             <div class="flex items-center gap-2">
                 <Button type="submit">{{ t('identity-authentication-sign-in-method-sign-in-sign-in') }}</Button>
@@ -63,18 +62,18 @@ const form = reactive({ email: '', password: '' });
                 t('identity-authentication-sign-in-method-sign-in-sign-in-with-a-passkey')
             }}</Button>
         </div>
-        <div v-if="oidc_providers.length > 0" class="flex flex-col gap-2">
+        <div v-if="method_buttons.length > 0" class="flex flex-col gap-2">
             <Button
-                v-for="provider in oidc_providers"
-                :key="provider"
+                v-for="button in method_buttons"
+                :key="button.href"
                 variant="outline"
-                @click="emit('oidc', provider)"
+                @click="emit('method', button.href)"
             >
-                {{ t('identity-authentication-sign-in-method-sign-in-continue-with', { provider }) }}
+                {{ t('identity-authentication-sign-in-method-sign-in-continue-with', { provider: button.label }) }}
             </Button>
         </div>
         <Button v-if="sign_up_check.refusal === null" variant="ghost" @click="emit('signUp')">{{
             t('identity-authentication-sign-in-method-sign-in-create-an-account')
         }}</Button>
-    </section>
+    </GuestFrame>
 </template>

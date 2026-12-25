@@ -269,3 +269,68 @@ fn the_key_command_runs_when_there_is_no_key() {
     assert!(written.contains("APP_KEY=base64:"), "the key was written: {written}");
     std::fs::remove_dir_all(&dir).ok();
 }
+
+/// An admin saves a secret setting and adds an OpenID Connect provider while `old` is the deployment's key: both are stored under it.
+async fn a_secret_setting_and_a_provider_under_the_old_key(file: &std::path::Path) {
+    let (old, _) = keys();
+    people_set_up_under_the_old_key(file, 0).await;
+    app_on_file(file, old, "")
+        .scope(async || {
+            let admin = Actor::user(app::modules::identity::modules::testing::user_with_password("root@example.com", true).await);
+            app::modules::app_setting::AppSettingUpdateOnBehalfService::new(&admin)
+                .save_many(vec![("test.secret", "a-setting-secret".to_owned())])
+                .await
+                .unwrap();
+            app::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::OidcProviderCreationOnBehalfService::new(&admin)
+                .create(
+                    serde_json::from_value(serde_json::json!({
+                        "key": "staff",
+                        "label": "Staff",
+                        "issuer": "https://login.example.com",
+                        "client_id": "app",
+                        "client_secret": "a-provider-secret",
+                    }))
+                    .unwrap(),
+                )
+                .await
+                .unwrap();
+        })
+        .await;
+}
+
+#[tokio::test]
+async fn a_saved_provider_secret_and_a_saved_setting_secret_move_to_the_new_key_and_stay_readable()
+-> laravel::Result<()> {
+    let file = database_file();
+    a_secret_setting_and_a_provider_under_the_old_key(&file).await;
+    rotated_app(&file)
+        .scope(async || -> laravel::Result<()> {
+            assert_eq!(count_on_previous_key().await, 2, "both are on the old key");
+            while ProtectedDataUpdateService::reencrypt_batch(10).await? {}
+            assert_eq!(count_on_previous_key().await, 0, "now the old key may be retired");
+
+            let (_, new) = keys();
+            for (table_name, column) in [
+                ("oidc_providers", "client_secret_encrypted"),
+                ("app_settings", "secret_value_encrypted"),
+            ] {
+                let stored: Vec<String> = table(table_name).pluck(column).await?;
+                assert!(
+                    stored.iter().any(|value| encrypter(new).decrypt_string(value).is_ok()),
+                    "{table_name} has no value under the new key"
+                );
+            }
+            // Read through the services, as the app does, with the new key alone.
+            assert_eq!(
+                app::modules::app_setting::AppSettingQueryService::read("test.secret")
+                    .await
+                    .unwrap()
+                    .value,
+                "a-setting-secret"
+            );
+            Ok(())
+        })
+        .await?;
+    std::fs::remove_file(&file).ok();
+    Ok(())
+}

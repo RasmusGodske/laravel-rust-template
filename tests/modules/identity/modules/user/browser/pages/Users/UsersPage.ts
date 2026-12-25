@@ -31,8 +31,74 @@ export class UsersPage extends PageObject {
         await this.assertPath(/\/app\/settings\/users\/[0-9a-f-]{36}\/activity/);
     }
 
-    async startInvite(): Promise<void> {
+    private dialog() {
+        return this.page.getByRole('dialog');
+    }
+
+    /** Invites a person the way a person does: a dialog over the list (`form-placement.small`), not a page of its own. */
+    async invite(person: { name: string; email: string }): Promise<void> {
         await this.button('Invite a user').click();
+        await expect(this.dialog()).toBeVisible();
+        await this.dialog().getByLabel(/^Name/).fill(person.name);
+        await this.dialog()
+            .getByLabel(/^Email/)
+            .fill(person.email);
+        await this.dialog().getByRole('button', { name: 'Invite', exact: true }).click();
+        await expect(this.dialog()).toHaveCount(0);
+    }
+
+    /** An invitation the server refuses (here: no name) says so at the field, and the dialog stays open. */
+    async inviteRefusedAtAField(person: { name: string; email: string }): Promise<void> {
+        await this.button('Invite a user').click();
+        await this.dialog().getByLabel(/^Name/).fill(person.name);
+        await this.dialog()
+            .getByLabel(/^Email/)
+            .fill(person.email);
+        await this.dialog().getByRole('button', { name: 'Invite', exact: true }).click();
+        await expect(this.dialog().getByRole('alert').first()).toBeVisible();
+    }
+
+    /** Cancel, then open the dialog anew: it is empty, and what the server refused last time is not shown again. */
+    async assertReopensEmptyAndWithoutTheRefusal(): Promise<void> {
+        await this.dialog().getByRole('button', { name: 'Cancel' }).click();
+        await expect(this.dialog()).toHaveCount(0);
+        await this.button('Invite a user').click();
+        await expect(this.dialog().getByLabel(/^Email/)).toHaveValue('');
+        await expect(this.dialog().getByRole('alert')).toHaveCount(0);
+    }
+
+    /** The dialog has a Cancel that closes it and leaves the list as it was. */
+    async assertInviteCanBeCancelled(): Promise<void> {
+        await this.button('Invite a user').click();
+        await this.dialog().getByRole('button', { name: 'Cancel' }).click();
+        await expect(this.dialog()).toHaveCount(0);
+    }
+
+    /** The question that is asked before a person is erased (an alert dialog). */
+    private confirmation() {
+        return this.page.getByRole('alertdialog');
+    }
+
+    /** Chooses Erase in the row's menu: nothing goes yet, a dialog asks first and names what goes with it. */
+    async startErasing(email: string): Promise<void> {
+        await this.choose(email, 'Erase');
+        await expect(this.confirmation()).toBeVisible();
+        await expect(this.confirmation().getByText(/removed for good/)).toBeVisible();
+    }
+
+    async keepThem(): Promise<void> {
+        await this.confirmation().getByRole('button', { name: 'Keep them' }).click();
+        await expect(this.confirmation()).toHaveCount(0);
+    }
+
+    async eraseForGood(): Promise<void> {
+        await this.confirmation().getByRole('button', { name: 'Erase for good' }).click();
+        await expect(this.confirmation()).toHaveCount(0);
+    }
+
+    async assertErased(email: string): Promise<void> {
+        await expect(this.page.getByText('Erased', { exact: true }).first()).toBeVisible();
+        await expect(this.row(email)).toHaveCount(0);
     }
 
     async search(text: string): Promise<void> {

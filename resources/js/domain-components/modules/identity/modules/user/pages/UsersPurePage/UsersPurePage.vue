@@ -4,9 +4,11 @@ Who: an admin of this service, looking after who may use it.
 Job: find a person and change what they may do.
 Reasons, in order:
   1. Find a person (search, role and status) and see their role and whether they are active.
-  2. Invite a person.
+  2. Invite a person (a dialog opened by the action at the top right, or in the empty state).
   3. Open what can be done to one person (admin, disable, activity, factors): the row menu.
 Not here: a person's own profile and security (their own pages).
+Modal: invites one person (name, email, admin or not), and asks once more before a person is erased for good, naming what goes with it.
+UX decisions: collection-display.can-grow, row-actions-display.several, empty-display.nothing-yet, empty-display.nothing-matches, page-actions-placement.main, form-placement.small, action-feedback.worked, action-feedback.failed, action-confirmation.can-be-undone, action-confirmation.reaches-further, unavailable-display.never-allowed, column-sorting.quick-and-useful, column-sorting.slow-or-unused
 -->
 <script setup lang="ts">
 import {
@@ -28,6 +30,9 @@ import { userRowActions } from './userRowActions';
 import { Badge, type BadgeIntent } from '@/stock-components/primitives/Badge';
 import { Button } from '@/stock-components/primitives/Button';
 import { ActionMenu } from '@/stock-components/primitives/DropdownMenu';
+import { ListRow } from '@/stock-components/primitives/ListRow';
+import { ConfirmDialog } from '@/stock-components/patterns/ConfirmDialog';
+import { UserInviteDialog } from '../../components/UserInviteDialog';
 import { DataTable, type DataTableColumn } from '@/stock-components/patterns/DataTable';
 import { EmptyState } from '@/stock-components/patterns/EmptyState';
 import { FilterBar } from '@/stock-components/patterns/FilterBar';
@@ -42,11 +47,21 @@ import { useTranslate } from '@/domain-components/modules/identity/modules/user/
 type UserListRow = IdentityUserUsers['users'][number];
 type UserStatus = 'active' | 'disabled' | 'erased';
 
-const props = defineProps<IdentityUserUsers & { componentEnvironment: ComponentEnvironment }>();
+const props = withDefaults(
+    defineProps<
+        IdentityUserUsers & {
+            /** What the server refused when a person was invited, by field. */
+            errors?: Partial<Record<'name' | 'email' | 'make_admin', string>>;
+            processing?: boolean;
+            componentEnvironment: ComponentEnvironment;
+        }
+    >(),
+    { errors: () => ({}), processing: false },
+);
 const t = useTranslate(() => props.componentEnvironment);
 
 const emit = defineEmits<{
-    invite: [];
+    invite: [values: { name: string; email: string; make_admin: boolean }];
     setAdmin: [id: string, makeAdmin: boolean];
     disable: [id: string];
     enable: [id: string];
@@ -54,6 +69,21 @@ const emit = defineEmits<{
     twoFactor: [id: string];
     activity: [id: string];
 }>();
+
+/** The dialog that invites a person is open (the connected page closes it when the invitation is sent). */
+const inviting = defineModel<boolean>('inviting', { default: false });
+
+/** A narrow screen (a phone) gets rows, not a table (`collection-display.can-grow@phone`). */
+const onPhone = computed(() => props.componentEnvironment.width < 640);
+
+/** The person the admin chose to erase: nothing goes until the question is answered. */
+const erasingId = ref<string | null>(null);
+const erasing = computed({
+    get: () => erasingId.value !== null,
+    set: (open: boolean) => {
+        if (!open) erasingId.value = null;
+    },
+});
 
 const search = ref('');
 const roleFilter = ref<string | null>(null);
@@ -107,7 +137,7 @@ const actionsOf = (user: UserListRow) =>
         setAdmin: (id, makeAdmin) => emit('setAdmin', id, makeAdmin),
         disable: (id) => emit('disable', id),
         enable: (id) => emit('enable', id),
-        erase: (id) => emit('erase', id),
+        erase: (id) => (erasingId.value = id),
     });
 </script>
 
@@ -115,17 +145,19 @@ const actionsOf = (user: UserListRow) =>
     <IndexFrame :title="t('identity-user-users-users')" :description="t('identity-user-users-disable-a-user-to-stop')">
         <template #icon><Users class="size-5" /></template>
         <template v-if="invite_check.refusal === null" #actions>
-            <Button @click="emit('invite')"><Plus class="size-4" />{{ t('identity-user-users-invite-a-user') }}</Button>
+            <Button @click="inviting = true"
+                ><Plus class="size-4" />{{ t('identity-user-users-invite-a-user') }}</Button
+            >
         </template>
 
         <TablePanel v-if="hasNoUsers" ux-decision="collection-display.can-grow">
             <EmptyState
-                ux-decision="empty-display.made-elsewhere"
+                ux-decision="empty-display.nothing-yet"
                 :icon="Inbox"
                 :title="t('identity-user-users-no-users-title')"
                 :description="t('identity-user-users-no-users-description')"
             >
-                <Button v-if="invite_check.refusal === null" @click="emit('invite')"
+                <Button v-if="invite_check.refusal === null" @click="inviting = true"
                     ><Plus class="size-4" />{{ t('identity-user-users-invite-a-user') }}</Button
                 >
             </EmptyState>
@@ -169,6 +201,27 @@ const actionsOf = (user: UserListRow) =>
             >
                 <Button variant="outline" @click="clearAll">{{ t('identity-user-users-clear-all') }}</Button>
             </EmptyState>
+            <ul v-else-if="onPhone" class="divide-y divide-border" data-testid="user-rows">
+                <ListRow v-for="user in visibleUsers" :key="user.id" :title="user.name">
+                    <template #subtitle>
+                        <span class="block truncate">{{ user.email }}</span>
+                        <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <Badge dot :intent="statusEntry(user).intent">{{ statusEntry(user).label() }}</Badge>
+                            <span>{{
+                                user.is_admin ? t('identity-user-users-admin') : t('identity-user-users-member')
+                            }}</span>
+                        </span>
+                    </template>
+                    <template #actions>
+                        <ActionMenu
+                            ux-decision="row-actions-display.several"
+                            :component-environment="componentEnvironment"
+                            :label="t('identity-user-users-actions')"
+                            :items="actionsOf(user)"
+                        />
+                    </template>
+                </ListRow>
+            </ul>
             <DataTable
                 v-else
                 :rows="visibleUsers"
@@ -205,5 +258,25 @@ const actionsOf = (user: UserListRow) =>
                 />
             </template>
         </TablePanel>
+
+        <ConfirmDialog
+            v-model:open="erasing"
+            ux-decision="action-confirmation.reaches-further"
+            destructive
+            :component-environment="componentEnvironment"
+            :title="t('identity-user-users-erase-title')"
+            :description="t('identity-user-users-erase-consequences')"
+            :confirm-label="t('identity-user-users-erase-confirm')"
+            :cancel-label="t('identity-user-users-erase-keep')"
+            @confirm="() => erasingId !== null && emit('erase', erasingId)"
+        />
+
+        <UserInviteDialog
+            v-model="inviting"
+            :errors="errors"
+            :processing="processing"
+            :component-environment="componentEnvironment"
+            @submit="(values) => emit('invite', values)"
+        />
     </IndexFrame>
 </template>

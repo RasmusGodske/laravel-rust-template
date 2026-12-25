@@ -11,7 +11,7 @@ impl PasswordResetUpdateService {
         secret: &str,
         new_password: &str,
     ) -> laravel::Result<Option<Uuid>> {
-        if !PasswordVerifyQueryService::can_sign_in().is_allowed() {
+        if !PasswordVerifyQueryService::can_sign_in().await?.is_allowed() {
             return Ok(None);
         }
         let Some(user_id) = LinkTokenConsumeUpdateService::consume(secret, LinkPurpose::PasswordReset).await? else {

@@ -10,6 +10,7 @@
         "format": "prettier --write resources harness",
         "format:check": "prettier --check resources harness",
         "test:component": "vitest run",
+        "log-events:generate": "node harness/log-events/generate.mjs",
         "dev:start": "bash harness/dev/start.sh",
         "dev:stop": "bash harness/dev/stop.sh",
         "dev:status": "bash harness/dev/status.sh",

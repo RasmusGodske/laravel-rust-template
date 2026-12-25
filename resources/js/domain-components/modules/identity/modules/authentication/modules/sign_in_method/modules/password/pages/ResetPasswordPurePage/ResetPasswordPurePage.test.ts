@@ -21,4 +21,11 @@ describe('ResetPasswordPurePage', () => {
         });
         expect(screen.getByText(/no longer works/)).toBeTruthy();
     });
+
+    it('keeps the new password out of sight', () => {
+        render(ResetPasswordPurePage, {
+            props: { ...resetPasswordFixture, componentEnvironment: desktopEnvironment() },
+        });
+        expect((screen.getByLabelText(/New password/) as HTMLInputElement).type).toBe('password');
+    });
 });

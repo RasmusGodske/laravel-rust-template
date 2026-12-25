@@ -10,13 +10,19 @@ describe('SignInPurePage', () => {
         render(SignInPurePage, { props: { ...signInPasswordOnlyFixture, componentEnvironment: desktopEnvironment() } });
         expect(screen.getByText('Forgot password')).toBeTruthy();
         expect(screen.queryByText('Email me a sign-in link')).toBeNull();
-        expect(screen.queryByText('Continue with google')).toBeNull();
+        expect(screen.queryByText('Sign in with Google')).toBeNull();
+    });
+
+    it('keeps the password out of sight and tells the browser what each field is', () => {
+        render(SignInPurePage, { props: { ...signInPasswordOnlyFixture, componentEnvironment: desktopEnvironment() } });
+        expect((screen.getByLabelText(/Password/) as HTMLInputElement).type).toBe('password');
+        expect((screen.getByLabelText(/Email/) as HTMLInputElement).type).toBe('email');
     });
 
     it('offers every method that is on', () => {
         render(SignInPurePage, { props: { ...signInFixture, componentEnvironment: desktopEnvironment() } });
         expect(screen.getByText('Email me a sign-in link')).toBeTruthy();
-        expect(screen.getByText('Continue with google')).toBeTruthy();
+        expect(screen.getByText('Sign in with Google')).toBeTruthy();
     });
 
     it('sends the email and password', async () => {
@@ -35,9 +41,9 @@ describe('SignInPurePage', () => {
         });
         await userEvent.type(screen.getByLabelText(/Email/), 'ada@example.com');
         await userEvent.click(screen.getByText('Email me a sign-in link'));
-        await userEvent.click(screen.getByText('Continue with google'));
+        await userEvent.click(screen.getByText('Sign in with Google'));
         expect(emitted().magicLink).toEqual([['ada@example.com']]);
-        expect(emitted().oidc).toEqual([['google']]);
+        expect(emitted().method).toEqual([['/auth/sign-in/oidc/google']]);
     });
 
     it('offers a passkey only when the method is on', async () => {

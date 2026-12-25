@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /**
- * ActionMenu — thin preset for row-action "⋮" menus.
+ * ActionMenu — thin preset for the actions of a row.
  *
- * Renders a ghost icon-button trigger (MoreVertical / kebab icon) plus a list of
+ * Renders an outlined button that says "Actions" (UX decision `row-actions-display.several`: a person is
+ * told there is more to do, not left to guess what three dots hide) plus a list of
  * items. Intended for the dominant row-action use case where a table row or card
  * needs a small contextual menu. For richer menus with groups, labels, or custom
  * triggers, use the base DropdownMenu primitive instead.
@@ -13,10 +14,10 @@
  *           rendered as MenuItems in declaration order.
  *   align — content alignment ('start'|'center'|'end'), default 'end'.
  *   side  — which side the content appears on, default 'bottom'.
- *   label — accessible label for the trigger button, default 'Row actions'.
+ *   label — the word on the trigger button, default 'Actions'.
  */
 import type { PropType } from 'vue';
-import { MoreVertical } from 'lucide-vue-next';
+import { ChevronDown } from 'lucide-vue-next';
 import { Button } from '@/stock-components/primitives/Button';
 import { MenuItem } from '@/stock-components/primitives/Menu';
 import type { MenuItemDescriptor } from '@/stock-components/primitives/Menu';
@@ -43,11 +44,11 @@ const props = defineProps({
         required: true,
     },
     /**
-     * Accessible label for the trigger button.
+     * The word on the trigger button.
      */
     label: {
         type: String,
-        default: 'Row actions',
+        default: 'Actions',
     },
     /**
      * Content alignment relative to the trigger.
@@ -69,8 +70,9 @@ const props = defineProps({
 <template>
     <DropdownMenu :componentEnvironment="componentEnvironment" :align="props.align" :side="props.side">
         <template #trigger>
-            <Button variant="ghost" size="icon-sm" :aria-label="props.label" :data-ux-decision="props.uxDecision">
-                <MoreVertical aria-hidden="true" class="size-5" />
+            <Button variant="outline" size="sm" :data-ux-decision="props.uxDecision">
+                {{ props.label }}
+                <ChevronDown aria-hidden="true" class="size-4" />
             </Button>
         </template>
 

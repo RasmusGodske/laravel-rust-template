@@ -10,10 +10,8 @@
         "resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_step/modules/second_factor/pages/SecondFactorPurePage/SecondFactorPurePage.vue",
         "resources/js/domain-components/modules/identity/modules/authentication/pages/SecurityPurePage/SecurityPurePage.vue",
         "resources/js/domain-components/modules/identity/modules/service_account/pages/ServiceAccountNewPurePage/ServiceAccountNewPurePage.vue",
-        "resources/js/domain-components/modules/identity/modules/service_account/pages/ServiceAccountsPurePage/ServiceAccountsPurePage.vue",
         "resources/js/domain-components/modules/identity/modules/user/pages/ActivityPurePage/ActivityPurePage.vue",
         "resources/js/domain-components/modules/identity/modules/user/pages/UserInvitePurePage/UserInvitePurePage.vue",
-        "resources/js/domain-components/modules/identity/modules/user/pages/UsersPurePage/UsersPurePage.vue",
         "resources/js/domain-components/modules/mcp/modules/app/pages/ConsentPurePage/ConsentPurePage.vue",
         "resources/js/domain-components/modules/settings/pages/SettingsIndexPurePage/SettingsIndexPurePage.vue"
     ]

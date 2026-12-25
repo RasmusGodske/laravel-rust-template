@@ -26,3 +26,4 @@ identity-service-account-service-accounts-none-description = En tjenestekonto er
 identity-service-account-service-accounts-new-description = En tjenestekonto har ingen mail. Lav en nøgle til den bagefter, og kopiér nøglen, når den vises: den vises kun én gang.
 identity-service-account-settings-card-title = Tjenestekonti
 identity-service-account-settings-card-description = Maskiner, der handler på egen hånd med API-nøgler.
+identity-service-account-service-accounts-name-hint = Hvad maskinen bruges til, for eksempel Natlig import.

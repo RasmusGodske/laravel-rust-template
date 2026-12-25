@@ -1,6 +1,7 @@
 mod magic_link_authorization_service;
 mod magic_link_consume_update_service;
 mod magic_link_request_creation_service;
+mod magic_link_setting_method_service;
 mod magic_link_sign_in_creation_service;
 mod magic_link_sign_in_deletion_service;
 mod magic_link_sign_in_query_service;

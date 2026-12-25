@@ -12,7 +12,7 @@ const page = usePage();
 defineOptions({
     layout: (props: IdentityUserProfile) => [
         AppLayout,
-        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs },
+        { title: props.breadcrumbs.at(-1)?.label ?? '', breadcrumbs: props.breadcrumbs, titleInBar: false },
     ],
 });
 </script>
