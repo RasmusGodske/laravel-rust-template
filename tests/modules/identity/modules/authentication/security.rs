@@ -43,11 +43,33 @@ async fn a_session_is_named_by_its_browser_and_system_and_one_that_sent_none_is_
     )
     .await;
     let _unknown = sign_in_with("").await;
+    // Edge, Opera and Samsung say Chrome (and Safari) too, and Chrome says Safari: the more specific browser is the one named.
+    for agent in [
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36 Edg/120.0",
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36 OPR/106.0",
+        "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/23.0 Chrome/115.0 Mobile Safari/537.36",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+    ] {
+        sign_in_with(agent).await;
+    }
 
     let page = app.get("/app/settings/security").with_cookies_from(&firefox).await;
     let body = page.text();
     for device in ["Firefox on Linux", "Safari on iPhone"] {
         assert!(body.contains(device), "{device} is not on the page");
+    }
+    let sessions = app
+        .get("/app/settings/security/sessions")
+        .with_cookies_from(&firefox)
+        .await
+        .text();
+    for device in [
+        "Edge on Windows",
+        "Opera on Windows",
+        "Samsung Internet on Android",
+        "Chrome on macOS",
+    ] {
+        assert!(sessions.contains(device), "{device} is not on the sessions page");
     }
     assert!(!body.contains("Mozilla/5.0"), "a raw user agent reached the page");
 }
@@ -65,6 +87,9 @@ async fn each_job_of_security_is_a_page_of_its_own_and_revoking_leads_back_to_it
         page.assert_inertia()
             .component("identity/authentication/Security")
             .equals("section", section)
+            // The dialogs name the address the codes and links go to; the trail is Security, then the job.
+            .equals("email", "ada@example.com")
+            .has_count("breadcrumbs", 2)
             .etc();
     }
     app.post("/app/settings/security/tokens/create")

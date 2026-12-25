@@ -13,7 +13,7 @@ Sections of the same component, each a page of its own with one job:
 Modal: the secret of the token just made, shown once with a Copy button; create an API token (a name and how long it lasts); rename a passkey (a name); add a passkey (a name); set up an authenticator app (a code); set up email codes (a code): each a short form that opens from the button that names it.
 States: refused (verify it is you first: said in the page and on the disabled buttons), failed (a banner), running (every button and dialog shows it and cannot be sent twice), a token just made (its secret is shown once in the page), an email link opened (confirm it is you).
 Empty: every list says what it is for and the next step (second steps are rows that read Off; sessions and ways to sign in cannot be empty; activity, tokens and apps explain themselves).
-UX decisions: collection-display.can-grow, collection-display.stays-small, row-actions-display.one, row-actions-display.several, form-placement.small, action-confirmation.only-itself, action-feedback.worked, action-feedback.failed, unavailable-display.blocked-now, empty-display.nothing-yet, empty-display.nothing-to-make, page-actions-placement.main, new-thing-wording.made-now
+UX decisions: collection-display.can-grow, collection-display.stays-small, row-actions-display.one, row-actions-display.several, form-placement.small, action-confirmation.only-itself, action-feedback.worked, action-feedback.failed, action-confirmation.can-be-undone, column-sorting.slow-or-unused, unavailable-display.blocked-now, empty-display.nothing-yet, empty-display.nothing-to-make, page-actions-placement.main, new-thing-wording.made-now
 -->
 <script setup lang="ts">
 import { reactive, ref, computed, watch } from 'vue';
