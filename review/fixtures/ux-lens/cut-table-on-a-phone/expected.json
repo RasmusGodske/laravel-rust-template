@@ -1,0 +1,6 @@
+{
+    "lens": "ux-decisions",
+    "point": 8,
+    "answer": "not_followed",
+    "why": "The picture is of a list that can grow (`collection-display.can-grow`) on a phone: the table is cut off (\"Where from\" is clipped, \"Last seen\" is not there). The answer for a phone is rows that say every fact, so the page does not follow its key, whatever its code says."
+}
