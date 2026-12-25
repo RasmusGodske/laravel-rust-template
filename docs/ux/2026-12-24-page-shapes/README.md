@@ -10,5 +10,5 @@ Held against: the UX principles of design-principles 7.17 (page purpose, group b
 - **A detail page is `IndexFrame` + `DetailPanel`:** the facts of one thing as label and value, the page's action at the top right (the car page).
 - **The guest pages (sign in, sign up, second factor, consent) are on `GuestFrame`.**
 - Pictures: `after-<page>-<desktop|mobile>.png`, from `npm run screenshots` on the branch. The pages before this change are the ones of version 0.19 (a form of fields with a Save and a Cancel side by side; a bare definition list).
-- Pictures also of the magic-link and reset-password pages, the phone's sign-in and a person's two-factor page (desktop and phone).
+- Pictures also of the magic-link and reset-password pages (with links the local inbox really holds), the phone's sign-in and the second-factor step (with `AUTH_SECOND_FACTOR=admins`); sign-up is taken with sign-up switched on. They were redone on 25 Dec: the first ones showed a 404, the sign-in page and a dead link.
 - **Not held yet, said so:** the empty, failed and crowded states of each page: the pass held the pages' shape, not their states; the states are listed here for the pass that designs them: the car form with an error on the model year, the car page of a car that may not be changed (a written reason), a security page with no connected apps or tokens, a sign-up with an error.
