@@ -4,7 +4,10 @@ import { reactive } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 import { ComponentEnvironmentKey } from '@/stock-components/lib/componentEnvironment';
 import { desktopEnvironment } from '@/domain-components/modules/support/modules/testing/componentEnvironment';
-import { securityNoFactorsFixture } from '@/domain-components/modules/identity/modules/authentication/pages/SecurityPurePage/SecurityPurePage.fixtures';
+import {
+    securityNoFactorsFixture,
+    securityFixture,
+} from '@/domain-components/modules/identity/modules/authentication/pages/SecurityPurePage/SecurityPurePage.fixtures';
 
 const posts: Array<{ ok: boolean }> = [];
 const page = reactive<{ props: { problem?: string | null } }>({ props: {} });
@@ -54,6 +57,22 @@ describe('Security (the connected page)', () => {
         await userEvent.click(within(dialog).getByRole('button', { name: 'Send again' }));
         // The failed resend is the page's own finding, and the shell's attribute did not replace it.
         await vi.waitFor(() => expect(within(dialog).getByText('That did not work. Try again.')).toBeTruthy());
+    });
+
+    it('says a rejected request did not work, where it was sent', async () => {
+        render(Security, {
+            props: { ...securityFixture, section: 'tokens' },
+            global: {
+                provide: { [ComponentEnvironmentKey as symbol]: { ...desktopEnvironment(), viewport: document.body } },
+            },
+        });
+        visit.mockClear();
+        await userEvent.click(screen.getAllByRole('button', { name: 'Revoke' })[0]!);
+        const confirm = await screen.findByRole('alertdialog');
+        await userEvent.click(within(confirm).getByRole('button', { name: 'Revoke' }));
+        const options = visit.mock.calls.at(-1)![1] as { onError: () => void };
+        options.onError();
+        await vi.waitFor(() => expect(screen.getAllByText('That did not work. Try again.').length).toBeGreaterThan(0));
     });
 
     it('shows the same words from the server again when a new answer comes after they were dismissed', async () => {
