@@ -19,3 +19,4 @@ on these pictures; a change to a page with none has not been looked at.
 
 - [Page shapes, 24 Dec 2026](2026-12-24-page-shapes/README.md): forms, details and guest pages on shared frames.
 - [Pages on the list of UX decisions, 25 Dec 2026](2026-12-25-pages-on-the-list/README.md): "Actions", dialogs for small forms, "Open", rows on a phone.
+- [Security pages, 25 Dec 2026](2026-12-25-security-pages/README.md): one page per job, guest forms that keep what was typed, a confirmation titled with the thing.
