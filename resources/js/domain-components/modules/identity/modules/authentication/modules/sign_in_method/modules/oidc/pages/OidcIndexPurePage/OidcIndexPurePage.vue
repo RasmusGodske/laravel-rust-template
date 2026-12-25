@@ -7,7 +7,7 @@ Reasons, in order:
   2. Add a provider.
   3. Open a provider to change it or remove it; choose whether the sign-in page goes straight to the provider.
 Not here: a provider's own fields (its own page), which methods are on (Sign-in).
-UX decisions: collection-display.can-grow, row-actions-display.one, empty-display.nothing-yet, page-actions-placement.main, new-thing-wording.already-exists, unavailable-display.never-allowed, form-placement.large
+UX decisions: collection-display.can-grow, row-actions-display.one, empty-display.made-elsewhere, page-actions-placement.main, new-thing-wording.already-exists, unavailable-display.never-allowed, form-placement.large, action-feedback.worked, action-feedback.failed
 -->
 <script setup lang="ts">
 import { Inbox, Plug, Plus } from 'lucide-vue-next';
@@ -73,21 +73,21 @@ const goStraightByDeployment = computed(() => props.go_straight.source === 'depl
 
         <TablePanel v-if="providers.length === 0" ux-decision="collection-display.can-grow">
             <EmptyState
-                ux-decision="empty-display.nothing-yet"
+                ux-decision="empty-display.made-elsewhere"
                 :icon="Inbox"
                 :title="t('identity-authentication-sign-in-method-oidc-providers-empty-title')"
                 :description="t('identity-authentication-sign-in-method-oidc-providers-empty-description')"
-            />
+            >
+                <LinkButton v-if="create_check.refusal === null" :href="create_path"
+                    ><Plus class="size-4" />{{
+                        t('identity-authentication-sign-in-method-oidc-providers-add')
+                    }}</LinkButton
+                >
+            </EmptyState>
         </TablePanel>
         <TablePanel v-else ux-decision="collection-display.can-grow">
             <ul v-if="onPhone" class="divide-y divide-border" data-testid="provider-rows">
-                <ListRow
-                    v-for="row in providers"
-                    :key="row.key"
-                    :href="row.open_path"
-                    :title="row.label"
-                    :subtitle="row.issuer"
-                >
+                <ListRow v-for="row in providers" :key="row.key" :title="row.label" :subtitle="row.issuer">
                     <template #trailing
                         ><Badge dot :intent="row.in_use ? 'success' : 'neutral'">{{
                             row.in_use
@@ -95,6 +95,15 @@ const goStraightByDeployment = computed(() => props.go_straight.source === 'depl
                                 : t('identity-authentication-sign-in-method-oidc-providers-is-not-active')
                         }}</Badge></template
                     >
+                    <template #actions>
+                        <LinkButton
+                            :href="row.open_path"
+                            variant="outline"
+                            size="sm"
+                            data-ux-decision="row-actions-display.one"
+                            >{{ t('identity-authentication-sign-in-method-oidc-providers-open') }}</LinkButton
+                        >
+                    </template>
                 </ListRow>
             </ul>
             <DataTable v-else :rows="providers" :columns="columns" row-key="key">

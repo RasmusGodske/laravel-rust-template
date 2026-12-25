@@ -25,12 +25,15 @@ describe('OidcIndexPurePage', () => {
     });
 
     it('offers to add a provider as a link, and says there are none when there are none', () => {
-        show();
+        const listed = show();
         expect(screen.getByRole('link', { name: /Add provider/ }).getAttribute('href')).toBe(
             '/app/settings/sign-in/oidc/create',
         );
+        listed.unmount();
         const { unmount } = show(oidcIndexEmptyFixture);
         expect(screen.getByText('No providers yet')).toBeTruthy();
+        // Providers are added on a page of their own: the empty list says so and leads there (`empty-display.made-elsewhere`).
+        expect(screen.getAllByRole('link', { name: 'Add provider' })).toHaveLength(2);
         unmount();
     });
 
@@ -46,7 +49,7 @@ describe('OidcIndexPurePage', () => {
         expect(screen.getAllByRole('link', { name: 'Open' })).toHaveLength(oidcIndexFixture.providers.length);
     });
 
-    it('is rows on a phone: no table, each row opens its provider', () => {
+    it('is rows on a phone: no table, and an Open button on each row', () => {
         render(OidcIndexPurePage, { props: { ...oidcIndexFixture, componentEnvironment: phoneEnvironment() } });
         expect(screen.queryByRole('table')).toBeNull();
         expect(screen.getByTestId('provider-rows').querySelectorAll('li')).toHaveLength(

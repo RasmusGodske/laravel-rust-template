@@ -16,7 +16,9 @@ test('a person is invited in a dialog over the list, which has a Cancel, and is 
     await users.assertNoJavaScriptErrors();
 });
 
-test('the page that invites a user, still reachable by its address, loads without JavaScript errors', async ({ page }) => {
+test('the page that invites a user, still reachable by its address, loads without JavaScript errors', async ({
+    page,
+}) => {
     await signInAsAdmin(page);
     const invite = await new UserInvitePage(page).visit();
     await invite.assertNoBackButton();

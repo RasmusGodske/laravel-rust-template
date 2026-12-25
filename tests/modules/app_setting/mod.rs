@@ -184,3 +184,39 @@ async fn only_an_admin_sees_or_changes_settings(_app: Application) -> laravel::R
     assert_eq!(laravel::db::table("app_settings").count().await?, 0);
     Ok(())
 }
+
+#[laravel::test(app = ::app::modules::support::modules::testing::create)]
+async fn saving_the_value_that_is_already_in_force_writes_nothing_and_adds_no_activity(
+    _app: Application,
+) -> laravel::Result<()> {
+    let admin = Actor::user(user_with_password("root@example.com", true).await);
+    let changed_entries = || async {
+        let entries: Vec<String> = laravel::db::table("activity_entries").pluck("event_key").await?;
+        Ok::<usize, laravel::Error>(
+            entries
+                .iter()
+                .filter(|key| key.as_str() == "app_setting.changed")
+                .count(),
+        )
+    };
+
+    // The default is in force: sending it does not turn it into a saved value.
+    AppSettingUpdateOnBehalfService::new(&admin)
+        .save_many(vec![("test.colour", "red".to_owned())])
+        .await?;
+    assert_eq!(
+        AppSettingQueryService::read("test.colour").await?.source,
+        AppSettingSource::Default
+    );
+    assert_eq!(changed_entries().await?, 0);
+
+    // A saved value sent again is not written again either.
+    AppSettingUpdateOnBehalfService::new(&admin)
+        .save_many(vec![("test.colour", "green".to_owned())])
+        .await?;
+    AppSettingUpdateOnBehalfService::new(&admin)
+        .save_many(vec![("test.colour", "green".to_owned())])
+        .await?;
+    assert_eq!(changed_entries().await?, 1);
+    Ok(())
+}

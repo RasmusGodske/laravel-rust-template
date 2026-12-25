@@ -24,7 +24,9 @@ export class OidcShowPage extends PageObject {
     }
 
     async remove(): Promise<void> {
-        await this.button('Remove provider').click();
-        await this.button('Remove the provider').click();
+        // Removing is in the page's Actions menu, and asks once more in a dialog that names what stops working.
+        await this.button('Actions').click();
+        await this.page.getByRole('menuitem', { name: 'Remove provider' }).click();
+        await this.page.getByRole('button', { name: 'Remove the provider' }).click();
     }
 }

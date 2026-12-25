@@ -23,15 +23,10 @@ describe('OidcShowPurePage', () => {
         expect((screen.getByLabelText('Client secret') as HTMLInputElement).value).toBe('');
         await userEvent.click(screen.getByRole('button', { name: 'Save' }));
         expect(emitted().save).toHaveLength(1);
-        await userEvent.click(screen.getByRole('button', { name: /Remove/ }));
-        // Nothing is removed by the first press: the consequences are named and the second press does it.
-        expect(emitted().remove).toBeUndefined();
-        expect(screen.getByText(/stops people signing in through it/)).toBeTruthy();
-        await userEvent.click(screen.getByRole('button', { name: 'Keep it' }));
-        expect(screen.queryByText(/stops people signing in through it/)).toBeNull();
-        await userEvent.click(screen.getByRole('button', { name: /Remove/ }));
-        await userEvent.click(screen.getByRole('button', { name: 'Remove the provider' }));
-        expect(emitted().remove).toHaveLength(1);
+        // Removing is not a button of its own: it is in the page's Actions menu (a menu needs a real browser: the browser test opens it and
+        // proves the question that names what stops working, and that nothing goes before the second press).
+        expect(screen.getByRole('button', { name: 'Actions' })).toBeTruthy();
+        expect(screen.queryByRole('button', { name: /Remove/ })).toBeNull();
     });
 
     it('greys a provider the deployment sets, and offers neither saving nor removing', () => {
@@ -39,7 +34,7 @@ describe('OidcShowPurePage', () => {
         expect(screen.getAllByText(/set by the deployment/i).length).toBeGreaterThan(0);
         expect((screen.getByLabelText('Issuer') as HTMLInputElement).disabled).toBe(true);
         expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
-        expect(screen.queryByRole('button', { name: /Remove/ })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Actions' })).toBeNull();
         expect(screen.queryByRole('button', { name: /back/i })).toBeNull();
     });
 });

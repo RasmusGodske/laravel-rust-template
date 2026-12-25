@@ -40,7 +40,9 @@ export class UsersPage extends PageObject {
         await this.button('Invite a user').click();
         await expect(this.dialog()).toBeVisible();
         await this.dialog().getByLabel(/^Name/).fill(person.name);
-        await this.dialog().getByLabel(/^Email/).fill(person.email);
+        await this.dialog()
+            .getByLabel(/^Email/)
+            .fill(person.email);
         await this.dialog().getByRole('button', { name: 'Invite', exact: true }).click();
         await expect(this.dialog()).toHaveCount(0);
     }
