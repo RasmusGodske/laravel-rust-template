@@ -19,6 +19,18 @@ export class ServiceAccountsPage extends PageObject {
         await expect(this.dialog()).toHaveCount(0);
     }
 
+    /** A name the server refuses (none) is said at the field, and the dialog stays open; Cancel and open it anew: empty, and no refusal. */
+    async assertRefusedAtTheNameAndGoneWhenReopened(): Promise<void> {
+        await this.button('Create service account').click();
+        await this.dialog().getByRole('button', { name: 'Create service account' }).click();
+        await expect(this.dialog().getByRole('alert').first()).toBeVisible();
+        await this.dialog().getByRole('button', { name: 'Cancel' }).click();
+        await expect(this.dialog()).toHaveCount(0);
+        await this.button('Create service account').click();
+        await expect(this.dialog().getByLabel(/^Name/)).toHaveValue('');
+        await expect(this.dialog().getByRole('alert')).toHaveCount(0);
+    }
+
     /** The dialog has a Cancel that closes it and leaves the list as it was. */
     async assertCreateCanBeCancelled(): Promise<void> {
         await this.button('Create service account').click();
