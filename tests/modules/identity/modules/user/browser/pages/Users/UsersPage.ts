@@ -80,8 +80,10 @@ export class UsersPage extends PageObject {
     }
 
     /** Chooses Erase in the row's menu: nothing goes yet, a dialog asks first and names what goes with it. */
-    async startErasing(email: string): Promise<void> {
+    async startErasing(email: string, name?: string): Promise<void> {
         await this.choose(email, 'Erase');
+        // The question is titled with the person, not with the act.
+        if (name) await expect(this.confirmation().getByRole('heading', { name: `Erase ${name}?` })).toBeVisible();
         await expect(this.confirmation()).toBeVisible();
         await expect(this.confirmation().getByText(/removed for good/)).toBeVisible();
     }

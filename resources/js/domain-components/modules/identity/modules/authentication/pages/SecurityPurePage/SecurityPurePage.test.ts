@@ -165,6 +165,28 @@ describe('SecurityPurePage', () => {
         expect(emitted().renameFactor).toEqual([['f1', 'Laptop']]);
     });
 
+    it('closes the rename dialog when the server answers with the new name, and leaves it open while it has not', async () => {
+        const base = {
+            ...securityFixture,
+            section: 'factors' as const,
+            componentEnvironment: { ...desktopEnvironment(), viewport: document.body },
+        };
+        const { rerender } = render(SecurityPurePage, { props: base });
+        await chooseFromTheMenu('Rename');
+        expect(await screen.findByRole('dialog')).toBeTruthy();
+        // An answer that changes nothing (a refusal) leaves the dialog where it is.
+        await rerender({ ...base });
+        expect(screen.queryByRole('dialog')).not.toBeNull();
+        // The same ways to sign in with the first one renamed: the rename worked, so the dialog is gone.
+        await rerender({
+            ...base,
+            factors: base.factors.map((factor, index) =>
+                index === 0 ? { ...factor, name: 'Renamed laptop' } : factor,
+            ),
+        });
+        await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    });
+
     it('asks to set up a kind, and to add a passkey from a dialog', async () => {
         const { emitted } = render(SecurityPurePage, {
             props: {

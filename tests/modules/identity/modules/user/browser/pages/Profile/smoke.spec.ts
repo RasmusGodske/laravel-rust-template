@@ -36,6 +36,12 @@ for (const [screen, viewport] of [
     test.describe(`on ${screen}`, () => {
         test.use({ viewport });
 
+        test('the page names itself once', async ({ page }) => {
+            await signInAsAdmin(page);
+            const profile = await new ProfilePage(page).visit();
+            await profile.assertNamedOnce();
+        });
+
         test('the toast is in the window’s corner and does not cover the Save button', async ({ page }) => {
             await signInAsAdmin(page);
             const profile = await new ProfilePage(page).visit();

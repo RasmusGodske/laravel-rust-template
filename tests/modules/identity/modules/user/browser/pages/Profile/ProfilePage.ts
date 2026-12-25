@@ -6,6 +6,11 @@ export class ProfilePage extends PageObject {
     readonly landmark = 'Personal settings';
     readonly path = '/app/settings/profile';
 
+    /** The page names itself once, in its own header: the bar above holds no second copy (a phone showed it twice). */
+    async assertNamedOnce(): Promise<void> {
+        await expect(this.page.getByText('Personal settings', { exact: true })).toHaveCount(1);
+    }
+
     async rename(name: string): Promise<void> {
         await this.field('Name').fill(name);
         await this.button('Save').click();
