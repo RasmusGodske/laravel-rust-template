@@ -56,4 +56,15 @@ describe('OidcIndexPurePage', () => {
             oidcIndexFixture.providers.length,
         );
     });
+
+    it('shows what the server refused beside the switch', () => {
+        render(OidcIndexPurePage, {
+            props: {
+                ...oidcIndexFixture,
+                errors: { go_straight: 'It cannot be switched now.' },
+                componentEnvironment: desktopEnvironment(),
+            },
+        });
+        expect(screen.getByRole('alert').textContent).toContain('It cannot be switched now.');
+    });
 });

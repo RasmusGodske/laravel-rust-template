@@ -27,9 +27,16 @@ import { useTranslate } from '@/domain-components/modules/identity/modules/authe
 
 type Row = IdentityAuthenticationSignInMethodOidcIndex['providers'][number];
 
-const props = defineProps<
-    IdentityAuthenticationSignInMethodOidcIndex & { componentEnvironment: ComponentEnvironment }
->();
+const props = withDefaults(
+    defineProps<
+        IdentityAuthenticationSignInMethodOidcIndex & {
+            /** What the server refused, by field: shown beside the switch it concerns (`action-feedback.failed`). */
+            errors?: Partial<Record<'go_straight', string>>;
+            componentEnvironment: ComponentEnvironment;
+        }
+    >(),
+    { errors: () => ({}) },
+);
 const t = useTranslate(() => props.componentEnvironment);
 
 const emit = defineEmits<{
@@ -172,6 +179,9 @@ const goStraightByDeployment = computed(() => props.go_straight.source === 'depl
                               })
                             : t('identity-authentication-sign-in-method-oidc-go-straight-description')
                     }}
+                </p>
+                <p v-if="errors.go_straight" role="alert" class="mt-1 text-sm text-destructive">
+                    {{ errors.go_straight }}
                 </p>
             </div>
         </section>

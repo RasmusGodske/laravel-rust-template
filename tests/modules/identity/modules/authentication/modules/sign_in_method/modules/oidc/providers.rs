@@ -49,7 +49,7 @@ async fn the_list_has_the_deployments_provider_greyed_beside_the_added_ones_and_
     user_with_password("root@example.com", true).await;
     let admin = sign_in(&app, "root@example.com").await;
 
-    // An admin adds one with the deployment's key too, and another with a key of its own.
+    // An admin adds one with a key of its own, and one with the deployment's key, which is refused: people's links hang on a key, so it is not taken twice.
     app.post(PAGE)
         .with_cookies_from(&admin)
         .form(added("partners", "Partners"))
@@ -391,5 +391,39 @@ async fn a_provider_key_that_is_not_a_key_is_left_out_and_the_valid_one_beside_i
         .component("identity/authentication/sign_in_method/oidc/Index")
         .has_count("providers", 1)
         .equals("providers.0.key", "staff");
+    Ok(())
+}
+
+#[laravel::test(app = app_with_one_provider_from_the_environment)]
+async fn a_saved_row_with_the_key_the_deployment_now_sets_is_kept_in_the_list_marked_overridden_and_the_deployment_wins(
+    app: Application,
+) -> laravel::Result<()> {
+    user_with_password("root@example.com", true).await;
+    let admin = sign_in(&app, "root@example.com").await;
+    // A row added before the deployment began to set `staff` (it cannot be added now: the key is taken), made here by renaming one the page added.
+    app.post(PAGE)
+        .with_cookies_from(&admin)
+        .form(added("partners", "Staff (old)"))
+        .await
+        .assert_redirect();
+    let connection = laravel::db::default_connection()?;
+    laravel::db::query!(
+        connection,
+        "UPDATE oidc_providers SET key = 'staff' WHERE key = 'partners'"
+    )
+    .statement()
+    .await?;
+
+    app.get(PAGE)
+        .with_cookies_from(&admin)
+        .await
+        .assert_inertia()
+        .has_count("providers", 2)
+        .equals("providers.0.key", "staff")
+        .equals("providers.0.source", "deployment")
+        .equals("providers.0.issuer", "https://login.example.com")
+        .equals("providers.1.key", "staff")
+        .equals("providers.1.source", "saved")
+        .equals("providers.1.overridden", true);
     Ok(())
 }
