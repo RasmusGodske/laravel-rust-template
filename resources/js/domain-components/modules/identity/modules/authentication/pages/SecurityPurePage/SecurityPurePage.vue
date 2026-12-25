@@ -383,6 +383,9 @@ type AppLine = IdentityAuthenticationSecurity['mcp_apps'][number];
 const pagedSessions = usePagedRows(() => props.sessions, 10);
 const pagedTokens = usePagedRows(() => props.tokens, 10);
 const pagedApps = usePagedRows(() => props.mcp_apps, 10);
+/** A narrow screen (a phone) gets rows that say every fact, not a table that is cut off (`collection-display.can-grow@phone`). */
+const onPhone = computed(() => props.componentEnvironment.width < 640);
+
 const tokenColumns = computed<DataTableColumn<TokenLine>[]>(() => [
     { key: 'name', label: t('identity-authentication-security-column-name') },
     { key: 'created_at', nowrap: true, label: t('identity-authentication-security-column-created') },
@@ -487,6 +490,7 @@ function openSetup(kind: FactorKind) {
                 <LinkCard
                     v-for="card in cards"
                     :key="card.key"
+                    :compact="componentEnvironment.width < 640"
                     :href="card.href"
                     :icon="card.icon"
                     :title="card.title"
@@ -663,7 +667,49 @@ function openSetup(kind: FactorKind) {
 
         <template v-else-if="section === 'sessions'">
             <TablePanel ux-decision="collection-display.can-grow">
-                <DataTable :rows="pagedSessions.pageRows.value" :columns="sessionColumns" row-key="id">
+                <ul v-if="onPhone" class="divide-y divide-border" data-testid="session-rows">
+                    <li
+                        v-for="row in pagedSessions.pageRows.value"
+                        :key="row.id"
+                        class="flex items-start justify-between gap-3 px-4 py-3"
+                    >
+                        <div class="min-w-0">
+                            <p class="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
+                                {{ row.device || t('identity-authentication-security-unknown-device') }}
+                                <Badge v-if="row.current" intent="info">{{
+                                    t('identity-authentication-security-this-device')
+                                }}</Badge>
+                            </p>
+                            <dl class="mt-1 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-sm">
+                                <dt class="text-muted-foreground">
+                                    {{ t('identity-authentication-security-column-method') }}
+                                </dt>
+                                <dd class="text-foreground">{{ methodLabels[row.method] ?? row.method }}</dd>
+                                <dt class="text-muted-foreground">
+                                    {{ t('identity-authentication-security-column-where') }}
+                                </dt>
+                                <dd class="text-foreground">
+                                    {{ row.ip_address || t('identity-authentication-security-not-known') }}
+                                </dd>
+                                <dt class="text-muted-foreground">
+                                    {{ t('identity-authentication-security-column-last-seen') }}
+                                </dt>
+                                <dd class="text-foreground">
+                                    <When :value="row.last_seen_at" :component-environment="componentEnvironment" />
+                                </dd>
+                            </dl>
+                        </div>
+                        <Button
+                            v-if="!row.current"
+                            variant="outline"
+                            size="sm"
+                            :disabled="processing"
+                            @click="emit('revokeSession', row.id)"
+                            >{{ t('identity-authentication-security-sign-out') }}</Button
+                        >
+                    </li>
+                </ul>
+                <DataTable v-else :rows="pagedSessions.pageRows.value" :columns="sessionColumns" row-key="id">
                     <template #cell-device="{ row }">
                         <span class="flex flex-wrap items-center gap-2">
                             <span class="font-medium text-foreground">{{
@@ -758,7 +804,51 @@ function openSetup(kind: FactorKind) {
             </TablePanel>
             <template v-else
                 ><TablePanel ux-decision="collection-display.can-grow">
-                    <DataTable :rows="pagedApps.pageRows.value" :columns="appColumns" row-key="id">
+                    <ul v-if="onPhone" class="divide-y divide-border" data-testid="app-rows">
+                        <li
+                            v-for="row in pagedApps.pageRows.value"
+                            :key="row.id"
+                            class="flex items-start justify-between gap-3 px-4 py-3"
+                        >
+                            <div class="min-w-0">
+                                <p class="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
+                                    {{ row.name }}
+                                    <Badge v-if="row.revoked">{{
+                                        t('identity-authentication-security-status-revoked')
+                                    }}</Badge>
+                                </p>
+                                <dl class="mt-1 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-sm">
+                                    <dt class="text-muted-foreground">
+                                        {{ t('identity-authentication-security-column-connected') }}
+                                    </dt>
+                                    <dd class="text-foreground">
+                                        <When :value="row.connected_at" :component-environment="componentEnvironment" />
+                                    </dd>
+                                    <dt class="text-muted-foreground">
+                                        {{ t('identity-authentication-security-column-last-used') }}
+                                    </dt>
+                                    <dd class="text-foreground">
+                                        <When
+                                            v-if="row.last_used_at"
+                                            :value="row.last_used_at"
+                                            :component-environment="componentEnvironment"
+                                        /><span v-else class="text-muted-foreground">{{
+                                            t('identity-authentication-security-never-used')
+                                        }}</span>
+                                    </dd>
+                                </dl>
+                            </div>
+                            <Button
+                                v-if="!row.revoked"
+                                variant="outline"
+                                size="sm"
+                                :disabled="processing"
+                                @click="confirming = { kind: 'app', id: row.id, name: row.name }"
+                                >{{ t('identity-authentication-security-disconnect') }}</Button
+                            >
+                        </li>
+                    </ul>
+                    <DataTable v-else :rows="pagedApps.pageRows.value" :columns="appColumns" row-key="id">
                         <template #cell-name="{ row }">
                             <span class="flex flex-wrap items-center gap-2">
                                 <span class="font-medium text-foreground">{{ row.name }}</span>
@@ -821,7 +911,57 @@ function openSetup(kind: FactorKind) {
             </TablePanel>
             <template v-else
                 ><TablePanel ux-decision="collection-display.can-grow">
-                    <DataTable :rows="pagedTokens.pageRows.value" :columns="tokenColumns" row-key="id">
+                    <ul v-if="onPhone" class="divide-y divide-border" data-testid="token-rows">
+                        <li
+                            v-for="row in pagedTokens.pageRows.value"
+                            :key="row.id"
+                            class="flex items-start justify-between gap-3 px-4 py-3"
+                        >
+                            <div class="min-w-0">
+                                <p class="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
+                                    {{ row.name }}
+                                    <Badge v-if="row.revoked">{{
+                                        t('identity-authentication-security-status-revoked')
+                                    }}</Badge>
+                                </p>
+                                <dl class="mt-1 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-sm">
+                                    <dt class="text-muted-foreground">
+                                        {{ t('identity-authentication-security-column-created') }}
+                                    </dt>
+                                    <dd class="text-foreground">
+                                        <When :value="row.created_at" :component-environment="componentEnvironment" />
+                                    </dd>
+                                    <dt class="text-muted-foreground">
+                                        {{ t('identity-authentication-security-column-last-used') }}
+                                    </dt>
+                                    <dd class="text-foreground">
+                                        <When
+                                            v-if="row.last_used_at"
+                                            :value="row.last_used_at"
+                                            :component-environment="componentEnvironment"
+                                        /><span v-else class="text-muted-foreground">{{
+                                            t('identity-authentication-security-never-used')
+                                        }}</span>
+                                    </dd>
+                                    <dt class="text-muted-foreground">
+                                        {{ t('identity-authentication-security-column-expires') }}
+                                    </dt>
+                                    <dd class="text-foreground">
+                                        <When :value="row.expires_at" :component-environment="componentEnvironment" />
+                                    </dd>
+                                </dl>
+                            </div>
+                            <Button
+                                v-if="!row.revoked"
+                                variant="outline"
+                                size="sm"
+                                :disabled="processing"
+                                @click="confirming = { kind: 'token', id: row.id, name: row.name }"
+                                >{{ t('identity-authentication-security-revoke') }}</Button
+                            >
+                        </li>
+                    </ul>
+                    <DataTable v-else :rows="pagedTokens.pageRows.value" :columns="tokenColumns" row-key="id">
                         <template #cell-name="{ row }">
                             <span class="flex flex-wrap items-center gap-2">
                                 <span class="font-medium text-foreground">{{ row.name }}</span>

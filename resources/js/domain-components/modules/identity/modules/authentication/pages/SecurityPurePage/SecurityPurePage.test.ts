@@ -1,6 +1,9 @@
 import userEvent from '@testing-library/user-event';
 import { fireEvent, render, screen, within } from '@testing-library/vue';
-import { desktopEnvironment } from '@/domain-components/modules/support/modules/testing/componentEnvironment';
+import {
+    desktopEnvironment,
+    phoneEnvironment,
+} from '@/domain-components/modules/support/modules/testing/componentEnvironment';
 import { describe, expect, it, vi } from 'vitest';
 import { SecurityPurePage } from '.';
 import {
@@ -28,6 +31,23 @@ describe('SecurityPurePage', () => {
         expect(screen.getAllByText('Sign out')).toHaveLength(1);
         await userEvent.click(screen.getAllByText('Sign out')[0]!);
         expect(emitted().revokeSession).toEqual([['s2']]);
+    });
+
+    it('is rows on a phone that say every fact of a session, a token and an app, and no table', () => {
+        for (const [section, testId, facts] of [
+            ['sessions', 'session-rows', ['Signed in with', 'Where from', 'Last seen']],
+            ['tokens', 'token-rows', ['Created', 'Last used', 'Expires']],
+            ['apps', 'app-rows', ['Connected', 'Last used']],
+        ] as const) {
+            const view = render(SecurityPurePage, {
+                props: { ...securityFixture, section, componentEnvironment: phoneEnvironment() },
+            });
+            expect(screen.queryByRole('table')).toBeNull();
+            const rows = screen.getByTestId(testId);
+            expect(rows.querySelectorAll('li').length).toBeGreaterThan(0);
+            for (const fact of facts) expect(within(rows).getAllByText(fact).length).toBeGreaterThan(0);
+            view.unmount();
+        }
     });
 
     it('explains an empty log of changes, on the sessions page', () => {

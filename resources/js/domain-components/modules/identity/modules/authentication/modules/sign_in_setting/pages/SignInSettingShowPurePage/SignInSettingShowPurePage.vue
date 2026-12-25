@@ -150,6 +150,7 @@ const save = (): void => {
                     <LinkCard
                         v-for="page in pagesOfMethodsWithOwnRule"
                         :key="page.key"
+                        :compact="componentEnvironment.width < 640"
                         :href="page.href"
                         :icon="ChevronRight"
                         :title="page.label"
