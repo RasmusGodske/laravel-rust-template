@@ -158,3 +158,4 @@ stock-transfer-list-removed-heading = Fjernet · { $count }
 stock-transfer-list-removed-undo-one = Fortryd { $name }
 stock-transfer-list-removed-more = +{ $count } mere
 stock-account-menu-account = Konto
+stock-form-dialog-cancel = Annuller

@@ -7,6 +7,8 @@ import { Button } from '@/stock-components/primitives/Button';
 import { ModalClose } from '@/stock-components/primitives/Modal';
 import { cn } from '@/stock-components/lib/cn';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
+import type { SituationsAnsweredBy } from '@/stock-components/ux-decisions';
+
 
 /**
  * The confirm dialog, built on the UI SDK's alert dialog. It is used in the page's own template and nowhere else:
@@ -27,6 +29,11 @@ defineOptions({
 });
 
 const props = defineProps({
+    /** The UX decision this component is the answer to (the list: `ux-decisions/uxDecisions.ts`); it accepts only the situations it answers. */
+    uxDecision: {
+        type: String as PropType<SituationsAnsweredBy<'confirmation-dialog' | 'confirmation-dialog-with-consequences'>>,
+        required: true,
+    },
     /** Where the dialog opens: into `componentEnvironment.viewport`, sized against it. Required: a dialog never guesses what it is shown on. */
     componentEnvironment: {
         type: Object as PropType<ComponentEnvironment>,
@@ -142,6 +149,7 @@ const handleConfirmClick = async (event: MouseEvent): Promise<void> => {
                 class="pointer-events-auto fixed inset-0 z-modal bg-black/80 transition-opacity duration-200 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0"
             />
             <AlertDialogContent
+                :data-ux-decision="props.uxDecision"
                 inline
                 data-slot="alert-dialog-content"
                 :class="

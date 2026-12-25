@@ -13,7 +13,7 @@ const show = (fixture = serviceAccountNewFixture, extra = {}) =>
 describe('ServiceAccountNewPurePage', () => {
     it('is a page of its own with the name and a button named for what it does, and no back button', () => {
         show();
-        expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('New service account');
+        expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Create service account');
         expect(screen.getByLabelText(/Name/)).toBeTruthy();
         expect(screen.getByRole('button', { name: 'Create' })).toBeTruthy();
         expect(screen.queryByRole('button', { name: /back|cancel/i })).toBeNull();

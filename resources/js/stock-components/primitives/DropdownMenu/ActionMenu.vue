@@ -22,11 +22,18 @@ import { MenuItem } from '@/stock-components/primitives/Menu';
 import type { MenuItemDescriptor } from '@/stock-components/primitives/Menu';
 import DropdownMenu from './DropdownMenu.vue';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
+import type { SituationsAnsweredBy } from '@/stock-components/ux-decisions';
+
 
 type DropdownMenuSide = 'top' | 'right' | 'bottom' | 'left';
 type DropdownMenuAlign = 'start' | 'center' | 'end';
 
 const props = defineProps({
+    /** The UX decision this component is the answer to (the list: `ux-decisions/uxDecisions.ts`); it accepts only the situations it answers. */
+    uxDecision: {
+        type: String as PropType<SituationsAnsweredBy<'actions-menu'>>,
+        required: true,
+    },
     componentEnvironment: { type: Object as PropType<ComponentEnvironment>, required: true },
     /**
      * Items to render in the menu.
@@ -62,7 +69,7 @@ const props = defineProps({
 <template>
     <DropdownMenu :componentEnvironment="componentEnvironment" :align="props.align" :side="props.side">
         <template #trigger>
-            <Button variant="ghost" size="icon-sm" :aria-label="props.label">
+            <Button variant="ghost" size="icon-sm" :aria-label="props.label" :data-ux-decision="props.uxDecision">
                 <MoreVertical aria-hidden="true" class="size-5" />
             </Button>
         </template>

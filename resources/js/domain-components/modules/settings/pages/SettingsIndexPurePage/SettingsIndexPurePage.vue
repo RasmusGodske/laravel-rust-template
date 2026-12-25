@@ -30,6 +30,7 @@ const iconOf = (name: string): Component => icons[name] ?? Settings;
         <template #icon><Settings class="size-5" /></template>
         <EmptyState
             v-if="cards.length === 0"
+            ux-decision="empty-display.nothing-to-make"
             :icon="Inbox"
             :title="t('settings-index-no-cards-title')"
             :description="t('settings-index-no-cards-description')"

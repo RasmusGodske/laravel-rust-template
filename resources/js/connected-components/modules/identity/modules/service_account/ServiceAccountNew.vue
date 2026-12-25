@@ -9,7 +9,7 @@ import type { IdentityServiceAccountServiceAccountNew } from '@/domain-component
 const environment = useComponentEnvironment();
 const props = defineProps<IdentityServiceAccountServiceAccountNew>();
 const form = useForm({ name: '' });
-// The trail above the page (Service accounts / New service account) is the way back; the page's own header says its name.
+// The trail above the page (Service accounts / Create service account) is the way back; the page's own header says its name.
 defineOptions({
     layout: (props: IdentityServiceAccountServiceAccountNew) => [
         AppLayout,

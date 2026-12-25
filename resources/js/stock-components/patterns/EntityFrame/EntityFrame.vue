@@ -242,7 +242,7 @@ function followLink(value: string): void {
                         <EntityFrameActionButton v-for="action in secondaryActions" :key="action.label" :action="action" variant="outline" />
                         <EntityFrameActionButton v-if="primaryAction" :action="primaryAction" />
                     </slot>
-                    <ActionMenu :componentEnvironment="componentEnvironment" v-if="menuItems.length > 0" :items="menuItems" :label="menuLabel" />
+                    <ActionMenu ux-decision="page-actions-placement.rest" :componentEnvironment="componentEnvironment" v-if="menuItems.length > 0" :items="menuItems" :label="menuLabel" />
                 </div>
             </div>
             <div v-if="slots.notice" class="mt-4">

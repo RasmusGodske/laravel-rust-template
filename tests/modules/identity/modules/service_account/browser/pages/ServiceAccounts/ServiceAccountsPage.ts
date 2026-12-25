@@ -7,9 +7,9 @@ export class ServiceAccountsPage extends PageObject {
     readonly landmark = 'Service accounts';
     readonly path = '/app/settings/service-accounts';
 
-    /** Makes one the way a person does: "New service account" leads to a page of its own, which makes it. */
+    /** Makes one the way a person does: "Create service account" leads to a page of its own, which makes it. */
     async create(name: string): Promise<void> {
-        await this.button('New service account').click();
+        await this.button('Create service account').click();
         const form = new ServiceAccountNewPage(this.page);
         await form.assertLoaded();
         await form.create(name);
@@ -22,7 +22,7 @@ export class ServiceAccountsPage extends PageObject {
 
     async makeATokenFor(name: string): Promise<void> {
         await this.row(name).getByRole('button', { name: 'Actions' }).click();
-        await this.page.getByRole('menuitem', { name: 'Make a token' }).click();
+        await this.page.getByRole('menuitem', { name: 'Create token' }).click();
     }
 
     async assertListed(name: string): Promise<void> {

@@ -7,7 +7,7 @@ export class CarIndexPage extends PageObject {
     readonly path = '/app/cars';
 
     async startNewCar(): Promise<void> {
-        await this.button('New car').click();
+        await this.button('Create car').click();
     }
 
     /** The page is a list page: its name reads once (the frame's heading, not the top bar too), and it has no form open and no way back but the trail. */
@@ -20,7 +20,7 @@ export class CarIndexPage extends PageObject {
     }
 
     async assertCanAddCar(): Promise<void> {
-        await expect(this.button('New car')).toBeVisible();
+        await expect(this.button('Create car')).toBeVisible();
     }
 
     /** One row of the list, by the car's name. */
@@ -53,5 +53,32 @@ export class CarIndexPage extends PageObject {
     async assertNoPolicyBreach(): Promise<void> {
         const breaches = await this.page.evaluate(() => (window as unknown as { __breaches: string[] }).__breaches);
         expect(breaches).toEqual([]);
+    }
+
+    /** On a phone the list is rows with the search above, and no table: nothing is cut off and no Open button is squeezed to a letter. */
+    async assertRowsAndNotATable(): Promise<void> {
+        await expect(this.page.getByTestId('car-rows')).toBeVisible();
+        await expect(this.page.getByRole('table')).toHaveCount(0);
+        await expect(this.page.getByRole('textbox', { name: 'Search cars' })).toBeVisible();
+        const rows = this.page.getByTestId('car-rows');
+        const box = await rows.boundingBox();
+        const window = this.page.viewportSize()!;
+        expect(box!.x + box!.width, 'the rows fit the window').toBeLessThanOrEqual(window.width + 1);
+    }
+
+    /** A tap on a row opens the car. */
+    async tapRow(name: string): Promise<void> {
+        await this.page
+            .getByTestId('car-rows')
+            .getByRole('button', { name: new RegExp(name) })
+            .click();
+    }
+
+    /** The page's main action is at the top right, on a wide screen and on a phone (`page-actions-placement.main`). */
+    async assertMainActionAtTheTopRight(): Promise<void> {
+        const box = await this.button('Create car').boundingBox();
+        const window = this.page.viewportSize()!;
+        expect(box!.x + box!.width, 'at the end side of the window').toBeGreaterThan(window.width - 40);
+        expect(box!.y, 'in the page header, not under it').toBeLessThan(120);
     }
 }

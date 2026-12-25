@@ -1,0 +1,20 @@
+{
+    "files": [
+        "resources/js/domain-components/modules/car/pages/CarFormPurePage/CarFormPurePage.vue",
+        "resources/js/domain-components/modules/identity/modules/authentication/modules/factor/pages/PersonFactorsPurePage/PersonFactorsPurePage.vue",
+        "resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_method/modules/magic_link/pages/MagicLinkPurePage/MagicLinkPurePage.vue",
+        "resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_method/modules/password/pages/ResetPasswordPurePage/ResetPasswordPurePage.vue",
+        "resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/MobileSignInPurePage/MobileSignInPurePage.vue",
+        "resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/SignInPurePage/SignInPurePage.vue",
+        "resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/SignUpPurePage/SignUpPurePage.vue",
+        "resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_step/modules/second_factor/pages/SecondFactorPurePage/SecondFactorPurePage.vue",
+        "resources/js/domain-components/modules/identity/modules/authentication/pages/SecurityPurePage/SecurityPurePage.vue",
+        "resources/js/domain-components/modules/identity/modules/service_account/pages/ServiceAccountNewPurePage/ServiceAccountNewPurePage.vue",
+        "resources/js/domain-components/modules/identity/modules/service_account/pages/ServiceAccountsPurePage/ServiceAccountsPurePage.vue",
+        "resources/js/domain-components/modules/identity/modules/user/pages/ActivityPurePage/ActivityPurePage.vue",
+        "resources/js/domain-components/modules/identity/modules/user/pages/UserInvitePurePage/UserInvitePurePage.vue",
+        "resources/js/domain-components/modules/identity/modules/user/pages/UsersPurePage/UsersPurePage.vue",
+        "resources/js/domain-components/modules/mcp/modules/app/pages/ConsentPurePage/ConsentPurePage.vue",
+        "resources/js/domain-components/modules/settings/pages/SettingsIndexPurePage/SettingsIndexPurePage.vue"
+    ]
+}

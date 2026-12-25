@@ -17,4 +17,15 @@ describe('ProfilePurePage', () => {
         await userEvent.click(screen.getByText('Save'));
         expect(emitted().submit).toEqual([['Ada King']]);
     });
+
+    it('shows what the server refused at the name field, so a rejected save is not silent', () => {
+        render(ProfilePurePage, {
+            props: {
+                ...profileFixture,
+                errors: { name: 'The name may not be empty.' },
+                componentEnvironment: desktopEnvironment(),
+            },
+        });
+        expect(screen.getByText('The name may not be empty.')).toBeTruthy();
+    });
 });

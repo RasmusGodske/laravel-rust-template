@@ -40,6 +40,7 @@ export function renderEmptyState(title: string, options: EmptyStateOptions = {})
         render(EmptyState, {
             props: {
                 icon: Inbox,
+                uxDecision: 'empty-display.nothing-yet',
                 title,
                 ...(description !== undefined && { description }),
             },
