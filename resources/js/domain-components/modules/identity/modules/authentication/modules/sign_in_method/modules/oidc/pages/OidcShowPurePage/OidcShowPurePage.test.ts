@@ -29,6 +29,23 @@ describe('OidcShowPurePage', () => {
         expect(screen.queryByRole('button', { name: /Remove/ })).toBeNull();
     });
 
+    it('shows the email domains the provider owns, keeps them when saved, and sends what is typed', async () => {
+        const { emitted } = show({
+            ...oidcShowFixture,
+            provider: { ...oidcShowFixture.provider, email_domains: 'partners.example,other.example' },
+        });
+        const field = screen.getByLabelText('Email domains') as HTMLInputElement;
+        expect(field.value).toBe('partners.example,other.example');
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+        expect((emitted().save as unknown[][])[0]![0]).toMatchObject({
+            email_domains: 'partners.example,other.example',
+        });
+        await userEvent.clear(field);
+        await userEvent.type(field, 'new.example');
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+        expect((emitted().save as unknown[][])[1]![0]).toMatchObject({ email_domains: 'new.example' });
+    });
+
     it('greys a provider the deployment sets, and offers neither saving nor removing', () => {
         show(oidcShowByDeploymentFixture);
         expect(screen.getAllByText(/set by the deployment/i).length).toBeGreaterThan(0);

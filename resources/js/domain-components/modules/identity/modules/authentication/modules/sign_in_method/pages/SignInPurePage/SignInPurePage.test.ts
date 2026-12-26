@@ -127,6 +127,11 @@ describe('SignInPurePage', () => {
         expect(field.value).toBe('someone@else.example');
     });
 
+    it('says what the server refused about the address on the second step too, where the address stands', () => {
+        show({ ...signInStepTwoFixture, errors: { email: 'That is not an email address.' } });
+        expect(screen.getByTestId('provider-error').textContent).toContain('That is not an email address.');
+    });
+
     it('offers to create an account only where the project allows it', async () => {
         const { unmount } = show(signInFixture);
         expect(screen.queryByText('Create an account')).toBeNull();

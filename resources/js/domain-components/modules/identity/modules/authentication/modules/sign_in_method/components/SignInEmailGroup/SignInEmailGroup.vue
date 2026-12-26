@@ -86,12 +86,12 @@ const known = (way: SignInRegistryWay): Component | null => props.parts[way.key]
             }}</Button>
         </div>
         <p
-            v-if="stepTwoEmail && errors?.provider"
+            v-if="stepTwoEmail && (errors?.provider || errors?.email)"
             class="text-sm text-destructive"
             role="alert"
             data-testid="provider-error"
         >
-            {{ errors.provider }}
+            {{ errors.provider ?? errors.email }}
         </p>
         <FormField
             v-if="!stepTwoEmail"
