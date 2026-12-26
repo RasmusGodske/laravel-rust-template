@@ -10,12 +10,14 @@ depends_on:
     reason: Its authorization answers and rules about the thing itself are action checks.
   - module: support/runtime/translation
     reason: The provider sign-in's refusals (account not linked, no such user) are translated.
+  - module: identity/authentication/sign_in_registry
+    reason: "Its one registration: the settings line, the buttons, going straight, and forgetting a user."
   - module: identity/authentication/sign_in_setting
     reason: "Whether OIDC is on is a sign-in setting; the pages' trails pass through the Sign-in page; the method registers its own page with the overview."
   - module: support/runtime/web_areas
     reason: "The address the provider sends the visitor back to is found from the callback handler."
   - crate: inventory
-    reason: "Its hook, its settings, its table columns and its visibility registrations are submitted at compile time."
+    reason: "Its registration, its table columns and its visibility registrations are submitted at compile time."
   - crate: base64
     reason: "The ID token's claims and the PKCE challenge are base64url."
   - crate: sha2
@@ -35,7 +37,7 @@ depends_on:
 # OIDC
 
 The module owns everything about OpenID Connect and nothing else knows OpenID Connect: the Sign-in overview links to its page, and the sign-in page shows its
-buttons, each through a registration (`SignInSettingMethodHook`, `SignInMethodButtonHook`), so removing this module leaves them as they were.
+buttons, through its one registration (`SignInMethodRegistration`), so removing this module leaves them as they were.
 
 ## Providers
 

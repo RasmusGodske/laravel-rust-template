@@ -132,13 +132,6 @@ const emit = defineEmits<{
     dismissProblem: [];
 }>();
 
-const methodLabels = computed<Record<string, string>>(() => ({
-    password: t('identity-authentication-security-method-password'),
-    magic_link: t('identity-authentication-security-method-magic-link'),
-    passkey: t('identity-authentication-security-method-passkey'),
-    oidc: t('identity-authentication-security-method-oidc'),
-}));
-
 const form = reactive({ name: '', days: 30 as number | null });
 const tokenDialog = ref(false);
 // The secret of a token just made is shown in a dialog of its own, once, until the person closes it.
@@ -372,12 +365,6 @@ const kindDescriptions = computed<Record<FactorKind, string>>(() => ({
     email_code: t('identity-authentication-security-kind-description-email-code'),
     email_link: t('identity-authentication-security-kind-description-email-link'),
 }));
-const methodDescriptions = computed<Record<string, string>>(() => ({
-    password: t('identity-authentication-security-method-description-password'),
-    magic_link: t('identity-authentication-security-method-description-magic-link'),
-    passkey: t('identity-authentication-security-method-description-passkey'),
-    oidc: t('identity-authentication-security-method-description-oidc'),
-}));
 
 type TokenLine = IdentityAuthenticationSecurity['tokens'][number];
 type SessionLine = IdentityAuthenticationSecurity['sessions'][number];
@@ -569,9 +556,9 @@ function openSetup(kind: FactorKind) {
                 <RowList ux-decision="collection-display.stays-small">
                     <ListRow
                         v-for="method in sign_in_methods"
-                        :key="method"
-                        :title="methodLabels[method] ?? method"
-                        :description="methodDescriptions[method]"
+                        :key="method.key"
+                        :title="method.label"
+                        :description="method.description"
                     >
                         <template #status
                             ><Badge intent="success" dot>{{
@@ -688,7 +675,7 @@ function openSetup(kind: FactorKind) {
                                 <dt class="text-muted-foreground">
                                     {{ t('identity-authentication-security-column-method') }}
                                 </dt>
-                                <dd class="text-foreground">{{ methodLabels[row.method] ?? row.method }}</dd>
+                                <dd class="text-foreground">{{ row.method_label }}</dd>
                                 <dt class="text-muted-foreground">
                                     {{ t('identity-authentication-security-column-where') }}
                                 </dt>
@@ -724,7 +711,7 @@ function openSetup(kind: FactorKind) {
                             }}</Badge>
                         </span>
                     </template>
-                    <template #cell-method="{ row }">{{ methodLabels[row.method] ?? row.method }}</template>
+                    <template #cell-method="{ row }">{{ row.method_label }}</template>
                     <template #cell-ip_address="{ row }">{{
                         row.ip_address || t('identity-authentication-security-not-known')
                     }}</template>

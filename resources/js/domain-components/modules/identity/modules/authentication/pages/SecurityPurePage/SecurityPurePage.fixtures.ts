@@ -9,6 +9,7 @@ export const securityFixture: IdentityAuthenticationSecurity = {
         {
             id: 's1',
             method: 'password',
+            method_label: 'Password',
             device: 'Firefox on Linux',
             ip_address: '203.0.113.7',
             last_seen_at: '2026-01-15 12:00',
@@ -17,6 +18,7 @@ export const securityFixture: IdentityAuthenticationSecurity = {
         {
             id: 's2',
             method: 'magic_link',
+            method_label: 'Email link',
             device: '',
             ip_address: '',
             last_seen_at: '2026-01-14 08:00',
@@ -43,7 +45,10 @@ export const securityFixture: IdentityAuthenticationSecurity = {
     ],
     mcp_apps: [{ id: 'm1', name: 'Example client', connected_at: '2026-01-10', last_used_at: null, revoked: false }],
     new_secret: null,
-    sign_in_methods: ['password', 'magic_link'],
+    sign_in_methods: [
+        { key: 'password', label: 'Password', description: 'Your email address and a password.' },
+        { key: 'magic_link', label: 'Email link', description: 'A link we email you each time.' },
+    ],
     factors: [
         { id: 'f1', kind: 'passkey', name: "Martin's iPhone", added_at: '2026-01-10', last_used_at: '2026-01-14' },
         { id: 'f2', kind: 'authenticator_code', name: 'Authenticator app', added_at: '2026-01-11', last_used_at: null },

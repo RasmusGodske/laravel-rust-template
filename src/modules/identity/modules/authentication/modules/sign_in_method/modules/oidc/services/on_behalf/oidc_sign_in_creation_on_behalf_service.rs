@@ -89,7 +89,7 @@ impl<'a> OidcSignInCreationOnBehalfService<'a> {
             let next = SignInDoorService::complete_with_two_factors(
                 session,
                 user_id,
-                AuthenticationSignInMethodKind::Oidc,
+                AuthenticationSignInMethodKind::named("oidc"),
                 visitor,
             )
             .await?;
@@ -97,7 +97,7 @@ impl<'a> OidcSignInCreationOnBehalfService<'a> {
                 return Ok(OidcCallbackOutcome::SignedIn { to });
             }
         }
-        SignInDoorService::record_failure(AuthenticationSignInMethodKind::Oidc, user_id, visitor).await?;
+        SignInDoorService::record_failure(AuthenticationSignInMethodKind::named("oidc"), user_id, visitor).await?;
         Ok(OidcCallbackOutcome::Refused)
     }
 

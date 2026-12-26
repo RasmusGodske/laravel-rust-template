@@ -2,12 +2,8 @@
 description: The family of ways to prove who you are - password, magic link and OIDC. Each keeps its own table pointing at the user, and every one ends at the authentication module's single door. It also owns the sign-in and sign-up pages and how users come to exist.
 level: platform
 depends_on:
-  - module: identity/authentication/sign_in_method/password
-    reason: Erasing a user forgets the password, and creating one with a password sets it.
-  - module: identity/authentication/sign_in_method/magic_link
-    reason: A new user is enrolled for magic links, and erasing a user forgets the enrolment.
-  - module: identity/authentication/sign_in_method/oidc
-    reason: Erasing a user forgets their provider links.
+  - module: identity/authentication/sign_in_registry
+    reason: "Every method registers there once: the page asks for their buttons, a new account asks what each gives it, erasing a user asks each to forget, and none is named here."
   - module: identity/authentication/factor
     reason: Erasing a user forgets their factors, the magic link and the passkey being factors that live there.
   - module: identity/actor
@@ -43,6 +39,7 @@ Erasing a user deletes their rows in all of these tables (`SignInMethodDeletionS
 The family also owns the guest pages (sign in, sign up) and how users come to exist: `RegistrationCreationService` (the first
 admin) and `RegistrationCreationOnBehalfService` (sign-up and invitation, each only where `AUTH_SIGN_UP` allows).
 
-**A method with buttons of its own** (OpenID Connect: one per provider) registers a `SignInMethodButtonHook`: the sign-in page asks the hooks for its buttons and
-for where to send the person straight away, and has no OpenID Connect in it. (The parent still names each method's module for erasing a user's own rows,
-`SignInMethodDeletionService::forget_user`; that is older than this and is not changed here.)
+**Every method registers once** (`SignInMethodRegistration`, see [sign-in registry](../sign_in_registry/README.md)), from its own module, and this module asks the
+registrations and names none: the sign-in page asks for the buttons a method adds (OpenID Connect: one per provider) and where to send the person straight away,
+creating a user (`RegistrationCreationService`) tells each what a new account gets (a link to use, a password), `SignInMethodQueryService` asks whether the account
+has a credential of its own, and `SignInMethodDeletionService::forget_user` has each forget its rows. Deleting a method's module removes it from all of these.

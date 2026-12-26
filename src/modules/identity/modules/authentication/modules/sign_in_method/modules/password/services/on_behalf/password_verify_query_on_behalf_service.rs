@@ -41,13 +41,18 @@ impl<'a> PasswordVerifyQueryOnBehalfService<'a> {
         }
         let proven = PasswordVerifyQueryService::verify(email, password).await?;
         if let Some(user_id) = proven {
-            let next = SignInDoorService::complete(session, user_id, AuthenticationSignInMethodKind::Password, visitor)
-                .await?;
+            let next = SignInDoorService::complete(
+                session,
+                user_id,
+                AuthenticationSignInMethodKind::named("password"),
+                visitor,
+            )
+            .await?;
             if next != SignInNext::Refused {
                 return Ok(next);
             }
         }
-        SignInDoorService::record_failure(AuthenticationSignInMethodKind::Password, proven, visitor).await?;
+        SignInDoorService::record_failure(AuthenticationSignInMethodKind::named("password"), proven, visitor).await?;
         Ok(SignInNext::Refused)
     }
 }

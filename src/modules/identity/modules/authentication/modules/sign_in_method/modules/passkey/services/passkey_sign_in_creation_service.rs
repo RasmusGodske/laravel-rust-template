@@ -31,7 +31,12 @@ impl PasskeySignInCreationService {
         if !Self::can_sign_in().await?.is_allowed() {
             return Ok(SignInNext::Refused);
         }
-        SignInDoorService::complete_with_two_factors(session, user_id, AuthenticationSignInMethodKind::Passkey, visitor)
-            .await
+        SignInDoorService::complete_with_two_factors(
+            session,
+            user_id,
+            AuthenticationSignInMethodKind::named("passkey"),
+            visitor,
+        )
+        .await
     }
 }

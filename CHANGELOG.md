@@ -10,6 +10,14 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.25.0
+
+One registration per sign-in method. No change on the sign-in page; what changes is who knows which methods exist.
+
+- **A method registers once.** `SignInMethodRegistration` (module `identity/authentication/sign_in_registry`, new) replaces `SignInMethodButtonHook` and `SignInSettingMethodHook`. A method's own module submits it with `inventory::submit!` (`SignInMethodRegistration::new(key, order, switch, setting)` and `with_*` for what it answers: buttons and going straight, what a new account gets, erasing a user, a credential of their own). The settings overview, the sign-in page, creating a user (first admin, sign-up, invitation, `admin:create`), erasing a user, linking by email and the Security page ask the registrations and name no method; `SignInMethodDeletionService`, `SignInMethodQueryService` and `RegistrationCreationService` no longer name password, magic link or OpenID Connect, and the module `sign_in_method` no longer depends on them.
+- **A session records the method by its registered key.** `AuthenticationSignInMethodKind` is no longer an enum (`Password`, `MagicLink`, ...) but a key made with `AuthenticationSignInMethodKind::named("password")`; a stored name whose method is not registered is not shown. The Security page lists the ways to sign in, and names each session's method, with the label and description the method registers (they moved to the method's own translations: `...-method-label`, `...-method-description`); the words of the email link and single sign-on there are the ones the settings page shows.
+- *Catch up:* a project that never added a sign-in method of its own changes nothing: take the registry module, the registrations in the four methods, the changed `sign_in_method`, `sign_in_setting` and `authentication` files, the Security page (`sign_in_methods` is a list of `{ key, label, description }`, a session row has `method_label`), and run `npm run types:generate`. A project with a method of its own (the mobile app recipe's device key, say) replaces its `SignInSettingMethodHook` and `SignInMethodButtonHook` by one `SignInMethodRegistration` in its module, drops its line in `SignInMethodDeletionService`, its variant in `AuthenticationSignInMethodKind` (use `named("<key>")`) and its labels from `authentication/translations` (move them to the method's own, as above).
+
 ## 0.24.0
 
 A question on the list of UX decisions: `one-time-secret-display`.

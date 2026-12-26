@@ -1,7 +1,9 @@
 use laravel_rust_wayfinder::Page;
 
 use crate::modules::identity::modules::api_token::ApiTokenRow;
-use crate::modules::identity::modules::authentication::data::{AuthenticationSecurityLimits, AuthenticationSessionRow};
+use crate::modules::identity::modules::authentication::data::{
+    AuthenticationSecurityLimits, AuthenticationSecurityMethod, AuthenticationSessionRow,
+};
 use crate::modules::identity::modules::authentication::modules::factor::{FactorActivityRow, FactorRow};
 use crate::modules::mcp::modules::app::McpAppRow;
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
@@ -23,7 +25,7 @@ pub struct AuthenticationSecurityViewData {
     /// MCP clients the person connected through the browser.
     pub mcp_apps: Vec<McpAppRow>,
     /// The sign-in methods switched on in this app.
-    pub sign_in_methods: Vec<String>,
+    pub sign_in_methods: Vec<AuthenticationSecurityMethod>,
     /// The factors the person set up, not retired.
     pub factors: Vec<FactorRow>,
     /// The latest uses, failures and changes of their factors.

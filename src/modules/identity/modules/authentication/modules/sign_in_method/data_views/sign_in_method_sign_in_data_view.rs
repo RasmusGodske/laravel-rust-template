@@ -1,6 +1,7 @@
-use crate::modules::identity::modules::authentication::modules::sign_in_method::data::SignInMethodButtonHook;
+use crate::modules::identity::modules::authentication::modules::sign_in_method::data::SignInMethodButton;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::services::RegistrationCreationService;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::views::SignInMethodSignInViewData;
+use crate::modules::identity::modules::authentication::modules::sign_in_registry::SignInRegistryQueryService;
 use crate::modules::identity::modules::authentication::modules::sign_in_setting::SignInSettingQueryService;
 use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use crate::modules::web_shell::modules::breadcrumb::Breadcrumb;
@@ -12,8 +13,15 @@ impl SignInMethodSignInDataView {
     pub async fn view() -> laravel::Result<SignInMethodSignInViewData> {
         let settings = SignInSettingQueryService::current().await?;
         let mut method_buttons = Vec::new();
-        for hook in inventory::iter::<SignInMethodButtonHook> {
-            method_buttons.extend((hook.buttons)().await?);
+        for registration in SignInRegistryQueryService::all() {
+            if let Some(buttons) = registration.buttons
+                && settings.method_enabled(registration.key)
+            {
+                method_buttons.extend(buttons().await?.into_iter().map(|button| SignInMethodButton {
+                    label: button.label,
+                    href: button.href,
+                }));
+            }
         }
         Ok(SignInMethodSignInViewData {
             breadcrumbs: vec![Breadcrumb::current(&TranslationQueryService::text_now(
@@ -30,8 +38,10 @@ impl SignInMethodSignInDataView {
 
     /// Where the page sends the person at once, when a method says it should: the first that does.
     pub async fn goes_straight_to() -> laravel::Result<Option<String>> {
-        for hook in inventory::iter::<SignInMethodButtonHook> {
-            if let Some(address) = (hook.go_straight)().await? {
+        for registration in SignInRegistryQueryService::all() {
+            if let Some(go_straight) = registration.go_straight
+                && let Some(address) = go_straight().await?
+            {
                 return Ok(Some(address));
             }
         }

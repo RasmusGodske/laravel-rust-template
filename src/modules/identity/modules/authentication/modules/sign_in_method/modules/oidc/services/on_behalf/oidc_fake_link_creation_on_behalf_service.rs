@@ -45,7 +45,7 @@ impl<'a> OidcFakeLinkCreationOnBehalfService<'a> {
         let next = SignInDoorService::complete_with_two_factors(
             session,
             user_id,
-            AuthenticationSignInMethodKind::Oidc,
+            AuthenticationSignInMethodKind::named("oidc"),
             visitor,
         )
         .await?;

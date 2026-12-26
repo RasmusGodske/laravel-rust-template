@@ -45,17 +45,17 @@ impl<'a> DeviceKeySignInCreationOnBehalfService<'a> {
             if let Some(copied) = DeviceKeyQueryService::find_by_replaced_key(key).await? {
                 DeviceKeyDeletionService::revoke_for_replay(self.actor, copied).await?;
             }
-            SignInDoorService::record_failure(AuthenticationSignInMethodKind::DeviceKey, None, visitor).await?;
+            SignInDoorService::record_failure(AuthenticationSignInMethodKind::named("device_key"), None, visitor).await?;
             return Ok(DeviceKeySignInOutcome::Refused);
         };
         let user_id = device.user_id;
         if device.revoked_at.is_some() || device.expires_at <= laravel::now().into() {
-            SignInDoorService::record_failure(AuthenticationSignInMethodKind::DeviceKey, Some(user_id), visitor)
+            SignInDoorService::record_failure(AuthenticationSignInMethodKind::named("device_key"), Some(user_id), visitor)
                 .await?;
             return Ok(DeviceKeySignInOutcome::Refused);
         }
         // The key is one factor: when the project asks for a second one, the phone is sent on to the step.
-        let next = SignInDoorService::complete(session, user_id, AuthenticationSignInMethodKind::DeviceKey, visitor).await?;
+        let next = SignInDoorService::complete(session, user_id, AuthenticationSignInMethodKind::named("device_key"), visitor).await?;
         let Some(destination) = next.destination() else {
             return Ok(DeviceKeySignInOutcome::Refused);
         };

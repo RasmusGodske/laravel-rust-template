@@ -3,11 +3,14 @@ use laravel::prelude::Session;
 
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::api_token::ApiTokenQueryOnBehalfService;
-use crate::modules::identity::modules::authentication::data::AuthenticationSecurityLimits;
 use crate::modules::identity::modules::authentication::data::{AuthenticationError, StepUpAction};
+use crate::modules::identity::modules::authentication::data::{
+    AuthenticationSecurityLimits, AuthenticationSecurityMethod,
+};
 use crate::modules::identity::modules::authentication::modules::factor::{
     FactorQueryOnBehalfService, FactorRefusalReason, FactorStepUpQueryOnBehalfService,
 };
+use crate::modules::identity::modules::authentication::modules::sign_in_registry::SignInRegistryQueryService;
 use crate::modules::identity::modules::authentication::modules::sign_in_setting::SignInSettingQueryService;
 use crate::modules::identity::modules::authentication::role_handlers::web::security;
 use crate::modules::identity::modules::authentication::services::CurrentSessionQueryService;
@@ -74,10 +77,17 @@ impl<'a> AuthenticationSecurityDataView<'a> {
             None => ActionCheck::refused(FactorRefusalReason::VerifyFirst),
         };
         let settings = SignInSettingQueryService::current().await?;
-        let sign_in_methods = ["password", "magic_link", "passkey", "oidc"]
+        let sign_in_methods = SignInRegistryQueryService::all()
             .into_iter()
-            .filter(|method| settings.method_enabled(method))
-            .map(str::to_owned)
+            .filter(|registration| settings.method_enabled(registration.key))
+            .map(|registration| {
+                let setting = (registration.setting)();
+                AuthenticationSecurityMethod {
+                    key: registration.key.to_owned(),
+                    label: setting.label,
+                    description: setting.description,
+                }
+            })
             .collect();
         let security_breadcrumb = Breadcrumb::link(
             &TranslationQueryService::text_now(

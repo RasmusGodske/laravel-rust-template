@@ -1,9 +1,9 @@
 pub mod on_behalf;
 mod password_authorization_service;
+mod password_registration_service;
 mod password_reset_creation_service;
 mod password_reset_query_service;
 mod password_reset_update_service;
-mod password_setting_method_service;
 mod password_sign_in_creation_service;
 mod password_sign_in_deletion_service;
 mod password_sign_in_query_service;

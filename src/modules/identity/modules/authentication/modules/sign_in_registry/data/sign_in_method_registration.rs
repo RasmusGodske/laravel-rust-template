@@ -1,0 +1,96 @@
+use std::future::Future;
+use std::pin::Pin;
+
+use laravel::str::Uuid;
+
+use super::{SignInRegistryButton, SignInRegistryNewAccount, SignInRegistrySetting, SignInRegistrySwitch};
+
+/// What a method answers when asked, which may ask the database.
+pub type SignInRegistryFuture<T> = Pin<Box<dyn Future<Output = laravel::Result<T>> + Send>>;
+
+/// A sign-in method, registered once with `inventory::submit!` from its own module. Consumers ask every registration and name no method, so deleting the
+/// method's module leaves them as they were.
+pub struct SignInMethodRegistration {
+    /// The method's name as the settings and the sessions know it (`password`, `magic_link`).
+    pub key: &'static str,
+    /// Where the method stands among the others: lower first.
+    pub order: u32,
+    pub switch: SignInRegistrySwitch,
+    /// How the settings overview shows it.
+    pub setting: fn() -> SignInRegistrySetting,
+    /// Whether an account made by signing up can sign in with this method (a password, a link), so signing up is open only while one of them is on.
+    pub signs_up: bool,
+    /// The buttons the method adds to the sign-in page, asked only while the method is on.
+    pub buttons: Option<fn() -> SignInRegistryFuture<Vec<SignInRegistryButton>>>,
+    /// Where the sign-in page sends the person at once, when the method says it should.
+    pub go_straight: Option<fn() -> SignInRegistryFuture<Option<String>>>,
+    /// What a new account gets from this method.
+    pub new_account: Option<fn(SignInRegistryNewAccount) -> SignInRegistryFuture<()>>,
+    /// Forget what the method holds for a user who is erased.
+    pub erase: Option<fn(Uuid) -> SignInRegistryFuture<()>>,
+    /// Whether the user has a credential of their own that a provider did not vouch for.
+    pub own_credential: Option<fn(Uuid) -> SignInRegistryFuture<bool>>,
+}
+
+impl SignInMethodRegistration {
+    #[must_use]
+    pub const fn new(
+        key: &'static str,
+        order: u32,
+        switch: SignInRegistrySwitch,
+        setting: fn() -> SignInRegistrySetting,
+    ) -> Self {
+        Self {
+            key,
+            order,
+            switch,
+            setting,
+            signs_up: false,
+            buttons: None,
+            go_straight: None,
+            new_account: None,
+            erase: None,
+            own_credential: None,
+        }
+    }
+
+    #[must_use]
+    pub const fn signing_up(mut self) -> Self {
+        self.signs_up = true;
+        self
+    }
+
+    #[must_use]
+    pub const fn with_buttons(
+        mut self,
+        buttons: fn() -> SignInRegistryFuture<Vec<SignInRegistryButton>>,
+        go_straight: fn() -> SignInRegistryFuture<Option<String>>,
+    ) -> Self {
+        self.buttons = Some(buttons);
+        self.go_straight = Some(go_straight);
+        self
+    }
+
+    #[must_use]
+    pub const fn with_new_account(
+        mut self,
+        new_account: fn(SignInRegistryNewAccount) -> SignInRegistryFuture<()>,
+    ) -> Self {
+        self.new_account = Some(new_account);
+        self
+    }
+
+    #[must_use]
+    pub const fn with_erase(mut self, erase: fn(Uuid) -> SignInRegistryFuture<()>) -> Self {
+        self.erase = Some(erase);
+        self
+    }
+
+    #[must_use]
+    pub const fn with_own_credential(mut self, own_credential: fn(Uuid) -> SignInRegistryFuture<bool>) -> Self {
+        self.own_credential = Some(own_credential);
+        self
+    }
+}
+
+inventory::collect!(SignInMethodRegistration);

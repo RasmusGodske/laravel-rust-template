@@ -23,9 +23,13 @@ pub async fn sign_up(
         .await?
     {
         RegistrationOutcome::Created(user_id) => {
-            let next =
-                SignInDoorService::complete(&session, user_id, AuthenticationSignInMethodKind::Password, &visitor)
-                    .await?;
+            let next = SignInDoorService::complete(
+                &session,
+                user_id,
+                AuthenticationSignInMethodKind::named("password"),
+                &visitor,
+            )
+            .await?;
             Ok(Redirect::to(
                 next.destination().unwrap_or_else(|| WebArea::App.path().to_owned()),
             ))

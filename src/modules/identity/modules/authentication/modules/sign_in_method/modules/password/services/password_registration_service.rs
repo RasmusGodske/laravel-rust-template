@@ -1,0 +1,56 @@
+use laravel::str::Uuid;
+
+use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::password::services::{
+    PasswordSignInDeletionService, PasswordSignInQueryService, PasswordSignInUpdateService,
+};
+use crate::modules::identity::modules::authentication::modules::sign_in_registry::{
+    SignInMethodRegistration, SignInRegistryFuture, SignInRegistryNewAccount, SignInRegistrySetting,
+    SignInRegistrySwitch,
+};
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
+
+/// Registers this method once: the settings overview, a new account's password, erasing a user, and the password as a credential of their own.
+pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::password) struct PasswordRegistrationService;
+
+impl PasswordRegistrationService {
+    fn setting() -> SignInRegistrySetting {
+        SignInRegistrySetting {
+            label: TranslationQueryService::text_now(
+                "identity-authentication-sign-in-method-password-method-label",
+                &[],
+            ),
+            description: TranslationQueryService::text_now(
+                "identity-authentication-sign-in-method-password-method-description",
+                &[],
+            ),
+            page: None,
+            description_when_on: None,
+            description_when_off: None,
+        }
+    }
+
+    fn new_account(account: SignInRegistryNewAccount) -> SignInRegistryFuture<()> {
+        Box::pin(async move {
+            if let Some(password) = account.fields.get("password") {
+                PasswordSignInUpdateService::set(account.user_id, password).await?;
+            }
+            Ok(())
+        })
+    }
+
+    fn erase(user_id: Uuid) -> SignInRegistryFuture<()> {
+        Box::pin(async move { PasswordSignInDeletionService::forget(user_id).await })
+    }
+
+    fn own_credential(user_id: Uuid) -> SignInRegistryFuture<bool> {
+        Box::pin(async move { PasswordSignInQueryService::has_password(user_id).await })
+    }
+}
+
+inventory::submit! {
+    SignInMethodRegistration::new("password", 10, SignInRegistrySwitch::Ticked, PasswordRegistrationService::setting)
+        .signing_up()
+        .with_new_account(PasswordRegistrationService::new_account)
+        .with_erase(PasswordRegistrationService::erase)
+        .with_own_credential(PasswordRegistrationService::own_credential)
+}
