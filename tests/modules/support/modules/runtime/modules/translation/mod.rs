@@ -20,7 +20,7 @@ async fn a_browser_that_asks_for_danish_is_answered_in_english_unless_the_settin
         .header("accept-language", "da-DK,da;q=0.9")
         .form(WRONG_PASSWORD)
         .await;
-    response.assert_session_has("status", "That email and password do not match.");
+    response.assert_invalid_messages(&[("password", "That email and password do not match.")]);
     response.assert_header("content-language", "en");
 }
 
@@ -32,11 +32,11 @@ async fn with_the_setting_on_the_browsers_language_decides_and_the_response_says
         .header("accept-language", "da-DK,da;q=0.9,en;q=0.5")
         .form(WRONG_PASSWORD)
         .await;
-    danish.assert_session_has("status", "Mailen og adgangskoden passer ikke sammen.");
+    danish.assert_invalid_messages(&[("password", "Mailen og adgangskoden passer ikke sammen.")]);
     danish.assert_header("content-language", "da");
 
     let english = app.post("/auth/sign-in/password").form(WRONG_PASSWORD).await;
-    english.assert_session_has("status", "That email and password do not match.");
+    english.assert_invalid_messages(&[("password", "That email and password do not match.")]);
     english.assert_header("content-language", "en");
 }
 
@@ -48,7 +48,7 @@ async fn a_language_the_app_does_not_have_gets_the_default(app: Application) {
         .header("accept-language", "ja,fr;q=0.8")
         .form(WRONG_PASSWORD)
         .await;
-    response.assert_session_has("status", "That email and password do not match.");
+    response.assert_invalid_messages(&[("password", "That email and password do not match.")]);
 }
 
 #[laravel::test(app = ::app::modules::support::modules::testing::create)]

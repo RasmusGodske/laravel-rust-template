@@ -25,6 +25,8 @@ const props = defineProps<
         parts: SignInParts;
         componentEnvironment: ComponentEnvironment;
         /** Counts the server's answers: each one empties the password and nothing else, so a failed send keeps what was typed. */ answerCount?: number;
+        /** What the server refused at each field, by the field's name. */
+        errors?: Record<string, string>;
     }
 >();
 const t = useTranslate(() => props.componentEnvironment);
@@ -79,6 +81,7 @@ const showLine = computed(() => onePress.value.length > 0 && withEmail.value.len
             :parts="parts"
             :fills-the-field="ways.some((way) => way.fills_email_field)"
             :answer-count="answerCount ?? 0"
+            :errors="errors ?? {}"
             :component-environment="componentEnvironment"
         />
         <Button v-if="sign_up_check.refusal === null" variant="ghost" @click="emit('signUp')">{{

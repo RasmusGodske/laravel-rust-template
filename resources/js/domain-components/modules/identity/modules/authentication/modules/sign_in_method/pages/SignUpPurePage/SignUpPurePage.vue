@@ -26,6 +26,8 @@ const props = defineProps<
         parts: SignInParts;
         componentEnvironment: ComponentEnvironment;
         /** Counts the server's answers: each one empties the secrets (a password) and nothing else, so a failed send keeps what was typed. */ answerCount?: number;
+        /** What the server refused at each field, by the field's name. */
+        errors?: Record<string, string>;
     }
 >();
 const t = useTranslate(() => props.componentEnvironment);
@@ -43,12 +45,14 @@ provide(signUpFormKey, { fields });
             <FormField
                 :label="t('identity-authentication-sign-in-method-sign-up-name')"
                 :hint="t('identity-authentication-sign-in-method-sign-up-name-hint')"
+                :error="errors?.name"
             >
                 <TextInput v-model="form.name" />
             </FormField>
             <FormField
                 :label="t('identity-authentication-sign-in-method-sign-up-email')"
                 :hint="t('identity-authentication-sign-in-method-sign-up-email-hint')"
+                :error="errors?.email"
             >
                 <TextInput v-model="form.email" type="email" autocomplete="email" />
             </FormField>
@@ -60,6 +64,7 @@ provide(signUpFormKey, { fields });
                     email=""
                     :primary="false"
                     :answer-count="answerCount ?? 0"
+                    :errors="errors ?? {}"
                     :component-environment="componentEnvironment"
                 />
                 <p v-else class="text-sm text-destructive" role="alert" data-testid="way-without-part">
