@@ -54,14 +54,25 @@ describe('PasswordSignInPart', () => {
         expect(screen.queryByRole('button', { name: 'Forgot password?' })).toBeNull();
     });
 
-    it('empties the password when the server answers', async () => {
-        const first = inGroup({ forgot_password: false }, { answerCount: 0 });
-        const { rerender } = render(first.Host);
+    it('empties the password when the server answers, so a failed sign-in keeps nothing secret', async () => {
+        const Host = defineComponent({
+            props: { answerCount: { type: Number, default: 0 } },
+            setup(props) {
+                provide(emailGroupKey, { onSubmit: () => () => undefined });
+                return () =>
+                    h(PasswordSignInPart, {
+                        data: { forgot_password: false },
+                        email: 'ada@example.com',
+                        primary: true,
+                        answerCount: props.answerCount,
+                        componentEnvironment: desktopEnvironment(),
+                    });
+            },
+        });
+        const { rerender } = render(Host, { props: { answerCount: 0 } });
         await userEvent.type(screen.getByLabelText('Password'), 'a secret nobody should keep');
-        await rerender({});
-        // A new answer is a new count: the part empties the field.
-        const again = inGroup({ forgot_password: false }, { answerCount: 1 });
-        const view = render(again.Host);
-        expect((view.getAllByLabelText('Password').at(-1) as HTMLInputElement).value).toBe('');
+        expect((screen.getByLabelText('Password') as HTMLInputElement).value).toBe('a secret nobody should keep');
+        await rerender({ answerCount: 1 });
+        expect((screen.getByLabelText('Password') as HTMLInputElement).value).toBe('');
     });
 });
