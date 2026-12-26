@@ -24,17 +24,20 @@ depends_on:
 
 # Sign-in methods
 
-A user knows nothing of how they sign in. Each method here is built on top of the user and keeps
-its own table:
+A user knows nothing of how they sign in. Each method is a module of its own under `modules/`, built on top of the user, with its own README, its
+own table (a migration of its own) and its own route file. No code names a method: a method is added or deleted by its folder, its route file, its
+line in `modules/mod.rs` and its row here (the docs check wants every README linked from a doc).
 
 | Method | Table | Proves who someone is by |
 | --- | --- | --- |
 | [password](modules/password/README.md) | `password_sign_ins` | a password, stored as a hash |
-| [magic link](modules/magic_link/README.md) | `magic_link_sign_ins`, `link_tokens` | a single-use link sent to their email |
+| [magic link](modules/magic_link/README.md) | `magic_link_sign_ins` | a single-use link sent to their email |
+| [passkey](modules/passkey/README.md) | none (the passkey is a factor) | a passkey checked by face, finger or device code |
 | [OIDC](modules/oidc/README.md) | `oidc_sign_ins` | the provider's user id, never the email alone |
 
-A user can have several. Which methods are on is the sign-in settings (the `AUTH_METHODS` setting of the deployment, or what an admin saved); OpenID Connect is on when a provider is active.
-Erasing a user deletes their rows in all of these tables (`SignInMethodDeletionService::forget_user`).
+A user can have several. Which methods are on is the sign-in settings (the `AUTH_METHODS` setting of the deployment, or what an admin saved); a method that is
+on by a rule of its own (OpenID Connect: a provider is active) says so itself. Erasing a user has every registered method forget its rows
+(`SignInMethodDeletionService::forget_user`).
 
 The family also owns the guest pages (sign in, sign up) and how users come to exist: `RegistrationCreationService` (the first
 admin) and `RegistrationCreationOnBehalfService` (sign-up and invitation, each only where `AUTH_SIGN_UP` allows).
