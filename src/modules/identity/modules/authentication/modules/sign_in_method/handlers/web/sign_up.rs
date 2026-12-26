@@ -23,7 +23,7 @@ pub async fn sign_up(
         .await?
     {
         RegistrationOutcome::Created(user_id) => {
-            let Some(proof) =
+            let Some(method_key) =
                 RegistrationCreationOnBehalfService::new(&guest).key_of_the_method_taking_the_sign_up_secret()
             else {
                 return Ok(Redirect::route(super::sign_in_page, ()));
@@ -31,7 +31,7 @@ pub async fn sign_up(
             let next = SignInDoorService::complete(
                 &session,
                 user_id,
-                AuthenticationSignInMethodKind::named(proof),
+                AuthenticationSignInMethodKind::named(method_key),
                 &visitor,
             )
             .await?;

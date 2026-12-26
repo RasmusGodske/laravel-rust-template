@@ -29,11 +29,11 @@ pub struct SignInMethodRegistration {
     /// Where the sign-in page sends the person at once, when the method says it should.
     pub go_straight: Option<fn() -> SignInRegistryFuture<Option<String>>>,
     /// What a new account gets from this method.
-    pub new_account: Option<fn(SignInRegistryNewAccount) -> SignInRegistryFuture<()>>,
+    pub set_up_new_account: Option<fn(SignInRegistryNewAccount) -> SignInRegistryFuture<()>>,
     /// Forget what the method holds for a user who is erased.
     pub forget: Option<fn(Uuid) -> SignInRegistryFuture<()>>,
     /// Whether the user has a credential of their own that a provider did not vouch for.
-    pub own_credential: Option<fn(Uuid) -> SignInRegistryFuture<bool>>,
+    pub has_own_credential: Option<fn(Uuid) -> SignInRegistryFuture<bool>>,
 }
 
 impl SignInMethodRegistration {
@@ -54,9 +54,9 @@ impl SignInMethodRegistration {
             on_from_the_start: false,
             buttons: None,
             go_straight: None,
-            new_account: None,
+            set_up_new_account: None,
             forget: None,
-            own_credential: None,
+            has_own_credential: None,
         }
     }
 
@@ -90,11 +90,11 @@ impl SignInMethodRegistration {
     }
 
     #[must_use]
-    pub const fn with_new_account(
+    pub const fn with_set_up_new_account(
         mut self,
-        new_account: fn(SignInRegistryNewAccount) -> SignInRegistryFuture<()>,
+        set_up_new_account: fn(SignInRegistryNewAccount) -> SignInRegistryFuture<()>,
     ) -> Self {
-        self.new_account = Some(new_account);
+        self.set_up_new_account = Some(set_up_new_account);
         self
     }
 
@@ -105,8 +105,8 @@ impl SignInMethodRegistration {
     }
 
     #[must_use]
-    pub const fn with_own_credential(mut self, own_credential: fn(Uuid) -> SignInRegistryFuture<bool>) -> Self {
-        self.own_credential = Some(own_credential);
+    pub const fn with_has_own_credential(mut self, has_own_credential: fn(Uuid) -> SignInRegistryFuture<bool>) -> Self {
+        self.has_own_credential = Some(has_own_credential);
         self
     }
 }

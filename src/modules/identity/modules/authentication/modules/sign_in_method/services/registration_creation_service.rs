@@ -96,15 +96,15 @@ impl RegistrationCreationService {
     async fn give_the_account_its_methods(user_id: laravel::str::Uuid, password: Option<&str>) -> laravel::Result<()> {
         let mut fields = BTreeMap::new();
         // The form's secret goes to the method that takes it.
-        if let (Some(password), Some(proof)) = (
+        if let (Some(password), Some(method_key)) = (
             password,
             SignInMethodQueryService::key_of_the_method_taking_the_sign_up_secret(),
         ) {
-            fields.insert(proof.to_owned(), password.to_owned());
+            fields.insert(method_key.to_owned(), password.to_owned());
         }
         for registration in SignInRegistryQueryService::all() {
-            if let Some(new_account) = registration.new_account {
-                new_account(SignInRegistryNewAccount {
+            if let Some(set_up_new_account) = registration.set_up_new_account {
+                set_up_new_account(SignInRegistryNewAccount {
                     user_id,
                     fields: fields.clone(),
                 })

@@ -29,7 +29,7 @@ impl MagicLinkRegistrationService {
         }
     }
 
-    fn new_account(account: SignInRegistryNewAccount) -> SignInRegistryFuture<()> {
+    fn set_up_new_account(account: SignInRegistryNewAccount) -> SignInRegistryFuture<()> {
         Box::pin(async move { MagicLinkSignInCreationService::enroll(account.user_id).await })
     }
 
@@ -42,6 +42,6 @@ inventory::submit! {
     SignInMethodRegistration::new("magic_link", 20, SignInRegistrySwitch::Ticked, MagicLinkRegistrationService::setting)
         .on_from_the_start()
         .signing_up()
-        .with_new_account(MagicLinkRegistrationService::new_account)
+        .with_set_up_new_account(MagicLinkRegistrationService::set_up_new_account)
         .with_forget(MagicLinkRegistrationService::forget)
 }
