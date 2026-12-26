@@ -5,6 +5,7 @@ Job: set a new password.
 Reasons, in order:
   1. Choose the new password.
 Not here: signing in (the other page).
+UX decisions: none needed
 -->
 <script setup lang="ts">
 import { ref, watch } from 'vue';

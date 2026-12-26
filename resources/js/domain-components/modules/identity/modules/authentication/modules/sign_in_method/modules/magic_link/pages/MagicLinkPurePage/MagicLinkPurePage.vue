@@ -5,6 +5,7 @@ Job: finish signing in.
 Reasons, in order:
   1. Continue: the link works once.
 Not here: asking for a new link (the sign-in page).
+UX decisions: none needed
 -->
 <script setup lang="ts">
 import { Button } from '@/stock-components/primitives/Button';

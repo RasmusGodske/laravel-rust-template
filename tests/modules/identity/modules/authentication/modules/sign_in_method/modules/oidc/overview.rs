@@ -14,9 +14,9 @@ async fn openid_connect_is_on_when_a_provider_is_active_and_with_no_method_ticke
     // OpenID Connect is not a method to tick: it is listed, but not ticked, and off while no provider is active.
     let page = app.get("/app/settings/sign-in").with_cookies_from(&admin).await;
     page.assert_inertia()
-        .equals("methods.3.key", "oidc")
-        .equals("methods.3.ticked", false)
-        .equals("methods.3.on", false)
+        .equals(&format!("methods.{}.key", oidc_position()), "oidc")
+        .equals(&format!("methods.{}.ticked", oidc_position()), false)
+        .equals(&format!("methods.{}.on", oidc_position()), false)
         .equals("methods.0.ticked", true);
     // Naming it in the setting is a mistake.
     app.put("/app/settings/sign-in")
@@ -53,7 +53,7 @@ async fn openid_connect_is_on_when_a_provider_is_active_and_with_no_method_ticke
     let page = app.get("/app/settings/sign-in").with_cookies_from(&admin).await;
     page.assert_inertia()
         .equals("settings.0.value", "none")
-        .equals("methods.3.on", true);
+        .equals(&format!("methods.{}.on", oidc_position()), true);
     // The sign-in page then has the provider's button and no password form.
     app.get("/auth/sign-in")
         .await
@@ -83,7 +83,7 @@ async fn openid_connect_is_on_when_a_provider_is_active_and_with_no_method_ticke
         .with_cookies_from(&admin)
         .await
         .assert_inertia()
-        .equals("methods.3.on", true);
+        .equals(&format!("methods.{}.on", oidc_position()), true);
 
     // With a method ticked again, it may be switched off: it keeps its row, has no button, and OpenID Connect is off.
     app.put("/app/settings/sign-in")
@@ -100,7 +100,7 @@ async fn openid_connect_is_on_when_a_provider_is_active_and_with_no_method_ticke
         .with_cookies_from(&admin)
         .await
         .assert_inertia()
-        .equals("methods.3.on", false);
+        .equals(&format!("methods.{}.on", oidc_position()), false);
     app.get("/auth/sign-in").await.assert_inertia().has_count("ways", 1);
     assert_eq!(laravel::db::table("oidc_providers").count().await?, 1);
     Ok(())
@@ -126,4 +126,13 @@ async fn it_says_where_its_own_page_is(app: Application) -> laravel::Result<()> 
                 .any(|method| method["key"] == "oidc" && method["page"]["href"] == "/app/settings/sign-in/oidc")
         });
     Ok(())
+}
+
+/// Where OpenID Connect stands in the list of methods the overview gets.
+fn oidc_position() -> usize {
+    use app::modules::identity::modules::authentication::modules::sign_in_registry::SignInRegistryQueryService;
+    SignInRegistryQueryService::all()
+        .iter()
+        .position(|registration| registration.key == "oidc")
+        .expect("OpenID Connect is registered")
 }

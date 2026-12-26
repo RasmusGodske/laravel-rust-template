@@ -62,10 +62,7 @@ async fn an_admin_saves_the_methods_a_bad_value_saves_nothing_and_a_normal_user_
 
     app.put("/app/settings/sign-in")
         .with_cookies_from(&admin)
-        .form([
-            ("methods", format!("{},{}", ticked()[0], ticked()[1]).as_str()),
-            ("sign_up", "open"),
-        ])
+        .form([("methods", ticked()[0]), ("sign_up", "open")])
         .await
         .assert_redirect();
     app.get("/app/settings/sign-in")
@@ -73,7 +70,7 @@ async fn an_admin_saves_the_methods_a_bad_value_saves_nothing_and_a_normal_user_
         .await
         .assert_inertia()
         .equals("settings.0.source", "saved")
-        .equals("settings.0.value", format!("{},{}", ticked()[0], ticked()[1]));
+        .equals("settings.0.value", ticked()[0]);
 
     // Each rule has a value that breaks it: none is saved.
     for (name, bad) in [
