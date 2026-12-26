@@ -77,6 +77,7 @@ const showLine = computed(() => onePress.value.length > 0 && withEmail.value.len
             v-if="withEmail.length > 0"
             :ways="withEmail"
             :parts="parts"
+            :fills-the-field="ways.some((way) => way.fills_email_field)"
             :email-first="email_first"
             :step-two-email="email"
             :email-hint="email_hint"
