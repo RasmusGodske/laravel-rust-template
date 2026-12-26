@@ -82,7 +82,7 @@ impl OidcRegistrationService {
         })
     }
 
-    fn erase(user_id: Uuid) -> SignInRegistryFuture<()> {
+    fn forget(user_id: Uuid) -> SignInRegistryFuture<()> {
         Box::pin(async move { OidcSignInDeletionService::forget(user_id).await })
     }
 }
@@ -92,5 +92,5 @@ inventory::submit! {
         .in_group(SignInRegistryGroup::OnePress)
         .with_page(OidcRegistrationService::page_data)
         .with_go_straight(OidcRegistrationService::go_straight)
-        .with_erase(OidcRegistrationService::erase)
+        .with_forget(OidcRegistrationService::forget)
 }

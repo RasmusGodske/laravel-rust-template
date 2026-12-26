@@ -1,11 +1,11 @@
-use std::sync::Once;
-
-use crate::modules::app_setting::{AppSetting, AppSettingQueryService, AppSettingSource};
+use crate::modules::app_setting::AppSettingQueryService;
 use crate::modules::identity::modules::authentication::modules::sign_in_registry::{
     SignInRegistryQueryService, SignInRegistrySwitch, SignInWorking,
 };
 use crate::modules::identity::modules::authentication::modules::sign_in_setting::data::SignInSettings;
-use crate::modules::identity::modules::authentication::modules::sign_in_setting::services::SignInSettingDeclarationService;
+use crate::modules::identity::modules::authentication::modules::sign_in_setting::services::{
+    SignInSettingDeclarationService, SignInSettingNoticeService,
+};
 
 /// How people sign in, as it is now: the system's own read, with no actor. What the settings come from is the settings' module's business.
 pub struct SignInSettingQueryService;
@@ -23,7 +23,7 @@ impl SignInSettingQueryService {
         let (known, unknown): (Vec<String>, Vec<String>) = listed
             .into_iter()
             .partition(|key| registered.iter().any(|registration| registration.key == key));
-        Self::say_once_which_methods_are_ignored(&unknown, &methods);
+        SignInSettingNoticeService::say_once_which_methods_are_ignored(&unknown, &methods);
         let mut not_working = Vec::new();
         for registration in &registered {
             if let Some(works_now) = registration.works_now
@@ -43,29 +43,6 @@ impl SignInSettingQueryService {
                 .collect(),
             sign_up: sign_up.value,
         })
-    }
-
-    /// A key the setting lists that no registered method has (the method's module was deleted) is ignored, never a crash; it is said once, with the name of the
-    /// variable, or of the saved setting, that lists it.
-    fn say_once_which_methods_are_ignored(unknown: &[String], setting: &AppSetting) {
-        static SAID: Once = Once::new();
-        if unknown.is_empty() {
-            return;
-        }
-        SAID.call_once(|| {
-            let variable = if setting.source == AppSettingSource::Deployment {
-                SignInSettings::METHODS_VARIABLE
-            } else {
-                "sign_in.methods (saved in Settings)"
-            };
-            crate::log_event!(
-                warn,
-                "sign_in_setting.unknown_method_ignored",
-                methods = %unknown.join(","),
-                variable,
-                "no method with that key is registered, so the key is ignored: remove it, or correct it if it is misspelt (a deleted method's module leaves its key behind)"
-            );
-        });
     }
 
     /// The keys of the methods that are not ticked and are on now, each by the rule its module registered.

@@ -26,6 +26,8 @@ pub struct SignInMethodRegistration {
     pub setting: fn() -> SignInRegistrySetting,
     /// Whether an account made by signing up can sign in with this method (one whose proof the new account already has), so signing up is open only while one of them is on.
     pub signs_up: bool,
+    /// Whether the secret a sign-up form carries (a password) is this method's: a new account is given it, and a sign-up has proved itself by this method.
+    pub takes_sign_up_secret: bool,
     /// Whether the method is on when nobody has said which are (no `AUTH_METHODS`, nothing saved). Only a ticked method has a default.
     pub on_from_the_start: bool,
     /// Where the method's part of the sign-in page stands.
@@ -44,7 +46,7 @@ pub struct SignInMethodRegistration {
     /// What a new account gets from this method.
     pub new_account: Option<fn(SignInRegistryNewAccount) -> SignInRegistryFuture<()>>,
     /// Forget what the method holds for a user who is erased.
-    pub erase: Option<fn(Uuid) -> SignInRegistryFuture<()>>,
+    pub forget: Option<fn(Uuid) -> SignInRegistryFuture<()>>,
     /// Whether the user has a credential of their own that a provider did not vouch for.
     pub own_credential: Option<fn(Uuid) -> SignInRegistryFuture<bool>>,
 }
@@ -63,6 +65,7 @@ impl SignInMethodRegistration {
             switch,
             setting,
             signs_up: false,
+            takes_sign_up_secret: false,
             on_from_the_start: false,
             group: SignInRegistryGroup::Email,
             works_now: None,
@@ -71,7 +74,7 @@ impl SignInMethodRegistration {
             fills_email_field: false,
             go_straight: None,
             new_account: None,
-            erase: None,
+            forget: None,
             own_credential: None,
         }
     }
@@ -119,6 +122,12 @@ impl SignInMethodRegistration {
     }
 
     #[must_use]
+    pub const fn taking_the_sign_up_secret(mut self) -> Self {
+        self.takes_sign_up_secret = true;
+        self
+    }
+
+    #[must_use]
     pub const fn on_from_the_start(mut self) -> Self {
         self.on_from_the_start = true;
         self
@@ -134,8 +143,8 @@ impl SignInMethodRegistration {
     }
 
     #[must_use]
-    pub const fn with_erase(mut self, erase: fn(Uuid) -> SignInRegistryFuture<()>) -> Self {
-        self.erase = Some(erase);
+    pub const fn with_forget(mut self, forget: fn(Uuid) -> SignInRegistryFuture<()>) -> Self {
+        self.forget = Some(forget);
         self
     }
 

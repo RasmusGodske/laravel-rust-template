@@ -24,7 +24,7 @@ know about methods asks the registrations, in order, and names none of them:
   account exists);
 - **creating a user** (the first admin, sign-up, an invitation, `admin:create`) tells each what a new account gets (`new_account`), and asks whether an
   account made by signing up can sign in with it (`signs_up`);
-- **erasing a user** has each forget what it holds (`erase`);
+- **erasing a user** has each forget what it holds (`forget`);
 - **linking by email** asks whether the account has a credential of its own that a provider did not vouch for (`own_credential`).
 
 A field a method has no use for is left out (`SignInMethodRegistration::new(..)` then `with_*`), so adding a question later changes no method that has no

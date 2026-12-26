@@ -53,7 +53,7 @@ impl MagicLinkRegistrationService {
         Box::pin(async move { MagicLinkSignInCreationService::enroll(account.user_id).await })
     }
 
-    fn erase(user_id: Uuid) -> SignInRegistryFuture<()> {
+    fn forget(user_id: Uuid) -> SignInRegistryFuture<()> {
         Box::pin(async move { MagicLinkSignInDeletionService::forget(user_id).await })
     }
 }
@@ -65,5 +65,5 @@ inventory::submit! {
         .with_works_now(MagicLinkRegistrationService::works_now)
         .with_page(MagicLinkRegistrationService::page_data)
         .with_new_account(MagicLinkRegistrationService::new_account)
-        .with_erase(MagicLinkRegistrationService::erase)
+        .with_forget(MagicLinkRegistrationService::forget)
 }
