@@ -2,8 +2,6 @@
     "files": [
         "resources/js/domain-components/modules/car/pages/CarFormPurePage/CarFormPurePage.vue",
         "resources/js/domain-components/modules/identity/modules/authentication/modules/factor/pages/PersonFactorsPurePage/PersonFactorsPurePage.vue",
-        "resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/MobileSignInPurePage/MobileSignInPurePage.vue",
-        "resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/SignUpPurePage/SignUpPurePage.vue",
         "resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_step/modules/second_factor/pages/SecondFactorPurePage/SecondFactorPurePage.vue",
         "resources/js/domain-components/modules/identity/modules/service_account/pages/ServiceAccountNewPurePage/ServiceAccountNewPurePage.vue",
         "resources/js/domain-components/modules/identity/modules/user/pages/ActivityPurePage/ActivityPurePage.vue",

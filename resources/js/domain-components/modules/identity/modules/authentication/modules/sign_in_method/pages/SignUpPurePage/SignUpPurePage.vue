@@ -5,6 +5,7 @@ Job: make an account.
 Reasons, in order:
   1. Give the name and the email.
   2. Give what each way that signs an account up asks for (a password).
+UX decisions: new-thing-wording.made-now, action-feedback.failed
 Not here: signing in (the other page).
 -->
 <script setup lang="ts">

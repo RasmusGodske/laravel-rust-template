@@ -14,6 +14,9 @@ use crate::modules::support::modules::runtime::modules::translation::Translation
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::password) struct PasswordRegistrationService;
 
 impl PasswordRegistrationService {
+    /// What the sign-up page tells a person; the server's forms keep the same number (`min_length` of the sign-up and reset inputs), which a test ties together.
+    const MINIMUM_PASSWORD_LENGTH: usize = 10;
+
     fn setting() -> SignInRegistrySetting {
         SignInRegistrySetting {
             label: TranslationQueryService::text_now(
@@ -50,7 +53,7 @@ impl PasswordRegistrationService {
 
     /// The password's part of the sign-up page: the field, and how long it must be.
     fn sign_up_page_data() -> SignInRegistryFuture<Option<serde_json::Value>> {
-        Box::pin(async move { Ok(Some(serde_json::json!({ "min_length": 10 }))) })
+        Box::pin(async move { Ok(Some(serde_json::json!({ "min_length": Self::MINIMUM_PASSWORD_LENGTH }))) })
     }
 
     fn forget(user_id: Uuid) -> SignInRegistryFuture<()> {
