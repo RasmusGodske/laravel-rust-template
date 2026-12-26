@@ -49,7 +49,7 @@ impl MagicLinkRegistrationService {
         Box::pin(async move { Ok(Some(serde_json::json!({}))) })
     }
 
-    fn new_account(account: SignInRegistryNewAccount) -> SignInRegistryFuture<()> {
+    fn set_up_new_account(account: SignInRegistryNewAccount) -> SignInRegistryFuture<()> {
         Box::pin(async move { MagicLinkSignInCreationService::enroll(account.user_id).await })
     }
 
@@ -64,6 +64,6 @@ inventory::submit! {
         .signing_up()
         .with_works_now(MagicLinkRegistrationService::works_now)
         .with_page(MagicLinkRegistrationService::page_data)
-        .with_new_account(MagicLinkRegistrationService::new_account)
+        .with_set_up_new_account(MagicLinkRegistrationService::set_up_new_account)
         .with_forget(MagicLinkRegistrationService::forget)
 }

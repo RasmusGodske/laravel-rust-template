@@ -30,7 +30,7 @@ impl PasswordRegistrationService {
         }
     }
 
-    fn new_account(account: SignInRegistryNewAccount) -> SignInRegistryFuture<()> {
+    fn set_up_new_account(account: SignInRegistryNewAccount) -> SignInRegistryFuture<()> {
         Box::pin(async move {
             if let Some(password) = account.fields.get("password") {
                 PasswordSignInUpdateService::set(account.user_id, password).await?;
@@ -52,7 +52,7 @@ impl PasswordRegistrationService {
         Box::pin(async move { PasswordSignInDeletionService::forget(user_id).await })
     }
 
-    fn own_credential(user_id: Uuid) -> SignInRegistryFuture<bool> {
+    fn has_own_credential(user_id: Uuid) -> SignInRegistryFuture<bool> {
         Box::pin(async move { PasswordSignInQueryService::has_password(user_id).await })
     }
 }
@@ -63,7 +63,7 @@ inventory::submit! {
         .signing_up()
         .taking_the_sign_up_secret()
         .with_page(PasswordRegistrationService::page_data)
-        .with_new_account(PasswordRegistrationService::new_account)
+        .with_set_up_new_account(PasswordRegistrationService::set_up_new_account)
         .with_forget(PasswordRegistrationService::forget)
-        .with_own_credential(PasswordRegistrationService::own_credential)
+        .with_has_own_credential(PasswordRegistrationService::has_own_credential)
 }

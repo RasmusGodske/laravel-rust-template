@@ -20,8 +20,8 @@ impl SignInMethodQueryService {
     /// password is the one a victim's email could be linked to by someone else.
     pub async fn has_a_credential_of_their_own(user_id: Uuid) -> laravel::Result<bool> {
         for registration in SignInRegistryQueryService::all() {
-            if let Some(own_credential) = registration.own_credential
-                && own_credential(user_id).await?
+            if let Some(has_own_credential) = registration.has_own_credential
+                && has_own_credential(user_id).await?
             {
                 return Ok(true);
             }
