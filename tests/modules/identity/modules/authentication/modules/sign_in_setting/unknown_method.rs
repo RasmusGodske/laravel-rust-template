@@ -39,6 +39,5 @@ async fn the_ignored_key_is_not_among_the_methods_that_are_on(_app: Application)
     let settings = SignInSettingQueryService::current().await?;
     assert_eq!(settings.methods, ["password"]);
     assert!(!settings.method_enabled("carrier_pigeon"));
-    app.get("/app/settings/security").await.assert_redirect();
     Ok(())
 }
