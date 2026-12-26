@@ -11,15 +11,17 @@ pub type SignInRegistryFuture<T> = Pin<Box<dyn Future<Output = laravel::Result<T
 /// A sign-in method, registered once with `inventory::submit!` from its own module. Consumers ask every registration and name no method, so deleting the
 /// method's module leaves them as they were.
 pub struct SignInMethodRegistration {
-    /// The method's name as the settings and the sessions know it (`password`, `magic_link`).
+    /// The method's name as the settings and the sessions know it (what `AUTH_METHODS` lists).
     pub key: &'static str,
     /// Where the method stands among the others: lower first.
     pub order: u32,
     pub switch: SignInRegistrySwitch,
     /// How the settings overview shows it.
     pub setting: fn() -> SignInRegistrySetting,
-    /// Whether an account made by signing up can sign in with this method (a password, a link), so signing up is open only while one of them is on.
+    /// Whether an account made by signing up can sign in with this method (one whose proof the new account already has), so signing up is open only while one of them is on.
     pub signs_up: bool,
+    /// Whether the method is on when nobody has said which are (no `AUTH_METHODS`, nothing saved). Only a ticked method has a default.
+    pub on_from_the_start: bool,
     /// The buttons the method adds to the sign-in page, asked only while the method is on.
     pub buttons: Option<fn() -> SignInRegistryFuture<Vec<SignInRegistryButton>>>,
     /// Where the sign-in page sends the person at once, when the method says it should.
@@ -46,6 +48,7 @@ impl SignInMethodRegistration {
             switch,
             setting,
             signs_up: false,
+            on_from_the_start: false,
             buttons: None,
             go_straight: None,
             new_account: None,
@@ -57,6 +60,12 @@ impl SignInMethodRegistration {
     #[must_use]
     pub const fn signing_up(mut self) -> Self {
         self.signs_up = true;
+        self
+    }
+
+    #[must_use]
+    pub const fn on_from_the_start(mut self) -> Self {
+        self.on_from_the_start = true;
         self
     }
 

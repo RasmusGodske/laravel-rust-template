@@ -49,6 +49,7 @@ impl PasswordRegistrationService {
 
 inventory::submit! {
     SignInMethodRegistration::new("password", 10, SignInRegistrySwitch::Ticked, PasswordRegistrationService::setting)
+        .on_from_the_start()
         .signing_up()
         .with_new_account(PasswordRegistrationService::new_account)
         .with_erase(PasswordRegistrationService::erase)

@@ -40,6 +40,7 @@ impl MagicLinkRegistrationService {
 
 inventory::submit! {
     SignInMethodRegistration::new("magic_link", 20, SignInRegistrySwitch::Ticked, MagicLinkRegistrationService::setting)
+        .on_from_the_start()
         .signing_up()
         .with_new_account(MagicLinkRegistrationService::new_account)
         .with_erase(MagicLinkRegistrationService::erase)

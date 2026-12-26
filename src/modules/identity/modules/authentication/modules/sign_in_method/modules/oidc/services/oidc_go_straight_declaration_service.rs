@@ -17,7 +17,7 @@ inventory::submit! {
     AppSettingDeclaration {
         name: OidcGoStraightDeclarationService::NAME,
         environment_name: "OIDC_GO_STRAIGHT",
-        default_value: "false",
+        default_value: || "false".to_owned(),
         secret: false,
         check: OidcGoStraightDeclarationService::check,
     }

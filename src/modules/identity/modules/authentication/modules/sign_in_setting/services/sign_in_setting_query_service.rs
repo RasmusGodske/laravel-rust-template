@@ -1,4 +1,6 @@
-use crate::modules::app_setting::AppSettingQueryService;
+use std::sync::Once;
+
+use crate::modules::app_setting::{AppSetting, AppSettingQueryService, AppSettingSource};
 use crate::modules::identity::modules::authentication::modules::sign_in_registry::{
     SignInRegistryQueryService, SignInRegistrySwitch,
 };
@@ -16,8 +18,14 @@ impl SignInSettingQueryService {
         ])
         .await
         .map_err(laravel::Error::from)?;
+        let listed = SignInSettingDeclarationService::methods_of(&methods.value);
+        let registered = SignInRegistryQueryService::all();
+        let (known, unknown): (Vec<String>, Vec<String>) = listed
+            .into_iter()
+            .partition(|key| registered.iter().any(|registration| registration.key == key));
+        Self::say_once_which_methods_are_ignored(&unknown, &methods);
         Ok(SignInSettings {
-            methods: SignInSettingDeclarationService::methods_of(&methods.value),
+            methods: known,
             methods_on_by_their_own_rule: Self::methods_on_by_their_own_rule().await?,
             sign_up_methods: SignInRegistryQueryService::all()
                 .into_iter()
@@ -26,6 +34,29 @@ impl SignInSettingQueryService {
                 .collect(),
             sign_up: sign_up.value,
         })
+    }
+
+    /// A key the setting lists that no registered method has (the method's module was deleted) is ignored, never a crash; it is said once, with the name of the
+    /// variable, or of the saved setting, that lists it.
+    fn say_once_which_methods_are_ignored(unknown: &[String], setting: &AppSetting) {
+        static SAID: Once = Once::new();
+        if unknown.is_empty() {
+            return;
+        }
+        SAID.call_once(|| {
+            let variable = if setting.source == AppSettingSource::Deployment {
+                SignInSettings::METHODS_VARIABLE
+            } else {
+                "sign_in.methods (saved in Settings)"
+            };
+            crate::log_event!(
+                warn,
+                "sign_in_setting.unknown_method_ignored",
+                methods = %unknown.join(","),
+                variable,
+                "no method with that key is registered: its module is gone, so it is ignored"
+            );
+        });
     }
 
     /// The keys of the methods that are not ticked and are on now, each by the rule its module registered.

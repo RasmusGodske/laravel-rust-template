@@ -48,6 +48,22 @@ impl SignInSettingDeclarationService {
         .then_some("identity-authentication-sign-in-setting-invalid-methods")
     }
 
+    /// What `sign_in.methods` is when nobody said: the ticked methods that register themselves as on from the start.
+    fn methods_on_from_the_start() -> String {
+        let keys: Vec<&str> = SignInRegistryQueryService::all()
+            .into_iter()
+            .filter(|registration| {
+                registration.on_from_the_start && matches!(registration.switch, SignInRegistrySwitch::Ticked)
+            })
+            .map(|registration| registration.key)
+            .collect();
+        if keys.is_empty() {
+            Self::NO_METHOD.to_owned()
+        } else {
+            keys.join(",")
+        }
+    }
+
     fn check_sign_up(value: &str) -> Option<&'static str> {
         (!["invite_only", "open", "both"].contains(&value))
             .then_some("identity-authentication-sign-in-setting-invalid-sign-up")
@@ -58,7 +74,7 @@ inventory::submit! {
     AppSettingDeclaration {
         name: SignInSettingDeclarationService::METHODS,
         environment_name: "AUTH_METHODS",
-        default_value: "password,magic_link",
+        default_value: SignInSettingDeclarationService::methods_on_from_the_start,
         secret: false,
         check: SignInSettingDeclarationService::check_methods,
     }
@@ -68,7 +84,7 @@ inventory::submit! {
     AppSettingDeclaration {
         name: SignInSettingDeclarationService::SIGN_UP,
         environment_name: "AUTH_SIGN_UP",
-        default_value: "invite_only",
+        default_value: || "invite_only".to_owned(),
         secret: false,
         check: SignInSettingDeclarationService::check_sign_up,
     }
