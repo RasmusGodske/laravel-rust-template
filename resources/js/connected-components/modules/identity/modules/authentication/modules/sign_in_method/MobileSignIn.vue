@@ -24,5 +24,5 @@ defineOptions({
 </script>
 
 <template>
-    <MobileSignInPurePage v-bind="props" :component-environment="environment" :parts="signInParts" />
+    <MobileSignInPurePage v-bind="props" :component-environment="environment" :parts="signInParts" :errors="errors" />
 </template>
