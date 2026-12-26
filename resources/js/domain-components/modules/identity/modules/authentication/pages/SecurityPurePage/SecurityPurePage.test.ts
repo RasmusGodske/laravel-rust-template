@@ -227,6 +227,29 @@ describe('SecurityPurePage', () => {
         expect(emitted().addPasskey).toEqual([['Phone']]);
     });
 
+    it('says where a passkey is made what it can be used for here: sign in, or only a second step', async () => {
+        const openTheDialog = async (methods: Array<{ key: string; label: string; description: string }>) => {
+            const view = render(SecurityPurePage, {
+                props: {
+                    ...securityNoFactorsFixture,
+                    sign_in_methods: methods,
+                    section: 'factors',
+                    componentEnvironment: { ...desktopEnvironment(), viewport: document.body },
+                },
+            });
+            await userEvent.click(screen.getAllByText('Set up')[0]!);
+            await userEvent.click(screen.getAllByRole('button', { name: 'Create passkey' })[0]!);
+            return view;
+        };
+        const { unmount } = await openTheDialog([
+            { key: 'passkey', label: 'Passkey', description: 'A passkey you have added.' },
+        ]);
+        expect(await screen.findByText(/It can be used to sign in here with no email typed/)).toBeTruthy();
+        unmount();
+        await openTheDialog([{ key: 'password', label: 'Password', description: 'A password.' }]);
+        expect(await screen.findByText(/Here it is only a second step/)).toBeTruthy();
+    });
+
     it('asks to verify first, with the reason, and disables the buttons', async () => {
         const { emitted } = render(SecurityPurePage, {
             props: {

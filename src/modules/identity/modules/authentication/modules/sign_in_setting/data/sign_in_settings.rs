@@ -26,6 +26,16 @@ impl SignInSettings {
             .any(|enabled| enabled == method)
     }
 
+    /// How many ways in are on and work: the ticked methods that work, and the methods on by a rule of their own that work.
+    #[must_use]
+    pub fn ways_that_work(&self) -> usize {
+        self.methods
+            .iter()
+            .chain(self.methods_on_by_their_own_rule.iter())
+            .filter(|method| self.method_shown(method))
+            .count()
+    }
+
     /// Whether a method is on and works: the only kind that is shown on the sign-in page.
     #[must_use]
     pub fn method_shown(&self, method: &str) -> bool {

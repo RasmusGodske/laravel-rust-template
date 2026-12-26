@@ -1,12 +1,12 @@
 use crate::modules::app_setting::{AppSettingError, AppSettingUpdateOnBehalfService};
 use crate::modules::identity::modules::actor::Actor;
-use crate::modules::identity::modules::authentication::modules::sign_in_registry::{
-    SignInRegistryQueryService, SignInRegistrySwitch, SignInWorking,
-};
+use crate::modules::identity::modules::authentication::modules::sign_in_registry::SignInRegistryQueryService;
 use crate::modules::identity::modules::authentication::modules::sign_in_setting::data::{
     SignInSettingError, SignInSettingRefusalReason,
 };
-use crate::modules::identity::modules::authentication::modules::sign_in_setting::services::SignInSettingDeclarationService;
+use crate::modules::identity::modules::authentication::modules::sign_in_setting::services::{
+    SignInSettingDeclarationService, SignInSettingQueryService,
+};
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
 use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 
@@ -14,41 +14,35 @@ use crate::modules::support::modules::runtime::modules::translation::Translation
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_setting) struct SignInSettingUpdateService;
 
 impl SignInSettingUpdateService {
-    /// May these methods be saved? Not when no way in would be on and work afterwards: no ticked method that works, and none on by its own rule that works.
+    /// May these methods be saved? Not when no way in would be on and work afterwards: the same rule that decides what the sign-in page shows says so.
     pub(in crate::modules::identity::modules::authentication::modules::sign_in_setting) async fn can_save_methods(
         methods: &str,
     ) -> laravel::Result<ActionCheck> {
-        Ok(if Self::ways_in_after(methods).await?.0 == 0 {
-            ActionCheck::refused(SignInSettingRefusalReason::NoWayIn)
-        } else {
-            ActionCheck::allowed()
-        })
+        Ok(
+            if SignInSettingQueryService::if_methods_were(methods)
+                .await?
+                .ways_that_work()
+                == 0
+            {
+                ActionCheck::refused(SignInSettingRefusalReason::NoWayIn)
+            } else {
+                ActionCheck::allowed()
+            },
+        )
     }
 
-    /// How many ways in would be on and work if these methods were saved, and, for each that would be on but does not work, its name and why.
-    async fn ways_in_after(methods: &str) -> laravel::Result<(usize, Vec<String>)> {
-        let listed = SignInSettingDeclarationService::methods_of(methods);
-        let mut ways = 0;
-        let mut reasons = Vec::new();
-        for registration in SignInRegistryQueryService::all() {
-            let on = match registration.switch {
-                SignInRegistrySwitch::Ticked => listed.iter().any(|key| key == registration.key),
-                SignInRegistrySwitch::OwnRule(own_state) => own_state().await?,
-            };
-            if !on {
-                continue;
-            }
-            match registration.works_now {
-                Some(works_now) => match works_now().await? {
-                    SignInWorking::Yes => ways += 1,
-                    SignInWorking::No { reason } => {
-                        reasons.push(format!("{}: {reason}", (registration.setting)().label))
-                    }
-                },
-                None => ways += 1,
-            }
-        }
-        Ok((ways, reasons))
+    /// Why each method that would be on does not work, with its name: what a refusal says beside its reason.
+    async fn reasons_why_after(methods: &str) -> laravel::Result<Vec<String>> {
+        let after = SignInSettingQueryService::if_methods_were(methods).await?;
+        Ok(SignInRegistryQueryService::all()
+            .into_iter()
+            .filter(|registration| after.method_enabled(registration.key))
+            .filter_map(|registration| {
+                after
+                    .why_not_working(registration.key)
+                    .map(|reason| format!("{}: {reason}", (registration.setting)().label))
+            })
+            .collect())
     }
 
     /// Saves the values (the settings' module keeps the rule of each: a value that breaks one saves nothing, and what the deployment sets is never written).
@@ -60,7 +54,7 @@ impl SignInSettingUpdateService {
             if *name == SignInSettingDeclarationService::METHODS
                 && let Some(refusal) = Self::can_save_methods(value).await?.refusal
             {
-                let (_, reasons) = Self::ways_in_after(value).await?;
+                let reasons = Self::reasons_why_after(value).await?;
                 return Err(SignInSettingError::Invalid {
                     key: "methods",
                     message: std::iter::once(refusal.message)

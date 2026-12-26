@@ -6,7 +6,7 @@ Reasons, in order:
   1. Sign in with the way they use: the ways of one press first (a provider, a passkey), then the email and the ways that take it (a password, a link).
   2. Say so plainly when no way to sign in works.
 Not here: making an account (Sign up, only where it is open).
-UX decisions: unavailable-display.never-allowed, empty-display.nothing-to-make, action-feedback.failed, new-thing-wording.made-now
+UX decisions: unavailable-display.never-allowed, empty-display.nothing-to-make, action-feedback.failed, action-feedback.worked, new-thing-wording.made-now
 -->
 <script setup lang="ts">
 import { computed } from 'vue';
