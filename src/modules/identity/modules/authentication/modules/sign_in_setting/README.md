@@ -28,6 +28,8 @@ depends_on:
 
 The overview, and nothing about any one method:
 
+- **Which methods are on from the start** is made from the registrations (`on_from_the_start()`): password, email link and passkey. What an admin has saved and what `AUTH_METHODS` says are kept as they are.
+- **A method that is on may not work now** (the email link needs mail that is really sent, a passkey needs an https address): it says so with a reason in words (`works_now`), stays on, is not shown on the sign-in page, and the page of settings says why. A save that would leave no way in that works is refused with those reasons. A key the setting lists that no registered method has is ignored and said once in the log.
 - **Two settings**, declared with [app_setting](../../../../../app_setting/README.md) and read and saved through it: `sign_in.methods` (`AUTH_METHODS`, default
   `password,magic_link`; `none` for no ticked method) and `sign_in.sign_up` (`AUTH_SIGN_UP`, default `invite_only`). The environment wins, then what an admin saved, then the default; where a
   value comes from and whether the deployment set it are the app_setting module's answers.

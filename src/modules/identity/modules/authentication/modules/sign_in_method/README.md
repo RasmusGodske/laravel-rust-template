@@ -50,3 +50,17 @@ admin) and `RegistrationCreationOnBehalfService` (sign-up and invitation, each o
 registrations and names none: the sign-in page asks for the buttons a method adds (OpenID Connect: one per provider) and where to send the person straight away,
 creating a user (`RegistrationCreationService`) tells each what a new account gets (a link to use, a password), `SignInMethodQueryService` asks whether the account
 has a credential of its own, and `SignInMethodDeletionService::forget_user` has each forget its rows. Deleting a method's module removes it from all of these.
+
+## The sign-in page
+
+The page's data is a list of the ways that are on **and work now**, each `{ key, group, order, data }` (`SignInRegistryWay`); a way with nothing to show is not in it. The
+page places them by group (`one_press`: a provider, a passkey; `email`: the ways that take an address) and names no method; each method's part of the page lives in
+the method's own folder, in the frontend as well (`modules/<method>/signInPart.ts`, found by its key). The email group owns the address field: no way owns it, and none
+knows another. With no way that works the page says so plainly (and the log names `AUTH_METHODS`) instead of being empty.
+
+**Email first, only where it decides something.** When some way that is on answers by address (`next_step`: a provider that owns the address's email domain), the page
+asks the address first (`POST /auth/sign-in/next`) and either sends it to the provider or shows the ways on a second step, the address kept in the session ("Use another
+email" clears it; `/auth/sign-in?email=` with an address starts step one with it filled in). Otherwise email and the ways stand on one page. The answer depends on the
+address's domain and the configuration only, never on whether an account exists, and the step is limited per address (hashed in the cache) and per client. **A project that
+adds a rule of its own to `next_step`** (this address has an account, so send it to that provider) tells anybody who types an address whether it has one: do not.
+
