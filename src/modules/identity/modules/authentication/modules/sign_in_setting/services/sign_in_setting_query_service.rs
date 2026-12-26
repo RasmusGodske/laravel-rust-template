@@ -63,7 +63,7 @@ impl SignInSettingQueryService {
                 "sign_in_setting.unknown_method_ignored",
                 methods = %unknown.join(","),
                 variable,
-                "no method with that key is registered: its module is gone, so it is ignored"
+                "no method with that key is registered, so the key is ignored: remove it, or correct it if it is misspelt (a deleted method's module leaves its key behind)"
             );
         });
     }

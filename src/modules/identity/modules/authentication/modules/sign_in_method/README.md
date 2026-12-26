@@ -29,7 +29,7 @@ depends_on:
 # Sign-in methods
 
 A user knows nothing of how they sign in. Each method is a module of its own under `modules/`, built on top of the user, with its own README, its
-own table (a migration of its own) and its own route file. No code names a method: a method is added or deleted by its folder, its route file, its
+own table (a migration of its own) and its own route file. Creating a user, erasing one and the settings overview name no method (the sign-in, sign-up and phone pages still do: the next change takes them in): a method is added or deleted by its folder, its route file, its
 line in `modules/mod.rs` and its row here (the docs check wants every README linked from a doc).
 
 | Method | Table | Proves who someone is by |
