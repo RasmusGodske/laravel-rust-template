@@ -10,8 +10,8 @@ pub struct SignInMethodDeletionService;
 impl SignInMethodDeletionService {
     pub async fn forget_user(user_id: Uuid) -> laravel::Result<()> {
         for registration in SignInRegistryQueryService::all() {
-            if let Some(erase) = registration.erase {
-                erase(user_id).await?;
+            if let Some(forget) = registration.forget {
+                forget(user_id).await?;
             }
         }
         FactorDeletionService::forget_user(user_id).await?;

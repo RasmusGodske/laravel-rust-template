@@ -38,7 +38,7 @@ impl PasswordRegistrationService {
         })
     }
 
-    fn erase(user_id: Uuid) -> SignInRegistryFuture<()> {
+    fn forget(user_id: Uuid) -> SignInRegistryFuture<()> {
         Box::pin(async move { PasswordSignInDeletionService::forget(user_id).await })
     }
 
@@ -51,7 +51,8 @@ inventory::submit! {
     SignInMethodRegistration::new("password", 10, SignInRegistrySwitch::Ticked, PasswordRegistrationService::setting)
         .on_from_the_start()
         .signing_up()
+        .taking_the_sign_up_secret()
         .with_new_account(PasswordRegistrationService::new_account)
-        .with_erase(PasswordRegistrationService::erase)
+        .with_forget(PasswordRegistrationService::forget)
         .with_own_credential(PasswordRegistrationService::own_credential)
 }

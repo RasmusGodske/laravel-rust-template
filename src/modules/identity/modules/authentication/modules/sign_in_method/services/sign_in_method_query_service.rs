@@ -6,13 +6,13 @@ use crate::modules::identity::modules::authentication::modules::sign_in_registry
 pub struct SignInMethodQueryService;
 
 impl SignInMethodQueryService {
-    /// The key of the method a person has proved themselves with when an account is made by signing up with a credential of its own (the method that takes
-    /// the secret the form carries, and that a sign-up can use). None where no registered method is one.
+    /// The key of the method that takes the secret a sign-up form carries (a password): it is given to the new account, and a sign-up has proved itself by it.
+    /// None where no registered method does.
     #[must_use]
-    pub fn proof_of_a_sign_up() -> Option<&'static str> {
+    pub fn key_of_the_method_taking_the_sign_up_secret() -> Option<&'static str> {
         SignInRegistryQueryService::all()
             .into_iter()
-            .find(|registration| registration.signs_up && registration.own_credential.is_some())
+            .find(|registration| registration.takes_sign_up_secret)
             .map(|registration| registration.key)
     }
 

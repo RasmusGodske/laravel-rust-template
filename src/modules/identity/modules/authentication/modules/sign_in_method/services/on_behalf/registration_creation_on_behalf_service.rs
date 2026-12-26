@@ -18,8 +18,8 @@ impl<'a> RegistrationCreationOnBehalfService<'a> {
 
     /// The key of the method a person has proved themselves with when an account is made by signing up (the one that takes the form's secret), if any.
     #[must_use]
-    pub fn proof_of_a_sign_up(&self) -> Option<&'static str> {
-        SignInMethodQueryService::proof_of_a_sign_up()
+    pub fn key_of_the_method_taking_the_sign_up_secret(&self) -> Option<&'static str> {
+        SignInMethodQueryService::key_of_the_method_taking_the_sign_up_secret()
     }
 
     /// May this actor create users, and does the project let an admin? A menu hides it on a refusal.

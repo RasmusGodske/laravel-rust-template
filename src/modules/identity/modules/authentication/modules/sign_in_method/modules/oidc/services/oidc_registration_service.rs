@@ -83,7 +83,7 @@ impl OidcRegistrationService {
         })
     }
 
-    fn erase(user_id: Uuid) -> SignInRegistryFuture<()> {
+    fn forget(user_id: Uuid) -> SignInRegistryFuture<()> {
         Box::pin(async move { OidcSignInDeletionService::forget(user_id).await })
     }
 }
@@ -91,5 +91,5 @@ impl OidcRegistrationService {
 inventory::submit! {
     SignInMethodRegistration::new("oidc", 40, SignInRegistrySwitch::OwnRule(OidcRegistrationService::state), OidcRegistrationService::setting)
         .with_buttons(OidcRegistrationService::buttons, OidcRegistrationService::go_straight)
-        .with_erase(OidcRegistrationService::erase)
+        .with_forget(OidcRegistrationService::forget)
 }
