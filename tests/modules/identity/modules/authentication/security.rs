@@ -10,7 +10,21 @@ async fn the_security_page_lists_sessions_and_a_new_token_shows_its_secret_once(
         .with_cookies_from(&response)
         .await
         .assert_inertia()
-        .component("identity/authentication/Security");
+        .component("identity/authentication/Security")
+        // The ways to sign in and the session's method are named as each method says of itself, in the words of the settings page.
+        .satisfies::<Vec<serde_json::Value>>("sign_in_methods", |methods| {
+            !methods.is_empty()
+                && methods.iter().all(|method| {
+                    ["key", "label", "description"]
+                        .iter()
+                        .all(|field| method[field].as_str().is_some_and(|text| !text.is_empty()))
+                })
+        })
+        .satisfies::<Vec<serde_json::Value>>("sessions", |sessions| {
+            sessions
+                .iter()
+                .any(|session| session["method"] == "password" && session["method_label"] == "Password")
+        });
     app.post("/app/settings/security/tokens/create")
         .with_cookies_from(&response)
         .form([("name", "laptop"), ("expires_in_days", "30")])

@@ -7,6 +7,7 @@ use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::data::{
     RegistrationOutcome, SignInMethodRefusalReason,
 };
+use crate::modules::identity::modules::authentication::modules::sign_in_method::services::SignInMethodQueryService;
 use crate::modules::identity::modules::authentication::modules::sign_in_registry::{
     SignInRegistryNewAccount, SignInRegistryQueryService,
 };
@@ -94,8 +95,9 @@ impl RegistrationCreationService {
     /// Every registered method says what a new account gets (a link to use, a password). The form brought a password, or none.
     async fn give_the_account_its_methods(user_id: laravel::str::Uuid, password: Option<&str>) -> laravel::Result<()> {
         let mut fields = BTreeMap::new();
-        if let Some(password) = password {
-            fields.insert("password".to_owned(), password.to_owned());
+        // The form's secret goes to the method that takes it.
+        if let (Some(password), Some(proof)) = (password, SignInMethodQueryService::proof_of_a_sign_up()) {
+            fields.insert(proof.to_owned(), password.to_owned());
         }
         for registration in SignInRegistryQueryService::all() {
             if let Some(new_account) = registration.new_account {
