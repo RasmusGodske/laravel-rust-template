@@ -86,6 +86,17 @@ impl OidcRegistrationService {
         })
     }
 
+    /// Whether any provider in use (or the development provider) owns an email domain: only then can an address decide anything.
+    fn owns_a_domain() -> SignInRegistryFuture<bool> {
+        Box::pin(async move {
+            Ok(OidcProviderQueryService::active()
+                .await?
+                .iter()
+                .any(|provider| !provider.email_domains.is_empty())
+                || OidcFakeProviderService::owns_any_domain())
+        })
+    }
+
     /// An address on a domain a provider owns goes straight to that provider. It depends on the domain and the providers' settings only, never on whether the
     /// address has an account here.
     fn next_step(email: &str) -> SignInRegistryFuture<Option<SignInNextStep>> {
@@ -133,6 +144,6 @@ inventory::submit! {
         .in_group(SignInRegistryGroup::OnePress)
         .with_page(OidcRegistrationService::page_data)
         .with_go_straight(OidcRegistrationService::go_straight)
-        .with_next_step(OidcRegistrationService::next_step)
+        .with_next_step(OidcRegistrationService::next_step, OidcRegistrationService::owns_a_domain)
         .with_forget(OidcRegistrationService::forget)
 }

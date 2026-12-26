@@ -85,6 +85,14 @@ const known = (way: SignInRegistryWay): Component | null => props.parts[way.key]
                 t('identity-authentication-sign-in-method-sign-in-use-another-email')
             }}</Button>
         </div>
+        <p
+            v-if="stepTwoEmail && errors?.provider"
+            class="text-sm text-destructive"
+            role="alert"
+            data-testid="provider-error"
+        >
+            {{ errors.provider }}
+        </p>
         <FormField
             v-if="!stepTwoEmail"
             :label="t('identity-authentication-sign-in-method-sign-in-email')"

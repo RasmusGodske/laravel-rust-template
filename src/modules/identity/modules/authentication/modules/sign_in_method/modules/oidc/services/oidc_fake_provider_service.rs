@@ -31,6 +31,13 @@ impl OidcFakeProviderService {
         Self::available() && (environment.fake_name.is_some() || !environment.fake_domains.is_empty())
     }
 
+    /// Whether it owns any email domain.
+    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) fn owns_any_domain()
+    -> bool {
+        let config = laravel::config();
+        Self::available() && !config.section::<OidcEnvironmentProviders>().fake_domains.is_empty()
+    }
+
     /// Whether it owns this email domain.
     pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) fn owns_domain(
         domain: &str,

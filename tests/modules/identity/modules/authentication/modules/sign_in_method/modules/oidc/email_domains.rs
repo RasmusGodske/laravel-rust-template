@@ -267,3 +267,54 @@ async fn a_provider_an_admin_added_keeps_its_domains_sends_its_addresses_to_it_a
         .assert_redirect_to("/auth/sign-in");
     Ok(())
 }
+
+fn app_with_a_mistyped_domain_in_the_environment() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("OIDC_PROVIDERS", "staff"),
+            ("OIDC_STAFF_NAME", "Staff"),
+            ("OIDC_STAFF_ISSUER", "https://login.example.com"),
+            ("OIDC_STAFF_CLIENT_ID", "app"),
+            ("OIDC_STAFF_CLIENT_SECRET", "a-secret"),
+            ("OIDC_STAFF_EMAIL_DOMAINS", "company.example, not a domain!"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = app_with_a_mistyped_domain_in_the_environment)]
+async fn a_mistyped_domain_list_in_the_environment_starts_the_app_and_gives_the_provider_no_domain(
+    app: Application,
+) -> laravel::Result<()> {
+    // The whole list is left out rather than half of it believed: not even the good one in it sends an address to the provider.
+    app.post("/auth/sign-in/next")
+        .form([("email", "anna@company.example")])
+        .await
+        .assert_redirect_to("/auth/sign-in");
+    app.get("/auth/sign-in")
+        .await
+        .assert_inertia()
+        .equals("email_first", false);
+    Ok(())
+}
+
+fn app_with_a_provider_that_owns_no_domain() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("OIDC_PROVIDERS", "staff"),
+            ("OIDC_STAFF_NAME", "Staff"),
+            ("OIDC_STAFF_ISSUER", "https://login.example.com"),
+            ("OIDC_STAFF_CLIENT_ID", "app"),
+            ("OIDC_STAFF_CLIENT_SECRET", "a-secret"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = app_with_a_provider_that_owns_no_domain)]
+async fn the_address_is_asked_first_only_where_it_can_decide_something(app: Application) -> laravel::Result<()> {
+    // A provider with no email domain decides nothing by address: email and the ways stand on one page, as without the provider.
+    app.get("/auth/sign-in")
+        .await
+        .assert_inertia()
+        .equals("email_first", false);
+    Ok(())
+}

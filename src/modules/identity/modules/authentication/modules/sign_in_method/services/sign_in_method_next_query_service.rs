@@ -50,11 +50,17 @@ impl SignInMethodNextQueryService {
         Ok(SignInMethodNextAnswer::ChooseAWay)
     }
 
-    /// Whether any way that is on and works answers by address: only then is the address asked first.
+    /// Whether any way that is on and works answers by address for some address, as things are configured now: only then is the address asked first.
     pub async fn address_decides() -> laravel::Result<bool> {
         let settings = SignInSettingQueryService::current().await?;
-        Ok(SignInRegistryQueryService::all()
-            .into_iter()
-            .any(|registration| registration.next_step.is_some() && settings.method_shown(registration.key)))
+        for registration in SignInRegistryQueryService::all() {
+            if let Some(decides) = registration.decides_by_address_now
+                && settings.method_shown(registration.key)
+                && decides().await?
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 }

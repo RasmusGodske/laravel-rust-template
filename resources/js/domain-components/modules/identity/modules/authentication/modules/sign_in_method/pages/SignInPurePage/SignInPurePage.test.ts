@@ -95,7 +95,15 @@ describe('SignInPurePage', () => {
         expect(emitted().anotherEmail).toHaveLength(1);
     });
 
-    it('says at the top that a provider could not be reached, and keeps the step the person was on', () => {
+    it('says beside the provider that it could not be reached on the first step, and under the address on the second', () => {
+        const { unmount } = show({
+            ...signInStepOneFixture,
+            errors: { provider: 'Company login cannot be reached right now.' },
+        });
+        expect(screen.getByTestId('one-press-group').nextElementSibling?.getAttribute('data-testid')).toBe(
+            'provider-error',
+        );
+        unmount();
         show({
             ...signInStepTwoFixture,
             errors: { provider: 'Company login cannot be reached right now. Try again, or use another way.' },
