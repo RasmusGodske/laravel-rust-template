@@ -4,7 +4,7 @@ Who: a person on a phone, coming to this service.
 Job: sign in.
 Reasons, in order:
   1. Sign in with the way they use.
-UX decisions: empty-display.nothing-to-make, action-feedback.failed
+UX decisions: empty-display.nothing-to-make, action-feedback.failed, action-feedback.worked, unavailable-display.never-allowed
 Not here: making an account.
 -->
 <script setup lang="ts">
