@@ -23,6 +23,7 @@ vi.mock('@/connected-components/modules/identity/modules/authentication/factorRe
 }));
 
 import { useToasts } from '@/stock-components/lib/toasts';
+import { makeAPasskey } from '@/connected-components/modules/identity/modules/authentication/factorRequests';
 import Security from './Security.vue';
 
 const mount = (attrs: Record<string, unknown> = {}) =>
@@ -35,6 +36,35 @@ const mount = (attrs: Record<string, unknown> = {}) =>
     });
 
 describe('Security (the connected page)', () => {
+    it('asks for a passkey the device can find with no address only where passkeys are a way to sign in', async () => {
+        const asked = async (methods: Array<{ key: string; label: string; description: string }>) => {
+            vi.mocked(makeAPasskey).mockClear();
+            vi.mocked(makeAPasskey).mockResolvedValue({ ok: false, status: 0, data: null });
+            const view = render(Security, {
+                props: { ...securityNoFactorsFixture, sign_in_methods: methods, section: 'factors' },
+                global: {
+                    provide: {
+                        [ComponentEnvironmentKey as symbol]: { ...desktopEnvironment(), viewport: document.body },
+                    },
+                },
+            });
+            await userEvent.click(screen.getAllByText('Set up')[0]!);
+            await userEvent.click(screen.getAllByRole('button', { name: 'Create passkey' })[0]!);
+            await userEvent.type(await screen.findByLabelText(/Name this passkey/), 'Phone');
+            await userEvent.keyboard('{Enter}');
+            await vi.waitFor(() => expect(makeAPasskey).toHaveBeenCalled());
+            const options = vi.mocked(makeAPasskey).mock.calls[0]![1];
+            view.unmount();
+            return options;
+        };
+        expect(await asked([{ key: 'passkey', label: 'Passkey', description: 'A passkey.' }])).toEqual({
+            discoverable: true,
+        });
+        expect(await asked([{ key: 'password', label: 'Password', description: 'A password.' }])).toEqual({
+            discoverable: false,
+        });
+    });
+
     it('keeps the email code dialog open and says so when a resend fails, and says it was sent only when it was', async () => {
         posts.push({ ok: true }); // the first code is sent: the dialog opens
         mount();

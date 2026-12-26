@@ -17,14 +17,14 @@ import { useTranslate } from '@/domain-components/modules/identity/modules/authe
  */
 const props = defineProps<SignInPartProps<Record<string, never>>>();
 const t = useTranslate(() => props.componentEnvironment);
-const failed = ref('');
+const failureMessage = ref('');
 let pending: AbortController | null = null;
 
 async function signInWithAPasskey(conditional: boolean) {
     pending?.abort();
     const controller = new AbortController();
     pending = controller;
-    failed.value = '';
+    failureMessage.value = '';
     const answer = await useAPasskey<{ to: string }>(
         { optionsUrl: passkeyOptions().url, completeUrl: passkeySignIn().url },
         {},
@@ -33,7 +33,7 @@ async function signInWithAPasskey(conditional: boolean) {
     );
     if (answer.ok && answer.data) router.visit(answer.data.to);
     else if (!conditional && !controller.signal.aborted)
-        failed.value = t('identity-authentication-sign-in-method-passkey-sign-in-part-did-not-work');
+        failureMessage.value = t('identity-authentication-sign-in-method-passkey-sign-in-part-did-not-work');
 }
 
 const stopWhenTheFormIsSent = () => pending?.abort();
@@ -54,5 +54,5 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <PurePasskeySignInPart v-bind="props" :failed="failed" @press="signInWithAPasskey(false)" />
+    <PurePasskeySignInPart v-bind="props" :failure-message="failureMessage" @press="signInWithAPasskey(false)" />
 </template>
