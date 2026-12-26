@@ -1,5 +1,6 @@
 mod reset;
 
+mod sign_up_length;
 use app::modules::identity::modules::testing::{sign_in, user_with_password};
 use laravel::testing::prelude::*;
 
