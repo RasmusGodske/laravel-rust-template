@@ -15,7 +15,7 @@ use crate::modules::identity::modules::authentication::modules::sign_in_setting:
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method) struct SignInMethodNextQueryService;
 
 impl SignInMethodNextQueryService {
-    /// Tries allowed for one address in a minute, and for one client (the route's own throttle holds the client's).
+    /// Tries allowed for one address in a minute, and for one client (the throttle of every guest page, 120 a minute for one client, holds the client's).
     const PER_ADDRESS_PER_MINUTE: u32 = 10;
 
     /// Asks every method that is on and works, in order, and answers the first opinion. Counts the try against the address (hashed: the cache holds no email).

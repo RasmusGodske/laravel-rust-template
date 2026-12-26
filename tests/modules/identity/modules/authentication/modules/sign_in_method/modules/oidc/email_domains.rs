@@ -214,3 +214,56 @@ async fn the_development_providers_form_starts_with_the_address_that_was_typed(
     );
     Ok(())
 }
+
+#[laravel::test(app = app_with_a_provider_that_owns_a_domain)]
+async fn a_provider_an_admin_added_keeps_its_domains_sends_its_addresses_to_it_and_cannot_take_a_domain_that_is_taken(
+    app: Application,
+) -> laravel::Result<()> {
+    user_with_password("root@example.com", true).await;
+    let admin = sign_in(&app, "root@example.com").await;
+    let provider = |domains: &str| {
+        vec![
+            ("key", "partners".to_owned()),
+            ("label", "Partners".to_owned()),
+            ("issuer", "https://partners.example.com".to_owned()),
+            ("client_id", "app".to_owned()),
+            ("client_secret", "a-secret-value-kept-safe".to_owned()),
+            ("email_domains", domains.to_owned()),
+        ]
+    };
+    // Added with a domain of its own: saved, lowercase, and an address on it goes to it.
+    app.post("/app/settings/sign-in/oidc")
+        .with_cookies_from(&admin)
+        .form(provider("Partners.example, other.example"))
+        .await
+        .assert_redirect();
+    let saved: Vec<String> = laravel::db::table("oidc_providers").pluck("email_domains").await?;
+    assert_eq!(saved, ["partners.example,other.example"]);
+    app.post("/auth/sign-in/next")
+        .form([("email", "pat@other.example")])
+        .await
+        .assert_redirect_to("/auth/sign-in/oidc/partners");
+
+    // Changed so that it takes a domain the deployment's provider owns: refused, and what was saved stays.
+    app.put("/app/settings/sign-in/oidc/partners")
+        .with_cookies_from(&admin)
+        .form(provider("other.example, company.example"))
+        .await
+        .assert_redirect();
+    let saved: Vec<String> = laravel::db::table("oidc_providers").pluck("email_domains").await?;
+    assert_eq!(saved, ["partners.example,other.example"]);
+
+    // Changed to a domain nobody owns: saved, and the old one no longer goes to it.
+    app.put("/app/settings/sign-in/oidc/partners")
+        .with_cookies_from(&admin)
+        .form(provider("new.example"))
+        .await
+        .assert_redirect();
+    let saved: Vec<String> = laravel::db::table("oidc_providers").pluck("email_domains").await?;
+    assert_eq!(saved, ["new.example"]);
+    app.post("/auth/sign-in/next")
+        .form([("email", "pat@other.example")])
+        .await
+        .assert_redirect_to("/auth/sign-in");
+    Ok(())
+}

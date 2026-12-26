@@ -85,7 +85,7 @@ impl ServiceProvider for OidcEnvironmentProviderService {
                                 warn,
                                 "oidc.email_domains_invalid",
                                 key,
-                                "the email domains of the provider are not domain names: none is used"
+                                "the email domains of the provider are not domain names, so none is used: set OIDC_<KEY>_EMAIL_DOMAINS to a comma list of names such as example.com"
                             );
                             Vec::new()
                         }),
