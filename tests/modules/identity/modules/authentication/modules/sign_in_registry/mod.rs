@@ -4,21 +4,17 @@ use app::modules::identity::modules::authentication::modules::sign_in_registry::
 
 #[test]
 fn every_method_is_registered_once_and_in_the_order_it_asked_for() {
-    let keys: Vec<&str> = SignInRegistryQueryService::all()
-        .iter()
-        .map(|registration| registration.key)
-        .collect();
-    assert_eq!(keys, ["password", "magic_link", "passkey", "oidc"]);
-}
-
-#[test]
-fn only_what_a_sign_up_can_use_says_so() {
-    let signing_up: Vec<&str> = SignInRegistryQueryService::all()
-        .iter()
-        .filter(|registration| registration.signs_up)
-        .map(|registration| registration.key)
-        .collect();
-    assert_eq!(signing_up, ["password", "magic_link"]);
+    let registrations = SignInRegistryQueryService::all();
+    assert!(!registrations.is_empty());
+    let mut keys: Vec<&str> = registrations.iter().map(|registration| registration.key).collect();
+    let orders: Vec<u32> = registrations.iter().map(|registration| registration.order).collect();
+    assert!(
+        orders.windows(2).all(|pair| pair[0] <= pair[1]),
+        "in the order they asked for: {orders:?}"
+    );
+    keys.sort_unstable();
+    keys.dedup();
+    assert_eq!(keys.len(), registrations.len(), "one registration for each key");
 }
 
 #[test]

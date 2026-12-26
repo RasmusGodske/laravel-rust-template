@@ -10,9 +10,5 @@ async fn the_guest_pages_render(app: Application) {
         .await
         .assert_inertia()
         .component("identity/authentication/sign_in_method/password/ResetPassword");
-    app.get("/auth/sign-in/magic-link/abc")
-        .await
-        .assert_inertia()
-        .component("identity/authentication/sign_in_method/magic_link/MagicLink");
     app.get("/health").await.assert_ok();
 }

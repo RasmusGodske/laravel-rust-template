@@ -1,3 +1,5 @@
+mod needs_mail;
+
 use app::modules::identity::modules::testing::user_with_password;
 use app::modules::support::modules::testing::link_sent_to;
 use laravel::testing::prelude::*;
@@ -69,4 +71,12 @@ async fn asking_for_a_link_gets_the_same_answer_for_known_and_unknown_emails(app
         "status",
         "If that email belongs to an account, a sign-in link is on its way.",
     );
+}
+
+#[laravel::test(app = ::app::modules::support::modules::testing::create)]
+async fn the_page_that_confirms_a_link_renders(app: Application) {
+    app.get("/auth/sign-in/magic-link/abc")
+        .await
+        .assert_inertia()
+        .component("identity/authentication/sign_in_method/magic_link/MagicLink");
 }
