@@ -10,6 +10,14 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.24.0
+
+A question on the list of UX decisions: `one-time-secret-display`.
+
+- **`one-time-secret-display.just-made`:** a secret made a moment ago (an API token, a service account's token) is shown in a dialog of its own: the whole secret, a Copy button, a sentence that it is shown once, Done; it stays until closed. **`one-time-secret-display.already-shown`:** once shown it is never shown again; the list shows its name, when it was made and when it ends, and a way to revoke it. The Security pages follow both and name them.
+- It is a starting list like the rest: a project may change an answer there and nowhere else. The service accounts page still shows a new token in a banner without a Copy button; it follows the list when that page is next changed.
+- *Catch up:* add the question to `uxDecisions.ts`, run `npm run ux-decisions:keys`, and name the keys on the pages that show a secret.
+
 ## 0.23.0
 
 The Security pages, one page per job, and the guest forms that keep what was typed. A first part of the later lift; what is not in it is listed at the end.
