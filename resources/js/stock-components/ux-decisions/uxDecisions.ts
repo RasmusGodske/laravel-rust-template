@@ -208,6 +208,21 @@ export const uxDecisions = {
             },
         },
     },
+    'one-time-secret-display': {
+        decides: 'how a secret that is shown only once is shown',
+        covers: 'a token or a key made a moment ago, which the server cannot show again',
+        doesNotCover: 'a secret a person types, and a value that can always be read again',
+        situations: {
+            'just-made': {
+                when: 'the secret was made a moment ago and is shown this once',
+                answers: { wide: 'secret-dialog', phone: 'secret-dialog' },
+            },
+            'already-shown': {
+                when: 'it has been shown',
+                answers: { wide: 'never-again', phone: 'never-again' },
+            },
+        },
+    },
 } as const satisfies Record<string, UxQuestion>;
 
 /** Keys that are no longer used. A key is never reused for something else. */
