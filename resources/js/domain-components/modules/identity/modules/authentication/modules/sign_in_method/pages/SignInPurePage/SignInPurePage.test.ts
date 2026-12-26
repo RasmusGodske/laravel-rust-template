@@ -1,7 +1,7 @@
 import userEvent from '@testing-library/user-event';
 import { render, screen } from '@testing-library/vue';
 import { desktopEnvironment } from '@/domain-components/modules/support/modules/testing/componentEnvironment';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { IdentityAuthenticationSignInMethodSignIn } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/generated/pages';
 import { SignInPurePage } from '.';
 import {
@@ -14,7 +14,7 @@ import {
     signInStepTwoFixture,
 } from './SignInPurePage.fixtures';
 
-const show = (props: IdentityAuthenticationSignInMethodSignIn) =>
+const show = (props: IdentityAuthenticationSignInMethodSignIn & { errors?: Record<string, string> }) =>
     render(SignInPurePage, { props: { parts: fakeParts, componentEnvironment: desktopEnvironment(), ...props } });
 
 describe('SignInPurePage', () => {
@@ -93,6 +93,21 @@ describe('SignInPurePage', () => {
         expect(screen.queryByTestId('one-press-group')).toBeNull();
         await userEvent.click(screen.getByRole('button', { name: 'Use another email' }));
         expect(emitted().anotherEmail).toHaveLength(1);
+    });
+
+    it('says at the top that a provider could not be reached, and keeps the step the person was on', () => {
+        show({
+            ...signInStepTwoFixture,
+            errors: { provider: 'Company login cannot be reached right now. Try again, or use another way.' },
+        });
+        expect(screen.getByTestId('provider-error').textContent).toContain('Company login cannot be reached');
+        expect(screen.getByTestId('chosen-email').textContent?.trim()).toBe('ada@example.com');
+    });
+
+    it('puts the cursor in the first field left to fill in when the second step opens, and on a phone too', async () => {
+        const { rerender } = show(signInStepOneFixture);
+        await rerender({ ...signInStepTwoFixture });
+        await vi.waitFor(() => expect(document.activeElement?.getAttribute('data-testid')).toBe('fake-field'));
     });
 
     it('offers to create an account only where the project allows it', async () => {

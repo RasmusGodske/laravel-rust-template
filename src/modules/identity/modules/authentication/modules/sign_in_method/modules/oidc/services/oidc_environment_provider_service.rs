@@ -95,6 +95,21 @@ impl ServiceProvider for OidcEnvironmentProviderService {
                 })
             })
             .collect();
-        config.set(OidcEnvironmentProviders { providers });
+        let fake_name = Some(
+            env.get::<String>("OIDC_FAKE_NAME")
+                .unwrap_or_default()
+                .trim()
+                .to_owned(),
+        )
+        .filter(|name| !name.is_empty());
+        let fake_domains = OidcProviderFields::checked_domains(Some(
+            env.get::<String>("OIDC_FAKE_EMAIL_DOMAINS").unwrap_or_default().trim(),
+        ))
+        .unwrap_or_default();
+        config.set(OidcEnvironmentProviders {
+            providers,
+            fake_name,
+            fake_domains,
+        });
     }
 }

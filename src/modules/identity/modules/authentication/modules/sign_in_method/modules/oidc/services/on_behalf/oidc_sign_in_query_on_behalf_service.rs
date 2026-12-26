@@ -1,11 +1,14 @@
 use laravel::prelude::{Redirect, Session};
+use laravel::validation::InvalidInput;
 
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::role_handlers::web::callback;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::{
     OidcAuthorizationCodeFlowService, OidcAuthorizationService, OidcProviderQueryService, OidcSignInQueryService,
 };
+use crate::modules::identity::modules::authentication::modules::sign_in_method::public::handlers::web::sign_in_page;
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use crate::modules::support::modules::runtime::modules::web_areas::RoutePathQueryService;
 
 /// Reaching a provider, for an actor: it asks the authorization service and the method's own rule first.
@@ -44,7 +47,14 @@ impl<'a> OidcSignInQueryOnBehalfService<'a> {
             Ok(address) => Ok(Redirect::to(&address)),
             Err(why) => {
                 crate::log_event!(warn, "oidc.sign_in_not_started", provider = %provider.key, why = ?why);
-                Err(laravel::abort(404))
+                // Never a bare error page: the person goes back to the sign-in page (on the step they were on) and is told which provider cannot be reached.
+                Ok(Redirect::route(sign_in_page, ()).with_errors(InvalidInput::new().with(
+                    "provider",
+                    TranslationQueryService::text_now(
+                        "identity-authentication-sign-in-method-oidc-provider-cannot-be-reached",
+                        &[("provider", provider.label.clone().into())],
+                    ),
+                )))
             }
         }
     }

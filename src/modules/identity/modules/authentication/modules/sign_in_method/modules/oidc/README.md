@@ -75,7 +75,9 @@ provider, before any password: the method answers the sign-in page's question "w
 address first. One domain belongs to at most one provider (a page refuses a second owner; for the deployment's providers the first in the list owns it). The answer depends on the
 domain and the providers' settings only, never on whether the address has an account here: an address on an owned domain goes to the provider whether or not it is known, and
 the provider then decides. **A project that sends an address to the provider only if an account exists tells anybody who types an address whether it has one: do not.** The column
-`oidc_providers.email_domains` has a migration of its own, so deleting the method deletes it with the rest.
+`oidc_providers.email_domains` has a migration of its own, so deleting the method deletes it with the rest. **A provider that cannot be reached** (its configuration does not answer, or is not sound) never ends in a bare error page: the person goes back to the sign-in page, on the step they were on with the address kept, with "<provider> cannot be reached right now. Try again, or use another way." at the top, and a log line (`oidc.sign_in_not_started`).
+
+On a machine, outside production, the development provider can be named and given domains (`OIDC_FAKE_NAME`, `OIDC_FAKE_EMAIL_DOMAINS`), so that the whole way through (an address on its domain goes to it, it signs in as a chosen user) can be tried with no outside provider.
 
 ## Pages (admins only, under Settings / Sign-in)
 

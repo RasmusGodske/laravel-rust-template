@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, provide, ref, watch } from 'vue';
 import type { Component } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';
 import { TextInput } from '@/stock-components/primitives/TextInput';
@@ -42,6 +42,23 @@ watch(
 /** On the first step of an email-first page, only the address and Continue; otherwise the ways stand with the address. */
 const onStepOne = computed(() => props.emailFirst === true && (props.stepTwoEmail ?? null) === null);
 
+/** On step two the person has just typed the address: the cursor goes to the first field they have left to fill in (the password). */
+const form = ref<HTMLFormElement | null>(null);
+function focusTheNextField() {
+    form.value?.querySelector<HTMLInputElement>('input:not([readonly]):not([aria-hidden="true"])')?.focus();
+}
+onMounted(() => {
+    if (props.stepTwoEmail) focusTheNextField();
+});
+watch(
+    () => props.stepTwoEmail,
+    async (address) => {
+        if (!address) return;
+        await nextTick();
+        focusTheNextField();
+    },
+);
+
 const senders: Array<() => void> = [];
 provide(emailGroupKey, {
     onSubmit(send) {
@@ -59,7 +76,7 @@ const known = (way: SignInRegistryWay): Component | null => props.parts[way.key]
 </script>
 
 <template>
-    <form class="flex flex-col gap-4" data-testid="email-group" @submit.prevent="submit">
+    <form ref="form" class="flex flex-col gap-4" data-testid="email-group" @submit.prevent="submit">
         <div v-if="stepTwoEmail" class="flex items-baseline justify-between gap-2">
             <p class="min-w-0 truncate text-sm font-medium text-foreground" data-testid="chosen-email">
                 {{ stepTwoEmail }}
@@ -68,7 +85,11 @@ const known = (way: SignInRegistryWay): Component | null => props.parts[way.key]
                 t('identity-authentication-sign-in-method-sign-in-use-another-email')
             }}</Button>
         </div>
-        <FormField v-if="!stepTwoEmail" :label="t('identity-authentication-sign-in-method-sign-in-email')" :error="errors?.email">
+        <FormField
+            v-if="!stepTwoEmail"
+            :label="t('identity-authentication-sign-in-method-sign-in-email')"
+            :error="errors?.email"
+        >
             <TextInput
                 v-model="email"
                 type="email"

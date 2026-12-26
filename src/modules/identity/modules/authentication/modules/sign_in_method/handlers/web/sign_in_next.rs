@@ -15,7 +15,8 @@ pub async fn sign_in_next(session: Session, Valid(input): Valid<SignInMethodNext
         .await?
     {
         SignInMethodNextAnswer::GoTo(address) => {
-            session.forget(EMAIL_KEY);
+            // Kept, so that a provider that cannot be reached (or Back) brings the person back to the step they were on, with the address.
+            session.put(EMAIL_KEY, input.email);
             Ok(Redirect::to(&address))
         }
         SignInMethodNextAnswer::ChooseAWay => {

@@ -75,3 +75,4 @@ identity-authentication-sign-in-method-oidc-provider-invalid-email-domains = Mai
 identity-authentication-sign-in-method-oidc-provider-email-domain-taken = En anden udbyder ejer allerede et af disse mail-domæner: et domæne hører til én udbyder.
 identity-authentication-sign-in-method-oidc-provider-email-domains-label = Mail-domæner
 identity-authentication-sign-in-method-oidc-provider-email-domains-description = Eksempel: example.com, example.org. En adresse på et af disse domæner sendes direkte til denne udbyder, før noget kodeord. Et domæne hører til én udbyder. Tom: ingen.
+identity-authentication-sign-in-method-oidc-provider-cannot-be-reached = { $provider } kan ikke nås lige nu. Prøv igen, eller brug en anden måde.

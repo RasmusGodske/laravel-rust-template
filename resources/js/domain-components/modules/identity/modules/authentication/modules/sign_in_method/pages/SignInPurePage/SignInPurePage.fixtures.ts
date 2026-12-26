@@ -9,11 +9,10 @@ function fakePart(key: string, text: string) {
         component: defineComponent({
             props: { data: { type: null, default: null }, email: { type: String, default: '' }, primary: Boolean },
             setup: (props) => () =>
-                h(
-                    'div',
-                    { 'data-testid': `part-${key}`, 'data-primary': String(props.primary) },
+                h('div', { 'data-testid': `part-${key}`, 'data-primary': String(props.primary) }, [
                     `${text} for ${props.email}`,
-                ),
+                    h('input', { 'data-testid': 'fake-field', 'aria-label': key }),
+                ]),
         }),
         parse: (data: unknown) => data,
     };

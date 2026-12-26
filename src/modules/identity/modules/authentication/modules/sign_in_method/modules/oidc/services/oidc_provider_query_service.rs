@@ -161,7 +161,7 @@ impl OidcProviderQueryService {
         let mut buttons = Self::provider_buttons().await?;
         if OidcFakeProviderService::available() {
             buttons.push(OidcProviderButton {
-                label: "dev".to_owned(),
+                label: OidcFakeProviderService::label(),
                 href: RoutePathQueryService::of(fake_choose, ())?,
             });
         }

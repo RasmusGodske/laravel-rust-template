@@ -2,10 +2,10 @@ use laravel::str::Uuid;
 
 use crate::modules::app_setting::AppSettingQueryService;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::role_handlers::web::{
-    index, redirect,
+    fake_choose, index, redirect,
 };
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::{
-    OidcGoStraightDeclarationService, OidcProviderQueryService, OidcSignInDeletionService,
+    OidcFakeProviderService, OidcGoStraightDeclarationService, OidcProviderQueryService, OidcSignInDeletionService,
 };
 use crate::modules::identity::modules::authentication::modules::sign_in_registry::{
     SignInMethodRegistration, SignInNextStep, SignInRegistryFuture, SignInRegistryGroup, SignInRegistryPage,
@@ -49,7 +49,9 @@ impl OidcRegistrationService {
 
     /// On when at least one provider is active (switched on, and complete).
     fn state() -> SignInRegistryFuture<bool> {
-        Box::pin(async move { Ok(!OidcProviderQueryService::active().await?.is_empty()) })
+        Box::pin(async move {
+            Ok(!OidcProviderQueryService::active().await?.is_empty() || OidcFakeProviderService::is_set_up())
+        })
     }
 
     /// The providers' buttons, when there are any.
@@ -97,6 +99,9 @@ impl OidcRegistrationService {
                     redirect,
                     provider.key,
                 )?)),
+                None if OidcFakeProviderService::owns_domain(&domain) => {
+                    Some(SignInNextStep::Redirect(RoutePathQueryService::of(fake_choose, ())?))
+                }
                 None => None,
             })
         })

@@ -44,6 +44,9 @@ const showLine = computed(() => onePress.value.length > 0 && withEmail.value.len
         <Callout v-if="nothing_works_message" intent="warning" data-testid="nothing-works">{{
             nothing_works_message
         }}</Callout>
+        <p v-if="errors?.provider" class="text-sm text-destructive" role="alert" data-testid="provider-error">
+            {{ errors.provider }}
+        </p>
         <template v-if="!email">
             <div v-if="onePress.length > 0" class="flex flex-col gap-2" data-testid="one-press-group">
                 <template v-for="way in onePress" :key="way.key">

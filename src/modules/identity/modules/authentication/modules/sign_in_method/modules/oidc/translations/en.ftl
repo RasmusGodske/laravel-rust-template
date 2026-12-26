@@ -75,3 +75,4 @@ identity-authentication-sign-in-method-oidc-provider-invalid-email-domains = The
 identity-authentication-sign-in-method-oidc-provider-email-domain-taken = Another provider already owns one of these email domains: a domain belongs to one provider.
 identity-authentication-sign-in-method-oidc-provider-email-domains-label = Email domains
 identity-authentication-sign-in-method-oidc-provider-email-domains-description = Example: example.com, example.org. An address on one of these domains is sent straight to this provider, before any password. A domain belongs to one provider. Empty: none.
+identity-authentication-sign-in-method-oidc-provider-cannot-be-reached = { $provider } cannot be reached right now. Try again, or use another way.

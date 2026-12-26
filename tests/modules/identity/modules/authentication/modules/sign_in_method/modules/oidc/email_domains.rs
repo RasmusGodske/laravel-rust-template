@@ -116,3 +116,71 @@ async fn one_domain_belongs_to_one_provider_and_a_bad_domain_saves_nothing(app: 
     assert!(keys.is_empty(), "nothing was saved: {keys:?}");
     Ok(())
 }
+
+#[laravel::test(app = app_with_a_provider_that_owns_a_domain)]
+async fn a_provider_that_cannot_be_reached_brings_the_person_back_to_the_step_they_were_on_with_the_address_and_a_message(
+    app: Application,
+) -> laravel::Result<()> {
+    // The provider's address does not answer: never a bare error page.
+    let _http = laravel::http::client::fake().with("login.example.com/*", 500);
+    let next = app
+        .post("/auth/sign-in/next")
+        .form([("email", "anna@company.example")])
+        .await;
+    next.assert_redirect_to("/auth/sign-in/oidc/staff");
+
+    let failed = app.get("/auth/sign-in/oidc/staff").with_cookies_from(&next).await;
+    failed.assert_redirect_to("/auth/sign-in");
+    failed.assert_invalid(&["provider"]);
+
+    // Back on the sign-in page: the email step, the address kept, the message there.
+    app.get("/auth/sign-in")
+        .with_cookies_from(&failed)
+        .await
+        .assert_inertia()
+        .equals("email", "anna@company.example")
+        .satisfies::<String>("errors.provider", |message| {
+            message.contains("Staff") && message.contains("cannot be reached right now. Try again, or use another way.")
+        });
+
+    // The same when the provider's button is pressed with no address typed.
+    let pressed = app.get("/auth/sign-in/oidc/staff").await;
+    pressed.assert_redirect_to("/auth/sign-in");
+    pressed.assert_invalid(&["provider"]);
+    Ok(())
+}
+
+fn app_where_the_development_provider_owns_a_domain() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("OIDC_FAKE_NAME", "Company login"),
+            ("OIDC_FAKE_EMAIL_DOMAINS", "company.example"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = app_where_the_development_provider_owns_a_domain)]
+async fn the_development_provider_can_be_named_and_given_a_domain_so_the_whole_way_through_can_be_tried_with_no_outside_provider(
+    app: Application,
+) -> laravel::Result<()> {
+    // It counts as a provider: its button says what the machine called it, and an address on its domain goes to it, known or not.
+    let page = app.get("/auth/sign-in").await;
+    page.assert_inertia()
+        .satisfies::<Vec<serde_json::Value>>("ways", |ways| {
+            ways.iter().any(|way| {
+                way["data"]["buttons"]
+                    .as_array()
+                    .is_some_and(|buttons| buttons.iter().any(|button| button["label"] == "Company login"))
+            })
+        })
+        .equals("email_first", true);
+    app.post("/auth/sign-in/next")
+        .form([("email", "anna@company.example")])
+        .await
+        .assert_redirect_to("/dev/oidc");
+    app.post("/auth/sign-in/next")
+        .form([("email", "anna@elsewhere.example")])
+        .await
+        .assert_redirect_to("/auth/sign-in");
+    Ok(())
+}
