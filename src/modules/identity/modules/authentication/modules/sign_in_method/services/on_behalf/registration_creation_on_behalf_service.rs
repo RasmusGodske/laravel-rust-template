@@ -1,7 +1,7 @@
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::data::RegistrationOutcome;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::services::{
-    RegistrationCreationService, SignInMethodAuthorizationService,
+    RegistrationCreationService, SignInMethodAuthorizationService, SignInMethodQueryService,
 };
 use crate::modules::identity::modules::user::UserNewInput;
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
@@ -14,6 +14,12 @@ pub struct RegistrationCreationOnBehalfService<'a> {
 impl<'a> RegistrationCreationOnBehalfService<'a> {
     pub fn new(actor: &'a Actor) -> Self {
         Self { actor }
+    }
+
+    /// The key of the method a person has proved themselves with when an account is made by signing up (the one that takes the form's secret), if any.
+    #[must_use]
+    pub fn proof_of_a_sign_up(&self) -> Option<&'static str> {
+        SignInMethodQueryService::proof_of_a_sign_up()
     }
 
     /// May this actor create users, and does the project let an admin? A menu hides it on a refusal.
