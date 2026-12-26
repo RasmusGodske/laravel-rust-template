@@ -42,7 +42,7 @@ Set up (signed in, `/app/settings/security/factors/passkey`):
 
 Prove (signed in, step-up): `POST .../verify/options` → `{ "publicKey": { challenge, rpId, timeout, userVerification, allowCredentials } }`; `POST .../verify` with `PasskeyAssertionResponse`: `{ "id": cred.id, "response": { "clientDataJSON", "authenticatorData", "signature", "userHandle" (or null) } }` → `{ "verified": true|false }`.
 
-Sign in with no email: see the [passkey sign-in method](../../../sign_in_method/modules/passkey/README.md).
+Sign in with no email: the passkey sign-in method (`sign_in_method/passkey`), where it is present, uses this factor.
 
 ## Personal data
 

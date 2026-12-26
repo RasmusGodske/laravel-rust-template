@@ -89,7 +89,7 @@ async fn a_save_that_leaves_no_way_that_works_is_refused_with_the_reason_and_sav
     // With a way that works beside it, the link may be on: it is on, and not shown.
     app.put("/app/settings/sign-in")
         .with_cookies_from(&admin)
-        .form([("methods", "password,magic_link")])
+        .form([("methods", "magic_link,password")])
         .await
         .assert_redirect();
     app.get("/app/settings/sign-in")
@@ -97,7 +97,7 @@ async fn a_save_that_leaves_no_way_that_works_is_refused_with_the_reason_and_sav
         .await
         .assert_inertia()
         .equals("settings.0.source", "saved")
-        .equals("settings.0.value", "password,magic_link");
+        .equals("settings.0.value", "magic_link,password");
     Ok(())
 }
 
