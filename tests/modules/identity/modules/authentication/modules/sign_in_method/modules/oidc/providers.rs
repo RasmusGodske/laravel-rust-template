@@ -269,10 +269,7 @@ async fn a_provider_the_deployment_switches_off_is_listed_as_not_active_and_has_
         .equals("providers.0.active", false)
         .equals("providers.0.in_use", false);
     // Not active: no button, and OpenID Connect is off.
-    app.get("/auth/sign-in")
-        .await
-        .assert_inertia()
-        .has_count("method_buttons", 0);
+    app.get("/auth/sign-in").await.assert_inertia().has_count("ways", 3);
     app.get("/app/settings/sign-in")
         .with_cookies_from(&admin)
         .await

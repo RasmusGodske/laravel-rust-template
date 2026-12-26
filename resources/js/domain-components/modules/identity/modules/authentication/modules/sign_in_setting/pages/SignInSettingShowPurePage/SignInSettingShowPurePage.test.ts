@@ -6,6 +6,7 @@ import { SignInSettingShowPurePage } from '.';
 import {
     signInSettingShowByDeploymentFixture,
     signInSettingShowFixture,
+    signInSettingShowMailNotSentFixture,
     signInSettingShowRefusedFixture,
 } from './SignInSettingShowPurePage.fixtures';
 
@@ -75,5 +76,11 @@ describe('SignInSettingShowPurePage', () => {
         show(signInSettingShowRefusedFixture);
         expect(screen.getByText('Only an admin can see or change how people sign in.')).toBeTruthy();
         expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+    });
+
+    it('says that a method is on but not shown, and why', () => {
+        show(signInSettingShowMailNotSentFixture);
+        expect(screen.getByTestId('not-shown-magic_link').textContent).toContain('MAIL_MAILER is log');
+        expect(screen.queryByTestId('not-shown-password')).toBeNull();
     });
 });

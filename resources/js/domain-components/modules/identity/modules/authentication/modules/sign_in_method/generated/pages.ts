@@ -2,6 +2,7 @@
 
 import type { ActionCheck } from '../../../../../../support/modules/runtime/modules/action_check/generated/pages';
 import type { Breadcrumb } from '../../../../../../web_shell/modules/breadcrumb/generated/pages';
+import type { SignInRegistryWay } from '../../sign_in_registry/generated/pages';
 
 /**
  * The way someone proved who they are: a registered method's key. Stored with the session and in the sign-in log. It names no method: each method makes its own
@@ -15,14 +16,21 @@ export type IdentityAuthenticationSignInMethodMobileSignIn = {
     password: boolean;
 };
 
-/** The sign-in page: only the methods that are switched on. */
+/** The sign-in page: the ways that are on and work, each with its key, its group and its own data. The page places them by group and names no method. */
 export type IdentityAuthenticationSignInMethodSignIn = {
     breadcrumbs: Array<Breadcrumb>;
-    password: boolean;
-    magic_link: boolean;
-    passkey: boolean;
-    /** The buttons that methods add (one per OpenID Connect provider, say), each with where it leads. */
-    method_buttons: Array<SignInMethodButton>;
+    ways: Array<SignInRegistryWay>;
+    /**
+     * Whether the address is asked first: some way that is on answers by address (a provider with email domains). Otherwise the email and the ways that take it
+     * stand on one page.
+     */
+    email_first: boolean;
+    /** Step two of an email-first page: the address the person typed. None on step one, and where the address is not asked first. */
+    email: string | null;
+    /** An address the person arrived with (an invitation link), to fill in on step one. */
+    email_hint: string;
+    /** Said plainly when no way to sign in is on and works, instead of an empty page. */
+    nothing_works: string | null;
     /** Whether the project lets anyone create their own account (any). */
     sign_up_check: ActionCheck;
 };
@@ -32,11 +40,6 @@ export type IdentityAuthenticationSignInMethodSignUp = {
     breadcrumbs: Array<Breadcrumb>;
     password: boolean;
 };
-
-/**
- * A button of the sign-in page that a method adds: its label and where it leads.
- */
-export type SignInMethodButton = { label: string, href: string, };
 
 /** Each page of this module, by its component. */
 export type PagePropsByComponent = {

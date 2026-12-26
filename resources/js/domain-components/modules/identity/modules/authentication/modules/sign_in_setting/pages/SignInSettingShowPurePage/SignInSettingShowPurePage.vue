@@ -122,6 +122,19 @@ const save = (): void => {
                                 method.label
                             }}</Label>
                         </div>
+                        <p
+                            v-for="method in tickedMethods.filter((m) => enabled.includes(m.key) && m.why_not_working)"
+                            :key="`why-${method.key}`"
+                            class="ps-6 text-sm text-muted-foreground"
+                            :data-testid="`not-shown-${method.key}`"
+                        >
+                            {{
+                                t('identity-authentication-sign-in-setting-on-but-not-shown', {
+                                    method: method.label,
+                                    reason: method.why_not_working ?? '',
+                                })
+                            }}
+                        </p>
                     </div>
                 </FormField>
 

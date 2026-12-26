@@ -12,6 +12,7 @@ use crate::modules::identity::modules::authentication::modules::factor::modules:
 use crate::modules::identity::modules::authentication::modules::factor::{
     FactorContext, FactorCreationService, FactorError, FactorKind, FactorQueryService, FactorStepUpQueryOnBehalfService,
 };
+use crate::modules::identity::modules::authentication::modules::sign_in_setting::SignInSettingQueryService;
 use crate::modules::identity::modules::authentication::{CurrentSession, StepUpAction};
 use crate::modules::identity::modules::user::UserIdentityService;
 
@@ -30,6 +31,13 @@ impl<'a> PasskeySetupCreationOnBehalfService<'a> {
     pub async fn begin(&self) -> Result<Value, FactorError> {
         let user_id = self.person()?;
         let identity = UserIdentityService::find(user_id).await?.ok_or(FactorError::NotFound)?;
+        // Where a passkey signs in with no address typed, the device must keep it findable ("required"); where it is only a second step, "preferred" lets a
+        // device that cannot (an older security key) still make one.
+        let resident_key = if SignInSettingQueryService::current().await?.method_enabled("passkey") {
+            "required"
+        } else {
+            "preferred"
+        };
         let challenge = PasskeyChallengeCreationService::issue(Some(user_id), "register").await?;
         let factors = FactorQueryService::active_of_user(user_id).await?;
         let ids = factors.iter().map(|factor| factor.id).collect::<Vec<_>>();
@@ -51,7 +59,7 @@ impl<'a> PasskeySetupCreationOnBehalfService<'a> {
                 "timeout": 300_000,
                 "attestation": "none",
                 "excludeCredentials": exclude,
-                "authenticatorSelection": { "residentKey": "preferred", "userVerification": "required" },
+                "authenticatorSelection": { "residentKey": resident_key, "userVerification": "required" },
             }
         }))
     }

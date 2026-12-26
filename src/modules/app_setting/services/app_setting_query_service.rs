@@ -52,7 +52,7 @@ impl AppSettingQueryService {
             };
             (value, AppSettingSource::Saved)
         } else {
-            (declaration.default_value.to_owned(), AppSettingSource::Default)
+            ((declaration.default_value)(), AppSettingSource::Default)
         };
         AppSetting {
             name: declaration.name,

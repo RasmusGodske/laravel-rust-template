@@ -4,6 +4,8 @@ level: platform
 depends_on:
   - module: identity/actor
     reason: Its on-behalf services act for an Actor.
+  - module: identity/authentication/sign_in_setting
+    reason: Whether passkeys are a way to sign in decides whether a new passkey must be one the device can find without an address (`residentKey`).
   - module: identity/user
     reason: A passkey points at a user; the browser is told the person's email as the account name.
   - module: support/runtime/action_check
@@ -24,7 +26,8 @@ depends_on:
 
 A passkey replaces a password with a key pair. The private key stays in the device's secure storage and is unlocked by a face, a finger or the device code; the server keeps the public key (`passkey_credentials`: credential id, public key, counter, pointing at the shared `factors` row). Nothing to steal from the server, nothing to phish.
 
-- **ES256 only, attestation `none`, user verification required.** A response without the user-present and user-verified flags is refused. Discoverable credentials are allowed, so a sign-in needs no email.
+- **ES256 only, attestation `none`, user verification required.** A response without the user-present and user-verified flags is refused. A passkey is made as a discoverable credential (`residentKey: required`) while passkeys are a way to sign in, so a sign-in needs no email; where they are only a second step it stays `preferred`.
+- **Passkeys made before this are unknown.** Until this version a passkey was made with `residentKey: preferred`: most devices (phones, platform keychains) then kept it discoverable, but a hardware security key may not have, and nothing was recorded. Such a passkey may not be found without an email typed (the sign-in sends no `allowCredentials`); it still works as a second step. To be sure, make a new one: it is `required`. An older hardware key that cannot store a discoverable credential cannot make one at all, and a person with only such a key signs in another way.
 - **One-time challenges** (`passkey_challenges`), random, valid five minutes, used once. Origin and relying party id come from `APP_URL`.
 - **A counter that does not move forward** (when either side is not zero) says the passkey was copied: refused and written down as a failure.
 - **Locked out** after too many failures (`FactorUseQueryService::locked`).

@@ -4,15 +4,17 @@ import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvir
 
 /** The Fluent source of each language. */
 export const translationSources: Record<string, string> = {
-    "da": "identity-authentication-sign-in-method-passkey-passkey-refusal-reason-signing-in-with-a-passkey = Login med en adgangsnøgle er ikke slået til her.\nidentity-authentication-sign-in-method-passkey-method-label = Adgangsnøgle\nidentity-authentication-sign-in-method-passkey-method-description = En adgangsnøgle, du har tilføjet.\n",
-    "en": "identity-authentication-sign-in-method-passkey-passkey-refusal-reason-signing-in-with-a-passkey = Signing in with a passkey is not switched on here.\nidentity-authentication-sign-in-method-passkey-method-label = Passkey\nidentity-authentication-sign-in-method-passkey-method-description = A passkey you have added.\n",
+    "da": "identity-authentication-sign-in-method-passkey-passkey-refusal-reason-signing-in-with-a-passkey = Login med en adgangsnøgle er ikke slået til her.\nidentity-authentication-sign-in-method-passkey-method-label = Adgangsnøgle\nidentity-authentication-sign-in-method-passkey-method-description = En adgangsnøgle, du har tilføjet.\nidentity-authentication-sign-in-method-passkey-method-needs-https = En adgangsnøgle virker kun på en sikker adresse (https), og APP_URL er ikke en.\nidentity-authentication-sign-in-method-passkey-sign-in-part-sign-in-with-a-passkey = Log ind med en adgangsnøgle\n",
+    "en": "identity-authentication-sign-in-method-passkey-passkey-refusal-reason-signing-in-with-a-passkey = Signing in with a passkey is not switched on here.\nidentity-authentication-sign-in-method-passkey-method-label = Passkey\nidentity-authentication-sign-in-method-passkey-method-description = A passkey you have added.\nidentity-authentication-sign-in-method-passkey-method-needs-https = A passkey works only on a secure address (https), and APP_URL is not one.\nidentity-authentication-sign-in-method-passkey-sign-in-part-sign-in-with-a-passkey = Sign in with a passkey\n",
 };
 
 /** The keys of this module's messages (those of the source language, en). */
 export type IdentityAuthenticationSignInMethodPasskeyTranslationKey =
     | "identity-authentication-sign-in-method-passkey-passkey-refusal-reason-signing-in-with-a-passkey"
     | "identity-authentication-sign-in-method-passkey-method-label"
-    | "identity-authentication-sign-in-method-passkey-method-description";
+    | "identity-authentication-sign-in-method-passkey-method-description"
+    | "identity-authentication-sign-in-method-passkey-method-needs-https"
+    | "identity-authentication-sign-in-method-passkey-sign-in-part-sign-in-with-a-passkey";
 
 /** The translate function of an environment given as a prop, typed with this module's keys: a key that does not exist fails the type check. */
 export const useTranslate = (environment: () => ComponentEnvironment) => translatorOf<IdentityAuthenticationSignInMethodPasskeyTranslationKey>(environment);

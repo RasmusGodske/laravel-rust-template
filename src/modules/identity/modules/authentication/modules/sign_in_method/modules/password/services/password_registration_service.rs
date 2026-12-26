@@ -7,6 +7,7 @@ use crate::modules::identity::modules::authentication::modules::sign_in_registry
     SignInMethodRegistration, SignInRegistryFuture, SignInRegistryNewAccount, SignInRegistrySetting,
     SignInRegistrySwitch,
 };
+use crate::modules::support::modules::runtime::modules::outbound_mail::OutboundMailService;
 use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 
 /// Registers this method once: the settings overview, a new account's password, erasing a user, and the password as a credential of their own.
@@ -38,6 +39,15 @@ impl PasswordRegistrationService {
         })
     }
 
+    /// The password part of the page: the form, and "Forgot password?" only where the reset mail really arrives.
+    fn page_data() -> SignInRegistryFuture<Option<serde_json::Value>> {
+        Box::pin(async move {
+            Ok(Some(
+                serde_json::json!({ "forgot_password": OutboundMailService::delivery().arrives() }),
+            ))
+        })
+    }
+
     fn erase(user_id: Uuid) -> SignInRegistryFuture<()> {
         Box::pin(async move { PasswordSignInDeletionService::forget(user_id).await })
     }
@@ -49,7 +59,9 @@ impl PasswordRegistrationService {
 
 inventory::submit! {
     SignInMethodRegistration::new("password", 10, SignInRegistrySwitch::Ticked, PasswordRegistrationService::setting)
+        .on_from_the_start()
         .signing_up()
+        .with_page(PasswordRegistrationService::page_data)
         .with_new_account(PasswordRegistrationService::new_account)
         .with_erase(PasswordRegistrationService::erase)
         .with_own_credential(PasswordRegistrationService::own_credential)

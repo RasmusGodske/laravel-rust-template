@@ -15,4 +15,5 @@ identity-authentication-sign-in-setting-sign-up-open = Anyone signs up
 identity-authentication-sign-in-setting-sign-up-both = Both
 identity-authentication-sign-in-setting-set-by-the-deployment = Set by the deployment ({ $name })
 identity-authentication-sign-in-setting-save = Save
-identity-authentication-sign-in-setting-no-way-in = Switch on a method, or keep one on that is on by its own rule: with none, nobody could sign in.
+identity-authentication-sign-in-setting-no-way-in = Nobody could sign in with this: switch on a way that works, or keep one on that is on by its own rule.
+identity-authentication-sign-in-setting-on-but-not-shown = { $method } is on, but not shown on the sign-in page: { $reason }

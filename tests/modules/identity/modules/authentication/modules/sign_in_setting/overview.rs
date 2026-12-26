@@ -154,7 +154,7 @@ async fn openid_connect_is_on_when_a_provider_is_active_and_with_no_method_ticke
     app.get("/auth/sign-in")
         .await
         .assert_inertia()
-        .equals("method_buttons.0.href", "/auth/sign-in/oidc/staff");
+        .equals("ways.0.data.buttons.0.href", "/auth/sign-in/oidc/staff");
 
     // The provider is now the only way in: it cannot be switched off or removed, and the page says why.
     let off = || {
@@ -197,10 +197,7 @@ async fn openid_connect_is_on_when_a_provider_is_active_and_with_no_method_ticke
         .await
         .assert_inertia()
         .equals("methods.3.on", false);
-    app.get("/auth/sign-in")
-        .await
-        .assert_inertia()
-        .has_count("method_buttons", 0);
+    app.get("/auth/sign-in").await.assert_inertia().has_count("ways", 1);
     assert_eq!(laravel::db::table("oidc_providers").count().await?, 1);
     Ok(())
 }

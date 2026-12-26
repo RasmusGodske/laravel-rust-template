@@ -461,8 +461,9 @@ async fn with_two_providers_and_nothing_else_the_sign_in_page_does_not_go_straig
     let page = app.get("/auth/sign-in").await;
     page.assert_inertia()
         .component("identity/authentication/sign_in_method/SignIn")
-        .equals("method_buttons.0.label", "Staff")
-        .equals("method_buttons.1.label", "Partners");
+        .equals("ways.0.key", "oidc")
+        .equals("ways.0.data.buttons.0.label", "Staff")
+        .equals("ways.0.data.buttons.1.label", "Partners");
     Ok(())
 }
 
@@ -488,7 +489,8 @@ async fn with_one_provider_and_a_password_too_the_sign_in_page_does_not_go_strai
         .await
         .assert_inertia()
         .component("identity/authentication/sign_in_method/SignIn")
-        .equals("method_buttons.0.label", "Staff");
+        .equals("ways.1.key", "oidc")
+        .equals("ways.1.data.buttons.0.label", "Staff");
     Ok(())
 }
 
@@ -521,12 +523,13 @@ async fn the_sign_in_page_has_a_button_for_each_provider_never_goes_straight_wit
     let page = app.get("/auth/sign-in").await;
     page.assert_inertia()
         .component("identity/authentication/sign_in_method/SignIn")
-        .has_count("method_buttons", 3)
-        .equals("method_buttons.0.label", "Staff")
-        .equals("method_buttons.0.href", "/auth/sign-in/oidc/staff")
-        .equals("method_buttons.1.label", "Partners")
+        .equals("ways.1.key", "oidc")
+        .has_count("ways.1.data.buttons", 3)
+        .equals("ways.1.data.buttons.0.label", "Staff")
+        .equals("ways.1.data.buttons.0.href", "/auth/sign-in/oidc/staff")
+        .equals("ways.1.data.buttons.1.label", "Partners")
         // The fake provider of development is the last; it is not a provider and does not count for going straight.
-        .equals("method_buttons.2.label", "dev");
+        .equals("ways.1.data.buttons.2.label", "dev");
 
     // The same verified email through the two providers: the first makes the account, the second is linked to it.
     sign_in_through(&app, "staff", &nonce, None)

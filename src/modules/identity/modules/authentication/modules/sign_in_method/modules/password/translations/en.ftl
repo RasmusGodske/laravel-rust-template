@@ -16,3 +16,6 @@ identity-authentication-sign-in-method-password-reset-mail-body =
     { $link }
 identity-authentication-sign-in-method-password-method-label = Password
 identity-authentication-sign-in-method-password-method-description = Your email address and a password.
+identity-authentication-sign-in-method-password-sign-in-part-password = Password
+identity-authentication-sign-in-method-password-sign-in-part-forgot-password = Forgot password?
+identity-authentication-sign-in-method-password-sign-in-part-sign-in = Sign in

@@ -98,7 +98,13 @@ async fn a_replayed_sign_in_and_a_copied_passkey_are_refused(app: Application) {
         .assert_unprocessable();
 }
 
-#[laravel::test(app = ::app::modules::support::modules::testing::create)]
+fn app_with_the_methods_but_not_the_passkey() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([("AUTH_METHODS", "password,magic_link")])
+        .create()
+}
+
+#[laravel::test(app = app_with_the_methods_but_not_the_passkey)]
 async fn passkeys_are_off_unless_switched_on(app: Application) {
     app.post("/auth/sign-in/passkey/options").await.assert_not_found();
 }

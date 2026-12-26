@@ -2,6 +2,10 @@
 description: The family of ways to prove who you are - password, magic link and OIDC. Each keeps its own table pointing at the user, and every one ends at the authentication module's single door. It also owns the sign-in and sign-up pages and how users come to exist.
 level: platform
 depends_on:
+  - crate: sha2
+    reason: "An address is counted against its limit by a hash of it, so the cache holds no email."
+  - crate: hex
+    reason: "The hash is kept as text."
   - module: identity/authentication/sign_in_registry
     reason: "Every method registers there once: the page asks for their buttons, a new account asks what each gives it, erasing a user asks each to forget, and none is named here."
   - module: identity/authentication/factor

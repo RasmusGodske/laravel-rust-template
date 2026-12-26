@@ -9,9 +9,14 @@ pub struct SignInSettings {
     /// The methods an account made by signing up can sign in with (each says so in its registration).
     pub sign_up_methods: Vec<String>,
     pub sign_up: String,
+    /// The methods that do not work now, each with why, in words: they stay on, and are not shown.
+    pub not_working: Vec<(String, String)>,
 }
 
 impl SignInSettings {
+    /// The environment variable that sets which methods are on for a deployment.
+    pub const METHODS_VARIABLE: &'static str = "AUTH_METHODS";
+
     /// Whether a method is switched on.
     #[must_use]
     pub fn method_enabled(&self, method: &str) -> bool {
@@ -21,11 +26,29 @@ impl SignInSettings {
             .any(|enabled| enabled == method)
     }
 
+    /// Whether a method is on and works: the only kind that is shown on the sign-in page.
+    #[must_use]
+    pub fn method_shown(&self, method: &str) -> bool {
+        self.method_enabled(method) && self.why_not_working(method).is_none()
+    }
+
+    /// Why a method does not work now, in words, or none when it does.
+    #[must_use]
+    pub fn why_not_working(&self, method: &str) -> Option<&str> {
+        self.not_working
+            .iter()
+            .find(|(key, _)| key == method)
+            .map(|(_, reason)| reason.as_str())
+    }
+
     /// Whether anyone could still sign in if this method, which is on by its own rule, went off: a ticked method, or another such method, remains. With none,
     /// nobody could sign in.
     #[must_use]
     pub fn would_anyone_sign_in_without(&self, method: &str) -> bool {
-        !self.methods.is_empty() || self.methods_on_by_their_own_rule.iter().any(|on| on != method)
+        self.methods
+            .iter()
+            .chain(self.methods_on_by_their_own_rule.iter())
+            .any(|on| on != method && self.method_shown(on))
     }
 
     /// Whether anyone may create their own account.
@@ -38,7 +61,7 @@ impl SignInSettings {
     /// provider on, the account is made at the first sign-in and there is nothing to sign up for.
     #[must_use]
     pub fn sign_up_is_open(&self) -> bool {
-        self.open_sign_up() && self.sign_up_methods.iter().any(|method| self.method_enabled(method))
+        self.open_sign_up() && self.sign_up_methods.iter().any(|method| self.method_shown(method))
     }
 
     /// Whether an admin may create users.
@@ -50,6 +73,13 @@ impl SignInSettings {
     /// Whether one method is the only way in. Then nobody signs up, and a method that makes accounts at the first sign-in is the one that does.
     #[must_use]
     pub fn is_the_only_way_in(&self, method: &str) -> bool {
-        self.methods.len() + self.methods_on_by_their_own_rule.len() == 1 && self.method_enabled(method)
+        self.method_shown(method)
+            && self
+                .methods
+                .iter()
+                .chain(self.methods_on_by_their_own_rule.iter())
+                .filter(|on| self.method_shown(on))
+                .count()
+                == 1
     }
 }

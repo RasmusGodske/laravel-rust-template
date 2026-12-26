@@ -37,7 +37,11 @@ on: boolean,
 /**
  * For a method that is not ticked: what to say beside its link while it is on, and while it is off (the method's own words).
  */
-description_when_on: string | null, description_when_off: string | null, };
+description_when_on: string | null, description_when_off: string | null, 
+/**
+ * Why the method does not work now, in words, when it does not: it stays on, and the sign-in page does not show it.
+ */
+why_not_working: string | null, };
 
 /**
  * The own page of a method.
