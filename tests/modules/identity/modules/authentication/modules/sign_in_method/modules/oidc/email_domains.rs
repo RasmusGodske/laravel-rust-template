@@ -177,7 +177,7 @@ async fn the_development_provider_can_be_named_and_given_a_domain_so_the_whole_w
     app.post("/auth/sign-in/next")
         .form([("email", "anna@company.example")])
         .await
-        .assert_redirect_to("/dev/oidc");
+        .assert_redirect_to("/dev/oidc?email=anna%40company.example");
     app.post("/auth/sign-in/next")
         .form([("email", "anna@elsewhere.example")])
         .await
@@ -198,5 +198,19 @@ async fn the_page_asked_through_inertia_is_sent_to_the_provider_as_a_whole_windo
         .await;
     assert_eq!(response.status().as_u16(), 409);
     assert_eq!(response.header("x-inertia-location"), Some("/auth/sign-in/oidc/staff"));
+    Ok(())
+}
+
+#[laravel::test(app = app_where_the_development_provider_owns_a_domain)]
+async fn the_development_providers_form_starts_with_the_address_that_was_typed(
+    app: Application,
+) -> laravel::Result<()> {
+    let page = app.get("/dev/oidc?email=anna%40company.example").await;
+    page.assert_ok();
+    assert!(
+        page.text().contains("value=\"anna@company.example\""),
+        "{}",
+        page.text()
+    );
     Ok(())
 }

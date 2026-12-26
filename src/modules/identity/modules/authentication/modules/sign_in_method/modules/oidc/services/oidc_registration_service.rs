@@ -89,6 +89,7 @@ impl OidcRegistrationService {
     /// An address on a domain a provider owns goes straight to that provider. It depends on the domain and the providers' settings only, never on whether the
     /// address has an account here.
     fn next_step(email: &str) -> SignInRegistryFuture<Option<SignInNextStep>> {
+        let email = email.trim().to_lowercase();
         let domain = email.rsplit_once('@').map(|(_, domain)| domain.trim().to_lowercase());
         Box::pin(async move {
             let Some(domain) = domain else {
@@ -100,11 +101,26 @@ impl OidcRegistrationService {
                     provider.key,
                 )?)),
                 None if OidcFakeProviderService::owns_domain(&domain) => {
-                    Some(SignInNextStep::Redirect(RoutePathQueryService::of(fake_choose, ())?))
+                    // The stand-in for the provider's own screen starts with the address the person typed (a real provider would take it as a login hint).
+                    let path = RoutePathQueryService::of(fake_choose, ())?;
+                    Some(SignInNextStep::Redirect(format!(
+                        "{path}?email={}",
+                        Self::encoded(&email)
+                    )))
                 }
                 None => None,
             })
         })
+    }
+
+    /// A query value: everything but letters, digits and a few marks as `%` and two hex digits.
+    fn encoded(text: &str) -> String {
+        text.bytes()
+            .map(|byte| match byte {
+                b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'.' | b'_' => char::from(byte).to_string(),
+                other => format!("%{other:02X}"),
+            })
+            .collect()
     }
 
     fn forget(user_id: Uuid) -> SignInRegistryFuture<()> {
