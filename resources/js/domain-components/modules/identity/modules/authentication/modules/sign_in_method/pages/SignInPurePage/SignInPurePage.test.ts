@@ -118,6 +118,15 @@ describe('SignInPurePage', () => {
         await vi.waitFor(() => expect(document.activeElement?.getAttribute('data-testid')).toBe('fake-field'));
     });
 
+    it('starts the first step with the address an invitation link brought, and does not hold on to it when the person types another', async () => {
+        show({ ...signInStepOneFixture, email_hint: 'invited@example.com' });
+        const field = screen.getByLabelText(/Email/) as HTMLInputElement;
+        expect(field.value).toBe('invited@example.com');
+        await userEvent.clear(field);
+        await userEvent.type(field, 'someone@else.example');
+        expect(field.value).toBe('someone@else.example');
+    });
+
     it('offers to create an account only where the project allows it', async () => {
         const { unmount } = show(signInFixture);
         expect(screen.queryByText('Create an account')).toBeNull();
