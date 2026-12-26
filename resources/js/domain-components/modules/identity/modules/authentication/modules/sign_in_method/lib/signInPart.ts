@@ -13,6 +13,8 @@ export type SignInPartProps<Data = unknown> = {
     email: string;
     /** Whether this is the first way of its group that takes the address: it carries the group's main button. The others are quiet. */
     primary: boolean;
+    /** What the server refused at each field, by the field's name (`password`, `email`): a part shows its own beside its field. */
+    errors?: Record<string, string>;
     /** Counts the server's answers: a part empties what must not be kept (a password) when one comes. */
     answerCount: number;
     componentEnvironment: ComponentEnvironment;

@@ -5,7 +5,7 @@ import type { SignInPartProps } from '@/domain-components/modules/identity/modul
 import { useTranslate } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/modules/passkey/generated/translations';
 
 /** The passkey's part of the sign-in page: one press. The connected twin also offers the passkey inside the email field where the browser can. */
-const props = defineProps<SignInPartProps<Record<string, never>> & { failureMessage?: string }>();
+const props = defineProps<SignInPartProps<Record<string, never>> & { failed?: boolean }>();
 const emit = defineEmits<{ press: [] }>();
 const t = useTranslate(() => props.componentEnvironment);
 </script>
@@ -22,8 +22,8 @@ const t = useTranslate(() => props.componentEnvironment);
                 t('identity-authentication-sign-in-method-passkey-sign-in-part-sign-in-with-a-passkey')
             }}</span></Button
         >
-        <p v-if="failureMessage" class="text-sm text-destructive" role="alert" data-testid="passkey-failed">
-            {{ failureMessage }}
+        <p v-if="failed" class="text-sm text-destructive" role="alert" data-testid="passkey-failed">
+            {{ t('identity-authentication-sign-in-method-passkey-sign-in-part-did-not-work') }}
         </p>
     </div>
 </template>

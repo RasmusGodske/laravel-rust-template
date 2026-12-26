@@ -27,6 +27,7 @@ const props = defineProps<{
     /** An address to start with (an invitation link). */
     emailHint?: string;
     answerCount: number;
+    errors?: Record<string, string>;
     componentEnvironment: ComponentEnvironment;
 }>();
 const emit = defineEmits<{ continue: [email: string]; anotherEmail: [] }>();
@@ -67,7 +68,7 @@ const known = (way: SignInRegistryWay): Component | null => props.parts[way.key]
                 t('identity-authentication-sign-in-method-sign-in-use-another-email')
             }}</Button>
         </div>
-        <FormField v-if="!stepTwoEmail" :label="t('identity-authentication-sign-in-method-sign-in-email')">
+        <FormField v-if="!stepTwoEmail" :label="t('identity-authentication-sign-in-method-sign-in-email')" :error="errors?.email">
             <TextInput
                 v-model="email"
                 type="email"
@@ -99,6 +100,7 @@ const known = (way: SignInRegistryWay): Component | null => props.parts[way.key]
                     :email="email"
                     :primary="index === 0"
                     :answer-count="answerCount"
+                    :errors="errors ?? {}"
                     :component-environment="componentEnvironment"
                 />
                 <p v-else class="text-sm text-destructive" role="alert" data-testid="way-without-part">

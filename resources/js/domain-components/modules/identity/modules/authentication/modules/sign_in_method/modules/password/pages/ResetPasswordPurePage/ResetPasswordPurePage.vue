@@ -23,6 +23,8 @@ const props = defineProps<
         componentEnvironment: ComponentEnvironment;
         /** Counts the server's answers: each one empties the password and nothing else. */
         answerCount?: number;
+        /** What the server refused at each field, by the field's name. */
+        errors?: Record<string, string>;
     }
 >();
 const t = useTranslate(() => props.componentEnvironment);
@@ -43,7 +45,7 @@ watch(
             <FormField
                 :label="t('identity-authentication-sign-in-method-password-reset-password-new-password')"
                 :hint="t('identity-authentication-sign-in-method-password-reset-password-at-least-10-characters')"
-                required
+                :error="errors?.password"
             >
                 <TextInput v-model="password" type="password" autocomplete="new-password" />
             </FormField>

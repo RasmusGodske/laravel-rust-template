@@ -45,7 +45,18 @@ useEmailGroupSubmit(() => emit('signIn', form.password));
                 type="password"
                 name="password"
                 autocomplete="current-password"
+                :invalid="Boolean(errors?.password)"
+                :aria-describedby="errors?.password ? 'sign-in-password-error' : undefined"
             />
+            <p
+                v-if="errors?.password"
+                id="sign-in-password-error"
+                class="text-sm text-destructive"
+                role="alert"
+                data-testid="password-error"
+            >
+                {{ errors.password }}
+            </p>
         </div>
         <Button
             :type="primary ? 'submit' : 'button'"

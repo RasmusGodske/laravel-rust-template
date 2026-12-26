@@ -22,6 +22,7 @@ watch(
 
 <template>
     <FormField
+        :error="errors?.password"
         :label="t('identity-authentication-sign-in-method-password-sign-up-part-password')"
         :hint="
             t('identity-authentication-sign-in-method-password-sign-up-part-at-least-n-characters', {

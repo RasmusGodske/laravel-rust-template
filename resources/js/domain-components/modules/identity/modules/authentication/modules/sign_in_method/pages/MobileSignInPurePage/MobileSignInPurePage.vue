@@ -21,6 +21,8 @@ const props = defineProps<
         componentEnvironment: ComponentEnvironment;
         /** Counts the server's answers: each one empties the password and nothing else. */
         answerCount?: number;
+        /** What the server refused at each field, by the field's name. */
+        errors?: Record<string, string>;
     }
 >();
 const t = useTranslate(() => props.componentEnvironment);
@@ -33,6 +35,7 @@ const t = useTranslate(() => props.componentEnvironment);
             :ways="ways"
             :parts="parts"
             :answer-count="answerCount ?? 0"
+            :errors="errors ?? {}"
             :component-environment="componentEnvironment"
         />
         <p v-else class="text-sm text-muted-foreground">

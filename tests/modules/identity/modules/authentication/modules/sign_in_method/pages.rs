@@ -22,5 +22,7 @@ async fn the_phones_page_is_made_of_the_ways_that_have_a_part_on_the_phone_and_t
         .await
         .assert_inertia()
         .component("identity/authentication/sign_in_method/MobileSignIn")
-        .satisfies::<Vec<serde_json::Value>>("ways", |ways| ways.iter().all(|way| way["group"] == "email"));
+        .satisfies::<Vec<serde_json::Value>>("ways", |ways| {
+            !ways.is_empty() && ways.iter().all(|way| way["group"] == "email")
+        });
 }

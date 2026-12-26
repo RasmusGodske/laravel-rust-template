@@ -5,7 +5,7 @@ Job: finish signing in.
 Reasons, in order:
   1. Continue: the link works once.
 Not here: asking for a new link (the sign-in page).
-UX decisions: none needed
+UX decisions: action-feedback.failed, action-feedback.worked
 -->
 <script setup lang="ts">
 import { Button } from '@/stock-components/primitives/Button';

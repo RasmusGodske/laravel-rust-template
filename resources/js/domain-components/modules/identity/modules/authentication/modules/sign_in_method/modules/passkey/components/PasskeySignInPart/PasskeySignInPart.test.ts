@@ -27,7 +27,7 @@ describe('PasskeySignInPart', () => {
         const { unmount } = show();
         expect(screen.queryByTestId('passkey-failed')).toBeNull();
         unmount();
-        show({ failureMessage: 'That passkey did not work.' });
-        expect(screen.getByTestId('passkey-failed').textContent).toBe('That passkey did not work.');
+        show({ failed: true });
+        expect(screen.getByTestId('passkey-failed').textContent).toContain('That passkey did not work');
     });
 });
