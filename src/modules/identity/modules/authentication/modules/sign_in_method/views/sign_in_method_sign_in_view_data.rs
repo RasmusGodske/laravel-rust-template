@@ -10,15 +10,8 @@ use crate::modules::web_shell::modules::breadcrumb::Breadcrumb;
 pub struct SignInMethodSignInViewData {
     pub breadcrumbs: Vec<Breadcrumb>,
     pub ways: Vec<SignInRegistryWay>,
-    /// Whether the address is asked first: some way that is on answers by address (a provider with email domains). Otherwise the email and the ways that take it
-    /// stand on one page.
-    pub email_first: bool,
-    /// Step two of an email-first page: the address the person typed. None on step one, and where the address is not asked first.
-    pub email: Option<String>,
-    /// An address the person arrived with (an invitation link), to fill in on step one.
-    pub email_hint: String,
-    /// Said plainly when no way to sign in is on and works, instead of an empty page.
-    pub nothing_works: Option<String>,
+    /// Said plainly when no way to sign in is on and works, instead of an empty page: it names no variable and no setting (the log and Settings do).
+    pub nothing_works_message: Option<String>,
     /// Whether the project lets anyone create their own account (any).
     pub sign_up_check: ActionCheck,
 }

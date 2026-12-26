@@ -48,6 +48,11 @@ impl PasswordRegistrationService {
         })
     }
 
+    /// The password's part of the sign-up page: the field, and how long it must be.
+    fn sign_up_page_data() -> SignInRegistryFuture<Option<serde_json::Value>> {
+        Box::pin(async move { Ok(Some(serde_json::json!({ "min_length": 10 }))) })
+    }
+
     fn forget(user_id: Uuid) -> SignInRegistryFuture<()> {
         Box::pin(async move { PasswordSignInDeletionService::forget(user_id).await })
     }
@@ -62,6 +67,8 @@ inventory::submit! {
         .on_from_the_start()
         .signing_up()
         .taking_the_sign_up_secret()
+        .on_the_phone()
+        .with_sign_up_page(PasswordRegistrationService::sign_up_page_data)
         .with_page(PasswordRegistrationService::page_data)
         .with_set_up_new_account(PasswordRegistrationService::set_up_new_account)
         .with_forget(PasswordRegistrationService::forget)

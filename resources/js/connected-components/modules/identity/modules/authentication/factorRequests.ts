@@ -37,14 +37,24 @@ export async function useAPasskey<T>(
     routes: Routes,
     optionsBody: unknown,
     completeBody: (assertion: ReturnType<typeof assertionBody>) => unknown,
+    /** `conditional`: offered inside a field by the browser, asked for nothing; `signal` drops the request (the person pressed a button instead). */
+    how: { conditional?: boolean; signal?: AbortSignal } = {},
 ): Promise<JsonAnswer<T>> {
     const options = await postJson<Parameters<typeof requestOptions>[0]>(routes.optionsUrl, optionsBody);
-    if (!options.ok || !options.data) return { ok: false, status: options.status, data: null };
+    if (!options.ok || !options.data || how.signal?.aborted) return { ok: false, status: options.status, data: null };
     const wanted = requestOptions(options.data);
-    const credential = (await navigator.credentials.get({
-        publicKey: wanted.publicKey as unknown as PublicKeyCredentialRequestOptions,
-    })) as PublicKeyCredential | null;
-    if (!credential) return { ok: false, status: 0, data: null };
+    let credential: PublicKeyCredential | null = null;
+    try {
+        credential = (await navigator.credentials.get({
+            publicKey: wanted.publicKey as unknown as PublicKeyCredentialRequestOptions,
+            ...(how.conditional ? { mediation: 'conditional' as CredentialMediationRequirement } : {}),
+            ...(how.signal ? { signal: how.signal } : {}),
+        })) as PublicKeyCredential | null;
+    } catch {
+        // The person cancelled, the browser refused, or the request was dropped: an answer that did not work, not an error to throw.
+        return { ok: false, status: 0, data: null };
+    }
+    if (!credential || how.signal?.aborted) return { ok: false, status: 0, data: null };
     const response = credential.response as AuthenticatorAssertionResponse;
     return postJson<T>(
         routes.completeUrl,

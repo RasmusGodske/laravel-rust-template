@@ -34,10 +34,10 @@ impl MagicLinkRegistrationService {
     fn works_now() -> SignInRegistryFuture<SignInWorking> {
         Box::pin(async move {
             Ok(match OutboundMailService::delivery() {
-                MailDelivery::NotSent { mailer } => SignInWorking::No {
+                MailDelivery::NotSent { because } => SignInWorking::No {
                     reason: TranslationQueryService::text_now(
                         "identity-authentication-sign-in-method-magic-link-method-needs-mail",
-                        &[("mailer", mailer.into())],
+                        &[("because", because.into())],
                     ),
                 },
                 _ => SignInWorking::Yes,

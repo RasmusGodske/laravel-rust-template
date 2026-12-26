@@ -1,15 +1,10 @@
-identity-authentication-sign-in-method-mobile-sign-in-email = Email
-identity-authentication-sign-in-method-mobile-sign-in-password = Password
-identity-authentication-sign-in-method-mobile-sign-in-sign-in = Sign in
-identity-authentication-sign-in-method-mobile-sign-in-signing-in-with-a-password = Signing in with a password is switched off.
+identity-authentication-sign-in-method-mobile-sign-in-nothing-here = No way to sign in is offered on the phone right now.
 identity-authentication-sign-in-method-sign-in-sign-in = Sign in
 identity-authentication-sign-in-method-sign-in-email = Email
 identity-authentication-sign-in-method-sign-in-create-an-account = Create an account
 identity-authentication-sign-in-method-sign-up-create-an-account = Create an account
 identity-authentication-sign-in-method-sign-up-name = Name
 identity-authentication-sign-in-method-sign-up-email = Email
-identity-authentication-sign-in-method-sign-up-password = Password
-identity-authentication-sign-in-method-sign-up-at-least-10-characters = At least 10 characters.
 identity-authentication-sign-in-method-sign-up-create-account = Create account
 identity-authentication-sign-in-method-sign-up-if-that-was-possible-your = If that was possible, your account is ready: sign in.
 identity-authentication-sign-in-method-sign-in-method-refusal-reason-sign-up-is-closed-here = Sign-up is closed here.
@@ -17,8 +12,7 @@ identity-authentication-sign-in-method-sign-in-method-refusal-reason-creating-us
 identity-authentication-sign-in-method-sign-in-method-sign-up-data-view-sign-up = Sign up
 identity-authentication-sign-in-method-sign-up-name-hint = The name people see for you, for example Ada Lovelace.
 identity-authentication-sign-in-method-sign-up-email-hint = The address you will sign in with, for example ada@example.com.
-identity-authentication-sign-in-method-sign-in-continue = Continue
-identity-authentication-sign-in-method-sign-in-use-another-email = Use another email
 identity-authentication-sign-in-method-sign-in-or-with-your-email = or with your email
 identity-authentication-sign-in-method-sign-in-a-way-could-not-be-shown = This way to sign in ({ $way }) could not be shown.
-identity-authentication-sign-in-method-sign-in-nothing-works = Nobody can sign in here right now: no way to sign in is switched on and working. Whoever runs this service sets the ways in AUTH_METHODS, or on the Sign-in page of Settings.
+identity-authentication-sign-in-method-sign-in-nothing-works = Nobody can sign in right now. Ask the person who runs this service.
+identity-authentication-sign-in-method-mobile-sign-in-sign-in = Sign in

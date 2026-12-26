@@ -10,35 +10,26 @@ import type { SignInRegistryWay } from '../../sign_in_registry/generated/pages';
  */
 export type AuthenticationSignInMethodKind = string;
 
-/** The phone's sign-in page. */
+/** The phone's sign-in page: the ways that are on, work, and have a part on the phone, each as its method gave it. */
 export type IdentityAuthenticationSignInMethodMobileSignIn = {
     breadcrumbs: Array<Breadcrumb>;
-    password: boolean;
+    ways: Array<SignInRegistryWay>;
 };
 
 /** The sign-in page: the ways that are on and work, each with its key, its group and its own data. The page places them by group and names no method. */
 export type IdentityAuthenticationSignInMethodSignIn = {
     breadcrumbs: Array<Breadcrumb>;
     ways: Array<SignInRegistryWay>;
-    /**
-     * Whether the address is asked first: some way that is on answers by address (a provider with email domains). Otherwise the email and the ways that take it
-     * stand on one page.
-     */
-    email_first: boolean;
-    /** Step two of an email-first page: the address the person typed. None on step one, and where the address is not asked first. */
-    email: string | null;
-    /** An address the person arrived with (an invitation link), to fill in on step one. */
-    email_hint: string;
-    /** Said plainly when no way to sign in is on and works, instead of an empty page. */
-    nothing_works: string | null;
+    /** Said plainly when no way to sign in is on and works, instead of an empty page: it names no variable and no setting (the log and Settings do). */
+    nothing_works_message: string | null;
     /** Whether the project lets anyone create their own account (any). */
     sign_up_check: ActionCheck;
 };
 
-/** The props of the page `identity/authentication/sign_in_method/SignUp`. */
+/** The sign-up page: the name and the email, and each way that has a part here (a password), each as its method gave it. */
 export type IdentityAuthenticationSignInMethodSignUp = {
     breadcrumbs: Array<Breadcrumb>;
-    password: boolean;
+    ways: Array<SignInRegistryWay>;
 };
 
 /** Each page of this module, by its component. */

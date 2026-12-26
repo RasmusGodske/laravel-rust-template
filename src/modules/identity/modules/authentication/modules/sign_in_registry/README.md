@@ -20,8 +20,7 @@ know about methods asks the registrations, in order, and names none of them:
 - **the settings overview** lists them (`setting`), asks how each is switched on (`switch`: ticked in `sign_in.methods`, or by a rule of the method's own),
   whether it is on when nobody said (`on_from_the_start`), and whether it works now and, if not, why in words (`works_now`);
 - **the sign-in page** asks each that is on and works for its part of the page (`group`, `page_data`) and for where to send the person at once
-  (`go_straight`), and asks each "what next for this address?" (`next_step`, from the address's domain and the configuration only, never from whether an
-  account exists);
+  (`go_straight`);
 - **creating a user** (the first admin, sign-up, an invitation, `admin:create`) tells each what a new account gets (`set_up_new_account`), and asks whether an
   account made by signing up can sign in with it (`signs_up`);
 - **erasing a user** has each forget what it holds (`forget`);

@@ -111,30 +111,33 @@ const save = (): void => {
                     :error="errors.methods"
                 >
                     <div class="flex flex-col gap-2">
-                        <div v-for="method in tickedMethods" :key="method.key" class="flex items-center gap-2">
-                            <Checkbox
-                                :id="`method-${method.key}`"
-                                :model-value="enabled.includes(method.key)"
-                                :disabled="byDeployment('methods')"
-                                @update:model-value="(on: boolean) => toggleMethod(method.key, on)"
-                            />
-                            <Label :for="`method-${method.key}`" :class="byDeployment('methods') ? 'opacity-60' : ''">{{
-                                method.label
-                            }}</Label>
+                        <div v-for="method in tickedMethods" :key="method.key" class="flex flex-col gap-1">
+                            <div class="flex items-center gap-2">
+                                <Checkbox
+                                    :id="`method-${method.key}`"
+                                    :model-value="enabled.includes(method.key)"
+                                    :disabled="byDeployment('methods')"
+                                    @update:model-value="(on: boolean) => toggleMethod(method.key, on)"
+                                />
+                                <Label
+                                    :for="`method-${method.key}`"
+                                    :class="byDeployment('methods') ? 'opacity-60' : ''"
+                                    >{{ method.label }}</Label
+                                >
+                            </div>
+                            <p
+                                v-if="enabled.includes(method.key) && method.why_not_working"
+                                class="ps-6 text-sm text-muted-foreground"
+                                :data-testid="`not-shown-${method.key}`"
+                            >
+                                {{
+                                    t('identity-authentication-sign-in-setting-on-but-not-shown', {
+                                        method: method.label,
+                                        reason: method.why_not_working ?? '',
+                                    })
+                                }}
+                            </p>
                         </div>
-                        <p
-                            v-for="method in tickedMethods.filter((m) => enabled.includes(m.key) && m.why_not_working)"
-                            :key="`why-${method.key}`"
-                            class="ps-6 text-sm text-muted-foreground"
-                            :data-testid="`not-shown-${method.key}`"
-                        >
-                            {{
-                                t('identity-authentication-sign-in-setting-on-but-not-shown', {
-                                    method: method.label,
-                                    reason: method.why_not_working ?? '',
-                                })
-                            }}
-                        </p>
                     </div>
                 </FormField>
 

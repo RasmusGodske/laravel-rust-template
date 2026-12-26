@@ -49,3 +49,13 @@ export function useEmailGroupSubmit(send: () => void): void {
     const remove = group.onSubmit(send);
     onBeforeUnmount(remove);
 }
+
+/** What the sign-up page offers the ways on it: the values their fields hold, by the name the server's form takes them under. */
+export type SignUpFormContext = { fields: Record<string, string> };
+
+export const signUpFormKey: InjectionKey<SignUpFormContext> = Symbol('signUpForm');
+
+/** Where a way's part stands: the web's sign-in page, or the phone's. A part that sends something sends it to the place it is in. */
+export type SignInPlace = 'web' | 'phone';
+
+export const signInPlaceKey: InjectionKey<SignInPlace> = Symbol('signInPlace');

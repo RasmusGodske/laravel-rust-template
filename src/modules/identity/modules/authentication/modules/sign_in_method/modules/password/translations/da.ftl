@@ -19,3 +19,5 @@ identity-authentication-sign-in-method-password-method-description = Din mailadr
 identity-authentication-sign-in-method-password-sign-in-part-password = Adgangskode
 identity-authentication-sign-in-method-password-sign-in-part-forgot-password = Glemt adgangskode?
 identity-authentication-sign-in-method-password-sign-in-part-sign-in = Log ind
+identity-authentication-sign-in-method-password-sign-up-part-password = Adgangskode
+identity-authentication-sign-in-method-password-sign-up-part-at-least-n-characters = Mindst { $count } tegn.

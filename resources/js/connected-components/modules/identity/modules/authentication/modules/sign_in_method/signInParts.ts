@@ -20,3 +20,8 @@ export function collectSignInParts(modules: Record<string, { default: SignInPart
 export const signInParts: SignInParts = collectSignInParts(
     import.meta.glob<{ default: SignInPart }>('./modules/*/signInPart.ts', { eager: true }),
 );
+
+/** The part of the sign-up page of each method, found in the method's own folder (`modules/<method>/signUpPart.ts`). */
+export const signUpParts: SignInParts = collectSignInParts(
+    import.meta.glob<{ default: SignInPart }>('./modules/*/signUpPart.ts', { eager: true }),
+);

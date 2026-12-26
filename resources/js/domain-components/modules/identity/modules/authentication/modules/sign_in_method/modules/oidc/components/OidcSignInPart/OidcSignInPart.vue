@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Building2 } from 'lucide-vue-next';
 import { Button } from '@/stock-components/primitives/Button';
 import type { SignInPartProps } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/lib/signInPart';
 import type { OidcSignInPartData } from './oidcSignInPartData';
@@ -17,11 +18,11 @@ const t = useTranslate(() => props.componentEnvironment);
             :key="button.href"
             variant="outline"
             size="lg"
-            class="w-full"
+            class="w-full gap-2.5 border-foreground/30"
             @click="emit('provider', button.href)"
-            >{{
+            ><Building2 class="size-[18px] shrink-0" aria-hidden="true" /><span>{{
                 t('identity-authentication-sign-in-method-oidc-sign-in-part-continue-with', { provider: button.label })
-            }}</Button
+            }}</span></Button
         >
     </div>
 </template>

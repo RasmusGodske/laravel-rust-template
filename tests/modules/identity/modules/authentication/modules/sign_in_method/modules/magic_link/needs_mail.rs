@@ -109,8 +109,27 @@ async fn when_the_environment_leaves_no_way_the_page_says_so_plainly_instead_of_
         .await
         .assert_inertia()
         .has_count("ways", 0)
-        .satisfies::<String>("nothing_works", |message| {
-            message.contains("AUTH_METHODS") && message.contains("MAIL_MAILER is log")
+        .satisfies::<String>("nothing_works_message", |message| {
+            !message.contains("AUTH_METHODS") && !message.contains("MAIL_MAILER")
         });
+    Ok(())
+}
+
+fn app_where_sign_up_is_open_and_only_the_link_is_on_and_mail_goes_nowhere() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("MAIL_DRIVER", "real"),
+            ("MAIL_MAILER", "log"),
+            ("AUTH_METHODS", "magic_link"),
+            ("AUTH_SIGN_UP", "open"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = app_where_sign_up_is_open_and_only_the_link_is_on_and_mail_goes_nowhere)]
+async fn signing_up_is_closed_while_the_only_way_a_new_account_could_sign_in_does_not_work(
+    app: Application,
+) -> laravel::Result<()> {
+    app.get("/auth/sign-up").await.assert_not_found();
     Ok(())
 }

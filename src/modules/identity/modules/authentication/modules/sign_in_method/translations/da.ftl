@@ -1,15 +1,10 @@
-identity-authentication-sign-in-method-mobile-sign-in-email = Mail
-identity-authentication-sign-in-method-mobile-sign-in-password = Adgangskode
-identity-authentication-sign-in-method-mobile-sign-in-sign-in = Log ind
-identity-authentication-sign-in-method-mobile-sign-in-signing-in-with-a-password = Login med adgangskode er slået fra.
+identity-authentication-sign-in-method-mobile-sign-in-nothing-here = Der tilbydes ingen måde at logge ind på telefonen lige nu.
 identity-authentication-sign-in-method-sign-in-sign-in = Log ind
 identity-authentication-sign-in-method-sign-in-email = Mail
 identity-authentication-sign-in-method-sign-in-create-an-account = Opret en konto
 identity-authentication-sign-in-method-sign-up-create-an-account = Opret en konto
 identity-authentication-sign-in-method-sign-up-name = Navn
 identity-authentication-sign-in-method-sign-up-email = Mail
-identity-authentication-sign-in-method-sign-up-password = Adgangskode
-identity-authentication-sign-in-method-sign-up-at-least-10-characters = Mindst 10 tegn.
 identity-authentication-sign-in-method-sign-up-create-account = Opret konto
 identity-authentication-sign-in-method-sign-up-if-that-was-possible-your = Hvis det var muligt, er din konto klar: log ind.
 identity-authentication-sign-in-method-sign-in-method-refusal-reason-sign-up-is-closed-here = Tilmelding er lukket her.
@@ -17,8 +12,7 @@ identity-authentication-sign-in-method-sign-in-method-refusal-reason-creating-us
 identity-authentication-sign-in-method-sign-in-method-sign-up-data-view-sign-up = Tilmeld dig
 identity-authentication-sign-in-method-sign-up-name-hint = Navnet andre ser for dig, for eksempel Ada Lovelace.
 identity-authentication-sign-in-method-sign-up-email-hint = Adressen du logger ind med, for eksempel ada@example.com.
-identity-authentication-sign-in-method-sign-in-continue = Fortsæt
-identity-authentication-sign-in-method-sign-in-use-another-email = Brug en anden mail
 identity-authentication-sign-in-method-sign-in-or-with-your-email = eller med din mail
 identity-authentication-sign-in-method-sign-in-a-way-could-not-be-shown = Den måde at logge ind på ({ $way }) kunne ikke vises.
-identity-authentication-sign-in-method-sign-in-nothing-works = Ingen kan logge ind her lige nu: ingen måde at logge ind på er slået til og virker. Den, der driver tjenesten, sætter dem i AUTH_METHODS eller på Log ind-siden under Indstillinger.
+identity-authentication-sign-in-method-sign-in-nothing-works = Ingen kan logge ind lige nu. Spørg den, der driver tjenesten.
+identity-authentication-sign-in-method-mobile-sign-in-sign-in = Log ind

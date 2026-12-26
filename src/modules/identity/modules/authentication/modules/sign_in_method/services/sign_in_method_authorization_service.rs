@@ -14,12 +14,6 @@ impl SignInMethodAuthorizationService {
         ActionCheck::allowed()
     }
 
-    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method) fn may_ask_next_any_address(
-        _actor: &Actor,
-    ) -> ActionCheck {
-        ActionCheck::allowed()
-    }
-
     pub(in crate::modules::identity::modules::authentication::modules::sign_in_method) fn may_invite_any_account(
         _actor: &Actor,
     ) -> ActionCheck {

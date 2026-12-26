@@ -23,7 +23,11 @@ useEmailGroupSubmit(() => {
             :variant="primary ? undefined : 'link'"
             :class="primary ? 'w-full' : 'self-center'"
             @click="primary ? undefined : emit('request', email)"
-            >{{ t('identity-authentication-sign-in-method-magic-link-sign-in-part-email-me-a-link') }}</Button
+            >{{
+                primary
+                    ? t('identity-authentication-sign-in-method-magic-link-sign-in-part-email-me-a-link')
+                    : t('identity-authentication-sign-in-method-magic-link-sign-in-part-email-me-a-link-instead')
+            }}</Button
         >
     </div>
 </template>

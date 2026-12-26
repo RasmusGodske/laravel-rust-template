@@ -37,24 +37,18 @@ impl OutboundMailService {
     /// otherwise). A `failover` mailer sends when any mailer it names does.
     #[must_use]
     pub fn delivery() -> MailDelivery {
-        if Self::uses_fake() {
-            return MailDelivery::KeptInDevelopmentInbox;
-        }
-        let mail = &laravel::config().mail;
-        let sends = |name: &str| name != "log";
-        let sent = match mail.mailers.get(&mail.default) {
-            Some(laravel::config::mail::MailerConfig::Failover(failover)) => {
-                failover.mailers.iter().any(|name| sends(name))
-            }
-            _ => sends(&mail.default),
+        let config = laravel::config();
+        let mail = &config.mail;
+        let failover = match mail.mailers.get(&mail.default) {
+            Some(laravel::config::mail::MailerConfig::Failover(failover)) => Some(failover.mailers.clone()),
+            _ => None,
         };
-        if sent {
-            MailDelivery::Sent
-        } else {
-            MailDelivery::NotSent {
-                mailer: mail.default.clone(),
-            }
-        }
+        MailDelivery::of_setup(
+            Self::uses_fake(),
+            config.app.env.is_production(),
+            &mail.default,
+            failover.as_deref(),
+        )
     }
 
     fn uses_fake() -> bool {

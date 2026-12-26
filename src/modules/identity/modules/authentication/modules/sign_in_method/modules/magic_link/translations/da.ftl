@@ -7,5 +7,6 @@ identity-authentication-sign-in-method-magic-link-request-if-that-email-belongs-
 identity-authentication-sign-in-method-magic-link-magic-link-refusal-reason-signing-in-with-a-link = Login med et link er ikke slået til her.
 identity-authentication-sign-in-method-magic-link-method-label = Maillink
 identity-authentication-sign-in-method-magic-link-method-description = Et link, vi sender dig på mail hver gang.
-identity-authentication-sign-in-method-magic-link-method-needs-mail = Mail bliver ikke rigtigt sendt her (MAIL_MAILER er { $mailer }), så linket ville aldrig komme frem.
+identity-authentication-sign-in-method-magic-link-method-needs-mail = Mail bliver ikke rigtigt sendt her ({ $because }), så linket ville aldrig komme frem.
 identity-authentication-sign-in-method-magic-link-sign-in-part-email-me-a-link = Send mig et link til at logge ind
+identity-authentication-sign-in-method-magic-link-sign-in-part-email-me-a-link-instead = Send mig i stedet et link til at logge ind

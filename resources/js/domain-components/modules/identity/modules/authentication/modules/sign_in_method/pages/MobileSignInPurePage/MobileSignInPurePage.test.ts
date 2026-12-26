@@ -1,42 +1,24 @@
-import userEvent from '@testing-library/user-event';
 import { render, screen } from '@testing-library/vue';
 import { phoneEnvironment } from '@/domain-components/modules/support/modules/testing/componentEnvironment';
 import { describe, expect, it } from 'vitest';
 import { MobileSignInPurePage } from '.';
-import { mobileSignInFixture, mobileSignInOffFixture } from './MobileSignInPurePage.fixtures';
+import { fakeParts, mobileSignInFixture, mobileSignInOffFixture } from './MobileSignInPurePage.fixtures';
+
+const show = (props: object) =>
+    render(MobileSignInPurePage, {
+        props: { parts: fakeParts, componentEnvironment: phoneEnvironment(), ...mobileSignInFixture, ...props },
+    });
 
 describe('MobileSignInPurePage', () => {
-    it('sends the email and password', async () => {
-        const { emitted } = render(MobileSignInPurePage, {
-            props: { ...mobileSignInFixture, componentEnvironment: phoneEnvironment() },
-        });
-        await userEvent.type(screen.getByLabelText(/Email/), 'ada@example.com');
-        await userEvent.type(screen.getByLabelText(/Password/), 'a secret');
-        await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-        expect(emitted().password).toEqual([['ada@example.com', 'a secret']]);
+    it('places the ways that have a part on the phone, under the shared email field', () => {
+        show({});
+        expect(screen.getByLabelText(/Email/)).toBeTruthy();
+        expect(screen.getByTestId('part-first_email')).toBeTruthy();
     });
 
-    it('says so when signing in with a password is off', () => {
-        render(MobileSignInPurePage, {
-            props: { ...mobileSignInOffFixture, componentEnvironment: phoneEnvironment() },
-        });
-        expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull();
-        expect(screen.getByText('Signing in with a password is switched off.')).toBeTruthy();
-    });
-
-    it('keeps the password out of sight', () => {
-        render(MobileSignInPurePage, { props: { ...mobileSignInFixture, componentEnvironment: phoneEnvironment() } });
-        expect((screen.getByLabelText(/Password/) as HTMLInputElement).type).toBe('password');
-    });
-
-    it('empties the password and keeps the rest when the server answers (a failed send keeps what was typed)', async () => {
-        const { rerender } = render(MobileSignInPurePage, {
-            props: { ...mobileSignInFixture, componentEnvironment: phoneEnvironment(), answerCount: 0 },
-        });
-        await userEvent.type(screen.getByLabelText(/Email/), 'ada@example.com');
-        await userEvent.type(screen.getByLabelText(/Password/), 'a secret nobody should keep');
-        await rerender({ answerCount: 1 });
-        expect((screen.getByLabelText(/Password/) as HTMLInputElement).value).toBe('');
-        expect((screen.getByLabelText(/Email/) as HTMLInputElement).value).toBe('ada@example.com');
+    it('says so when no way is offered on the phone', () => {
+        show(mobileSignInOffFixture);
+        expect(screen.queryByLabelText(/Email/)).toBeNull();
+        expect(screen.getByText('No way to sign in is offered on the phone right now.')).toBeTruthy();
     });
 });

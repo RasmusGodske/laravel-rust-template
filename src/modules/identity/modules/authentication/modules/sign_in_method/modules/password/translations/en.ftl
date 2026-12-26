@@ -19,3 +19,5 @@ identity-authentication-sign-in-method-password-method-description = Your email 
 identity-authentication-sign-in-method-password-sign-in-part-password = Password
 identity-authentication-sign-in-method-password-sign-in-part-forgot-password = Forgot password?
 identity-authentication-sign-in-method-password-sign-in-part-sign-in = Sign in
+identity-authentication-sign-in-method-password-sign-up-part-password = Password
+identity-authentication-sign-in-method-password-sign-up-part-at-least-n-characters = At least { $count } characters.

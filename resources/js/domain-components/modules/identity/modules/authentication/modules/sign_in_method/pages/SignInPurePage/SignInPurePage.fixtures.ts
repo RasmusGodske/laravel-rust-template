@@ -43,10 +43,7 @@ export const signInFixture: IdentityAuthenticationSignInMethodSignIn = {
         way('first_email', 'email', 3),
         way('second_email', 'email', 4),
     ],
-    email_first: false,
-    email: null,
-    email_hint: '',
-    nothing_works: null,
+    nothing_works_message: null,
     sign_up_check: { refusal: { reason_key: 'sign_in_method.sign_up_closed', message: 'Sign-up is closed.' } },
 };
 
@@ -62,19 +59,9 @@ export const signInOnePressOnlyFixture: IdentityAuthenticationSignInMethodSignIn
     ways: [way('first_press', 'one_press', 1)],
 };
 
-/** The address is asked first: step one. */
-export const signInStepOneFixture: IdentityAuthenticationSignInMethodSignIn = { ...signInFixture, email_first: true };
-
-/** The address is asked first: step two, with the address typed on step one. */
-export const signInStepTwoFixture: IdentityAuthenticationSignInMethodSignIn = {
-    ...signInFixture,
-    email_first: true,
-    email: 'ada@example.com',
-};
-
 /** No way is on and works. */
 export const signInNothingWorksFixture: IdentityAuthenticationSignInMethodSignIn = {
     ...signInFixture,
     ways: [],
-    nothing_works: 'Nobody can sign in here right now: no way to sign in is switched on and working.',
+    nothing_works_message: 'Nobody can sign in right now. Ask the person who runs this service.',
 };

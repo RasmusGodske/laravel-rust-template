@@ -7,5 +7,6 @@ identity-authentication-sign-in-method-magic-link-request-if-that-email-belongs-
 identity-authentication-sign-in-method-magic-link-magic-link-refusal-reason-signing-in-with-a-link = Signing in with a link is not switched on here.
 identity-authentication-sign-in-method-magic-link-method-label = Email link
 identity-authentication-sign-in-method-magic-link-method-description = A link we email you each time.
-identity-authentication-sign-in-method-magic-link-method-needs-mail = Mail is not really sent here (MAIL_MAILER is { $mailer }), so the link would never arrive.
+identity-authentication-sign-in-method-magic-link-method-needs-mail = Mail is not really sent here ({ $because }), so the link would never arrive.
 identity-authentication-sign-in-method-magic-link-sign-in-part-email-me-a-link = Email me a sign-in link
+identity-authentication-sign-in-method-magic-link-sign-in-part-email-me-a-link-instead = Email me a sign-in link instead

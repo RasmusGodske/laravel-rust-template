@@ -4,15 +4,11 @@ use std::pin::Pin;
 use laravel::str::Uuid;
 
 use super::{
-    SignInNextStep, SignInRegistryGroup, SignInRegistryNewAccount, SignInRegistrySetting, SignInRegistrySwitch,
-    SignInWorking,
+    SignInRegistryGroup, SignInRegistryNewAccount, SignInRegistrySetting, SignInRegistrySwitch, SignInWorking,
 };
 
 /// What a method answers when asked, which may ask the database.
 pub type SignInRegistryFuture<T> = Pin<Box<dyn Future<Output = laravel::Result<T>> + Send>>;
-
-/// What a method answers when asked what comes next for an address.
-pub type SignInRegistryNextStep = fn(&str) -> SignInRegistryFuture<Option<SignInNextStep>>;
 
 /// A sign-in method, registered once with `inventory::submit!` from its own module. Consumers ask every registration and name no method, so deleting the
 /// method's module leaves them as they were.
@@ -36,9 +32,11 @@ pub struct SignInMethodRegistration {
     pub works_now: Option<fn() -> SignInRegistryFuture<SignInWorking>>,
     /// What the method's part of the sign-in page needs, asked only while the method is on and works; none when it has no part to show.
     pub page_data: Option<fn() -> SignInRegistryFuture<Option<serde_json::Value>>>,
-    /// What the method says should happen next for an address typed on the page, when it has an opinion. It answers from the address's domain and the
-    /// configuration only, never from whether an account exists.
-    pub next_step: Option<SignInRegistryNextStep>,
+    /// What the method's part of the sign-up page needs (a password field, say), asked only while the method is on and works and signing up is open; none when it
+    /// has no part there.
+    pub sign_up_page_data: Option<fn() -> SignInRegistryFuture<Option<serde_json::Value>>>,
+    /// Whether the method has a part on the phone's sign-in page (its `page_data` is what that part gets).
+    pub on_phone: bool,
     /// Whether the way can fill the email field by itself (a passkey offered beside the address).
     pub fills_email_field: bool,
     /// Where the sign-in page sends the person at once, when the method says it should.
@@ -70,7 +68,8 @@ impl SignInMethodRegistration {
             group: SignInRegistryGroup::Email,
             works_now: None,
             page_data: None,
-            next_step: None,
+            sign_up_page_data: None,
+            on_phone: false,
             fills_email_field: false,
             go_straight: None,
             set_up_new_account: None,
@@ -98,6 +97,21 @@ impl SignInMethodRegistration {
     }
 
     #[must_use]
+    pub const fn with_sign_up_page(
+        mut self,
+        sign_up_page_data: fn() -> SignInRegistryFuture<Option<serde_json::Value>>,
+    ) -> Self {
+        self.sign_up_page_data = Some(sign_up_page_data);
+        self
+    }
+
+    #[must_use]
+    pub const fn on_the_phone(mut self) -> Self {
+        self.on_phone = true;
+        self
+    }
+
+    #[must_use]
     pub const fn with_go_straight(mut self, go_straight: fn() -> SignInRegistryFuture<Option<String>>) -> Self {
         self.go_straight = Some(go_straight);
         self
@@ -106,12 +120,6 @@ impl SignInMethodRegistration {
     #[must_use]
     pub const fn with_works_now(mut self, works_now: fn() -> SignInRegistryFuture<SignInWorking>) -> Self {
         self.works_now = Some(works_now);
-        self
-    }
-
-    #[must_use]
-    pub const fn with_next_step(mut self, next_step: SignInRegistryNextStep) -> Self {
-        self.next_step = Some(next_step);
         self
     }
 

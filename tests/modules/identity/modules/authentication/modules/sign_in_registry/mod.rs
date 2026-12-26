@@ -37,3 +37,23 @@ fn every_registered_method_has_its_part_of_the_page_in_its_own_folder_under_its_
         );
     }
 }
+
+#[test]
+fn every_registration_with_a_part_on_the_sign_up_page_has_it_in_its_own_folder_under_its_own_key() {
+    for registration in SignInRegistryQueryService::all() {
+        if registration.sign_up_page_data.is_none() {
+            continue;
+        }
+        let part = format!(
+            "resources/js/connected-components/modules/identity/modules/authentication/modules/sign_in_method/modules/{}/signUpPart.ts",
+            registration.key
+        );
+        let text = std::fs::read_to_string(&part)
+            .unwrap_or_else(|_| panic!("`{}` has no part of the sign-up page: {part}", registration.key));
+        assert!(
+            text.contains(&format!("key: '{}'", registration.key)),
+            "{part} must say it is the part of `{}`",
+            registration.key
+        );
+    }
+}

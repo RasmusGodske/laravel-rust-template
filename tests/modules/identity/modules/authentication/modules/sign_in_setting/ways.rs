@@ -37,8 +37,7 @@ async fn the_page_gets_the_ways_that_are_on_from_the_start_in_the_order_they_ask
             registration.fills_email_field,
         );
     }
-    page.equals("email_first", false)
-        .equals("nothing_works", serde_json::Value::Null);
+    page.equals("nothing_works_message", serde_json::Value::Null);
     Ok(())
 }
 
@@ -51,7 +50,7 @@ async fn a_key_no_module_registers_any_more_is_ignored_and_the_rest_still_works(
         .assert_inertia()
         .has_count("ways", 1)
         .equals("ways.0.key", "password")
-        .equals("nothing_works", serde_json::Value::Null);
+        .equals("nothing_works_message", serde_json::Value::Null);
     Ok(())
 }
 

@@ -88,7 +88,7 @@ impl OidcRegistrationService {
 }
 
 inventory::submit! {
-    SignInMethodRegistration::new("oidc", 40, SignInRegistrySwitch::OwnRule(OidcRegistrationService::state), OidcRegistrationService::setting)
+    SignInMethodRegistration::new("oidc", 25, SignInRegistrySwitch::OwnRule(OidcRegistrationService::state), OidcRegistrationService::setting)
         .in_group(SignInRegistryGroup::OnePress)
         .with_page(OidcRegistrationService::page_data)
         .with_go_straight(OidcRegistrationService::go_straight)
