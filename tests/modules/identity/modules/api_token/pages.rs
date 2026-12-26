@@ -12,7 +12,7 @@ async fn a_person_makes_a_token_on_the_security_page_and_sees_its_secret_once(ap
         .assert_inertia()
         .component("identity/authentication/Security");
     let made = app
-        .post("/app/settings/security/tokens")
+        .post("/app/settings/security/tokens/create")
         .with_cookies_from(&normal)
         .form([("name", "ci"), ("expires_in_days", "30")])
         .await;

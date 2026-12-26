@@ -13,7 +13,7 @@ const show = (fixture = oidcNewFixture, extra = {}) =>
 describe('OidcNewPurePage', () => {
     it('asks for the fields of a provider, the key among them, with no back button', () => {
         show();
-        expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Add provider');
+        expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Create provider');
         for (const label of [
             'Button label',
             'Key',
@@ -36,7 +36,7 @@ describe('OidcNewPurePage', () => {
         await userEvent.type(screen.getByLabelText('Issuer'), 'https://login.example.com');
         await userEvent.type(screen.getByLabelText('Client id'), 'app');
         await userEvent.type(screen.getByLabelText('Client secret'), 's3cret');
-        await userEvent.click(screen.getByRole('button', { name: 'Add provider' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Create provider' }));
         const sent = (emitted().save as unknown[][])[0][0] as Record<string, string>;
         expect(sent).toMatchObject({
             label: 'Staff',

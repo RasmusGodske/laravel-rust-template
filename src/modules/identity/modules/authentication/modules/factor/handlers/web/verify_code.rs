@@ -6,7 +6,7 @@ use crate::modules::identity::modules::authentication::modules::factor::data::{
     FactorContext, FactorKind, FactorVerifyInput,
 };
 use crate::modules::identity::modules::authentication::modules::factor::services::on_behalf::FactorVerifyUpdateOnBehalfService;
-use crate::modules::identity::modules::authentication::public::handlers::web::security;
+use crate::modules::identity::modules::authentication::public::handlers::web::security_factors;
 use crate::modules::identity::modules::authentication::{CurrentSessionQueryService, Visitor};
 
 /// Verifies it is them with a code or a link, for the sensitive things the page asks about. It is recorded against the session.
@@ -31,13 +31,14 @@ pub async fn verify_code(
             .map_err(laravel::Error::from)?,
         None => false,
     };
-    let status = TranslationQueryService::text_now(
-        if proven {
-            "identity-authentication-factor-verify-code-verified"
-        } else {
-            "identity-authentication-factor-verify-code-did-not-work"
-        },
-        &[],
-    );
-    Ok(Redirect::route(security, ()).with("status", status))
+    let key = if proven {
+        "identity-authentication-factor-verify-code-verified"
+    } else {
+        "identity-authentication-factor-verify-code-did-not-work"
+    };
+    // What worked is a one-time message (a toast); what did not is said where the person did it.
+    Ok(Redirect::route(security_factors, ()).with(
+        if proven { "status" } else { "problem" },
+        TranslationQueryService::text_now(key, &[]),
+    ))
 }

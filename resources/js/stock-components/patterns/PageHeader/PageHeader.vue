@@ -38,32 +38,34 @@ defineProps({
 </script>
 
 <template>
-    <div class="flex items-start justify-between gap-4">
-        <!-- Left: optional icon tile + title/description block -->
-        <div class="flex min-w-0 flex-1 items-start gap-3">
-            <!-- Icon tile (filled via #icon slot). 44px brand tile; the glyph is ~20px. -->
-            <div
-                v-if="$slots.icon"
-                class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-subtle text-brand-subtle-foreground"
-                aria-hidden="true"
-            >
-                <slot name="icon" />
-            </div>
-
-            <!-- Text block: title + optional description -->
-            <div class="min-w-0">
-                <h1 class="text-2xl font-semibold tracking-tight text-foreground leading-tight">
-                    {{ title }}
-                </h1>
-                <p v-if="description" class="mt-1 max-w-prose text-pretty text-sm text-muted-foreground">
-                    {{ description }}
-                </p>
-            </div>
+    <!-- Icon, title and the action sit on one row; the description is under them all, at the page's full width (a narrow column beside the button squeezed it on a phone). -->
+    <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2">
+        <!-- Icon tile (filled via #icon slot). 44px brand tile; the glyph is ~20px. -->
+        <div
+            v-if="$slots.icon"
+            class="col-start-1 row-start-1 flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-subtle text-brand-subtle-foreground"
+            aria-hidden="true"
+        >
+            <slot name="icon" />
         </div>
 
-        <!-- Right: actions zone (e.g. a "New X" button) -->
-        <div v-if="$slots.actions" class="flex shrink-0 items-center gap-2">
+        <h1
+            class="row-start-1 min-w-0 self-center text-2xl font-semibold tracking-tight leading-tight text-foreground"
+            :class="$slots.icon ? 'col-start-2' : 'col-span-2 col-start-1'"
+        >
+            {{ title }}
+        </h1>
+
+        <!-- Right: actions zone (e.g. a "Create X" button) -->
+        <div v-if="$slots.actions" class="col-start-3 row-start-1 flex shrink-0 items-center gap-2 self-center">
             <slot name="actions" />
         </div>
+
+        <p
+            v-if="description"
+            class="col-span-3 col-start-1 row-start-2 max-w-prose text-pretty text-sm text-muted-foreground"
+        >
+            {{ description }}
+        </p>
     </div>
 </template>

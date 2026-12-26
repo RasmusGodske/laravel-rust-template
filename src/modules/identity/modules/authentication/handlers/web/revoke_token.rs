@@ -6,5 +6,5 @@ use crate::modules::identity::modules::authentication::services::on_behalf::User
 
 pub async fn revoke_token(actor: Actor, Params(id): Params<Uuid>) -> laravel::Result<Redirect> {
     UserSessionUpdateOnBehalfService::new(&actor).revoke_token(id).await?;
-    Ok(Redirect::route(super::security, ()))
+    Ok(Redirect::route(super::security_tokens, ()))
 }

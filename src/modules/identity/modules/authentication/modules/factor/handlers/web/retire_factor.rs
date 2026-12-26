@@ -4,7 +4,7 @@ use laravel::str::Uuid;
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::CurrentSessionQueryService;
 use crate::modules::identity::modules::authentication::modules::factor::services::on_behalf::FactorUpdateOnBehalfService;
-use crate::modules::identity::modules::authentication::public::handlers::web::security;
+use crate::modules::identity::modules::authentication::public::handlers::web::security_factors;
 
 /// Removes one of the person's own factors, after they verified recently.
 pub async fn retire_factor(actor: Actor, session: Session, Params(id): Params<Uuid>) -> laravel::Result<Redirect> {
@@ -14,5 +14,5 @@ pub async fn retire_factor(actor: Actor, session: Session, Params(id): Params<Uu
     FactorUpdateOnBehalfService::new(&actor)
         .retire_own(&current, id)
         .await?;
-    Ok(Redirect::route(security, ()))
+    Ok(Redirect::route(security_factors, ()))
 }

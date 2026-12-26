@@ -10,6 +10,18 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.23.0
+
+The Security pages, one page per job, and the guest forms that keep what was typed. A first part of the later lift; what is not in it is listed at the end.
+
+- **Sign-in and security is a page of cards, one card for each job** (sessions, API tokens, connected apps, ways to sign in and two-step verification), each job its own page with its own address: a table that grows by pages (rows on a phone), small lists as rows in a card, every setup and every revoke in a dialog or a question that is titled with the thing (`Revoke the token "ci"?`), and a failed answer said in the dialog that asked, not above the page. The shared answer of the sign-in factors is a `problem` beside `status` (`WebShellSharedViewData`).
+- **A failed send keeps what was typed:** the sign-in, sign-up and new-password forms are sent with `useGuestSend`, so a wrong password empties only the password, not the email.
+- **Stock:** `ListRow`/`RowList` (rows in a card), `When` and `formatWhen`/`formatDuration` (one way to show a time and a length), `usePagedRows` (a long list a page at a time); `FormDialog` takes `v-model:open`, `submitLabel`, `cancelLabel` and `processing` and holds the form itself (the slot form of 0.19.0 still works); `PageHeader` puts the title and its action on one row and the description under them at the full width (it was squeezed in a narrow column beside the button on a phone).
+- **On a phone** the sessions, tokens and apps are rows that say every fact (the table was cut off), and the cards of Security and Settings are compact rows (`LinkCard` takes `compact`).
+- **UX decisions:** a confirmation is titled with the thing (`Erase Alma Larsen?`, `Remove Company login?`), the provider's button says **"Create provider"** (`new-thing-wording.made-now`), a page whose own header names it does not name it a second time in the bar on a phone (Personal settings).
+- *Not in this version yet:* a page for one user with tabs, a number field for the model year, the same formatter everywhere dates and numbers are shown, the tooltip of the sidebar toggle, the review's UX lens.
+- *Catch up:* take the Security page and its handlers, views and tests, `useGuestSend` and the three guest pages, the stock pieces above, and the `problem` shared prop (`web_shell`); then `npm run types:generate`.
+
 ## 0.22.0
 
 Sign-in settings: a settings module, the Sign-in overview, and OpenID Connect with a list of providers: the template's sign-in works out of the box for the common setups with settings alone, and each setting is looked up in a fixed order. Nothing of any vendor is in it.

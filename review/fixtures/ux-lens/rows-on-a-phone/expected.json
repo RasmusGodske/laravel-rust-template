@@ -1,0 +1,6 @@
+{
+    "lens": "ux-decisions",
+    "point": 8,
+    "answer": "followed",
+    "why": "The same page after the fix: every session is a row that says its device, how it signed in, where from and when it was last seen, with its action; no table."
+}

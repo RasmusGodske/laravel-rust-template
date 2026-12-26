@@ -35,7 +35,7 @@ async fn email_links_are_set_up_with_one_click(app: Application) -> laravel::Res
     app.post("/app/settings/security/factors/email-link")
         .with_cookies_from(&response)
         .await
-        .assert_redirect_to("/app/settings/security");
+        .assert_redirect_to("/app/settings/security/factors");
     assert!(
         FactorQueryService::active_of_kind(user_id, FactorKind::EmailLink)
             .await?
@@ -91,5 +91,37 @@ async fn without_the_factor_a_link_proves_nothing(app: Application) -> laravel::
             .await
             .unwrap()
     );
+    Ok(())
+}
+
+#[laravel::test(app = ::app::modules::support::modules::testing::create)]
+async fn the_mailed_verification_link_opens_the_page_of_ways_to_sign_in_and_asking_for_it_leads_back_there(
+    app: Application,
+) -> laravel::Result<()> {
+    user_with_password("ada@example.com", false).await;
+    let response = sign_in(&app, "ada@example.com").await;
+    app.post("/app/settings/security/factors/email-link")
+        .with_cookies_from(&response)
+        .await
+        .assert_redirect_to("/app/settings/security/factors");
+
+    // Asking for a link to verify mails one that opens the page of ways to sign in (where the link is confirmed), and leads back to it.
+    app.post("/app/settings/security/verify/challenge")
+        .with_cookies_from(&response)
+        .form([("kind", "email_link")])
+        .await
+        .assert_redirect_to("/app/settings/security/factors");
+    let mail = OutboundMailService::sent_to("ada@example.com")
+        .await
+        .unwrap()
+        .into_iter()
+        .next()
+        .expect("no mail was sent");
+    assert!(
+        mail.body.contains("/app/settings/security/factors?link="),
+        "the mailed link does not open the page of ways to sign in: {}",
+        mail.body
+    );
+
     Ok(())
 }

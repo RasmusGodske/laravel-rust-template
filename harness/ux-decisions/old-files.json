@@ -8,7 +8,6 @@
         "resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/SignInPurePage/SignInPurePage.vue",
         "resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/SignUpPurePage/SignUpPurePage.vue",
         "resources/js/domain-components/modules/identity/modules/authentication/modules/sign_in_step/modules/second_factor/pages/SecondFactorPurePage/SecondFactorPurePage.vue",
-        "resources/js/domain-components/modules/identity/modules/authentication/pages/SecurityPurePage/SecurityPurePage.vue",
         "resources/js/domain-components/modules/identity/modules/service_account/pages/ServiceAccountNewPurePage/ServiceAccountNewPurePage.vue",
         "resources/js/domain-components/modules/identity/modules/user/pages/ActivityPurePage/ActivityPurePage.vue",
         "resources/js/domain-components/modules/identity/modules/user/pages/UserInvitePurePage/UserInvitePurePage.vue",

@@ -18,6 +18,16 @@ describe('formatWhen', () => {
         expect(formatWhen('2026-12-14 16:00:00', environment)).toBe('4 days ago');
     });
 
+    it('says how long ahead for the coming week, and never calls a future moment now', () => {
+        expect(formatWhen('2026-12-18 16:00:30', environment)).toBe('now');
+        expect(formatWhen('2026-12-18 16:10:00', environment)).toBe('in 10 minutes');
+        expect(formatWhen('2026-12-18 19:00:00', environment)).toBe('in 3 hours');
+        expect(formatWhen('2026-12-19 16:00:00', environment)).toBe('tomorrow');
+        expect(formatWhen('2026-12-22 16:00:00', environment)).toBe('in 4 days');
+        expect(formatWhen('2027-01-17 16:00:00', environment)).toBe('17 Jan 2027');
+        expect(formatWhen('2026-12-18 15:59:30', environment)).toBe('now');
+    });
+
     it('gives the date after a week, in the environment’s language and zone', () => {
         expect(formatWhen('2026-12-01 23:30:00', environment)).toBe('2 Dec 2026');
         expect(formatWhen('2026-12-01 23:30:00', { ...environment, locale: 'da-DK' })).toBe('2. dec. 2026');

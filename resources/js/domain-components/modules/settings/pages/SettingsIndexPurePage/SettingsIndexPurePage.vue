@@ -40,6 +40,7 @@ const iconOf = (name: string): Component => icons[name] ?? Settings;
                 <LinkCard
                     v-for="card in cards"
                     :key="card.key"
+                    :compact="componentEnvironment.width < 640"
                     :href="card.href"
                     :icon="iconOf(card.icon)"
                     :title="card.title"

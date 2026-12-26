@@ -28,7 +28,7 @@ test('erasing a person asks first, and nothing goes until the second press', asy
     const email = `${unique('erased').replace(/\W+/g, '-')}@example.com`;
     await users.invite({ name: 'Person To Erase', email });
     await users.assertListed(email);
-    await users.startErasing(email);
+    await users.startErasing(email, 'Person To Erase');
     await users.keepThem();
     await users.assertListed(email);
     await users.startErasing(email);

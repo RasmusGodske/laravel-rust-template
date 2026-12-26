@@ -39,7 +39,13 @@ const iconFor = (name: string) => icons[name as keyof typeof icons] ?? Circle;
 const isActive = (href: string) =>
     page.url === href || page.url.startsWith(`${href}/`) || page.url.startsWith(`${href}?`);
 const shell = computed(() => (page.props.shell?.kind === 'app' ? page.props.shell : null));
-const trail = computed(() => props.breadcrumbs.map((crumb) => ({ name: crumb.label, link: crumb.href ?? undefined })));
+// A trail of one is only the page itself: where the page's own header says its name, the bar does not say it a second time (a phone showed it twice).
+const trail = computed(() =>
+    (props.titleInBar === false && props.breadcrumbs.length <= 1 ? [] : props.breadcrumbs).map((crumb) => ({
+        name: crumb.label,
+        link: crumb.href ?? undefined,
+    })),
+);
 </script>
 
 <template>

@@ -11,6 +11,8 @@ import type { WebShellPublicLayout } from '../modules/public/generated/pages';
 export type SharedData = {
     /** A one-time message from the last request, such as "Saved.". */
     status: string | null;
+    /** A one-time message from the last request that says what did not work (a wrong code), shown where the person did it. */
+    problem: string | null;
     /** The language of this request, a tag the translation files have (`en`, `da`): the frontend picks its texts by it. */
     language: string;
     shell: WebShellLayout | null;

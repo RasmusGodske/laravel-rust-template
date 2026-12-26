@@ -199,3 +199,24 @@ async fn the_set_up_endpoint_needs_a_signed_in_person(app: Application) {
     begun.assert_ok();
     assert!(begun.text().contains("otpauth://totp/"));
 }
+
+#[laravel::test(app = ::app::modules::support::modules::testing::create)]
+async fn confirming_an_authenticator_app_from_the_security_page_leads_back_to_the_page_of_ways_to_sign_in(
+    app: Application,
+) {
+    let (_, user_id, setup) = begun("ada@example.com").await;
+    let response = sign_in(&app, "ada@example.com").await;
+    app.post("/app/settings/security/factors/authenticator-code/confirm")
+        .with_cookies_from(&response)
+        .form([("code", code_for(&setup.secret, now_step()))])
+        .await
+        .assert_redirect_to("/app/settings/security/factors");
+    assert!(
+        laravel::db::table("authenticator_secrets")
+            .filter(laravel::db::col("user_id").eq(user_id))
+            .pluck::<bool>("confirmed")
+            .await
+            .unwrap()
+            .contains(&true)
+    );
+}

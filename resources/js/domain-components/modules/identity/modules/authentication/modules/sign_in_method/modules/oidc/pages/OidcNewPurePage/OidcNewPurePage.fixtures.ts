@@ -5,7 +5,7 @@ export const oidcNewFixture: IdentityAuthenticationSignInMethodOidcNew = {
         { label: 'Settings', href: '/app/settings' },
         { label: 'Sign-in', href: '/app/settings/sign-in' },
         { label: 'OpenID Connect providers', href: '/app/settings/sign-in/oidc' },
-        { label: 'Add provider', href: null },
+        { label: 'Create provider', href: null },
     ],
     create_check: { refusal: null },
 };

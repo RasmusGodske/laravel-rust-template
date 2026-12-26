@@ -70,7 +70,7 @@ const confirming = ref(false);
             ux-decision="action-confirmation.reaches-further"
             destructive
             :component-environment="componentEnvironment"
-            :title="t('identity-authentication-sign-in-method-oidc-provider-remove')"
+            :title="t('identity-authentication-sign-in-method-oidc-provider-remove-title', { name: provider.label })"
             :description="t('identity-authentication-sign-in-method-oidc-provider-remove-consequences')"
             :confirm-label="t('identity-authentication-sign-in-method-oidc-provider-remove-confirm')"
             :cancel-label="t('identity-authentication-sign-in-method-oidc-provider-remove-keep')"

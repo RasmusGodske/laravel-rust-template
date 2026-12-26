@@ -24,3 +24,5 @@ How a review runs is in [REVIEW.md](../REVIEW.md).
 A lens does not set levels or rounds: the reviewer gives each failing point its level (blocker, should-fix, nice-to-have), and
 [REVIEW.md](../REVIEW.md) says what each level and each round does. Write points so that a breach of one is a blocker only when
 something breaks or is unsafe.
+
+The UX decisions lens is tested on pictures: [what it is tested on](fixtures/ux-lens/README.md).

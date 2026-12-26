@@ -1,5 +1,8 @@
 import { render, screen, within } from '@testing-library/vue';
-import { desktopEnvironment } from '@/domain-components/modules/support/modules/testing/componentEnvironment';
+import {
+    desktopEnvironment,
+    phoneEnvironment,
+} from '@/domain-components/modules/support/modules/testing/componentEnvironment';
 import { describe, expect, it } from 'vitest';
 import { SettingsIndexPurePage } from '.';
 import { settingsIndexEmptyFixture, settingsIndexFixture } from './SettingsIndexPurePage.fixtures';
@@ -35,5 +38,15 @@ describe('SettingsIndexPurePage', () => {
     it('has no back button', () => {
         show();
         expect(screen.queryByRole('button', { name: /back/i })).toBeNull();
+    });
+
+    it('draws each card as a compact row on a phone and as a tall card on a wide screen', () => {
+        const wide = render(SettingsIndexPurePage, {
+            props: { ...settingsIndexFixture, componentEnvironment: desktopEnvironment() },
+        });
+        expect(screen.getAllByRole('link')[0]!.className).toContain('h-60');
+        wide.unmount();
+        render(SettingsIndexPurePage, { props: { ...settingsIndexFixture, componentEnvironment: phoneEnvironment() } });
+        expect(screen.getAllByRole('link')[0]!.className).not.toContain('h-60');
     });
 });

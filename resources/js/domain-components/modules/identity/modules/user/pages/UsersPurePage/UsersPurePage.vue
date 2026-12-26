@@ -85,6 +85,9 @@ const erasing = computed({
     },
 });
 
+/** Whom the question names: the confirmation is titled with the person, not with the act. */
+const erasingName = computed(() => props.users.find((user) => user.id === erasingId.value)?.name ?? '');
+
 const search = ref('');
 const roleFilter = ref<string | null>(null);
 const statusFilter = ref<string | null>(null);
@@ -264,7 +267,7 @@ const actionsOf = (user: UserListRow) =>
             ux-decision="action-confirmation.reaches-further"
             destructive
             :component-environment="componentEnvironment"
-            :title="t('identity-user-users-erase-title')"
+            :title="t('identity-user-users-erase-title', { name: erasingName })"
             :description="t('identity-user-users-erase-consequences')"
             :confirm-label="t('identity-user-users-erase-confirm')"
             :cancel-label="t('identity-user-users-erase-keep')"
