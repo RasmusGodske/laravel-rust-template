@@ -28,13 +28,13 @@ const props = defineProps<
     }
 >();
 const t = useTranslate(() => props.componentEnvironment);
-const emit = defineEmits<{ signUp: [] }>();
+const emit = defineEmits<{ continue: [email: string]; anotherEmail: []; signUp: [] }>();
 
 const onePress = computed(() => props.ways.filter((way) => way.group === 'one_press'));
 const withEmail = computed(() => props.ways.filter((way) => way.group === 'email'));
 const knownPart = (key: string) => props.parts[key] ?? null;
 /** The line between the groups is there only when both are. A group with no way takes its line with it. */
-const showLine = computed(() => onePress.value.length > 0 && withEmail.value.length > 0);
+const showLine = computed(() => onePress.value.length > 0 && withEmail.value.length > 0 && !props.email);
 </script>
 
 <template>
@@ -42,7 +42,7 @@ const showLine = computed(() => onePress.value.length > 0 && withEmail.value.len
         <Callout v-if="nothing_works_message" intent="warning" data-testid="nothing-works">{{
             nothing_works_message
         }}</Callout>
-        <template v-if="onePress.length > 0">
+        <template v-if="!email">
             <div v-if="onePress.length > 0" class="flex flex-col gap-2" data-testid="one-press-group">
                 <template v-for="way in onePress" :key="way.key">
                     <component
@@ -77,8 +77,13 @@ const showLine = computed(() => onePress.value.length > 0 && withEmail.value.len
             v-if="withEmail.length > 0"
             :ways="withEmail"
             :parts="parts"
+            :email-first="email_first"
+            :step-two-email="email"
+            :email-hint="email_hint"
             :answer-count="answerCount ?? 0"
             :component-environment="componentEnvironment"
+            @continue="(address) => emit('continue', address)"
+            @another-email="emit('anotherEmail')"
         />
         <Button v-if="sign_up_check.refusal === null" variant="ghost" @click="emit('signUp')">{{
             t('identity-authentication-sign-in-method-sign-in-create-an-account')

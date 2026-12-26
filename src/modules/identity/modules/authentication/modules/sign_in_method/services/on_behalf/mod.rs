@@ -1,3 +1,5 @@
 mod registration_creation_on_behalf_service;
+mod sign_in_method_next_query_on_behalf_service;
 
 pub use registration_creation_on_behalf_service::RegistrationCreationOnBehalfService;
+pub(in crate::modules::identity::modules::authentication::modules::sign_in_method) use sign_in_method_next_query_on_behalf_service::SignInMethodNextQueryOnBehalfService;

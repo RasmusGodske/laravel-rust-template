@@ -71,3 +71,7 @@ identity-authentication-sign-in-method-oidc-providers-open = Open
 identity-authentication-sign-in-method-oidc-provider-actions = Actions
 identity-authentication-sign-in-method-oidc-provider-remove-title = Remove { $name }?
 identity-authentication-sign-in-method-oidc-sign-in-part-continue-with = Sign in with { $provider }
+identity-authentication-sign-in-method-oidc-provider-invalid-email-domains = The email domains are names such as example.com, separated by commas.
+identity-authentication-sign-in-method-oidc-provider-email-domain-taken = Another provider already owns one of these email domains: a domain belongs to one provider.
+identity-authentication-sign-in-method-oidc-provider-email-domains-label = Email domains
+identity-authentication-sign-in-method-oidc-provider-email-domains-description = Example: example.com, example.org. An address on one of these domains is sent straight to this provider, before any password. A domain belongs to one provider. Empty: none.

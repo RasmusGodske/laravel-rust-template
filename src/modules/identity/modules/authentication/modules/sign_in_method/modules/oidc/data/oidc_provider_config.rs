@@ -17,6 +17,8 @@ pub(in crate::modules::identity::modules::authentication::modules::sign_in_metho
     pub groups_claim: String,
     /// The group whose members are admins at every sign-in; empty: the provider makes no one an admin.
     pub admin_group: String,
+    /// The email domains this provider owns: an address on one goes straight to it. One domain belongs to at most one provider.
+    pub email_domains: Vec<String>,
     /// Whether the provider is switched on: an inactive provider is kept and listed, and has no button.
     pub active: bool,
     pub source: OidcProviderSource,

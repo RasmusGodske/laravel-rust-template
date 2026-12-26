@@ -20,6 +20,15 @@ export type IdentityAuthenticationSignInMethodMobileSignIn = {
 export type IdentityAuthenticationSignInMethodSignIn = {
     breadcrumbs: Array<Breadcrumb>;
     ways: Array<SignInRegistryWay>;
+    /**
+     * Whether the address is asked first: some way that is on answers by address (a provider with email domains). Otherwise the email and the ways that take it
+     * stand on one page.
+     */
+    email_first: boolean;
+    /** Step two of an email-first page: the address the person typed. None on step one, and where the address is not asked first. */
+    email: string | null;
+    /** An address the person arrived with (an invitation link), to fill in on step one. */
+    email_hint: string;
     /** Said plainly when no way to sign in is on and works, instead of an empty page: it names no variable and no setting (the log and Settings do). */
     nothing_works_message: string | null;
     /** Whether the project lets anyone create their own account (any). */

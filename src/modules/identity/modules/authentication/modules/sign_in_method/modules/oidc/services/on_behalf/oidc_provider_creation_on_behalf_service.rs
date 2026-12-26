@@ -6,6 +6,7 @@ use crate::modules::identity::modules::authentication::modules::sign_in_method::
     OidcAuthorizationService, OidcProviderCreationService,
 };
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 
 /// Adding a provider for an actor.
 pub struct OidcProviderCreationOnBehalfService<'a> {
@@ -30,9 +31,16 @@ impl<'a> OidcProviderCreationOnBehalfService<'a> {
         }
         let key = input.key.clone().unwrap_or_default().trim().to_owned();
         let secret = input.client_secret.clone().unwrap_or_default().trim().to_owned();
+        let email_domains =
+            OidcProviderFields::checked_domains(input.email_domains.as_deref()).map_err(|text_key| {
+                OidcProviderRecordError::Invalid {
+                    field: "email_domains",
+                    message: TranslationQueryService::text_now(text_key, &[]),
+                }
+            })?;
         if let Some(refusal) = ActionCheck::first_refusal([
             self.create_any_check().await,
-            OidcProviderCreationService::can_create(&key, &input.issuer, &secret).await?,
+            OidcProviderCreationService::can_create(&key, &input.issuer, &secret, &email_domains).await?,
         ])
         .refusal
         {
@@ -49,6 +57,7 @@ impl<'a> OidcProviderCreationOnBehalfService<'a> {
                 client_secret: Some(secret),
                 groups_claim: OidcProviderFields::groups_claim_of(input.groups_claim.as_deref()),
                 admin_group: input.admin_group.clone().unwrap_or_default().trim().to_owned(),
+                email_domains,
                 active: input.active.unwrap_or(true),
             },
         )

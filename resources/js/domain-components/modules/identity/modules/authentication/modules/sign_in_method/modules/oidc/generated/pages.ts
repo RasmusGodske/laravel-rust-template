@@ -34,6 +34,10 @@ export type IdentityAuthenticationSignInMethodOidcShow = {
  */
 export type OidcProviderRow = { key: string, label: string, issuer: string, client_id: string, secret_is_set: boolean, groups_claim: string, admin_group: string, 
 /**
+ * The email domains it owns, comma separated.
+ */
+email_domains: string, 
+/**
  * The flag an admin or the deployment set.
  */
 active: boolean, 

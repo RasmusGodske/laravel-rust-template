@@ -16,3 +16,5 @@ identity-authentication-sign-in-method-sign-in-or-with-your-email = eller med di
 identity-authentication-sign-in-method-sign-in-a-way-could-not-be-shown = Den måde at logge ind på ({ $way }) kunne ikke vises.
 identity-authentication-sign-in-method-sign-in-nothing-works = Ingen kan logge ind lige nu. Spørg den, der driver tjenesten.
 identity-authentication-sign-in-method-mobile-sign-in-sign-in = Log ind
+identity-authentication-sign-in-method-sign-in-continue = Fortsæt
+identity-authentication-sign-in-method-sign-in-use-another-email = Brug en anden mail

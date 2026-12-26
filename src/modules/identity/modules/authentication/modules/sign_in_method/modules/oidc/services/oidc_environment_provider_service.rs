@@ -3,11 +3,11 @@ use laravel::foundation::ServiceProvider;
 
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::config::OidcEnvironmentProviders;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::data::{
-    OidcProviderConfig, OidcProviderSource,
+    OidcProviderConfig, OidcProviderFields, OidcProviderSource,
 };
 
 /// Reads the providers the deployment sets, once, at start. `OIDC_PROVIDERS` is a comma list of short keys the deployment chooses (`staff,partners`); each key
-/// has its own variables: `OIDC_<KEY>_NAME` (the button's label), `_ISSUER`, `_CLIENT_ID`, `_CLIENT_SECRET`, `_GROUPS_CLAIM`, `_ADMIN_GROUP` and `_ACTIVE` (on unless `false`). A secret may
+/// has its own variables: `OIDC_<KEY>_NAME` (the button's label), `_ISSUER`, `_CLIENT_ID`, `_CLIENT_SECRET`, `_GROUPS_CLAIM`, `_ADMIN_GROUP`, `_EMAIL_DOMAINS` (comma list) and `_ACTIVE` (on unless `false`). A secret may
 /// instead end in `_FILE` and name a mounted file. Nothing of them is written to the database. A key is never renamed once people have signed in with it.
 pub struct OidcEnvironmentProviderService;
 
@@ -79,6 +79,16 @@ impl ServiceProvider for OidcEnvironmentProviderService {
                         groups_claim
                     },
                     admin_group: Self::text(env, &name("ADMIN_GROUP")),
+                    email_domains: OidcProviderFields::checked_domains(Some(&Self::text(env, &name("EMAIL_DOMAINS"))))
+                        .unwrap_or_else(|_| {
+                            crate::log_event!(
+                                warn,
+                                "oidc.email_domains_invalid",
+                                key,
+                                "the email domains of the provider are not domain names: none is used"
+                            );
+                            Vec::new()
+                        }),
                     active: Self::flag(env, &name("ACTIVE")),
                     source: OidcProviderSource::Deployment,
                     overridden: false,

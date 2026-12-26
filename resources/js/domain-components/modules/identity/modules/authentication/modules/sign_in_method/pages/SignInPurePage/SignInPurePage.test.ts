@@ -10,6 +10,8 @@ import {
     signInFixture,
     signInNothingWorksFixture,
     signInOnePressOnlyFixture,
+    signInStepOneFixture,
+    signInStepTwoFixture,
 } from './SignInPurePage.fixtures';
 
 const show = (props: IdentityAuthenticationSignInMethodSignIn) =>
@@ -59,6 +61,23 @@ describe('SignInPurePage', () => {
             ways: [{ key: 'unknown_key', group: 'email', order: 1, data: {}, fills_email_field: false }],
         });
         expect(screen.getByTestId('way-without-part').textContent).toContain('unknown_key');
+    });
+
+    it('asks only the address on the first step, and says what it was on Continue', async () => {
+        const { emitted } = show(signInStepOneFixture);
+        expect(screen.queryByTestId('part-first_email')).toBeNull();
+        await userEvent.type(screen.getByLabelText(/Email/), 'ada@example.com');
+        await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+        expect(emitted().continue).toEqual([['ada@example.com']]);
+    });
+
+    it('shows the address, "Use another email" and the ways on the second step', async () => {
+        const { emitted } = show(signInStepTwoFixture);
+        expect(screen.getByTestId('chosen-email').textContent?.trim()).toBe('ada@example.com');
+        expect(screen.getByTestId('part-first_email')).toBeTruthy();
+        expect(screen.queryByTestId('one-press-group')).toBeNull();
+        await userEvent.click(screen.getByRole('button', { name: 'Use another email' }));
+        expect(emitted().anotherEmail).toHaveLength(1);
     });
 
     it('offers to create an account only where the project allows it', async () => {

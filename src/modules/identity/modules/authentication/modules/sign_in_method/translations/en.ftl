@@ -16,3 +16,5 @@ identity-authentication-sign-in-method-sign-in-or-with-your-email = or with your
 identity-authentication-sign-in-method-sign-in-a-way-could-not-be-shown = This way to sign in ({ $way }) could not be shown.
 identity-authentication-sign-in-method-sign-in-nothing-works = Nobody can sign in right now. Ask the person who runs this service.
 identity-authentication-sign-in-method-mobile-sign-in-sign-in = Sign in
+identity-authentication-sign-in-method-sign-in-continue = Continue
+identity-authentication-sign-in-method-sign-in-use-another-email = Use another email

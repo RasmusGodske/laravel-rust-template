@@ -1089,6 +1089,11 @@
             "sensitive": false,
             "place": "db.oidc_providers"
         },
+        "oidc_providers.email_domains": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.oidc_providers"
+        },
         "oidc_providers.groups_claim": {
             "personal": "not_personal",
             "sensitive": false,

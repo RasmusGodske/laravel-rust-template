@@ -1,6 +1,7 @@
 //! Signing in with OpenID Connect: the fake provider of development, the providers (those of the deployment and the ones added), and the flow against a
 //! test provider with no outside service.
 
+mod email_domains;
 mod flow;
 mod overview;
 mod providers;

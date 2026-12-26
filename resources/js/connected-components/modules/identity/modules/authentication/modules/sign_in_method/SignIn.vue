@@ -3,7 +3,11 @@ import { router } from '@inertiajs/vue3';
 import { useComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import PublicLayout from '@/connected-components/modules/web_shell/modules/public/components/PublicLayout.vue';
 import { SignInPurePage } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/pages/SignInPurePage';
-import { signUpPage } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/generated/actions/handlers/web';
+import {
+    signInNext,
+    signInPage,
+    signUpPage,
+} from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/generated/actions/handlers/web';
 import type { IdentityAuthenticationSignInMethodSignIn } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/generated/pages';
 import { signInParts } from './signInParts';
 
@@ -17,6 +21,8 @@ defineOptions({ layout: [PublicLayout] });
         v-bind="props"
         :parts="signInParts"
         :component-environment="environment"
+        @continue="(email) => router.visit(signInNext(), { data: { email } })"
+        @another-email="router.visit(signInPage(), { data: { email: '' } })"
         @sign-up="router.visit(signUpPage())"
     />
 </template>

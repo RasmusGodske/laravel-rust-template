@@ -17,6 +17,8 @@ pub struct OidcProviderInput {
     pub groups_claim: Option<String>,
     #[validate(max_length(500))]
     pub admin_group: Option<String>,
+    #[validate(max_length(1000))]
+    pub email_domains: Option<String>,
     /// Whether the provider is in use. Left out when a provider is added: it is then active.
     pub active: Option<bool>,
 }

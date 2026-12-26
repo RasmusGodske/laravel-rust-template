@@ -57,6 +57,7 @@ provider that is the only way in (no method ticked, no other provider active) ca
   | `OIDC_<KEY>_CLIENT_SECRET` | the client secret; or `OIDC_<KEY>_CLIENT_SECRET_FILE`, the path of a mounted file that holds it (Kubernetes) |
   | `OIDC_<KEY>_GROUPS_CLAIM` | the claim that holds groups (default `groups`) |
   | `OIDC_<KEY>_ADMIN_GROUP` | the group whose members are admins |
+  | `OIDC_<KEY>_EMAIL_DOMAINS` | the email domains this provider owns, comma separated (`company.example, other.example`); an address on one is sent straight to it |
   | `OIDC_<KEY>_ACTIVE` | `false` (or `0`, `no`, `off`) switches the provider off; anything else, or nothing, leaves it on |
 
   There is no JSON variable. They show greyed on the page, "set by the deployment", and cannot be changed or removed there.
@@ -66,6 +67,15 @@ provider that is the only way in (no method ticked, no other provider active) ca
 
 **Never rename a key once people have signed in with it:** the link from a person to a provider (`oidc_sign_ins`: provider key, the provider's id for the
 person) hangs on the key. Removing a provider leaves the links; adding a provider with that key again brings them back.
+
+## Email domains
+
+A provider may own **email domains** (a field on its page, `OIDC_<KEY>_EMAIL_DOMAINS` for the deployment's). An address typed on the sign-in page on one of them is sent straight to that
+provider, before any password: the method answers the sign-in page's question "what next for this address?" (`next_step`), and because a way now answers by address the page asks the
+address first. One domain belongs to at most one provider (a page refuses a second owner; for the deployment's providers the first in the list owns it). The answer depends on the
+domain and the providers' settings only, never on whether the address has an account here: an address on an owned domain goes to the provider whether or not it is known, and
+the provider then decides. **A project that sends an address to the provider only if an account exists tells anybody who types an address whether it has one: do not.** The column
+`oidc_providers.email_domains` has a migration of its own, so deleting the method deletes it with the rest.
 
 ## Pages (admins only, under Settings / Sign-in)
 

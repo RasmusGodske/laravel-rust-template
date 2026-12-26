@@ -7,6 +7,7 @@ pub(in crate::modules::identity::modules::authentication::modules::sign_in_metho
     pub client_secret: Option<String>,
     pub groups_claim: String,
     pub admin_group: String,
+    pub email_domains: Vec<String>,
     pub active: bool,
 }
 
@@ -32,6 +33,37 @@ impl OidcProviderFields {
             "{scheme}://{}",
             rest.split(['/', '?', '#']).next().unwrap_or_default().to_lowercase()
         )
+    }
+
+    /// The email domains a person typed (separated by commas, spaces or lines; an `@` in front is allowed), each lowercase and a name of dots and letters, digits
+    /// or hyphens; the same one twice counts once. The error is the translation key of what to tell the person.
+    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) fn checked_domains(
+        typed: Option<&str>,
+    ) -> Result<Vec<String>, &'static str> {
+        let mut domains: Vec<String> = Vec::new();
+        for part in typed.unwrap_or_default().split([',', ' ', '\n', ';']) {
+            let domain = part.trim().trim_start_matches('@').to_lowercase();
+            if domain.is_empty() {
+                continue;
+            }
+            let labels: Vec<&str> = domain.split('.').collect();
+            let valid = labels.len() >= 2
+                && labels.iter().all(|label| {
+                    !label.is_empty()
+                        && !label.starts_with('-')
+                        && !label.ends_with('-')
+                        && label
+                            .chars()
+                            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+                });
+            if !valid {
+                return Err("identity-authentication-sign-in-method-oidc-provider-invalid-email-domains");
+            }
+            if !domains.contains(&domain) {
+                domains.push(domain);
+            }
+        }
+        Ok(domains)
     }
 
     /// The claim that holds groups: what the person typed, or `groups`.

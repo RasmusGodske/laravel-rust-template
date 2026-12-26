@@ -1,0 +1,118 @@
+//! A provider may own email domains: an address on one is sent straight to it, before any password. The answer depends on the domain and the configuration
+//! only, never on whether the address has an account, and one domain belongs to one provider.
+
+use app::modules::identity::modules::testing::{sign_in, user_with_password};
+use laravel::testing::prelude::*;
+
+fn app_with_a_provider_that_owns_a_domain() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("OIDC_PROVIDERS", "staff"),
+            ("OIDC_STAFF_NAME", "Staff"),
+            ("OIDC_STAFF_ISSUER", "https://login.example.com"),
+            ("OIDC_STAFF_CLIENT_ID", "app"),
+            ("OIDC_STAFF_CLIENT_SECRET", "a-secret"),
+            ("OIDC_STAFF_EMAIL_DOMAINS", "Company.example, @company.test"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = app_with_a_provider_that_owns_a_domain)]
+async fn an_address_on_the_providers_domain_goes_straight_to_it_and_any_other_goes_on_to_the_ways(
+    app: Application,
+) -> laravel::Result<()> {
+    // Because a way answers by address, the page asks the address first.
+    app.get("/auth/sign-in")
+        .await
+        .assert_inertia()
+        .equals("email_first", true)
+        .equals("email", serde_json::Value::Null);
+
+    app.post("/auth/sign-in/next")
+        .form([("email", "ada@company.example")])
+        .await
+        .assert_redirect_to("/auth/sign-in/oidc/staff");
+    app.post("/auth/sign-in/next")
+        .form([("email", "grace@COMPANY.test")])
+        .await
+        .assert_redirect_to("/auth/sign-in/oidc/staff");
+
+    // Any other address keeps its place on step two, until the person asks for another.
+    let next = app
+        .post("/auth/sign-in/next")
+        .form([("email", "ada@elsewhere.example")])
+        .await;
+    next.assert_redirect_to("/auth/sign-in");
+    app.get("/auth/sign-in")
+        .with_cookies_from(&next)
+        .await
+        .assert_inertia()
+        .equals("email", "ada@elsewhere.example");
+    app.get("/auth/sign-in?email=")
+        .with_cookies_from(&next)
+        .await
+        .assert_inertia()
+        .equals("email", serde_json::Value::Null);
+    Ok(())
+}
+
+#[laravel::test(app = app_with_a_provider_that_owns_a_domain)]
+async fn the_answer_is_the_same_for_an_address_with_an_account_and_one_without(
+    app: Application,
+) -> laravel::Result<()> {
+    user_with_password("known@elsewhere.example", false).await;
+    let known = app
+        .post("/auth/sign-in/next")
+        .form([("email", "known@elsewhere.example")])
+        .await;
+    let unknown = app
+        .post("/auth/sign-in/next")
+        .form([("email", "nobody@elsewhere.example")])
+        .await;
+    assert_eq!(known.status(), unknown.status());
+    assert_eq!(known.header("location"), unknown.header("location"));
+
+    user_with_password("known@company.example", false).await;
+    let known = app
+        .post("/auth/sign-in/next")
+        .form([("email", "known@company.example")])
+        .await;
+    let unknown = app
+        .post("/auth/sign-in/next")
+        .form([("email", "nobody@company.example")])
+        .await;
+    assert_eq!(known.status(), unknown.status());
+    assert_eq!(known.header("location"), unknown.header("location"));
+    Ok(())
+}
+
+#[laravel::test(app = app_with_a_provider_that_owns_a_domain)]
+async fn one_domain_belongs_to_one_provider_and_a_bad_domain_saves_nothing(app: Application) -> laravel::Result<()> {
+    user_with_password("root@example.com", true).await;
+    let admin = sign_in(&app, "root@example.com").await;
+    let provider = |key: &str, domains: &str| {
+        vec![
+            ("key", key.to_owned()),
+            ("label", key.to_owned()),
+            ("issuer", "https://login.example.com".to_owned()),
+            ("client_id", "app".to_owned()),
+            ("client_secret", "a-secret-value-kept-safe".to_owned()),
+            ("email_domains", domains.to_owned()),
+        ]
+    };
+    // The deployment's provider owns company.example: another cannot take it, in any case or with an @ in front.
+    app.post("/app/settings/sign-in/oidc")
+        .with_cookies_from(&admin)
+        .form(provider("partners", "@Company.example"))
+        .await
+        .assert_redirect();
+    // Not a domain name.
+    app.post("/app/settings/sign-in/oidc")
+        .with_cookies_from(&admin)
+        .form(provider("others", "not a domain"))
+        .await
+        .assert_redirect();
+    let keys: Vec<String> = laravel::db::table("oidc_providers").pluck("key").await?;
+    assert!(keys.is_empty(), "nothing was saved: {keys:?}");
+    Ok(())
+}
