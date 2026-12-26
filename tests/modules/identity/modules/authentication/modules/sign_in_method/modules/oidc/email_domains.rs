@@ -184,3 +184,19 @@ async fn the_development_provider_can_be_named_and_given_a_domain_so_the_whole_w
         .assert_redirect_to("/auth/sign-in");
     Ok(())
 }
+
+#[laravel::test(app = app_with_a_provider_that_owns_a_domain)]
+async fn the_page_asked_through_inertia_is_sent_to_the_provider_as_a_whole_window(
+    app: Application,
+) -> laravel::Result<()> {
+    // The sign-in page sends the address as an Inertia visit: a provider is another page, so the server answers with the location, not a redirect Inertia would
+    // follow and show nothing of.
+    let response = app
+        .post("/auth/sign-in/next")
+        .header("x-inertia", "true")
+        .form([("email", "anna@company.example")])
+        .await;
+    assert_eq!(response.status().as_u16(), 409);
+    assert_eq!(response.header("x-inertia-location"), Some("/auth/sign-in/oidc/staff"));
+    Ok(())
+}
