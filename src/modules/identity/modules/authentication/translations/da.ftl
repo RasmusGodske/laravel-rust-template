@@ -124,3 +124,5 @@ identity-authentication-security-name-too-long = Navnet er for langt: højst { $
 identity-authentication-security-activity-title = { $kind } { $what }
 identity-authentication-security-activity-latest-note = Det er de seneste ændringer: ældre gemmes, men vises ikke her.
 identity-authentication-security-actions = Handlinger
+identity-authentication-security-passkey-signs-in = Den kan bruges til at logge ind her uden at skrive en mail. En adgangsnøgle lavet, før det var slået til, bliver måske ikke fundet på den måde: tilføj en ny, hvis log ind ikke tilbyder den.
+identity-authentication-security-passkey-second-step-only = Her er den kun et andet trin: adgangsnøgler er ikke en måde at logge ind på i denne tjeneste.

@@ -124,3 +124,5 @@ identity-authentication-security-name-too-long = That name is too long: at most 
 identity-authentication-security-activity-title = { $kind } { $what }
 identity-authentication-security-activity-latest-note = These are the latest changes: older ones are kept but not listed here.
 identity-authentication-security-actions = Actions
+identity-authentication-security-passkey-signs-in = It can be used to sign in here with no email typed. A passkey made before passkey sign-in was on may not be found that way: add a new one if sign-in does not offer it.
+identity-authentication-security-passkey-second-step-only = Here it is only a second step: passkeys are not a way to sign in on this service.

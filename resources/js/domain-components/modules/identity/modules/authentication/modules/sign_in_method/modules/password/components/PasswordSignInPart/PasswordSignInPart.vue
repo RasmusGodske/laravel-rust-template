@@ -30,9 +30,14 @@ useEmailGroupSubmit(() => emit('signIn', form.password));
                 <Label for="sign-in-password">{{
                     t('identity-authentication-sign-in-method-password-sign-in-part-password')
                 }}</Label>
-                <Button v-if="data.forgot_password" variant="link" size="inline" @click="emit('forgot')">{{
-                    t('identity-authentication-sign-in-method-password-sign-in-part-forgot-password')
-                }}</Button>
+                <Button
+                    v-if="data.forgot_password"
+                    variant="link"
+                    size="inline"
+                    class="text-sm"
+                    @click="emit('forgot')"
+                    >{{ t('identity-authentication-sign-in-method-password-sign-in-part-forgot-password') }}</Button
+                >
             </div>
             <TextInput
                 id="sign-in-password"
