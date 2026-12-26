@@ -24,6 +24,21 @@ describe('SignInPurePage', () => {
         expect(screen.getByLabelText(/Email/)).toBeTruthy();
     });
 
+    it('tells the browser a way can fill the address field, so a passkey is offered inside it, and only then', () => {
+        const filling = {
+            ...signInEmailOnlyFixture,
+            ways: [
+                ...signInEmailOnlyFixture.ways,
+                { key: 'one_press_fill', group: 'one_press' as const, order: 9, data: {}, fills_email_field: true },
+            ],
+        };
+        const { unmount } = show(filling);
+        expect(screen.getByLabelText(/Email/).getAttribute('autocomplete')).toBe('username webauthn');
+        unmount();
+        show(signInEmailOnlyFixture);
+        expect(screen.getByLabelText(/Email/).getAttribute('autocomplete')).toBe('username');
+    });
+
     it('gives the first way that takes an email the main button and the others the quiet one', () => {
         show(signInFixture);
         expect(screen.getByTestId('part-first_email').getAttribute('data-primary')).toBe('true');

@@ -17,14 +17,14 @@ const props = defineProps<{
     /** The ways of the group, in order. */
     ways: SignInRegistryWay[];
     parts: SignInParts;
+    /** Whether some way of the page (of this group or of one press) can fill the address field by itself: the field then tells the browser to offer it. */
+    fillsTheField?: boolean;
     answerCount: number;
     componentEnvironment: ComponentEnvironment;
 }>();
 const t = useTranslate(() => props.componentEnvironment);
 
 const email = ref('');
-
-const fillsTheField = computed(() => props.ways.some((way) => way.fills_email_field));
 
 const senders: Array<() => void> = [];
 provide(emailGroupKey, {
@@ -48,7 +48,7 @@ const known = (way: SignInRegistryWay): Component | null => props.parts[way.key]
                 v-model="email"
                 type="email"
                 name="email"
-                :autocomplete="fillsTheField ? 'username webauthn' : 'username'"
+                :autocomplete="fillsTheField === true ? 'username webauthn' : 'username'"
             />
         </FormField>
         <template v-for="(way, index) in ways" :key="way.key">

@@ -79,7 +79,7 @@ impl<'a> AuthenticationSecurityDataView<'a> {
         let settings = SignInSettingQueryService::current().await?;
         let sign_in_methods = SignInRegistryQueryService::all()
             .into_iter()
-            .filter(|registration| settings.method_enabled(registration.key))
+            .filter(|registration| settings.method_shown(registration.key))
             .map(|registration| {
                 let setting = (registration.setting)();
                 AuthenticationSecurityMethod {
