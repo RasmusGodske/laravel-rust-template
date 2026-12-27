@@ -21,6 +21,13 @@ One registration per sign-in method. No change on the sign-in page; what changes
 - **Each method's table has a migration of its own** (`password_sign_ins`, `magic_link_sign_ins`, `oidc_sign_ins`), so that deleting a method deletes its table with it. The tables left the one migration that made them (`create_authentication_tables`), and each new migration makes its table only when it is missing: a project that ran the old one keeps its tables and rows, and a new project gets them from the new files. A test runs both ways, from an empty database and from one that already has the tables and no record of the new migrations.
 - *Catch up:* a project that never added a sign-in method of its own and declared no setting of its own: take the registry module, the registrations in the four methods, the changed `sign_in_method`, `sign_in_setting` and `authentication` files, the three new migration files and the shortened `create_authentication_tables`, the Security page (`sign_in_methods` is a list of `{ key, label, description }`, a session row has `method_label`), and run `npm run types:generate` and `npm run log-events:generate`. **A project that has already migrated does nothing more**: the migrations skip a table that exists, and what its database holds is not touched. A project with a setting of its own writes `default_value: || "x".to_owned()` where it wrote `default_value: "x"`. A project with a method of its own (the mobile app recipe's device key, say) replaces its `SignInSettingMethodHook` and `SignInMethodButtonHook` by one `SignInMethodRegistration` in its module, drops its line in `SignInMethodDeletionService`, its variant in `AuthenticationSignInMethodKind` (use `named("<key>")`), its labels from `authentication/translations` (move them to the method's own, as above) and gives its table a migration of its own.
 
+## 0.24.1
+
+The Uptime workflow starts no runner until there is something to ask.
+
+- **The `health` job of `.github/workflows/uptime.yml` has `if: vars.PRODUCTION_URL != ''`.** It used to start a hosted runner every five minutes and do nothing until `PRODUCTION_URL` was set: a billed minute each time in a private project. Now the job is skipped without a runner. The scheduled scan has work every day, so it is unchanged; no other scheduled job in the template waits for a setting.
+- *Catch up:* a project that has the workflow adds `if: vars.PRODUCTION_URL != ''` under the job's `name`. Nothing else changes.
+
 ## 0.24.0
 
 A question on the list of UX decisions: `one-time-secret-display`.
