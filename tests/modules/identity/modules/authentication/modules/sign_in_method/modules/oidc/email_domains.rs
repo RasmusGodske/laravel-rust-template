@@ -318,3 +318,51 @@ async fn the_address_is_asked_first_only_where_it_can_decide_something(app: Appl
         .equals("email_first", false);
     Ok(())
 }
+
+#[laravel::test(app = ::app::modules::support::modules::testing::create)]
+async fn a_provider_that_is_switched_off_owns_no_address_and_the_address_is_not_asked_first_for_it(
+    app: Application,
+) -> laravel::Result<()> {
+    user_with_password("root@example.com", true).await;
+    let admin = sign_in(&app, "root@example.com").await;
+    let provider = |active: &str| {
+        vec![
+            ("key", "partners".to_owned()),
+            ("label", "Partners".to_owned()),
+            ("issuer", "https://partners.example.com".to_owned()),
+            ("client_id", "app".to_owned()),
+            ("client_secret", "a-secret-value-kept-safe".to_owned()),
+            ("email_domains", "partners.example".to_owned()),
+            ("active", active.to_owned()),
+        ]
+    };
+    app.post("/app/settings/sign-in/oidc")
+        .with_cookies_from(&admin)
+        .form(provider("1"))
+        .await
+        .assert_redirect();
+    app.post("/auth/sign-in/next")
+        .form([("email", "pat@partners.example")])
+        .await
+        .assert_redirect_to("/auth/sign-in/oidc/partners");
+    app.get("/auth/sign-in")
+        .await
+        .assert_inertia()
+        .equals("email_first", true);
+
+    // Switched off: the method is not on, so its domain sends nobody to it and the address decides nothing.
+    app.put("/app/settings/sign-in/oidc/partners")
+        .with_cookies_from(&admin)
+        .form(provider("0"))
+        .await
+        .assert_redirect();
+    app.post("/auth/sign-in/next")
+        .form([("email", "pat@partners.example")])
+        .await
+        .assert_redirect_to("/auth/sign-in");
+    app.get("/auth/sign-in")
+        .await
+        .assert_inertia()
+        .equals("email_first", false);
+    Ok(())
+}
