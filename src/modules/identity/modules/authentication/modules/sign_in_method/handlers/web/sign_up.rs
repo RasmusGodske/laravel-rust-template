@@ -26,7 +26,8 @@ pub async fn sign_up(
             let Some(method_key) =
                 RegistrationCreationOnBehalfService::new(&guest).key_of_the_method_taking_the_sign_up_secret()
             else {
-                return Ok(Redirect::route(super::sign_in_page, ()));
+                // Nobody to sign in with: the answer is the one a refusal gets, so nothing tells a new address from a taken one.
+                return Ok(told_nothing());
             };
             let next = SignInDoorService::complete(
                 &session,
@@ -40,12 +41,16 @@ pub async fn sign_up(
             ))
         }
         // Whether the email is taken is not revealed.
-        RegistrationOutcome::Refused => Ok(Redirect::route(super::sign_in_page, ()).with(
-            "status",
-            TranslationQueryService::text_now(
-                "identity-authentication-sign-in-method-sign-up-if-that-was-possible-your",
-                &[],
-            ),
-        )),
+        RegistrationOutcome::Refused => Ok(told_nothing()),
     }
+}
+
+fn told_nothing() -> Redirect {
+    Redirect::route(super::sign_in_page, ()).with(
+        "status",
+        TranslationQueryService::text_now(
+            "identity-authentication-sign-in-method-sign-up-if-that-was-possible-your",
+            &[],
+        ),
+    )
 }
