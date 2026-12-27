@@ -10,6 +10,13 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.24.1
+
+The Uptime workflow starts no runner until there is something to ask.
+
+- **The `health` job of `.github/workflows/uptime.yml` has `if: vars.PRODUCTION_URL != ''`.** It used to start a hosted runner every five minutes and do nothing until `PRODUCTION_URL` was set: a billed minute each time in a private project. Now the job is skipped without a runner. The scheduled scan has work every day, so it is unchanged; no other scheduled job in the template waits for a setting.
+- *Catch up:* a project that has the workflow adds `if: vars.PRODUCTION_URL != ''` under the job's `name`. Nothing else changes.
+
 ## 0.24.0
 
 A question on the list of UX decisions: `one-time-secret-display`.
