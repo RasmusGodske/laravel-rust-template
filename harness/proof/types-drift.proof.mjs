@@ -70,16 +70,16 @@ const CASES = [
         frontendFails: 'model_year',
     },
     {
-        name: 'a value of an enum a page uses (the magic link sign-in method is renamed)',
+        name: 'a value of an enum a page uses (the authenticator app factor kind is renamed)',
         edits: [
             [
-                'src/modules/identity/modules/authentication/data/authentication_sign_in_method_kind.rs',
-                '    MagicLink,\n    Oidc,\n    Passkey,\n}',
-                '    #[serde(rename = "link")]\n    MagicLink,\n    Oidc,\n    Passkey,\n}',
+                'src/modules/identity/modules/authentication/modules/factor/data/factor_kind.rs',
+                '    Passkey,\n    AuthenticatorCode,\n    EmailCode,\n    EmailLink,\n}',
+                '    Passkey,\n    #[serde(rename = "app_code")]\n    AuthenticatorCode,\n    EmailCode,\n    EmailLink,\n}',
             ],
         ],
-        modules: ['identity/modules/authentication/modules/sign_in_method'],
-        frontendFails: 'magic_link',
+        modules: ['identity/modules/authentication/modules/factor'],
+        frontendFails: 'authenticator_code',
     },
 ];
 

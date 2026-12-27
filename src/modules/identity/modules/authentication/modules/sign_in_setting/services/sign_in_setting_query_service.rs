@@ -1,8 +1,11 @@
 use crate::modules::app_setting::AppSettingQueryService;
-use crate::modules::identity::modules::authentication::modules::sign_in_setting::data::{
-    SignInSettingMethodHook, SignInSettings,
+use crate::modules::identity::modules::authentication::modules::sign_in_registry::{
+    SignInRegistryQueryService, SignInRegistrySwitch,
 };
-use crate::modules::identity::modules::authentication::modules::sign_in_setting::services::SignInSettingDeclarationService;
+use crate::modules::identity::modules::authentication::modules::sign_in_setting::data::SignInSettings;
+use crate::modules::identity::modules::authentication::modules::sign_in_setting::services::{
+    SignInSettingDeclarationService, SignInSettingNoticeService,
+};
 
 /// How people sign in, as it is now: the system's own read, with no actor. What the settings come from is the settings' module's business.
 pub struct SignInSettingQueryService;
@@ -15,13 +18,19 @@ impl SignInSettingQueryService {
         ])
         .await
         .map_err(laravel::Error::from)?;
+        let listed = SignInSettingDeclarationService::methods_of(&methods.value);
+        let registered = SignInRegistryQueryService::all();
+        let (known, unknown): (Vec<String>, Vec<String>) = listed
+            .into_iter()
+            .partition(|key| registered.iter().any(|registration| registration.key == key));
+        SignInSettingNoticeService::say_once_which_methods_are_ignored(&unknown, &methods);
         Ok(SignInSettings {
-            methods: SignInSettingDeclarationService::methods_of(&methods.value),
+            methods: known,
             methods_on_by_their_own_rule: Self::methods_on_by_their_own_rule().await?,
-            sign_up_methods: inventory::iter::<SignInSettingMethodHook>
+            sign_up_methods: SignInRegistryQueryService::all()
                 .into_iter()
-                .filter(|hook| hook.accounts_by_sign_up_use_it)
-                .map(|hook| (hook.method)().key)
+                .filter(|registration| registration.signs_up)
+                .map(|registration| registration.key.to_owned())
                 .collect(),
             sign_up: sign_up.value,
         })
@@ -31,11 +40,11 @@ impl SignInSettingQueryService {
     pub(in crate::modules::identity::modules::authentication::modules::sign_in_setting) async fn methods_on_by_their_own_rule()
     -> laravel::Result<Vec<String>> {
         let mut on = Vec::new();
-        for hook in inventory::iter::<SignInSettingMethodHook> {
-            if let Some(own_state) = hook.own_state
+        for registration in SignInRegistryQueryService::all() {
+            if let SignInRegistrySwitch::OwnRule(own_state) = registration.switch
                 && own_state().await?
             {
-                on.push((hook.method)().key);
+                on.push(registration.key.to_owned());
             }
         }
         Ok(on)

@@ -1,11 +1,15 @@
 //! How users come to exist. It does not decide who may (the on-behalf service asks the authorization service), but it runs the
 //! project's own rules (`can_sign_up`, `can_invite`) first, so no caller can skip them.
 
-use super::super::modules::magic_link::MagicLinkSignInCreationService;
-use super::super::modules::password::PasswordSignInUpdateService;
+use std::collections::BTreeMap;
+
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::data::{
     RegistrationOutcome, SignInMethodRefusalReason,
+};
+use crate::modules::identity::modules::authentication::modules::sign_in_method::services::SignInMethodQueryService;
+use crate::modules::identity::modules::authentication::modules::sign_in_registry::{
+    SignInRegistryNewAccount, SignInRegistryQueryService,
 };
 use crate::modules::identity::modules::authentication::modules::sign_in_setting::SignInSettingQueryService;
 use crate::modules::identity::modules::user::{UserCreationOnBehalfService, UserIdentityService, UserNewInput};
@@ -29,10 +33,7 @@ impl RegistrationCreationService {
         let identity = UserCreationOnBehalfService::new(&operator)
             .register_first_admin(input)
             .await?;
-        MagicLinkSignInCreationService::enroll(identity.id).await?;
-        if let Some(password) = password {
-            PasswordSignInUpdateService::set(identity.id, password).await?;
-        }
+        Self::give_the_account_its_methods(identity.id, password).await?;
         Ok(RegistrationOutcome::Created(identity.id))
     }
 
@@ -87,10 +88,29 @@ impl RegistrationCreationService {
             return Ok(RegistrationOutcome::Refused);
         }
         let identity = UserCreationOnBehalfService::new(actor).register(input).await?;
-        MagicLinkSignInCreationService::enroll(identity.id).await?;
-        if let Some(password) = password {
-            PasswordSignInUpdateService::set(identity.id, password).await?;
-        }
+        Self::give_the_account_its_methods(identity.id, password).await?;
         Ok(RegistrationOutcome::Created(identity.id))
+    }
+
+    /// Every registered method says what a new account gets (a link to use, a password). The form brought a password, or none.
+    async fn give_the_account_its_methods(user_id: laravel::str::Uuid, password: Option<&str>) -> laravel::Result<()> {
+        let mut fields = BTreeMap::new();
+        // The form's secret goes to the method that takes it.
+        if let (Some(password), Some(method_key)) = (
+            password,
+            SignInMethodQueryService::key_of_the_method_taking_the_sign_up_secret(),
+        ) {
+            fields.insert(method_key.to_owned(), password.to_owned());
+        }
+        for registration in SignInRegistryQueryService::all() {
+            if let Some(set_up_new_account) = registration.set_up_new_account {
+                set_up_new_account(SignInRegistryNewAccount {
+                    user_id,
+                    fields: fields.clone(),
+                })
+                .await?;
+            }
+        }
+        Ok(())
     }
 }

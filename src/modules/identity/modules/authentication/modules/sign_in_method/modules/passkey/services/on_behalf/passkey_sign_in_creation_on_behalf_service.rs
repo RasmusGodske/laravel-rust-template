@@ -65,7 +65,7 @@ impl<'a> PasskeySignInCreationOnBehalfService<'a> {
                 return Ok(next);
             }
         }
-        SignInDoorService::record_failure(AuthenticationSignInMethodKind::Passkey, proven, visitor).await?;
+        SignInDoorService::record_failure(AuthenticationSignInMethodKind::named("passkey"), proven, visitor).await?;
         Ok(SignInNext::Refused)
     }
 }

@@ -15,3 +15,4 @@ identity-authentication-sign-in-method-password-reset-mail-body =
 
     { $link }
 identity-authentication-sign-in-method-password-method-label = Adgangskode
+identity-authentication-sign-in-method-password-method-description = Din mailadresse og en adgangskode.

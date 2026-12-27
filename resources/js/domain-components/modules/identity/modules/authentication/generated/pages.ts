@@ -14,9 +14,18 @@ import type { McpAppRow } from '../../../../mcp/modules/app/generated/pages';
 export type AuthenticationSecurityLimits = { token_name_max_length: number, token_days_max: number, passkey_name_max_length: number, };
 
 /**
+ * A way to sign in that is on, as the Security page lists it: what the method says of itself, in a person's words.
+ */
+export type AuthenticationSecurityMethod = { key: string, label: string, description: string, };
+
+/**
  * One signed-in device.
  */
 export type AuthenticationSessionRow = { id: string, method: AuthenticationSignInMethodKind, 
+/**
+ * The method in a person's words.
+ */
+method_label: string, 
 /**
  * What signed in, in a person's words: the browser and the system ("Firefox on Linux"); empty when the sign-in sent no user agent.
  */
@@ -40,7 +49,7 @@ export type IdentityAuthenticationSecurity = {
     /** MCP clients the person connected through the browser. */
     mcp_apps: Array<McpAppRow>;
     /** The sign-in methods switched on in this app. */
-    sign_in_methods: Array<string>;
+    sign_in_methods: Array<AuthenticationSecurityMethod>;
     /** The factors the person set up, not retired. */
     factors: Array<FactorRow>;
     /** The latest uses, failures and changes of their factors. */

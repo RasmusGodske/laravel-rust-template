@@ -1,8 +1,8 @@
 //! What other modules may use: how people sign in as it is now, the settings' data, and the handlers the routes tree mounts.
 
 pub use crate::modules::identity::modules::authentication::modules::sign_in_setting::data::{
-    SignInSettingError, SignInSettingMethod, SignInSettingMethodHook, SignInSettingMethodPage,
-    SignInSettingRefusalReason, SignInSettingRow, SignInSettingStateFuture, SignInSettings, SignInSettingsInput,
+    SignInSettingError, SignInSettingMethod, SignInSettingMethodPage, SignInSettingRefusalReason, SignInSettingRow,
+    SignInSettings, SignInSettingsInput,
 };
 pub use crate::modules::identity::modules::authentication::modules::sign_in_setting::services::on_behalf::{
     SignInSettingQueryOnBehalfService, SignInSettingUpdateOnBehalfService,

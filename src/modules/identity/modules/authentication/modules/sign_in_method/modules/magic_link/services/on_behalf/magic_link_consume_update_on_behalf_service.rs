@@ -40,14 +40,18 @@ impl<'a> MagicLinkConsumeUpdateOnBehalfService<'a> {
         }
         let proven = MagicLinkConsumeUpdateService::consume(token).await?;
         if let Some(user_id) = proven {
-            let next =
-                SignInDoorService::complete(session, user_id, AuthenticationSignInMethodKind::MagicLink, visitor)
-                    .await?;
+            let next = SignInDoorService::complete(
+                session,
+                user_id,
+                AuthenticationSignInMethodKind::named("magic_link"),
+                visitor,
+            )
+            .await?;
             if next != SignInNext::Refused {
                 return Ok(next);
             }
         }
-        SignInDoorService::record_failure(AuthenticationSignInMethodKind::MagicLink, proven, visitor).await?;
+        SignInDoorService::record_failure(AuthenticationSignInMethodKind::named("magic_link"), proven, visitor).await?;
         Ok(SignInNext::Refused)
     }
 }

@@ -2,12 +2,8 @@
 description: The family of ways to prove who you are - password, magic link and OIDC. Each keeps its own table pointing at the user, and every one ends at the authentication module's single door. It also owns the sign-in and sign-up pages and how users come to exist.
 level: platform
 depends_on:
-  - module: identity/authentication/sign_in_method/password
-    reason: Erasing a user forgets the password, and creating one with a password sets it.
-  - module: identity/authentication/sign_in_method/magic_link
-    reason: A new user is enrolled for magic links, and erasing a user forgets the enrolment.
-  - module: identity/authentication/sign_in_method/oidc
-    reason: Erasing a user forgets their provider links.
+  - module: identity/authentication/sign_in_registry
+    reason: "Every method registers there once: the page asks for their buttons, a new account asks what each gives it, erasing a user asks each to forget, and none is named here."
   - module: identity/authentication/factor
     reason: Erasing a user forgets their factors, the magic link and the passkey being factors that live there.
   - module: identity/actor
@@ -28,21 +24,25 @@ depends_on:
 
 # Sign-in methods
 
-A user knows nothing of how they sign in. Each method here is built on top of the user and keeps
-its own table:
+A user knows nothing of how they sign in. Each method is a module of its own under `modules/`, built on top of the user, with its own README, its
+own table (a migration of its own) and its own route file. Creating a user, erasing one and the settings overview name no method (the sign-in, sign-up and phone pages still do: the next change takes them in): a method is added or deleted by its folder, its route file, its
+line in `modules/mod.rs` and its row here (the docs check wants every README linked from a doc).
 
 | Method | Table | Proves who someone is by |
 | --- | --- | --- |
 | [password](modules/password/README.md) | `password_sign_ins` | a password, stored as a hash |
-| [magic link](modules/magic_link/README.md) | `magic_link_sign_ins`, `link_tokens` | a single-use link sent to their email |
+| [magic link](modules/magic_link/README.md) | `magic_link_sign_ins` | a single-use link sent to their email |
+| [passkey](modules/passkey/README.md) | none (the passkey is a factor) | a passkey checked by face, finger or device code |
 | [OIDC](modules/oidc/README.md) | `oidc_sign_ins` | the provider's user id, never the email alone |
 
-A user can have several. Which methods are on is the sign-in settings (the `AUTH_METHODS` setting of the deployment, or what an admin saved); OpenID Connect is on when a provider is active.
-Erasing a user deletes their rows in all of these tables (`SignInMethodDeletionService::forget_user`).
+A user can have several. Which methods are on is the sign-in settings (the `AUTH_METHODS` setting of the deployment, or what an admin saved); a method that is
+on by a rule of its own (OpenID Connect: a provider is active) says so itself. Erasing a user has every registered method forget its rows
+(`SignInMethodDeletionService::forget_user`).
 
 The family also owns the guest pages (sign in, sign up) and how users come to exist: `RegistrationCreationService` (the first
 admin) and `RegistrationCreationOnBehalfService` (sign-up and invitation, each only where `AUTH_SIGN_UP` allows).
 
-**A method with buttons of its own** (OpenID Connect: one per provider) registers a `SignInMethodButtonHook`: the sign-in page asks the hooks for its buttons and
-for where to send the person straight away, and has no OpenID Connect in it. (The parent still names each method's module for erasing a user's own rows,
-`SignInMethodDeletionService::forget_user`; that is older than this and is not changed here.)
+**Every method registers once** (`SignInMethodRegistration`, see [sign-in registry](../sign_in_registry/README.md)), from its own module, and this module asks the
+registrations and names none: the sign-in page asks for the buttons a method adds (OpenID Connect: one per provider) and where to send the person straight away,
+creating a user (`RegistrationCreationService`) tells each what a new account gets (a link to use, a password), `SignInMethodQueryService` asks whether the account
+has a credential of its own, and `SignInMethodDeletionService::forget_user` has each forget its rows. Deleting a method's module removes it from all of these.

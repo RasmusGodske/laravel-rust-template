@@ -1,6 +1,9 @@
 use crate::modules::identity::modules::actor::Actor;
+use crate::modules::identity::modules::authentication::modules::sign_in_registry::{
+    SignInRegistryQueryService, SignInRegistrySwitch,
+};
 use crate::modules::identity::modules::authentication::modules::sign_in_setting::data::{
-    SignInSettingError, SignInSettingMethod, SignInSettingMethodHook,
+    SignInSettingError, SignInSettingMethod, SignInSettingMethodPage,
 };
 use crate::modules::identity::modules::authentication::modules::sign_in_setting::services::on_behalf::{
     SignInSettingQueryOnBehalfService, SignInSettingUpdateOnBehalfService,
@@ -25,16 +28,25 @@ impl<'a> SignInSettingShowDataView<'a> {
 
     /// Every method that registered itself, in the order they ask to stand in.
     async fn methods() -> laravel::Result<Vec<SignInSettingMethod>> {
-        let mut hooks: Vec<&SignInSettingMethodHook> = inventory::iter::<SignInSettingMethodHook>.into_iter().collect();
-        hooks.sort_by_key(|hook| hook.order);
         let mut methods = Vec::new();
-        for hook in hooks {
-            let mut method = (hook.method)();
-            if let Some(own_state) = hook.own_state {
-                method.ticked = false;
-                method.on = own_state().await?;
-            }
-            methods.push(method);
+        for registration in SignInRegistryQueryService::all() {
+            let setting = (registration.setting)();
+            let (ticked, on) = match registration.switch {
+                SignInRegistrySwitch::Ticked => (true, false),
+                SignInRegistrySwitch::OwnRule(own_state) => (false, own_state().await?),
+            };
+            methods.push(SignInSettingMethod {
+                key: registration.key.to_owned(),
+                label: setting.label,
+                page: setting.page.map(|page| SignInSettingMethodPage {
+                    label: page.label,
+                    href: page.href,
+                }),
+                ticked,
+                on,
+                description_when_on: setting.description_when_on,
+                description_when_off: setting.description_when_off,
+            });
         }
         Ok(methods)
     }

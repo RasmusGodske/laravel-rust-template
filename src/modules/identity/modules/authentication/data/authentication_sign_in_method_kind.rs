@@ -1,30 +1,37 @@
-use serde::Serialize;
+use serde::{Serialize, Serializer};
 use ts_rs::TS;
 
-/// The ways someone proves who they are. Stored with the session and in the sign-in log.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "snake_case")]
-pub enum AuthenticationSignInMethodKind {
-    Password,
-    MagicLink,
-    Oidc,
-    Passkey,
-}
+use crate::modules::identity::modules::authentication::modules::sign_in_registry::SignInRegistryQueryService;
+
+/// The way someone proved who they are: a registered method's key. Stored with the session and in the sign-in log. It names no method: each method makes its own
+/// with `named` and the key it registers under, and a stored name is read back only while a method with that key is registered.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, TS)]
+#[ts(type = "string")]
+pub struct AuthenticationSignInMethodKind(&'static str);
 
 impl AuthenticationSignInMethodKind {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Password => "password",
-            Self::MagicLink => "magic_link",
-            Self::Oidc => "oidc",
-            Self::Passkey => "passkey",
-        }
+    #[must_use]
+    pub const fn named(key: &'static str) -> Self {
+        Self(key)
     }
 
-    /// The method a stored name stands for, or none for a name this version does not know.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        self.0
+    }
+
+    /// The method a stored name stands for, or none for a name no registered method has (a method whose module was deleted, or a name this version does not know).
+    #[must_use]
     pub fn parse(name: &str) -> Option<Self> {
-        [Self::Password, Self::MagicLink, Self::Oidc, Self::Passkey]
+        SignInRegistryQueryService::all()
             .into_iter()
-            .find(|kind| kind.as_str() == name)
+            .find(|registration| registration.key == name)
+            .map(|registration| Self(registration.key))
+    }
+}
+
+impl Serialize for AuthenticationSignInMethodKind {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(self.0)
     }
 }

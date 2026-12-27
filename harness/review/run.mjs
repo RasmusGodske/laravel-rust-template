@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fanIn, toMarkdown } from './fan-in.mjs';
-import { readState, stateOf } from './rounds.mjs';
+import { beyondThatCounts, fileOfId, readState, stateOf, stateWithFinalBlockers } from './rounds.mjs';
 import { makePlan, skippedIds, writePlan } from './plan.mjs';
 
 // Claude Code in print mode. It logs in with CLAUDE_CODE_OAUTH_TOKEN in CI (a token from `claude setup-token`) or with
@@ -34,27 +34,69 @@ export function parseAnswer(output) {
     return JSON.parse(output.slice(start, end + 1));
 }
 
-export function review({ root, base, head, out, command, previous = null, skips = {}, final = false }) {
+export function review({
+    root,
+    base,
+    head,
+    out,
+    command,
+    previous = null,
+    skips = {},
+    final = false,
+    roundState = null,
+}) {
     const headSha = execFileSync('git', ['rev-parse', head], { cwd: root, encoding: 'utf8' }).trim();
     // The same commit again (a re-run of the job): the answer is the one already given, unless a skip is waiting to be judged.
     if (!final && previous && previous.head === headSha && skippedIds(previous, skips).length === 0)
         return { ...previous, followed: 0, dropped: [], beyond: [], reused: true, plan: null };
 
-    let report = attempt({ root, base, head, out, command, previous: final ? null : previous, skips, final });
+    let report = attempt({
+        root,
+        base,
+        head,
+        out,
+        command,
+        previous: final ? null : previous,
+        skips,
+        final,
+        roundState,
+    });
+    // What goes with a fix (its pictures, tests, records, a helper of its module) is not beyond it.
+    if (!final && report.plan.later) {
+        const newFiles = execFileSync('git', ['diff', '--name-only', '--diff-filter=A', previous.head, report.head], {
+            cwd: root,
+            encoding: 'utf8',
+        })
+            .split('\n')
+            .filter(Boolean);
+        const claimedSources = report.plan.claims.map((id) => {
+            try {
+                return execFileSync('git', ['show', `${report.head}:${fileOfId(id)}`], { cwd: root, encoding: 'utf8' });
+            } catch {
+                return '';
+            }
+        });
+        report.beyond = beyondThatCounts(report.beyond, { claims: report.plan.claims, newFiles, claimedSources });
+    }
     if (!final && report.plan.later && report.beyond.length > 0) {
         // More than the fixes arrived: the whole change is reviewed again, and the round count starts over.
         report = attempt({ root, base, head, out, command, previous: null, skips, final });
         report.reset = 'the push contains code beyond the fixes it names';
     } else if (report.plan.reset) report.reset = report.plan.reset;
-    if (final) report.final = true;
+    if (final) {
+        report.final = true;
+        if (roundState) report.state = stateWithFinalBlockers(roundState, report);
+    }
     writeFileSync(join(out, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
     writeFileSync(join(out, 'report.md'), toMarkdown(report));
     return report;
 }
 
-function attempt({ root, base, head, out, command, previous, skips, final }) {
+function attempt({ root, base, head, out, command, previous, skips, final, roundState = null }) {
     const plan = makePlan(root, base, head, { previous, skips });
-    const summary = writePlan(root, plan, out, { skips, final });
+    // The final pass is told what the rounds accepted a skip for: it may not turn one into a blocker unless it says what is new.
+    const accepted = final ? (roundState?.findings ?? []).filter((finding) => finding.status === 'skipped') : [];
+    const summary = writePlan(root, plan, out, { skips, final, accepted });
     const cache = join(out, 'cache');
     mkdirSync(cache, { recursive: true });
     const answers = {};
@@ -86,8 +128,12 @@ function attempt({ root, base, head, out, command, previous, skips, final }) {
         annotated,
         head: plan.head,
         final,
+        accepted,
     });
-    return { ...report, plan: { ...summary, later: plan.later, reset: plan.reset } };
+    return {
+        ...report,
+        plan: { ...summary, later: plan.later, reset: plan.reset, claims: plan.claims, claimNotes: plan.claimNotes },
+    };
 }
 
 const readJson = (file) => (file && existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null);
@@ -106,6 +152,8 @@ function main() {
     const previous = final
         ? null
         : (readState(previousText) ?? (previousText.startsWith('{') ? readJson(previousFile) : null));
+    // The final pass runs right after the round, which has written its state: the pass adds its blockers to it.
+    const roundState = final ? readJson(join(root, '.review/state.json')) : null;
     const skips = readJson(arg('--skips', null)) ?? {};
     if (args.includes('--plan-only')) {
         console.log(JSON.stringify(writePlan(root, makePlan(root, base, head, { previous, skips }), out), null, 2));
@@ -120,6 +168,7 @@ function main() {
         previous,
         skips,
         final,
+        roundState,
     });
     if (!final) writeFileSync(join(root, '.review/state.json'), `${JSON.stringify(stateOf(report))}\n`);
     process.stdout.write(toMarkdown(report));

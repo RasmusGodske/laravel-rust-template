@@ -4,9 +4,10 @@ import type { ActionCheck } from '../../../../../../support/modules/runtime/modu
 import type { Breadcrumb } from '../../../../../../web_shell/modules/breadcrumb/generated/pages';
 
 /**
- * The ways someone proves who they are. Stored with the session and in the sign-in log.
+ * The way someone proved who they are: a registered method's key. Stored with the session and in the sign-in log. It names no method: each method makes its own
+ * with `named` and the key it registers under, and a stored name is read back only while a method with that key is registered.
  */
-export type AuthenticationSignInMethodKind = "password" | "magic_link" | "oidc" | "passkey";
+export type AuthenticationSignInMethodKind = string;
 
 /** The phone's sign-in page. */
 export type IdentityAuthenticationSignInMethodMobileSignIn = {

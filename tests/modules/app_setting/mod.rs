@@ -18,13 +18,13 @@ fn nothing_to_check(_value: &str) -> Option<&'static str> {
 }
 
 inventory::submit! {
-    AppSettingDeclaration { name: "test.colour", environment_name: "TEST_COLOUR", default_value: "red", secret: false, check: check_colour }
+    AppSettingDeclaration { name: "test.colour", environment_name: "TEST_COLOUR", default_value: || "red".to_owned(), secret: false, check: check_colour }
 }
 inventory::submit! {
-    AppSettingDeclaration { name: "test.fixed", environment_name: "TEST_FIXED", default_value: "", secret: false, check: nothing_to_check }
+    AppSettingDeclaration { name: "test.fixed", environment_name: "TEST_FIXED", default_value: String::new, secret: false, check: nothing_to_check }
 }
 inventory::submit! {
-    AppSettingDeclaration { name: "test.secret", environment_name: "TEST_SECRET", default_value: "", secret: true, check: nothing_to_check }
+    AppSettingDeclaration { name: "test.secret", environment_name: "TEST_SECRET", default_value: String::new, secret: true, check: nothing_to_check }
 }
 
 fn app_with_the_deployment_setting_one() -> Application {

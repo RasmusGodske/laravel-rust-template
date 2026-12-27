@@ -1,5 +1,7 @@
 use crate::modules::app_setting::AppSettingDeclaration;
-use crate::modules::identity::modules::authentication::modules::sign_in_setting::data::SignInSettingMethodHook;
+use crate::modules::identity::modules::authentication::modules::sign_in_registry::{
+    SignInRegistryQueryService, SignInRegistrySwitch,
+};
 
 /// Declares the two settings the overview owns: which methods are on, and how people get an account.
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_setting) struct SignInSettingDeclarationService;
@@ -39,11 +41,27 @@ impl SignInSettingDeclarationService {
         (parts.is_empty()
             || (says_none && parts.len() > 1)
             || Self::methods_of(value).iter().any(|method| {
-                !inventory::iter::<SignInSettingMethodHook>
-                    .into_iter()
-                    .any(|hook| hook.own_state.is_none() && (hook.method)().key == *method)
+                !SignInRegistryQueryService::all().into_iter().any(|registration| {
+                    matches!(registration.switch, SignInRegistrySwitch::Ticked) && registration.key == method
+                })
             }))
         .then_some("identity-authentication-sign-in-setting-invalid-methods")
+    }
+
+    /// What `sign_in.methods` is when nobody said: the ticked methods that register themselves as on from the start.
+    fn methods_on_from_the_start() -> String {
+        let keys: Vec<&str> = SignInRegistryQueryService::all()
+            .into_iter()
+            .filter(|registration| {
+                registration.on_from_the_start && matches!(registration.switch, SignInRegistrySwitch::Ticked)
+            })
+            .map(|registration| registration.key)
+            .collect();
+        if keys.is_empty() {
+            Self::NO_METHOD.to_owned()
+        } else {
+            keys.join(",")
+        }
     }
 
     fn check_sign_up(value: &str) -> Option<&'static str> {
@@ -56,7 +74,7 @@ inventory::submit! {
     AppSettingDeclaration {
         name: SignInSettingDeclarationService::METHODS,
         environment_name: "AUTH_METHODS",
-        default_value: "password,magic_link",
+        default_value: SignInSettingDeclarationService::methods_on_from_the_start,
         secret: false,
         check: SignInSettingDeclarationService::check_methods,
     }
@@ -66,7 +84,7 @@ inventory::submit! {
     AppSettingDeclaration {
         name: SignInSettingDeclarationService::SIGN_UP,
         environment_name: "AUTH_SIGN_UP",
-        default_value: "invite_only",
+        default_value: || "invite_only".to_owned(),
         secret: false,
         check: SignInSettingDeclarationService::check_sign_up,
     }

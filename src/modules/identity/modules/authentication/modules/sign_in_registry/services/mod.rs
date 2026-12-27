@@ -1,0 +1,3 @@
+mod sign_in_registry_query_service;
+
+pub use sign_in_registry_query_service::SignInRegistryQueryService;

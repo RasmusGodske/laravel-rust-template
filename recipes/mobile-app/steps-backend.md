@@ -57,10 +57,12 @@ The page only ever opens a push's `url` when it is a path on its own site (`ownP
    - `Cargo.toml`: `ring = "0.17.14"` under `[dependencies]` (it is already in the lock file through the TLS stack). `dependencies.json`: a
      record for `ring` ("signs, with RS256, the assertion that trades the Firebase service account for an access token to send pushes").
    - `src/modules/mod.rs`: `pub mod push_notification;`
-   - `.../authentication/data/authentication_sign_in_method_kind.rs`: a variant `DeviceKey` (`"device_key"`) in the enum, `as_str` and `parse`.
+   - The sign-in method kind is no longer an enum (template 0.25.0): the method uses `AuthenticationSignInMethodKind::named("device_key")`, and registers once with
+     `SignInMethodRegistration::new("device_key", 50, SignInRegistrySwitch::Ticked, ..)` (its label and description in its own translations, `with_erase` for
+     `DeviceKeyDeletionService::forget`). The hunk of `modified-files.patch` for the kind file does not apply: leave it out.
    - `.../authentication/config/authentication_config.rs`: the doc line of `methods` names `device_key`.
    - `.../sign_in_method/modules/mod.rs`: `pub mod device_key;`
-   - `.../sign_in_method/services/sign_in_method_deletion_service.rs`: `DeviceKeyDeletionService::forget(user_id).await?;` after the OIDC line.
+   - `.../sign_in_method/services/sign_in_method_deletion_service.rs` needs no line since template 0.25.0: the registration's `with_erase` does it. The hunk does not apply: leave it out.
    - `.../sign_in_method/views/sign_in_method_mobile_sign_in_view_data.rs` and `data_views/sign_in_method_mobile_sign_in_data_view.rs`: a `device_key: bool`,
      true when `AUTH_METHODS` names `device_key`.
    - `.../sign_in_method/README.md`: the module in `depends_on` and a row in the table of methods.

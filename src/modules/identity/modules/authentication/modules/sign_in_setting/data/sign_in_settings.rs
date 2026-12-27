@@ -12,6 +12,9 @@ pub struct SignInSettings {
 }
 
 impl SignInSettings {
+    /// The environment variable that sets which methods are on for a deployment.
+    pub const METHODS_VARIABLE: &'static str = "AUTH_METHODS";
+
     /// Whether a method is switched on.
     #[must_use]
     pub fn method_enabled(&self, method: &str) -> bool {

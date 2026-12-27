@@ -19,4 +19,5 @@ Generated from every `log_event!` in `src/`: do not edit. A line is named `<modu
 | `oidc.sign_in_failed` | warn | `src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/services/on_behalf/oidc_sign_in_creation_on_behalf_service.rs` |
 | `oidc.sign_in_not_started` | warn | `src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/services/on_behalf/oidc_sign_in_query_on_behalf_service.rs` |
 | `protected_data.reencrypt_run` | info | `src/modules/support/modules/runtime/modules/protected_data/jobs/protected_data_reencrypt_job.rs` |
+| `sign_in_setting.unknown_method_ignored` | warn | `src/modules/identity/modules/authentication/modules/sign_in_setting/services/sign_in_setting_notice_service.rs` |
 | `translation.missing` | warn | `src/modules/support/modules/runtime/modules/translation/services/translation_query_service.rs` |

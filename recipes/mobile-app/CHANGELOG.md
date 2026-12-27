@@ -4,6 +4,14 @@ description: What changed in the mobile app recipe in each version, and how to u
 
 # Changelog: mobile app
 
+## 1.0.2 (template 0.25.0)
+
+The device key registers once as every sign-in method now does (`SignInMethodRegistration`), and names its kind with `AuthenticationSignInMethodKind::named("device_key")`
+instead of a variant of an enum. The steps say which hunks of `modified-files.patch` (the kind file and the deletion service) to leave out.
+
+**Updating a project:** take `device_key_sign_in_creation_on_behalf_service.rs`, add the registration to the method (see the steps), and remove the `DeviceKey` variant and the
+`DeviceKeyDeletionService` line from the files that had them. Not proven: the registration is described in the steps, not shipped in `reference/`.
+
 ## 1.0.1 (template 0.8.0)
 
 The door returns where the person goes next (`SignInNext`), because the template now runs sign-in steps (a second factor) before a session

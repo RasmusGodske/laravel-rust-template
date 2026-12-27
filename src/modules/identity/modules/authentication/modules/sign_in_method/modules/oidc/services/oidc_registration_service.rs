@@ -1,0 +1,95 @@
+use laravel::str::Uuid;
+
+use crate::modules::app_setting::AppSettingQueryService;
+use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::role_handlers::web::index;
+use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::{
+    OidcGoStraightDeclarationService, OidcProviderQueryService, OidcSignInDeletionService,
+};
+use crate::modules::identity::modules::authentication::modules::sign_in_registry::{
+    SignInMethodRegistration, SignInRegistryButton, SignInRegistryFuture, SignInRegistryPage, SignInRegistrySetting,
+    SignInRegistrySwitch,
+};
+use crate::modules::identity::modules::authentication::modules::sign_in_setting::SignInSettingQueryService;
+use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
+use crate::modules::support::modules::runtime::modules::web_areas::RoutePathQueryService;
+
+/// Registers this method once: the settings overview with its own page (the providers), a button for each provider, going straight to the one provider
+/// there is, and erasing a user. It is not ticked: it is on when a provider is active.
+pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) struct OidcRegistrationService;
+
+impl OidcRegistrationService {
+    fn setting() -> SignInRegistrySetting {
+        SignInRegistrySetting {
+            label: TranslationQueryService::text_now("identity-authentication-sign-in-method-oidc-method-label", &[]),
+            description: TranslationQueryService::text_now(
+                "identity-authentication-sign-in-method-oidc-method-description",
+                &[],
+            ),
+            description_when_on: Some(TranslationQueryService::text_now(
+                "identity-authentication-sign-in-method-oidc-method-on-description",
+                &[],
+            )),
+            description_when_off: Some(TranslationQueryService::text_now(
+                "identity-authentication-sign-in-method-oidc-method-off-description",
+                &[],
+            )),
+            page: RoutePathQueryService::of(index, ())
+                .ok()
+                .map(|href| SignInRegistryPage {
+                    label: TranslationQueryService::text_now(
+                        "identity-authentication-sign-in-method-oidc-providers-title",
+                        &[],
+                    ),
+                    href,
+                }),
+        }
+    }
+
+    /// On when at least one provider is active (switched on, and complete).
+    fn state() -> SignInRegistryFuture<bool> {
+        Box::pin(async move { Ok(!OidcProviderQueryService::active().await?.is_empty()) })
+    }
+
+    fn buttons() -> SignInRegistryFuture<Vec<SignInRegistryButton>> {
+        Box::pin(async move {
+            Ok(OidcProviderQueryService::buttons()
+                .await?
+                .into_iter()
+                .map(|button| SignInRegistryButton {
+                    label: button.label,
+                    href: button.href,
+                })
+                .collect())
+        })
+    }
+
+    /// Straight to the provider only when OpenID Connect is the only way in, there is exactly one provider, and the setting says so.
+    fn go_straight() -> SignInRegistryFuture<Option<String>> {
+        Box::pin(async move {
+            if !SignInSettingQueryService::current().await?.is_the_only_way_in("oidc")
+                || !AppSettingQueryService::read(OidcGoStraightDeclarationService::NAME)
+                    .await
+                    .map_err(laravel::Error::from)?
+                    .is_on()
+            {
+                return Ok(None);
+            }
+            let mut buttons = OidcProviderQueryService::provider_buttons().await?;
+            Ok(if buttons.len() == 1 {
+                buttons.pop().map(|button| button.href)
+            } else {
+                None
+            })
+        })
+    }
+
+    fn forget(user_id: Uuid) -> SignInRegistryFuture<()> {
+        Box::pin(async move { OidcSignInDeletionService::forget(user_id).await })
+    }
+}
+
+inventory::submit! {
+    SignInMethodRegistration::new("oidc", 40, SignInRegistrySwitch::OwnRule(OidcRegistrationService::state), OidcRegistrationService::setting)
+        .with_buttons(OidcRegistrationService::buttons, OidcRegistrationService::go_straight)
+        .with_forget(OidcRegistrationService::forget)
+}

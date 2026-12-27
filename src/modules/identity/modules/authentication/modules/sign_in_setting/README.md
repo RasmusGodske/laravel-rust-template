@@ -1,11 +1,13 @@
 ---
-description: "The Sign-in overview in Settings: which sign-in methods are on and how people get an account, declared as settings and read through the app_setting module. Decides which methods are on; knows each method only through one registration (its own page); has no OpenID Connect inside."
+description: "The Sign-in overview in Settings: which sign-in methods are on and how people get an account, declared as settings and read through the app_setting module. Decides which methods are on; knows each method only through its registration in the sign-in registry; has no OpenID Connect inside."
 level: platform
 depends_on:
   - module: identity/actor
     reason: "Every action receives an Actor, defined there."
   - module: identity/user
     reason: "Whether an actor may see or change the settings is the user module's call (admins)."
+  - module: identity/authentication/sign_in_registry
+    reason: "The methods it lists, how each is switched on and which let a sign-up in are read from the registrations."
   - module: settings
     reason: "The module hands the settings page its card, where it lives, so the page knows nothing of it; the page's trail starts with the settings module's step."
   - module: support/runtime/action_check
@@ -17,7 +19,7 @@ depends_on:
   - module: web_shell/breadcrumb
     reason: "Its page carries the breadcrumb trail type."
   - crate: inventory
-    reason: "The module registers its card with the settings page, and collects what each method registers (`SignInSettingMethodHook`), where it lives."
+    reason: "The module registers its card with the settings page at compile time."
   - module: app_setting
     reason: "The two settings of the overview are declared there and read and saved through it; where a value comes from and whether the deployment set it are its answers."
 ---
@@ -32,7 +34,7 @@ The overview, and nothing about any one method:
 - **The page** (`/app/settings/sign-in`, a card on Settings, admins only) shows the methods and how people get an account; what the deployment sets is greyed
   with "Set by the deployment" and the variable's name. A value that breaks its rule is shown on its field and nothing is saved.
 - **A method is on by the setting, or by a rule of its own.** A ticked method (password, magic link, passkey) is switched on in `sign_in.methods`. A method that
-  registers an `own_state` in its `SignInSettingMethodHook` is not ticked: it is on when its own rule says so (OpenID Connect: at least one provider is active), the
+  registers an own rule (`SignInRegistrySwitch::OwnRule`) in its registration is not ticked: it is on when its own rule says so (OpenID Connect: at least one provider is active), the
   overview shows whether it is on and links to its page. Saving no ticked method is refused while no such method is on, since nobody could sign in.
   A method with real settings has a page of its own, owned by its module.
 - `SignInSettingQueryService::current()` answers how people sign in as it is now, with no actor: the sign-in pages and the methods ask it.

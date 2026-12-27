@@ -1,7 +1,7 @@
 use laravel::db::Transaction;
 
-/// Sessions, the sign-in log, and one table per sign-in method, each pointing at the user.
-/// No table here holds a name or an email: records point at a user by id.
+/// Sessions, the sign-in log and the single-use links. The table of each sign-in method is made by a migration of its own (`..._create_<method>_table`), so that
+/// deleting a method deletes its table with it. No table here holds a name or an email: records point at a user by id.
 pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     // One row per signed-in device. The cookie holds the row's id, and every request checks the row is live.
     tx.schema()
@@ -29,23 +29,6 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
         })
         .await?;
 
-    tx.schema()
-        .create("password_sign_ins", |table| {
-            table.uuid("id").primary();
-            table.uuid("user_id").unique();
-            table.string("password_hash");
-            table.timestamps();
-        })
-        .await?;
-
-    tx.schema()
-        .create("magic_link_sign_ins", |table| {
-            table.uuid("id").primary();
-            table.uuid("user_id").unique();
-            table.timestamps();
-        })
-        .await?;
-
     // Magic and reset links: single-use, short-lived, stored as a hash.
     tx.schema()
         .create("link_tokens", |table| {
@@ -59,14 +42,5 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
         })
         .await?;
 
-    tx.schema()
-        .create("oidc_sign_ins", |table| {
-            table.uuid("id").primary();
-            table.uuid("user_id").index();
-            table.string("provider");
-            table.string("subject");
-            table.timestamps();
-            table.unique(["provider", "subject"]);
-        })
-        .await
+    Ok(())
 }
