@@ -20,14 +20,10 @@ pub async fn sign_up(
     let guest = Actor::anonymous();
     let outcome = RegistrationCreationOnBehalfService::new(&guest)
         .sign_up(new_user, input.password.as_deref())
-        .await?
-    {
-        RegistrationOutcome::Created(user_id) => {
-            let Some(method_key) =
-                RegistrationCreationOnBehalfService::new(&guest).key_of_the_method_taking_the_sign_up_secret()
-            else {
-                return Ok(Redirect::route(super::sign_in_page, ()));
-            };
+        .await?;
+    let method_key = RegistrationCreationOnBehalfService::new(&guest).key_of_the_method_taking_the_sign_up_secret();
+    match what_follows(outcome, method_key) {
+        Follows::SignIn(user_id, method_key) => {
             let next = SignInDoorService::complete(
                 &session,
                 user_id,
