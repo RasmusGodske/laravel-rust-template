@@ -1,19 +1,17 @@
 use laravel_rust_wayfinder::Page;
 
-use crate::modules::identity::modules::authentication::modules::sign_in_method::data::SignInMethodButton;
+use crate::modules::identity::modules::authentication::modules::sign_in_registry::SignInRegistryWay;
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
 use crate::modules::web_shell::modules::breadcrumb::Breadcrumb;
 
-/// The sign-in page: only the methods that are switched on.
+/// The sign-in page: the ways that are on and work, each with its key, its group and its own data. The page places them by group and names no method.
 #[derive(Page)]
 #[page("identity/authentication/sign_in_method/SignIn")]
 pub struct SignInMethodSignInViewData {
     pub breadcrumbs: Vec<Breadcrumb>,
-    pub password: bool,
-    pub magic_link: bool,
-    pub passkey: bool,
-    /// The buttons that methods add (one per OpenID Connect provider, say), each with where it leads.
-    pub method_buttons: Vec<SignInMethodButton>,
+    pub ways: Vec<SignInRegistryWay>,
+    /// Said plainly when no way to sign in is on and works, instead of an empty page: it names no variable and no setting (the log and Settings do).
+    pub nothing_works_message: Option<String>,
     /// Whether the project lets anyone create their own account (any).
     pub sign_up_check: ActionCheck,
 }

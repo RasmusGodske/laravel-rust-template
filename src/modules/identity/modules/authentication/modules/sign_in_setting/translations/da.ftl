@@ -15,4 +15,5 @@ identity-authentication-sign-in-setting-sign-up-open = Alle kan tilmelde sig
 identity-authentication-sign-in-setting-sign-up-both = Begge dele
 identity-authentication-sign-in-setting-set-by-the-deployment = Sat af installationen ({ $name })
 identity-authentication-sign-in-setting-save = Gem
-identity-authentication-sign-in-setting-no-way-in = Slå en metode til, eller behold en, der er slået til af sin egen regel: uden nogen kan ingen logge ind.
+identity-authentication-sign-in-setting-no-way-in = Ingen kunne logge ind med det her: slå en måde til, der virker, eller behold en, der er slået til af sin egen regel.
+identity-authentication-sign-in-setting-on-but-not-shown = { $method } er slået til, men vises ikke på log ind-siden: { $reason }

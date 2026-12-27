@@ -3,7 +3,7 @@ use app::modules::car::{CarCreationOnBehalfService, CarInput};
 use app::modules::identity::modules::actor::Actor;
 use app::modules::identity::modules::testing::{sign_in, user_with_password};
 use app::modules::identity::modules::user::UserDeletionOnBehalfService;
-use app::modules::support::modules::testing::link_sent_to;
+use app::modules::support::modules::runtime::modules::outbound_mail::OutboundMailService;
 use laravel::testing::prelude::*;
 
 /// Every text column of every table that holds `needle`, as "table.column".
@@ -47,10 +47,9 @@ async fn erasing_a_user_leaves_no_name_or_email_anywhere_and_old_log_rows_still_
         )?)
         .await
         .unwrap();
-    app.post("/auth/sign-in/magic-link")
-        .form([("email", "ada.unique@example.com")])
-        .await;
-    let _ = link_sent_to("ada.unique@example.com").await;
+    OutboundMailService::send("ada.unique@example.com", "A message", "Some words.")
+        .await
+        .unwrap();
     assert!(
         !holders_of("ada.unique@example.com").await?.is_empty(),
         "the email should be somewhere before erasure"

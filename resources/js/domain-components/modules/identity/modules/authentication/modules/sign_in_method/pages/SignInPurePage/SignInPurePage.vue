@@ -3,86 +3,87 @@ Purpose: Sign in
 Who: a person coming to this service, with or without an account.
 Job: sign in.
 Reasons, in order:
-  1. Sign in with the way they use (password, a link by email, a passkey, a provider).
-  2. Ask for a new password.
+  1. Sign in with the way they use: the ways of one press first (a provider, a passkey), then the email and the ways that take it (a password, a link).
+  2. Say so plainly when no way to sign in works.
 Not here: making an account (Sign up, only where it is open).
+UX decisions: unavailable-display.never-allowed, empty-display.nothing-to-make, action-feedback.failed, action-feedback.worked, new-thing-wording.made-now
 -->
 <script setup lang="ts">
-import { reactive, watch } from 'vue';
+import { computed } from 'vue';
 import { Button } from '@/stock-components/primitives/Button';
-import { TextInput } from '@/stock-components/primitives/TextInput';
-import { FormField } from '@/stock-components/patterns/FormField';
+import { Callout } from '@/stock-components/primitives/Callout';
 import { GuestFrame } from '@/stock-components/patterns/GuestFrame';
 import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvironment';
 import type { IdentityAuthenticationSignInMethodSignIn } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/generated/pages';
-
+import { SignInEmailGroup } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/components/SignInEmailGroup';
+import type { SignInParts } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/lib/signInPart';
 import { useTranslate } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/generated/translations';
 
 const props = defineProps<
     IdentityAuthenticationSignInMethodSignIn & {
+        /** The part of the page of each method, by key: found by the connected page in each method's own folder. */
+        parts: SignInParts;
         componentEnvironment: ComponentEnvironment;
         /** Counts the server's answers: each one empties the password and nothing else, so a failed send keeps what was typed. */ answerCount?: number;
+        /** What the server refused at each field, by the field's name. */
+        errors?: Record<string, string>;
     }
 >();
 const t = useTranslate(() => props.componentEnvironment);
+const emit = defineEmits<{ signUp: [] }>();
 
-const emit = defineEmits<{
-    password: [email: string, password: string];
-    magicLink: [email: string];
-    forgotPassword: [email: string];
-    method: [href: string];
-    passkey: [];
-    signUp: [];
-}>();
-
-const form = reactive({ email: '', password: '' });
-watch(
-    () => props.answerCount,
-    () => {
-        form.password = '';
-    },
-);
+const onePress = computed(() => props.ways.filter((way) => way.group === 'one_press'));
+const withEmail = computed(() => props.ways.filter((way) => way.group === 'email'));
+const knownPart = (key: string) => props.parts[key] ?? null;
+/** The line between the groups is there only when both are. A group with no way takes its line with it. */
+const showLine = computed(() => onePress.value.length > 0 && withEmail.value.length > 0);
 </script>
 
 <template>
     <GuestFrame :title="t('identity-authentication-sign-in-method-sign-in-sign-in')">
-        <form v-if="password" class="flex flex-col gap-4" @submit.prevent="emit('password', form.email, form.password)">
-            <FormField :label="t('identity-authentication-sign-in-method-sign-in-email')" required>
-                <TextInput v-model="form.email" type="email" autocomplete="email" />
-            </FormField>
-            <FormField :label="t('identity-authentication-sign-in-method-sign-in-password')" required>
-                <TextInput v-model="form.password" type="password" autocomplete="current-password" />
-            </FormField>
-            <div class="flex items-center gap-2">
-                <Button type="submit">{{ t('identity-authentication-sign-in-method-sign-in-sign-in') }}</Button>
-                <Button variant="ghost" @click="emit('forgotPassword', form.email)">{{
-                    t('identity-authentication-sign-in-method-sign-in-forgot-password')
-                }}</Button>
+        <Callout v-if="nothing_works_message" intent="warning" data-testid="nothing-works">{{
+            nothing_works_message
+        }}</Callout>
+        <template v-if="onePress.length > 0">
+            <div v-if="onePress.length > 0" class="flex flex-col gap-2" data-testid="one-press-group">
+                <template v-for="way in onePress" :key="way.key">
+                    <component
+                        :is="knownPart(way.key)?.component"
+                        v-if="knownPart(way.key) && knownPart(way.key)?.parse(way.data) !== null"
+                        :data="knownPart(way.key)?.parse(way.data)"
+                        email=""
+                        :primary="false"
+                        :answer-count="answerCount ?? 0"
+                        :component-environment="componentEnvironment"
+                    />
+                    <p v-else class="text-sm text-destructive" role="alert" data-testid="way-without-part">
+                        {{
+                            t('identity-authentication-sign-in-method-sign-in-a-way-could-not-be-shown', {
+                                way: way.key,
+                            })
+                        }}
+                    </p>
+                </template>
             </div>
-        </form>
-        <div v-if="magic_link" class="flex flex-col gap-2">
-            <p class="text-sm text-muted-foreground">
-                {{ t('identity-authentication-sign-in-method-sign-in-or-get-a-link-by') }}
-            </p>
-            <Button variant="outline" @click="emit('magicLink', form.email)">{{
-                t('identity-authentication-sign-in-method-sign-in-email-me-a-sign-in')
-            }}</Button>
-        </div>
-        <div v-if="passkey" class="flex flex-col gap-2">
-            <Button variant="outline" @click="emit('passkey')">{{
-                t('identity-authentication-sign-in-method-sign-in-sign-in-with-a-passkey')
-            }}</Button>
-        </div>
-        <div v-if="method_buttons.length > 0" class="flex flex-col gap-2">
-            <Button
-                v-for="button in method_buttons"
-                :key="button.href"
-                variant="outline"
-                @click="emit('method', button.href)"
+            <div
+                v-if="showLine"
+                class="flex items-center gap-3 text-xs text-muted-foreground"
+                data-testid="or-with-your-email"
             >
-                {{ t('identity-authentication-sign-in-method-sign-in-continue-with', { provider: button.label }) }}
-            </Button>
-        </div>
+                <span class="h-px flex-1 bg-border" />
+                <span>{{ t('identity-authentication-sign-in-method-sign-in-or-with-your-email') }}</span>
+                <span class="h-px flex-1 bg-border" />
+            </div>
+        </template>
+        <SignInEmailGroup
+            v-if="withEmail.length > 0"
+            :ways="withEmail"
+            :parts="parts"
+            :fills-the-field="ways.some((way) => way.fills_email_field)"
+            :answer-count="answerCount ?? 0"
+            :errors="errors ?? {}"
+            :component-environment="componentEnvironment"
+        />
         <Button v-if="sign_up_check.refusal === null" variant="ghost" @click="emit('signUp')">{{
             t('identity-authentication-sign-in-method-sign-in-create-an-account')
         }}</Button>

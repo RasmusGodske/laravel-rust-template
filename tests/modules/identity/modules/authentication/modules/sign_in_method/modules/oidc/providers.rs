@@ -272,12 +272,12 @@ async fn a_provider_the_deployment_switches_off_is_listed_as_not_active_and_has_
     app.get("/auth/sign-in")
         .await
         .assert_inertia()
-        .has_count("method_buttons", 0);
+        .satisfies::<Vec<serde_json::Value>>("ways", |ways| ways.iter().all(|way| way["key"] != "oidc"));
     app.get("/app/settings/sign-in")
         .with_cookies_from(&admin)
         .await
         .assert_inertia()
-        .equals("methods.3.on", false);
+        .equals(&format!("methods.{}.on", oidc_position()), false);
     Ok(())
 }
 
@@ -392,4 +392,13 @@ async fn a_provider_key_that_is_not_a_key_is_left_out_and_the_valid_one_beside_i
         .has_count("providers", 1)
         .equals("providers.0.key", "staff");
     Ok(())
+}
+
+/// Where OpenID Connect stands in the list of methods the overview gets.
+fn oidc_position() -> usize {
+    use app::modules::identity::modules::authentication::modules::sign_in_registry::SignInRegistryQueryService;
+    SignInRegistryQueryService::all()
+        .iter()
+        .position(|registration| registration.key == "oidc")
+        .expect("OpenID Connect is registered")
 }

@@ -19,4 +19,6 @@ pub struct SignInSettingMethod {
     /// For a method that is not ticked: what to say beside its link while it is on, and while it is off (the method's own words).
     pub description_when_on: Option<String>,
     pub description_when_off: Option<String>,
+    /// Why the method does not work now, in words, when it does not: it stays on, and the sign-in page does not show it.
+    pub why_not_working: Option<String>,
 }

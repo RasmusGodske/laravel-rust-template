@@ -2,6 +2,7 @@
 
 import type { ActionCheck } from '../../../../../../support/modules/runtime/modules/action_check/generated/pages';
 import type { Breadcrumb } from '../../../../../../web_shell/modules/breadcrumb/generated/pages';
+import type { SignInRegistryWay } from '../../sign_in_registry/generated/pages';
 
 /**
  * The way someone proved who they are: a registered method's key. Stored with the session and in the sign-in log. It names no method: each method makes its own
@@ -9,34 +10,27 @@ import type { Breadcrumb } from '../../../../../../web_shell/modules/breadcrumb/
  */
 export type AuthenticationSignInMethodKind = string;
 
-/** The phone's sign-in page. */
+/** The phone's sign-in page: the ways that are on, work, and have a part on the phone, each as its method gave it. */
 export type IdentityAuthenticationSignInMethodMobileSignIn = {
     breadcrumbs: Array<Breadcrumb>;
-    password: boolean;
+    ways: Array<SignInRegistryWay>;
 };
 
-/** The sign-in page: only the methods that are switched on. */
+/** The sign-in page: the ways that are on and work, each with its key, its group and its own data. The page places them by group and names no method. */
 export type IdentityAuthenticationSignInMethodSignIn = {
     breadcrumbs: Array<Breadcrumb>;
-    password: boolean;
-    magic_link: boolean;
-    passkey: boolean;
-    /** The buttons that methods add (one per OpenID Connect provider, say), each with where it leads. */
-    method_buttons: Array<SignInMethodButton>;
+    ways: Array<SignInRegistryWay>;
+    /** Said plainly when no way to sign in is on and works, instead of an empty page: it names no variable and no setting (the log and Settings do). */
+    nothing_works_message: string | null;
     /** Whether the project lets anyone create their own account (any). */
     sign_up_check: ActionCheck;
 };
 
-/** The props of the page `identity/authentication/sign_in_method/SignUp`. */
+/** The sign-up page: the name and the email, and each way that has a part here (a password), each as its method gave it. */
 export type IdentityAuthenticationSignInMethodSignUp = {
     breadcrumbs: Array<Breadcrumb>;
-    password: boolean;
+    ways: Array<SignInRegistryWay>;
 };
-
-/**
- * A button of the sign-in page that a method adds: its label and where it leads.
- */
-export type SignInMethodButton = { label: string, href: string, };
 
 /** Each page of this module, by its component. */
 export type PagePropsByComponent = {

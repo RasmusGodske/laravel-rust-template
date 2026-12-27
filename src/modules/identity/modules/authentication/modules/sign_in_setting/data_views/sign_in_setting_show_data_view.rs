@@ -5,6 +5,7 @@ use crate::modules::identity::modules::authentication::modules::sign_in_registry
 use crate::modules::identity::modules::authentication::modules::sign_in_setting::data::{
     SignInSettingError, SignInSettingMethod, SignInSettingMethodPage,
 };
+use crate::modules::identity::modules::authentication::modules::sign_in_setting::services::SignInSettingQueryService;
 use crate::modules::identity::modules::authentication::modules::sign_in_setting::services::on_behalf::{
     SignInSettingQueryOnBehalfService, SignInSettingUpdateOnBehalfService,
 };
@@ -28,6 +29,7 @@ impl<'a> SignInSettingShowDataView<'a> {
 
     /// Every method that registered itself, in the order they ask to stand in.
     async fn methods() -> laravel::Result<Vec<SignInSettingMethod>> {
+        let current = SignInSettingQueryService::current().await?;
         let mut methods = Vec::new();
         for registration in SignInRegistryQueryService::all() {
             let setting = (registration.setting)();
@@ -46,6 +48,7 @@ impl<'a> SignInSettingShowDataView<'a> {
                 on,
                 description_when_on: setting.description_when_on,
                 description_when_off: setting.description_when_off,
+                why_not_working: current.why_not_working(registration.key).map(str::to_owned),
             });
         }
         Ok(methods)

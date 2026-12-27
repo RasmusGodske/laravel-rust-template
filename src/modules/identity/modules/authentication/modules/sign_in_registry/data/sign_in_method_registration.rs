@@ -3,7 +3,9 @@ use std::pin::Pin;
 
 use laravel::str::Uuid;
 
-use super::{SignInRegistryButton, SignInRegistryNewAccount, SignInRegistrySetting, SignInRegistrySwitch};
+use super::{
+    SignInRegistryGroup, SignInRegistryNewAccount, SignInRegistrySetting, SignInRegistrySwitch, SignInWorking,
+};
 
 /// What a method answers when asked, which may ask the database.
 pub type SignInRegistryFuture<T> = Pin<Box<dyn Future<Output = laravel::Result<T>> + Send>>;
@@ -24,8 +26,19 @@ pub struct SignInMethodRegistration {
     pub takes_sign_up_secret: bool,
     /// Whether the method is on when nobody has said which are (no `AUTH_METHODS`, nothing saved). Only a ticked method has a default.
     pub on_from_the_start: bool,
-    /// The buttons the method adds to the sign-in page, asked only while the method is on.
-    pub buttons: Option<fn() -> SignInRegistryFuture<Vec<SignInRegistryButton>>>,
+    /// Where the method's part of the sign-in page stands.
+    pub group: SignInRegistryGroup,
+    /// Whether the method works now, and if not why. None: it always does. A method that is on but does not work is not shown, and the settings say why.
+    pub works_now: Option<fn() -> SignInRegistryFuture<SignInWorking>>,
+    /// What the method's part of the sign-in page needs, asked only while the method is on and works; none when it has no part to show.
+    pub page_data: Option<fn() -> SignInRegistryFuture<Option<serde_json::Value>>>,
+    /// What the method's part of the sign-up page needs (a password field, say), asked only while the method is on and works and signing up is open; none when it
+    /// has no part there.
+    pub sign_up_page_data: Option<fn() -> SignInRegistryFuture<Option<serde_json::Value>>>,
+    /// Whether the method has a part on the phone's sign-in page (its `page_data` is what that part gets).
+    pub on_phone: bool,
+    /// Whether the way can fill the email field by itself (a passkey offered beside the address).
+    pub fills_email_field: bool,
     /// Where the sign-in page sends the person at once, when the method says it should.
     pub go_straight: Option<fn() -> SignInRegistryFuture<Option<String>>>,
     /// What a new account gets from this method.
@@ -52,7 +65,12 @@ impl SignInMethodRegistration {
             signs_up: false,
             takes_sign_up_secret: false,
             on_from_the_start: false,
-            buttons: None,
+            group: SignInRegistryGroup::Email,
+            works_now: None,
+            page_data: None,
+            sign_up_page_data: None,
+            on_phone: false,
+            fills_email_field: false,
             go_straight: None,
             set_up_new_account: None,
             forget: None,
@@ -67,6 +85,51 @@ impl SignInMethodRegistration {
     }
 
     #[must_use]
+    pub const fn in_group(mut self, group: SignInRegistryGroup) -> Self {
+        self.group = group;
+        self
+    }
+
+    #[must_use]
+    pub const fn with_page(mut self, page_data: fn() -> SignInRegistryFuture<Option<serde_json::Value>>) -> Self {
+        self.page_data = Some(page_data);
+        self
+    }
+
+    #[must_use]
+    pub const fn with_sign_up_page(
+        mut self,
+        sign_up_page_data: fn() -> SignInRegistryFuture<Option<serde_json::Value>>,
+    ) -> Self {
+        self.sign_up_page_data = Some(sign_up_page_data);
+        self
+    }
+
+    #[must_use]
+    pub const fn on_the_phone(mut self) -> Self {
+        self.on_phone = true;
+        self
+    }
+
+    #[must_use]
+    pub const fn with_go_straight(mut self, go_straight: fn() -> SignInRegistryFuture<Option<String>>) -> Self {
+        self.go_straight = Some(go_straight);
+        self
+    }
+
+    #[must_use]
+    pub const fn with_works_now(mut self, works_now: fn() -> SignInRegistryFuture<SignInWorking>) -> Self {
+        self.works_now = Some(works_now);
+        self
+    }
+
+    #[must_use]
+    pub const fn filling_the_email_field(mut self) -> Self {
+        self.fills_email_field = true;
+        self
+    }
+
+    #[must_use]
     pub const fn taking_the_sign_up_secret(mut self) -> Self {
         self.takes_sign_up_secret = true;
         self
@@ -75,17 +138,6 @@ impl SignInMethodRegistration {
     #[must_use]
     pub const fn on_from_the_start(mut self) -> Self {
         self.on_from_the_start = true;
-        self
-    }
-
-    #[must_use]
-    pub const fn with_buttons(
-        mut self,
-        buttons: fn() -> SignInRegistryFuture<Vec<SignInRegistryButton>>,
-        go_straight: fn() -> SignInRegistryFuture<Option<String>>,
-    ) -> Self {
-        self.buttons = Some(buttons);
-        self.go_straight = Some(go_straight);
         self
     }
 

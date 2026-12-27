@@ -1,6 +1,6 @@
-use crate::modules::app_setting::AppSettingQueryService;
+use crate::modules::app_setting::{AppSetting, AppSettingQueryService};
 use crate::modules::identity::modules::authentication::modules::sign_in_registry::{
-    SignInRegistryQueryService, SignInRegistrySwitch,
+    SignInRegistryQueryService, SignInRegistrySwitch, SignInWorking,
 };
 use crate::modules::identity::modules::authentication::modules::sign_in_setting::data::SignInSettings;
 use crate::modules::identity::modules::authentication::modules::sign_in_setting::services::{
@@ -18,21 +18,48 @@ impl SignInSettingQueryService {
         ])
         .await
         .map_err(laravel::Error::from)?;
-        let listed = SignInSettingDeclarationService::methods_of(&methods.value);
+        Self::resolve(&methods.value, sign_up.value, Some(&methods)).await
+    }
+
+    /// How people would sign in if the methods setting had this value: the same answer `current()` gives, for a value that is not saved yet, so a save is judged by
+    /// the same rule that decides what is shown.
+    pub(in crate::modules::identity::modules::authentication::modules::sign_in_setting) async fn if_methods_were(
+        methods: &str,
+    ) -> laravel::Result<SignInSettings> {
+        Self::resolve(methods, "invite_only".to_owned(), None).await
+    }
+
+    async fn resolve(
+        methods_value: &str,
+        sign_up: String,
+        setting: Option<&AppSetting>,
+    ) -> laravel::Result<SignInSettings> {
+        let listed = SignInSettingDeclarationService::methods_of(methods_value);
         let registered = SignInRegistryQueryService::all();
         let (known, unknown): (Vec<String>, Vec<String>) = listed
             .into_iter()
             .partition(|key| registered.iter().any(|registration| registration.key == key));
-        SignInSettingNoticeService::say_once_which_methods_are_ignored(&unknown, &methods);
+        if let Some(setting) = setting {
+            SignInSettingNoticeService::say_once_which_methods_are_ignored(&unknown, setting);
+        }
+        let mut not_working = Vec::new();
+        for registration in &registered {
+            if let Some(works_now) = registration.works_now
+                && let SignInWorking::No { reason } = works_now().await?
+            {
+                not_working.push((registration.key.to_owned(), reason));
+            }
+        }
         Ok(SignInSettings {
             methods: known,
+            not_working,
             methods_on_by_their_own_rule: Self::methods_on_by_their_own_rule().await?,
             sign_up_methods: SignInRegistryQueryService::all()
                 .into_iter()
                 .filter(|registration| registration.signs_up)
                 .map(|registration| registration.key.to_owned())
                 .collect(),
-            sign_up: sign_up.value,
+            sign_up,
         })
     }
 

@@ -2,6 +2,7 @@
 //! test provider with no outside service.
 
 mod flow;
+mod overview;
 mod providers;
 
 use app::modules::identity::modules::testing::user_with_password;

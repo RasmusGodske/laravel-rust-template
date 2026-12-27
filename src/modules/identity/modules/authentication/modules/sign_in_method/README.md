@@ -3,7 +3,7 @@ description: The family of ways to prove who you are - password, magic link and 
 level: platform
 depends_on:
   - module: identity/authentication/sign_in_registry
-    reason: "Every method registers there once: the page asks for their buttons, a new account asks what each gives it, erasing a user asks each to forget, and none is named here."
+    reason: "Every method registers there once: the page asks for their part of the page, a new account asks what each gives it, erasing a user asks each to forget, and none is named here."
   - module: identity/authentication/factor
     reason: Erasing a user forgets their factors, the magic link and the passkey being factors that live there.
   - module: identity/actor
@@ -43,6 +43,13 @@ The family also owns the guest pages (sign in, sign up) and how users come to ex
 admin) and `RegistrationCreationOnBehalfService` (sign-up and invitation, each only where `AUTH_SIGN_UP` allows).
 
 **Every method registers once** (`SignInMethodRegistration`, see [sign-in registry](../sign_in_registry/README.md)), from its own module, and this module asks the
-registrations and names none: the sign-in page asks for the buttons a method adds (OpenID Connect: one per provider) and where to send the person straight away,
+registrations and names none: the sign-in page asks for the part of the page a method adds (OpenID Connect: its provider buttons) and where to send the person straight away,
 creating a user (`RegistrationCreationService`) tells each what a new account gets (a link to use, a password), `SignInMethodQueryService` asks whether the account
 has a credential of its own, and `SignInMethodDeletionService::forget_user` has each forget its rows. Deleting a method's module removes it from all of these.
+
+## The sign-in page
+
+The page's data is a list of the ways that are on **and work now**, each `{ key, group, order, data }` (`SignInRegistryWay`); a way with nothing to show is not in it. The
+page places them by group (`one_press`: a provider, a passkey; `email`: the ways that take an address) and names no method; each method's part of the page lives in
+the method's own folder, in the frontend as well (`modules/<method>/signInPart.ts`, found by its key). The email group owns the address field: no way owns it, and none
+knows another. With no way that works the page says so plainly (and the log names `AUTH_METHODS`) instead of being empty.

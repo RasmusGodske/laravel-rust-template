@@ -2,7 +2,7 @@
 
 pub use crate::modules::identity::modules::authentication::modules::factor::modules::passkey::data::{
     PasskeyAssertion, PasskeyAssertionResponse, PasskeyAttestation, PasskeyRefusalReason, PasskeyRegistrationResponse,
-    PasskeySetupInput,
+    PasskeySetupInput, PasskeySetupOptionsInput,
 };
 pub use crate::modules::identity::modules::authentication::modules::factor::modules::passkey::services::PasskeyDeletionService;
 pub use crate::modules::identity::modules::authentication::modules::factor::modules::passkey::services::on_behalf::{

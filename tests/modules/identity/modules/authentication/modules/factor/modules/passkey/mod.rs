@@ -223,3 +223,26 @@ async fn a_replayed_or_unverified_assertion_does_not_prove_anything(app: Applica
         .await
         .assert_json_path("verified", false);
 }
+
+#[laravel::test(app = ::app::modules::support::modules::testing::create)]
+async fn a_passkey_must_be_findable_with_no_address_only_when_the_caller_says_it_signs_in(app: Application) {
+    user_with_password("ada@example.com", false).await;
+    let session = sign_in(&app, "ada@example.com").await;
+    let selection = |options: Value| options["publicKey"]["authenticatorSelection"]["residentKey"].clone();
+
+    let plain = app.post(BEGIN).with_cookies_from(&session).await.json();
+    assert_eq!(selection(plain), "preferred");
+    let to_sign_in_with = app
+        .post(BEGIN)
+        .with_cookies_from(&session)
+        .json(json!({ "discoverable": true }))
+        .await
+        .json();
+    assert_eq!(selection(to_sign_in_with), "required");
+    // User verification is required either way: a passkey as the only step counts as two factors only with it.
+    let options = app.post(BEGIN).with_cookies_from(&session).await.json();
+    assert_eq!(
+        options["publicKey"]["authenticatorSelection"]["userVerification"],
+        "required"
+    );
+}

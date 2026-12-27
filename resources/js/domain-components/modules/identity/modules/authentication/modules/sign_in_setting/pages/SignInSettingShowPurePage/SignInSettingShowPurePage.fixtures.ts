@@ -15,7 +15,7 @@ export const signInSettingShowFixture: IdentityAuthenticationSignInSettingShow =
         { label: 'Sign-in', href: null },
     ],
     settings: [
-        row('methods', 'password,magic_link', 'default', 'AUTH_METHODS'),
+        row('methods', 'password,magic_link', 'saved', 'AUTH_METHODS'),
         row('sign_up', 'invite_only', 'default', 'AUTH_SIGN_UP'),
     ],
     methods: [
@@ -27,6 +27,7 @@ export const signInSettingShowFixture: IdentityAuthenticationSignInSettingShow =
             on: false,
             description_when_on: null,
             description_when_off: null,
+            why_not_working: null,
         },
         {
             key: 'magic_link',
@@ -36,6 +37,7 @@ export const signInSettingShowFixture: IdentityAuthenticationSignInSettingShow =
             on: false,
             description_when_on: null,
             description_when_off: null,
+            why_not_working: null,
         },
         {
             key: 'oidc',
@@ -45,6 +47,7 @@ export const signInSettingShowFixture: IdentityAuthenticationSignInSettingShow =
             on: false,
             description_when_on: 'On: at least one provider is active. Its settings are on this page.',
             description_when_off: 'Off: no provider is active. Add one, or switch one on, to turn it on.',
+            why_not_working: null,
         },
         {
             key: 'passkey',
@@ -54,6 +57,7 @@ export const signInSettingShowFixture: IdentityAuthenticationSignInSettingShow =
             on: false,
             description_when_on: null,
             description_when_off: null,
+            why_not_working: null,
         },
     ],
     update_check: { refusal: null },
@@ -79,4 +83,21 @@ export const signInSettingShowRefusedFixture: IdentityAuthenticationSignInSettin
             message: 'Only an admin can see or change how people sign in.',
         },
     },
+};
+
+/** The email link is on but mail is not really sent: it stays on and is not shown, and the page says why. */
+export const signInSettingShowMailNotSentFixture: IdentityAuthenticationSignInSettingShow = {
+    ...signInSettingShowFixture,
+    settings: [
+        row('methods', 'password,magic_link', 'saved', 'AUTH_METHODS'),
+        row('sign_up', 'invite_only', 'default', 'AUTH_SIGN_UP'),
+    ],
+    methods: signInSettingShowFixture.methods.map((method) =>
+        method.key === 'magic_link'
+            ? {
+                  ...method,
+                  why_not_working: 'Mail is not really sent here (MAIL_MAILER is log), so the link would never arrive.',
+              }
+            : method,
+    ),
 };

@@ -135,7 +135,8 @@ async function addPasskey(name: string) {
     processing.value = true;
     const answer = await makeAPasskey(
         { optionsUrl: beginPasskeySetup().url, completeUrl: confirmPasskeySetup().url },
-        {},
+        // Where passkeys are a way to sign in, the one made now must be findable with no address typed.
+        { discoverable: props.sign_in_methods.some((method) => method.key === 'passkey') },
         (registration) => ({ name, credential: registration }),
     );
     processing.value = false;

@@ -70,3 +70,4 @@ identity-authentication-sign-in-method-oidc-provider-secret-needed-for-new-issue
 identity-authentication-sign-in-method-oidc-providers-open = Åbn
 identity-authentication-sign-in-method-oidc-provider-actions = Handlinger
 identity-authentication-sign-in-method-oidc-provider-remove-title = Fjern { $name }?
+identity-authentication-sign-in-method-oidc-sign-in-part-continue-with = Log ind med { $provider }

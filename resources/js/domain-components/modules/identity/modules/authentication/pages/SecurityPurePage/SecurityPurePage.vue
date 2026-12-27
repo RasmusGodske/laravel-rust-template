@@ -282,6 +282,15 @@ const sectionIcon = computed(
 );
 const codes = reactive<Record<string, string>>({});
 const passkeyName = reactive({ value: '' });
+/** What a passkey made here can be used for on this service: said where it is made, since passkeys made as a second step before may not be found without an email. */
+const passkeyDialogDescription = computed(
+    () =>
+        `${t('identity-authentication-security-passkey-dialog-description')} ${
+            props.sign_in_methods.some((method) => method.key === 'passkey')
+                ? t('identity-authentication-security-passkey-signs-in')
+                : t('identity-authentication-security-passkey-second-step-only')
+        }`,
+);
 const setupOpen = ref<FactorKind | null>(null);
 const renaming = ref<{ id: string; name: string } | null>(null);
 const verifying = ref<FactorKind | null>(null);
@@ -1129,7 +1138,7 @@ function openSetup(kind: FactorKind) {
             :component-environment="componentEnvironment"
             :processing="processing ?? false"
             :title="t('identity-authentication-security-add-passkey')"
-            :description="t('identity-authentication-security-passkey-dialog-description')"
+            :description="passkeyDialogDescription"
             :submit-label="t('identity-authentication-security-add-passkey')"
             :cancel-label="t('identity-authentication-security-cancel')"
             @submit="!passkeyNameError && emit('addPasskey', passkeyName.value)"

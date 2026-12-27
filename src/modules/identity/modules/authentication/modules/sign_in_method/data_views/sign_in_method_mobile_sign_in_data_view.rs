@@ -1,5 +1,6 @@
+use crate::modules::identity::modules::authentication::modules::sign_in_method::data::SignInMethodPlace;
+use crate::modules::identity::modules::authentication::modules::sign_in_method::services::SignInMethodWayQueryService;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::views::SignInMethodMobileSignInViewData;
-use crate::modules::identity::modules::authentication::modules::sign_in_setting::SignInSettingQueryService;
 use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use crate::modules::web_shell::modules::breadcrumb::Breadcrumb;
 
@@ -13,7 +14,7 @@ impl SignInMethodMobileSignInDataView {
                 "identity-authentication-sign-in-method-mobile-sign-in-sign-in",
                 &[],
             ))],
-            password: SignInSettingQueryService::current().await?.method_enabled("password"),
+            ways: SignInMethodWayQueryService::of(SignInMethodPlace::Phone).await?,
         })
     }
 }

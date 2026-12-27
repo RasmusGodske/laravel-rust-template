@@ -165,7 +165,7 @@ impl<'a> SecondFactorUpdateOnBehalfService<'a> {
             if self.settable("passkey").await?.is_none() {
                 return Err(FactorError::Invalid);
             }
-            PasskeySetupCreationOnBehalfService::new(&self.actor).begin().await
+            PasskeySetupCreationOnBehalfService::new(&self.actor).begin(false).await
         } else {
             FactorVerifyUpdateOnBehalfService::new(&self.actor)
                 .passkey_options()

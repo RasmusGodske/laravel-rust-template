@@ -6,7 +6,7 @@ use crate::modules::identity::modules::authentication::modules::sign_in_method::
     OidcGoStraightDeclarationService, OidcProviderQueryService, OidcSignInDeletionService,
 };
 use crate::modules::identity::modules::authentication::modules::sign_in_registry::{
-    SignInMethodRegistration, SignInRegistryButton, SignInRegistryFuture, SignInRegistryPage, SignInRegistrySetting,
+    SignInMethodRegistration, SignInRegistryFuture, SignInRegistryGroup, SignInRegistryPage, SignInRegistrySetting,
     SignInRegistrySwitch,
 };
 use crate::modules::identity::modules::authentication::modules::sign_in_setting::SignInSettingQueryService;
@@ -50,16 +50,15 @@ impl OidcRegistrationService {
         Box::pin(async move { Ok(!OidcProviderQueryService::active().await?.is_empty()) })
     }
 
-    fn buttons() -> SignInRegistryFuture<Vec<SignInRegistryButton>> {
+    /// The providers' buttons, when there are any.
+    fn page_data() -> SignInRegistryFuture<Option<serde_json::Value>> {
         Box::pin(async move {
-            Ok(OidcProviderQueryService::buttons()
+            let buttons: Vec<serde_json::Value> = OidcProviderQueryService::buttons()
                 .await?
                 .into_iter()
-                .map(|button| SignInRegistryButton {
-                    label: button.label,
-                    href: button.href,
-                })
-                .collect())
+                .map(|button| serde_json::json!({ "label": button.label, "href": button.href }))
+                .collect();
+            Ok((!buttons.is_empty()).then(|| serde_json::json!({ "buttons": buttons })))
         })
     }
 
@@ -89,7 +88,9 @@ impl OidcRegistrationService {
 }
 
 inventory::submit! {
-    SignInMethodRegistration::new("oidc", 40, SignInRegistrySwitch::OwnRule(OidcRegistrationService::state), OidcRegistrationService::setting)
-        .with_buttons(OidcRegistrationService::buttons, OidcRegistrationService::go_straight)
+    SignInMethodRegistration::new("oidc", 25, SignInRegistrySwitch::OwnRule(OidcRegistrationService::state), OidcRegistrationService::setting)
+        .in_group(SignInRegistryGroup::OnePress)
+        .with_page(OidcRegistrationService::page_data)
+        .with_go_straight(OidcRegistrationService::go_straight)
         .with_forget(OidcRegistrationService::forget)
 }

@@ -1,5 +1,6 @@
 mod reset;
 
+mod sign_up_length;
 use app::modules::identity::modules::testing::{sign_in, user_with_password};
 use laravel::testing::prelude::*;
 
@@ -37,6 +38,7 @@ async fn a_wrong_password_and_an_unknown_email_get_the_same_answer(app: Applicat
         .await;
     wrong.assert_redirect_to("/auth/sign-in");
     unknown.assert_redirect_to("/auth/sign-in");
-    wrong.assert_session_has("status", "That email and password do not match.");
-    unknown.assert_session_has("status", "That email and password do not match.");
+    // The refusal stands at the password field, the same for both: it names no field that is wrong.
+    wrong.assert_invalid_messages(&[("password", "That email and password do not match.")]);
+    unknown.assert_invalid_messages(&[("password", "That email and password do not match.")]);
 }
