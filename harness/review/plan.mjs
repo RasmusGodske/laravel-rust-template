@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { globToRegExp, loadLenses } from './lenses.mjs';
-import { parseClaims } from './rounds.mjs';
+import { resolveClaims } from './rounds.mjs';
 
 /** What a review never reads: generated code, copies of the registry, lock files, the review's own output. */
 const NOT_REVIEWED = [
@@ -73,6 +73,7 @@ export function makePlan(root, base, head, { previous = null, skips = {} } = {})
     let range = whole;
     let later = false;
     let claims = [];
+    let claimNotes = [];
     let reset = null;
     const skipped = previous ? skippedIds(previous, skips) : [];
     // A new push, or, on the same commit, a skip the author wrote since: both are a later round.
@@ -80,13 +81,20 @@ export function makePlan(root, base, head, { previous = null, skips = {} } = {})
         const openIds = new Set(
             previous.findings.filter((finding) => finding.status === 'open').map((finding) => finding.id),
         );
-        claims = parseClaims(git(root, ['log', '--format=%B', `${previous.head}..${headSha}`])).filter((id) =>
-            openIds.has(id),
-        );
+        ({ claims, notes: claimNotes } = resolveClaims(
+            git(root, ['log', '--format=%B', `${previous.head}..${headSha}`]),
+            openIds,
+        ));
         // A push that says it fixes nothing is not a fix: it is new code, and gets the full review of a first round.
         if (claims.length > 0 || openIds.size === 0 || skipped.length > 0) {
             later = true;
-            range = { mergeBase: previous.head, files: changedFiles(root, previous.head, headSha) };
+            // What the push added since the last review, and only what belongs to the change: main merged into the branch brings other people's files into
+            // that diff, and they are not part of this change (they are not in its diff against main).
+            const ours = new Set(whole.files);
+            range = {
+                mergeBase: previous.head,
+                files: changedFiles(root, previous.head, headSha).filter((file) => ours.has(file)),
+            };
         } else reset = 'the push names no finding it fixes';
     }
     const open = (later ? previous.findings : []).filter((finding) => finding.status === 'open');
@@ -106,6 +114,7 @@ export function makePlan(root, base, head, { previous = null, skips = {} } = {})
         later,
         reset,
         claims,
+        claimNotes,
         previous: later ? previous : null,
         applied,
     };
@@ -147,7 +156,13 @@ export function writePlan(root, plan, out, mode = {}) {
         writeFileSync(join(dir, 'diff.txt'), `${diff}\n`);
         writeFileSync(
             join(dir, 'brief.md'),
-            brief(lens, entry.files, diff, { ...mode, owed: entry.owed, later: plan.later, claims: plan.claims }),
+            brief(lens, entry.files, diff, {
+                ...mode,
+                owed: entry.owed,
+                later: plan.later,
+                claims: plan.claims,
+                accepted: (mode.accepted ?? []).filter((finding) => finding.lens === lens.name),
+            }),
         );
     }
     return summary;
@@ -159,7 +174,12 @@ const SCALE = `Every "not_followed" names its level and one sentence on what hap
 - "nice_to_have": naming, wording, small tidying. Never blocks.
 Give the lowest level that is true; most findings are not blockers.`;
 
-export function brief(lens, files, diff, { later = false, owed = [], final = false, skips = {}, claims = [] } = {}) {
+export function brief(
+    lens,
+    files,
+    diff,
+    { later = false, owed = [], final = false, skips = {}, claims = [], accepted = [] } = {},
+) {
     const header = `You review one change through one lens: **${lens.title}**. You hold no rules of your own: answer only the numbered points below,
 from the diff and, where a point needs it, the files the diff changes (read them; read nothing else).`;
     const points = `Points:
@@ -172,13 +192,22 @@ ${files.map((file) => `- ${file}`).join('\n')}`;
 This is the final pass before merge, over the whole change. Report ONLY blockers (breaks something or is unsafe: a bug, lost
 data, a security hole, a rule of a checked principle broken). Answer every other finding "followed": earlier rounds settled them.
 A point is a blocker only when the diff shows it; do not guess.
-
+${
+    accepted.length === 0
+        ? ''
+        : `
+Earlier rounds accepted the author's reason to skip these should-fixes. Do not turn one into a blocker again: if a point below is the same
+trouble, answer it "followed". Only when something in the code is NEW since that skip and makes it a blocker, answer "not_followed" and say
+what is new in "what_is_new".
+${accepted.map((finding) => `- ${finding.lens} point ${finding.point} (${finding.file ?? 'no file'}): ${finding.skip ?? ''}`).join('\n')}
+`
+}
 ${covered}
 
 ${points}
 
 Reply with a single JSON object and nothing else:
-{"points":[{"n":1,"verdict":"followed|not_followed|not_applicable","severity":"blocker","consequence":"one sentence","file":"path or null","line":123,"why":"one sentence"}]}
+{"points":[{"n":1,"verdict":"followed|not_followed|not_applicable","severity":"blocker","consequence":"one sentence","file":"path or null","line":123,"why":"one sentence","what_is_new":"only for a point an earlier round accepted a skip for: what is new in the code"}]}
 
 The diff (new-file line numbers in the left column):
 
@@ -197,6 +226,8 @@ B) New findings: ONLY a new "blocker", and ONLY on a line the diff below added. 
 C) The author says this push fixes: ${claims.length ? claims.map((id) => `\`${id}\``).join(', ') : '(nothing named)'}.
    Check every change in the diff below against those findings. A change that is not part of a claimed fix (a new feature, a refactor,
    more than the fix needs) is new code: list it in "beyond_fixes", and the whole change gets a full review again.
+   What goes with a fix is part of it, never beyond it: its test, its picture and its record under docs/, its translations, the code that
+   the picture script needs, and a helper that the fixed code calls and nothing else does.
 
 ${covered}
 
