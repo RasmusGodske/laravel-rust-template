@@ -26,6 +26,7 @@ if (lens === 'Acting on behalf') {
                 file,
                 line: Number(added[1]),
                 why: 'the handler writes with create! instead of calling the on-behalf service',
+                ...(process.env.REVIEWER_WHAT_IS_NEW ? { what_is_new: process.env.REVIEWER_WHAT_IS_NEW } : {}),
             });
             break;
         }
@@ -38,6 +39,6 @@ const previous = [...brief.matchAll(/^- id `([^`]+)`/gm)].map((match) => ({
     why: 'scripted',
 }));
 const beyond = process.env.REVIEWER_BEYOND
-    ? [{ file: 'src/modules/car/other.rs', line: 1, why: 'more than the fix' }]
+    ? [{ file: process.env.REVIEWER_BEYOND_FILE ?? 'src/modules/car/other.rs', line: 1, why: 'more than the fix' }]
     : [];
 process.stdout.write(JSON.stringify({ points, previous, beyond_fixes: beyond, later, final }));

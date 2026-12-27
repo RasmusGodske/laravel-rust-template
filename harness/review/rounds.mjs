@@ -46,12 +46,16 @@ export function stateOf(report) {
 
 export const embedState = (state) => `<!-- ${MARKER} ${JSON.stringify(state).replaceAll('--', '\\u002d\\u002d')} -->`;
 
-/** The state inside a review comment, or null. Only the comment's own marker counts. */
+/**
+ * The state inside a review comment, or null. Only the comment's own marker counts, and when the comment has two (the round's, then the final pass's, which
+ * adds its blockers to it) the last one is the state.
+ */
 export function readState(body) {
-    const match = new RegExp(`<!-- ${MARKER} (\\{.*\\}) -->`).exec(String(body));
-    if (!match) return null;
+    const matches = [...String(body).matchAll(new RegExp(`<!-- ${MARKER} (\\{.*\\}) -->`, 'g'))];
+    const last = matches.at(-1);
+    if (!last) return null;
     try {
-        const state = JSON.parse(match[1]);
+        const state = JSON.parse(last[1]);
         return Array.isArray(state.findings) && Number.isInteger(state.round) ? state : null;
     } catch {
         return null;
@@ -77,10 +81,116 @@ export function addedLines(annotated) {
 /** Whether a finding of an earlier round still has to be settled by this one. */
 export const isOpen = (finding) => finding.status === 'open';
 
+/** Every word a push names after `fixes`, as written. */
+function claimedWords(messages) {
+    const words = [];
+    for (const match of String(messages).matchAll(/^\s*fix(?:es|ed)?:?\s+(\S.*)$/gim))
+        for (const word of match[1].split(/[,\s]+/)) words.push(word.replace(/[.;]+$/, ''));
+    return words.filter(Boolean);
+}
+
 /** The finding ids a push says it fixes: lines `fixes <id>, <id>` in the messages of its commits. */
 export function parseClaims(messages) {
-    const claimed = new Set();
-    for (const match of String(messages).matchAll(/^\s*fix(?:es|ed)?:?\s+(\S.*)$/gim))
-        for (const id of match[1].split(/[,\s]+/)) if (id.includes(':')) claimed.add(id.replace(/[.;]+$/, ''));
-    return [...claimed].sort();
+    return [...new Set(claimedWords(messages).filter((word) => word.includes(':')))].sort();
+}
+
+/** What looks like the short name of a finding (`tests-1`, `ux-decisions-2`): a lens, a dash and a number. */
+const SHORT_ID = /^[a-z][a-z-]*-\d+$/;
+
+/**
+ * What a push fixes, read against the findings that are open. A whole id is a claim when a finding with that id is open. A short id (`tests-1`) is a claim when exactly
+ * one open finding starts with it; otherwise the review says so in plain words (`notes`) instead of starting over without a reason.
+ */
+export function resolveClaims(messages, openIds) {
+    const open = [...openIds];
+    const claims = new Set();
+    const notes = [];
+    for (const word of claimedWords(messages)) {
+        if (word.includes(':')) {
+            if (open.includes(word)) claims.add(word);
+            else
+                notes.push(
+                    `\`fixes ${word}\` matches no open finding: it may be fixed already, skipped, or not a finding of this review.`,
+                );
+        } else if (SHORT_ID.test(word)) {
+            const matching = open.filter((id) => id.startsWith(`${word}:`));
+            if (matching.length === 1) claims.add(matching[0]);
+            else if (matching.length === 0)
+                notes.push(
+                    `\`fixes ${word}\` matches no open finding; write the whole id, as it stands on the \`id:\` line under the finding.`,
+                );
+            else
+                notes.push(
+                    `\`fixes ${word}\` matches ${matching.length} open findings (${matching.map((id) => `\`${id}\``).join(', ')}); write the whole id.`,
+                );
+        }
+    }
+    return { claims: [...claims].sort(), notes: [...new Set(notes)] };
+}
+
+/** The file a finding id names: `tests-1:src/a.rs#2` is `src/a.rs`. */
+export const fileOfId = (id) => id.slice(id.indexOf(':') + 1).replace(/#\d+$/, '');
+
+/** The part of a path that is its module: `src/modules/identity/...` and `resources/js/<layer>/modules/identity/...` are the module `identity`. */
+function moduleRoot(file) {
+    const match = /^(src\/modules\/[^/]+|resources\/js\/[^/]+\/modules\/[^/]+)\//.exec(file);
+    return match ? match[1] : null;
+}
+
+/** What goes with any fix and is never more than it: records, pictures, tests, fixtures, translations, generated code and the scripts that take the pictures. */
+const GOES_WITH_A_FIX = [
+    /^docs\//,
+    /\.(png|jpe?g|webp|gif|svg)$/i,
+    /(^|\/)generated\//,
+    /\.(test|spec)\.[cm]?[jt]sx?$/,
+    /(^|\/)tests?\//,
+    /\.fixtures\.[jt]s$/,
+    /translations\/[^/]+\.ftl$/,
+    /^harness\/dev\/.*pictures[^/]*\.mjs$/,
+];
+
+/**
+ * The reviewer lists what a push holds beyond the fixes it names. What goes with a fix is not beyond it: the records, pictures, tests and translations of the fix,
+ * the file a claimed fix changes, and a new file (a helper) in the module of a claimed fix that the fixed code names. The rest is new code: it restarts the round.
+ */
+export function beyondThatCounts(beyond, { claims = [], newFiles = [], claimedSources = [] } = {}) {
+    const claimedFiles = new Set(claims.map(fileOfId));
+    const claimedModules = new Set([...claimedFiles].map(moduleRoot).filter(Boolean));
+    const added = new Set(newFiles);
+    return beyond.filter((entry) => {
+        const file = entry.file ?? '';
+        if (GOES_WITH_A_FIX.some((pattern) => pattern.test(file))) return false;
+        if (claimedFiles.has(file)) return false;
+        // A new file in the module of a claimed fix is its helper when the fixed code names it.
+        const stem = file.slice(file.lastIndexOf('/') + 1).replace(/\.[^.]+$/, '');
+        if (
+            added.has(file) &&
+            claimedModules.has(moduleRoot(file)) &&
+            claimedSources.some((text) => text.includes(stem))
+        )
+            return false;
+        return true;
+    });
+}
+
+/**
+ * The state the next round starts from, when a final pass found blockers: the round's state with the final pass's open blockers in it, so that `fixes <id>` finds them.
+ * A blocker whose id is already taken (the same point in the same file) is numbered.
+ */
+export function stateWithFinalBlockers(roundState, finalReport) {
+    const findings = [...roundState.findings];
+    const taken = new Set(findings.map((finding) => finding.id));
+    for (const finding of finalReport.findings.filter((entry) => entry.status === 'open')) {
+        let id = finding.id;
+        for (let n = 2; taken.has(id); n += 1) id = `${finding.id.replace(/#\d+$/, '')}#${n}`;
+        taken.add(id);
+        findings.push({ ...finding, id });
+    }
+    const open = findings.some((finding) => finding.status === 'open');
+    return {
+        round: roundState.round,
+        head: finalReport.head,
+        verdict: open ? 'changes_requested' : roundState.verdict,
+        findings,
+    };
 }
