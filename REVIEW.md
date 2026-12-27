@@ -42,7 +42,11 @@ A review is a series of rounds on one pull request, and nobody has to break the 
 3. **Saying what a push fixes.** A push names the findings it fixes in its commit messages: `fixes <id>, <id>`. The reviewer checks every
    change against those findings. Code that is not part of a claimed fix is new code: the whole change gets a full review and the
    **round count starts over**. A push that names no finding gets the full review too. Pushing small changes early and something big in the
-   last round gains nothing.
+   last round gains nothing. The id is the whole id, as it stands on the `id:` line under the finding; a short one (`tests-1`) is read when it matches
+   exactly one open finding, and when it matches none or several the comment says so in plain words, under "What the review could not read in the
+   commit messages". What goes with a fix is part of it and does not restart the round: its tests, pictures and records under `docs/`, its
+   translations, the scripts that take its pictures, and a new helper in the module of a claimed fix that the fixed code names. Main merged into the branch
+   brings other people's files into the diff since the last review; they are not part of the change and are not reviewed.
 4. **Skipping a should-fix.** The author writes a comment on the pull request: `skip <id>: <reason>`. The next round accepts or rejects the
    reason; a rejected skip stays open. A blocker has no skip. A skip is judged when the review job is re-run on the same commit
    (a re-run with a skip waiting is the next round), or by the next push.
@@ -51,7 +55,9 @@ A review is a series of rounds on one pull request, and nobody has to break the 
    repository, because nothing has to be committed to the branch and it stays open until someone does the work. Only an unresolved
    blocker still blocks.
 6. **Right before merge** the workflow runs one more pass over the whole change that reports blockers only (`npm run review:run -- --final`).
-   It runs as soon as the round itself is clean, so the last run before the merge always has it.
+   It runs as soon as the round itself is clean, so the last run before the merge always has it. Its blockers go into the state of the comment
+   (the last marker in it), so that the next push can name them with `fixes <id>` like any other finding. It is told which should-fixes a round
+   accepted a skip for, and may not turn one into a blocker unless it says what is new in the code since (`what_is_new`); without that, the point is dropped.
 
 Locally the last run is kept in `.review/state.json`, so a second `npm run review:run` on a later commit is round 2; delete `.review` to
 start over.

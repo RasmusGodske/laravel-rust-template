@@ -13,7 +13,15 @@ import { ROUND_CAP, addedLines, embedState, findingId, severityOf, stateOf } fro
  * left after the round cap) or `open`. Only `open` blocks. A blocker is never skipped and never turns into a follow-up.
  */
 export function fanIn(applied, answers, context = {}) {
-    const { round = 1, previous = null, skips = {}, annotated = {}, head = null, final = false } = context;
+    const {
+        round = 1,
+        previous = null,
+        skips = {},
+        annotated = {},
+        head = null,
+        final = false,
+        accepted = [],
+    } = context;
     const later = Boolean(previous);
     const taken = new Set();
     const findings = [];
@@ -70,6 +78,18 @@ export function fanIn(applied, answers, context = {}) {
                         file: answer.file,
                         why: 'the file is not one the lens covered',
                     });
+                else if (
+                    final &&
+                    severity === 'blocker' &&
+                    accepted.some((skipped) => skipped.lens === lens.name && skipped.point === point.n) &&
+                    !String(answer.what_is_new ?? '').trim()
+                )
+                    dropped.push({
+                        lens: lens.name,
+                        point: point.n,
+                        file: answer.file ?? null,
+                        why: 'a round accepted a skip for this, and the final pass says nothing that is new',
+                    });
                 else if ((later || final) && severity !== 'blocker')
                     dropped.push({
                         lens: lens.name,
@@ -96,7 +116,7 @@ export function fanIn(applied, answers, context = {}) {
                         line: answer.line ?? null,
                         severity,
                         consequence: answer.consequence ?? '',
-                        why: answer.why ?? '',
+                        why: `${answer.why ?? ''}${answer.what_is_new ? ` New since the skip: ${answer.what_is_new}` : ''}`.trim(),
                         status: severity === 'nice_to_have' ? 'reported' : 'open',
                     });
             } else followed += 1;
@@ -171,6 +191,16 @@ export function toMarkdown(report) {
             '',
         );
     if (report.reset) lines.push(`_Round count restarted: ${report.reset}._`, '');
+    const notes = report.plan?.claimNotes ?? [];
+    if (notes.length > 0)
+        lines.push(
+            '### What the review could not read in the commit messages',
+            '',
+            ...notes.map((note) => `- ${note}`),
+            '',
+        );
+    // The round's state goes with the comment; a final pass that found blockers adds them to it, so that the next round can be told they are fixed.
     if (!report.final) lines.push(embedState(stateOf(report)));
+    else if (report.state && open.length > 0) lines.push(embedState(report.state));
     return `${lines.join('\n').trimEnd()}\n`;
 }

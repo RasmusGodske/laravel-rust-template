@@ -18,7 +18,7 @@ pub async fn sign_up(
     let new_user: UserNewInput =
         serde_json::from_value(serde_json::json!({ "name": input.name, "email": input.email }))?;
     let guest = Actor::anonymous();
-    match RegistrationCreationOnBehalfService::new(&guest)
+    let outcome = RegistrationCreationOnBehalfService::new(&guest)
         .sign_up(new_user, input.password.as_deref())
         .await?
     {
@@ -39,13 +39,49 @@ pub async fn sign_up(
                 next.destination().unwrap_or_else(|| WebArea::App.path().to_owned()),
             ))
         }
-        // Whether the email is taken is not revealed.
-        RegistrationOutcome::Refused => Ok(Redirect::route(super::sign_in_page, ()).with(
+        Follows::TellNothing => Ok(Redirect::route(super::sign_in_page, ()).with(
             "status",
             TranslationQueryService::text_now(
                 "identity-authentication-sign-in-method-sign-up-if-that-was-possible-your",
                 &[],
             ),
         )),
+    }
+}
+
+/// What the visitor gets after a sign-up.
+#[derive(Debug, PartialEq, Eq)]
+enum Follows {
+    SignIn(laravel::str::Uuid, &'static str),
+    /// The answer a refusal gets: whether the address is taken is not revealed, so a new address with no method to sign in with gets it too.
+    TellNothing,
+}
+
+fn what_follows(outcome: RegistrationOutcome, method_taking_the_secret: Option<&'static str>) -> Follows {
+    match (outcome, method_taking_the_secret) {
+        (RegistrationOutcome::Created(user_id), Some(method_key)) => Follows::SignIn(user_id, method_key),
+        (RegistrationOutcome::Created(_), None) | (RegistrationOutcome::Refused, _) => Follows::TellNothing,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_new_address_with_no_method_to_sign_in_with_is_answered_as_a_refusal_is() {
+        let user = laravel::str::Uuid::from_u128(1);
+        assert_eq!(
+            what_follows(RegistrationOutcome::Created(user), None),
+            what_follows(RegistrationOutcome::Refused, None)
+        );
+        assert_eq!(
+            what_follows(RegistrationOutcome::Refused, Some("password")),
+            Follows::TellNothing
+        );
+        assert_eq!(
+            what_follows(RegistrationOutcome::Created(user), Some("password")),
+            Follows::SignIn(user, "password")
+        );
     }
 }

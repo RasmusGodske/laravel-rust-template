@@ -13,7 +13,7 @@ depends_on:
   - module: identity/authentication/sign_in_registry
     reason: "Its one registration: the settings line, the buttons, going straight, and forgetting a user."
   - module: identity/authentication/sign_in_setting
-    reason: "Whether OIDC is on is a sign-in setting; the pages' trails pass through the Sign-in page; the method registers its own page with the overview."
+    reason: "Whether OIDC is on is a sign-in setting; the pages' trails pass through the Sign-in page."
   - module: support/runtime/web_areas
     reason: "The address the provider sends the visitor back to is found from the callback handler."
   - crate: inventory

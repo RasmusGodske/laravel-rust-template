@@ -28,6 +28,7 @@ async fn signing_in_on_the_phone_lands_on_the_phone_and_signing_out_returns(app:
         .form([("email", "ada@example.com"), ("password", "not-the-password")])
         .await;
     wrong.assert_redirect_to("/mobile/auth/sign-in");
+    wrong.assert_invalid_messages(&[("password", "That email and password do not match.")]);
 
     let signed_in = app
         .post("/mobile/auth/sign-in/password")

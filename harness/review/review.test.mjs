@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -397,4 +397,274 @@ test('a skip written after the review is judged by a re-run on the same commit, 
     assert.equal(judged.findings.find((entry) => entry.id === ID).status, 'skipped');
     // Without a skip it is the same answer again.
     assert.equal(run(root, 'change', { previous: stateOf(first) }).reused, true);
+});
+
+// What really happened on a pull request, one test for each: a final pass's blocker was not in the state the next round started from; a short id
+// (`fixes tests-1`) matched nothing; regenerated pictures and a helper of the fix restarted the round; a final pass turned an accepted skip into a blocker.
+import { beyondThatCounts, resolveClaims, stateWithFinalBlockers } from './rounds.mjs';
+
+const FINAL_OUT = (root) => join(root, '.review/final');
+const finalPass = (root, extra = {}) =>
+    withEnv({ REVIEW_NO_CACHE: '1' }, () =>
+        review({ root, base: 'main', head: 'HEAD', out: FINAL_OUT(root), command: REVIEWER, final: true, ...extra }),
+    );
+
+test("a final pass's blockers go into the state the next round starts from, so that `fixes <id>` finds them", () => {
+    const root = repository();
+    const roundState = {
+        round: 3,
+        head: 'abc',
+        verdict: 'pass',
+        findings: [{ id: 'ux-page-10:x.vue', lens: 'ux-page', point: 10, status: 'skipped', severity: 'should_fix' }],
+    };
+    const final = finalPass(root, { roundState });
+    assert.equal(final.verdict, 'changes_requested');
+    const markdown = readFileSync(join(FINAL_OUT(root), 'report.md'), 'utf8');
+    // The comment holds the round's marker and then the final pass's: the last is the state.
+    const comment = `${embedState(roundState)}\n${markdown}`;
+    const state = readState(comment);
+    assert.ok(state.findings.some((finding) => finding.id === ID && finding.status === 'open'));
+    assert.ok(state.findings.some((finding) => finding.id === 'ux-page-10:x.vue'));
+    // The next push names the blocker by its whole id: it is a claim, and the round is a later round, not a restart.
+    pushedFix(root);
+    const plan = makePlan(root, 'main', 'HEAD', { previous: state });
+    assert.deepEqual(plan.claims, [ID]);
+    assert.equal(plan.later, true);
+    assert.equal(plan.reset, null);
+    // A blocker whose id is taken is numbered, and the state with no blocker is the round's own.
+    assert.equal(stateWithFinalBlockers(roundState, { head: 'h', findings: [] }).findings.length, 1);
+    const twice = stateWithFinalBlockers({ ...roundState, findings: [{ id: ID, status: 'skipped' }] }, final);
+    assert.deepEqual(
+        twice.findings.map((finding) => finding.id),
+        [ID, `${ID}#2`],
+    );
+});
+
+test('a short id is a claim when it matches exactly one open finding, otherwise the review says so in plain words', () => {
+    const open = ['tests-1:src/a.rs', 'tests-1:src/b.rs', 'ux-12:src/u.vue', 'ux-decisions-4:src/s.vue'];
+    assert.deepEqual(resolveClaims('Fix\n\nfixes ux-12', open), { claims: ['ux-12:src/u.vue'], notes: [] });
+    const two = resolveClaims('fixes tests-1', open);
+    assert.deepEqual(two.claims, []);
+    assert.match(two.notes[0], /`fixes tests-1` matches 2 open findings .*write the whole id/);
+    const none = resolveClaims('fixes ux-99, ux-decisions-4:src/other.vue', open);
+    assert.match(none.notes[0], /`fixes ux-99` matches no open finding; write the whole id/);
+    assert.match(none.notes[1], /`fixes ux-decisions-4:src\/other.vue` matches no open finding/);
+    // Ordinary words after `fixes` are not read as ids ("Fixes for the open points of the review").
+    assert.deepEqual(resolveClaims('Fixes for the open points of the review of 385f278', open), {
+        claims: [],
+        notes: [],
+    });
+
+    // In a review: the short id of the one open finding counts, so the round is a later round.
+    const root = repository();
+    const first = withEnv({ REVIEWER_SEVERITY: 'should_fix' }, () => run(root, 'change'));
+    pushedFix(root, { message: 'Use the service\n\nfixes acting-on-behalf-3' });
+    const later = run(root, 'HEAD', { previous: stateOf(first) });
+    assert.equal(later.round, 2);
+    assert.equal(later.reset, undefined);
+    // One that matches nothing: the round starts over, and the comment says why in words.
+    const other = repository();
+    const firstOther = withEnv({ REVIEWER_SEVERITY: 'should_fix' }, () => run(other, 'change'));
+    pushedFix(other, { message: 'Use the service\n\nfixes acting-on-behalf-9' });
+    const restarted = run(other, 'HEAD', { previous: stateOf(firstOther) });
+    assert.equal(restarted.round, 1);
+    assert.match(
+        restarted.plan.claimNotes[0],
+        /`fixes acting-on-behalf-9` matches no open finding; write the whole id/,
+    );
+    assert.match(readFileSync(join(other, '.review/report.md'), 'utf8'), /could not read in the commit messages/);
+});
+
+test('what goes with a fix (pictures, records, tests, translations, a helper of its module) is not beyond the fixes; new code elsewhere is', () => {
+    const claims = [ID];
+    const beyond = (file) => ({ file, line: 1, why: 'more' });
+    const files = [
+        'docs/ux/2026-12-26/erase-dialog-mobile.png',
+        'harness/dev/form-dialog-pictures.mjs',
+        'tests/modules/car/mod.rs',
+        'resources/js/domain-components/modules/car/generated/translations.ts',
+        'src/modules/car/translations/en.ftl',
+        'src/modules/car/handlers.rs',
+    ];
+    assert.deepEqual(beyondThatCounts(files.map(beyond), { claims }), []);
+    // A new helper in the module of a claimed fix goes with it; the same file in another module, or an old file there, is more than the fix.
+    assert.deepEqual(
+        beyondThatCounts([beyond('src/modules/car/helper.rs')], {
+            claims,
+            newFiles: ['src/modules/car/helper.rs'],
+            claimedSources: ['use crate::helper;\n'],
+        }),
+        [],
+    );
+    // A new file the fixed code does not name is a feature of its own, also in the same module.
+    assert.equal(
+        beyondThatCounts([beyond('src/modules/car/other.rs')], {
+            claims,
+            newFiles: ['src/modules/car/other.rs'],
+            claimedSources: ['use crate::helper;\n'],
+        }).length,
+        1,
+    );
+    assert.equal(
+        beyondThatCounts([beyond('src/modules/billing/helper.rs')], {
+            claims,
+            newFiles: ['src/modules/billing/helper.rs'],
+        }).length,
+        1,
+    );
+    assert.equal(
+        beyondThatCounts([beyond('src/modules/car/service.rs')], { claims: ['x-1:src/modules/billing/a.rs'] }).length,
+        1,
+    );
+
+    // In a review: the reviewer lists a picture as beyond the fix; the round goes on. It lists a feature elsewhere: the round restarts.
+    const root = repository();
+    const first = withEnv({ REVIEWER_SEVERITY: 'should_fix' }, () => run(root, 'change'));
+    pushedFix(root, { extra: { path: 'docs/ux/erase-dialog-mobile.png', text: 'png' } });
+    const pictured = withEnv({ REVIEWER_BEYOND: '1', REVIEWER_BEYOND_FILE: 'docs/ux/erase-dialog-mobile.png' }, () =>
+        run(root, 'HEAD', { previous: stateOf(first) }),
+    );
+    assert.equal(pictured.round, 2);
+    assert.equal(pictured.reset, undefined);
+    const other = repository();
+    const firstOther = withEnv({ REVIEWER_SEVERITY: 'should_fix' }, () => run(other, 'change'));
+    pushedFix(other, { extra: { path: 'src/modules/billing/feature.rs', text: 'pub fn more() {}\n' } });
+    const feature = withEnv({ REVIEWER_BEYOND: '1', REVIEWER_BEYOND_FILE: 'src/modules/billing/feature.rs' }, () =>
+        run(other, 'HEAD', { previous: stateOf(firstOther) }),
+    );
+    assert.equal(feature.round, 1);
+    assert.match(feature.reset, /beyond the fixes/);
+});
+
+test('a final pass may not turn a should-fix a round accepted a skip for into a blocker, unless it says what is new', () => {
+    const root = repository();
+    git(root, 'switch', '-q', 'change');
+    const roundState = {
+        round: 3,
+        head: 'abc',
+        verdict: 'pass',
+        findings: [
+            {
+                id: ID,
+                lens: 'acting-on-behalf',
+                point: 3,
+                file: 'src/modules/car/handlers.rs',
+                severity: 'should_fix',
+                status: 'skipped',
+                skip: 'the handler is generated by a recipe',
+            },
+        ],
+    };
+    const silent = withEnv({ REVIEW_NO_CACHE: '1' }, () =>
+        review({
+            root,
+            base: 'main',
+            head: 'change',
+            out: FINAL_OUT(root),
+            command: REVIEWER,
+            final: true,
+            roundState,
+        }),
+    );
+    assert.equal(silent.verdict, 'pass');
+    assert.ok(silent.dropped.some((entry) => /accepted a skip/.test(entry.why)));
+    // The reviewer is told which skips were accepted, and to say what is new.
+    assert.match(
+        readFileSync(join(FINAL_OUT(root), 'acting-on-behalf/brief.md'), 'utf8'),
+        /accepted the author's reason to skip[\s\S]*the handler is generated by a recipe[\s\S]*what_is_new/,
+    );
+    const aware = withEnv({ REVIEW_NO_CACHE: '1', REVIEWER_WHAT_IS_NEW: 'the handler was edited by hand since' }, () =>
+        review({
+            root,
+            base: 'main',
+            head: 'change',
+            out: FINAL_OUT(root),
+            command: REVIEWER,
+            final: true,
+            roundState,
+        }),
+    );
+    assert.equal(aware.verdict, 'changes_requested');
+    assert.match(
+        aware.findings.find((finding) => finding.status === 'open').why,
+        /New since the skip: the handler was edited by hand since/,
+    );
+});
+
+test('the final pass run from the command line reads the round it follows (.review/state.json): its blockers join that state, and a skip accepted there is not made a blocker', () => {
+    const root = repository();
+    git(root, 'switch', '-q', 'change');
+    const skipped = {
+        id: ID,
+        lens: 'acting-on-behalf',
+        point: 3,
+        file: 'src/modules/car/handlers.rs',
+        severity: 'should_fix',
+        status: 'skipped',
+        skip: 'generated by a recipe',
+    };
+    const other = {
+        id: 'tests-1:x.rs',
+        lens: 'tests',
+        point: 1,
+        file: 'x.rs',
+        severity: 'should_fix',
+        status: 'fixed',
+    };
+    const finalFromTheCommandLine = (findings) => {
+        write(root, '.review/state.json', `${JSON.stringify({ round: 3, head: 'abc', verdict: 'pass', findings })}\n`);
+        return spawnSync('node', [join(REPO, 'harness/review/run.mjs'), '--base', 'main', '--final'], {
+            cwd: root,
+            encoding: 'utf8',
+            env: { ...process.env, REVIEW_COMMAND: REVIEWER, REVIEW_NO_CACHE: '1' },
+        });
+    };
+    // The round holds a fixed finding: the final pass finds the blocker, and the comment's last marker is the round's state with it.
+    const blocked = finalFromTheCommandLine([other]);
+    assert.equal(blocked.status, 1);
+    const state = readState(blocked.stdout);
+    assert.deepEqual(
+        state.findings.map((finding) => finding.id),
+        ['tests-1:x.rs', ID],
+    );
+    assert.equal(state.findings.at(-1).status, 'open');
+    // The round accepted a skip for that very point: the final pass is told, says nothing new, and passes.
+    const passed = finalFromTheCommandLine([skipped]);
+    assert.equal(passed.status, 0, passed.stdout);
+    assert.ok(!/review-state/.test(passed.stdout));
+});
+
+test('main merged into the branch does not make its files part of the round, and a helper of the fix does not restart it (what happened on a pull request)', () => {
+    const root = repository();
+    const first = withEnv({ REVIEWER_SEVERITY: 'should_fix' }, () => run(root, 'change'));
+    // Main moves on (somebody else's change in another file), and the branch merges it, with the fix and a helper the fixed code names.
+    git(root, 'switch', '-q', 'main');
+    write(root, 'src/modules/billing/invoice.rs', 'pub fn invoice() {}\n');
+    git(root, 'add', '.');
+    git(root, 'commit', '-q', '-m', 'Somebody else changes billing');
+    git(root, 'switch', '-q', 'change');
+    git(root, 'merge', '-q', 'main', '-m', 'Merge main');
+    write(root, 'src/modules/car/helper.rs', 'pub fn helper() {}\n');
+    write(root, 'src/modules/car/handlers.rs', `use crate::helper;\n${GOOD}`);
+    git(root, 'add', '.');
+    git(root, 'commit', '-q', '-m', `Use the service, with a helper\n\nfixes ${ID}`);
+    const plan = makePlan(root, 'main', 'HEAD', { previous: stateOf(first) });
+    assert.equal(plan.later, true);
+    assert.ok(!plan.files.includes('src/modules/billing/invoice.rs'));
+    assert.ok(plan.applied.every(({ covered }) => !covered.includes('src/modules/billing/invoice.rs')));
+    // The reviewer lists the helper as beyond the fix; it is the fix's own, so the round goes on (through git diff and git show, as run.mjs reads them).
+    const second = withEnv({ REVIEWER_BEYOND: '1', REVIEWER_BEYOND_FILE: 'src/modules/car/helper.rs' }, () =>
+        run(root, 'HEAD', { previous: stateOf(first) }),
+    );
+    assert.equal(second.round, 2);
+    assert.equal(second.reset, undefined);
+    // The same helper that the fixed code does not name is a feature of its own: the round starts over.
+    write(root, 'src/modules/car/handlers.rs', GOOD);
+    git(root, 'add', '.');
+    git(root, 'commit', '-q', '-m', `Without the helper\n\nfixes ${ID}`);
+    const third = withEnv({ REVIEWER_BEYOND: '1', REVIEWER_BEYOND_FILE: 'src/modules/car/helper.rs' }, () =>
+        run(root, 'HEAD', { previous: stateOf(first) }),
+    );
+    assert.equal(third.round, 1);
+    assert.match(third.reset, /beyond the fixes/);
 });
