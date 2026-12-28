@@ -8,6 +8,7 @@ import {
     makeAPasskey,
     postJson,
     useAPasskey,
+    useWaitingForAPasskey,
 } from '@/connected-components/modules/identity/modules/authentication/factorRequests';
 import { visibleServerProblem } from '@/connected-components/modules/identity/modules/authentication/dismissedProblem';
 import { sayRefusalInTheDialog } from '@/connected-components/modules/identity/modules/authentication/sayRefusalInTheDialog';
@@ -131,28 +132,37 @@ function confirmSetup(kind: FactorKind, code: string) {
     send(route, { data: { code }, preserveState: true });
 }
 
+const { waiting: passkeyWaiting, cancel: cancelPasskey, run } = useWaitingForAPasskey();
+
 async function addPasskey(name: string) {
     processing.value = true;
-    const answer = await makeAPasskey(
-        { optionsUrl: beginPasskeySetup().url, completeUrl: confirmPasskeySetup().url },
-        // Where passkeys are a way to sign in, the one made now must be findable with no address typed.
-        { discoverable: props.sign_in_methods.some((method) => method.key === 'passkey') },
-        (registration) => ({ name, credential: registration }),
+    const answer = await run((how) =>
+        makeAPasskey(
+            { optionsUrl: beginPasskeySetup().url, completeUrl: confirmPasskeySetup().url },
+            // Where passkeys are a way to sign in, the one made now must be findable with no address typed.
+            { discoverable: props.sign_in_methods.some((method) => method.key === 'passkey') },
+            (registration) => ({ name, credential: registration }),
+            how,
+        ),
     );
     processing.value = false;
-    problem.value = answer.ok ? null : 'did_not_work';
+    // Pressing Cancel is not an error: nothing is said, and the person can try again.
+    problem.value = answer.ok || answer.stopped === 'cancelled' ? null : 'did_not_work';
     if (answer.ok) router.reload();
 }
 
 async function verifyWithPasskey() {
     processing.value = true;
-    const answer = await useAPasskey(
-        { optionsUrl: beginPasskeyVerification().url, completeUrl: confirmPasskeyVerification().url },
-        {},
-        (assertion) => assertion,
+    const answer = await run((how) =>
+        useAPasskey(
+            { optionsUrl: beginPasskeyVerification().url, completeUrl: confirmPasskeyVerification().url },
+            {},
+            (assertion) => assertion,
+            how,
+        ),
     );
     processing.value = false;
-    problem.value = answer.ok ? null : 'did_not_work';
+    problem.value = answer.ok || answer.stopped === 'cancelled' ? null : 'did_not_work';
     if (answer.ok) router.reload();
 }
 </script>
@@ -167,6 +177,7 @@ async function verifyWithPasskey() {
         :server-problem="serverProblem"
         :paths="paths"
         :processing="processing"
+        :passkey-waiting="passkeyWaiting"
         @say="(message) => toasts.show(message)"
         @revoke-session="(id) => send(revokeSession(id))"
         @revoke-token="(id) => send(revokeToken(id))"
@@ -178,6 +189,7 @@ async function verifyWithPasskey() {
         @confirm-setup="confirmSetup"
         @set-up-email-link="send(setUpEmailLink())"
         @add-passkey="addPasskey"
+        @cancel-passkey="cancelPasskey"
         @send-verification="(kind) => send(verifyChallenge(), { data: { kind } })"
         @verify="(kind, code) => send(verifyCode(), { data: { kind, code }, preserveState: true })"
         @verify-with-passkey="verifyWithPasskey"

@@ -1,18 +1,21 @@
 <script setup lang="ts">
 import { KeyRound } from 'lucide-vue-next';
 import { Button } from '@/stock-components/primitives/Button';
+import { PasskeyWaiting } from '@/domain-components/modules/identity/modules/authentication/components/PasskeyWaiting';
 import type { SignInPartProps } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/lib/signInPart';
 import { useTranslate } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/modules/passkey/generated/translations';
 
 /** The passkey's part of the sign-in page: one press. The connected twin also offers the passkey inside the email field where the browser can. */
-const props = defineProps<SignInPartProps<Record<string, never>> & { failed?: boolean }>();
-const emit = defineEmits<{ press: [] }>();
+const props = defineProps<SignInPartProps<Record<string, never>> & { failed?: boolean; waiting?: boolean }>();
+const emit = defineEmits<{ press: []; cancel: [] }>();
 const t = useTranslate(() => props.componentEnvironment);
 </script>
 
 <template>
     <div class="flex flex-col gap-1">
+        <PasskeyWaiting v-if="waiting" :component-environment="componentEnvironment" @cancel="emit('cancel')" />
         <Button
+            v-else
             variant="outline"
             size="lg"
             class="w-full gap-2.5 border-foreground/30"

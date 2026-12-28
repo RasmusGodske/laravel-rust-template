@@ -7,6 +7,7 @@ import {
     makeAPasskey,
     postJson,
     useAPasskey,
+    useWaitingForAPasskey,
 } from '@/connected-components/modules/identity/modules/authentication/factorRequests';
 import { SecondFactorPurePage } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_step/modules/second_factor/pages/SecondFactorPurePage';
 import type { AuthenticatorSetupShown } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_step/modules/second_factor/pages/SecondFactorPurePage/SecondFactorPurePage.vue';
@@ -29,12 +30,15 @@ const authenticatorSetup = ref<AuthenticatorSetupShown | null>(null);
 const emailCodeSent = ref(false);
 const problem = ref<'did_not_work' | 'cannot_set_up' | null>(null);
 
-async function finish(answer: { ok: boolean; data: { to?: string } | null }) {
+const { waiting: passkeyWaiting, cancel: cancelPasskey, run } = useWaitingForAPasskey();
+
+async function finish(answer: { ok: boolean; data: { to?: string } | null; stopped?: string }) {
     if (answer.ok && answer.data?.to) {
         router.visit(answer.data.to);
         return;
     }
-    problem.value = 'did_not_work';
+    // Pressing Cancel is not an error: nothing is said, and the person can try again.
+    problem.value = answer.stopped === 'cancelled' ? null : 'did_not_work';
 }
 
 async function beginSetup(kind: FactorKind) {
@@ -55,17 +59,22 @@ const passkeyRoutes = () => ({
 
 async function usePasskey() {
     await finish(
-        await useAPasskey(passkeyRoutes(), { purpose: 'verify' }, (assertion) => ({ purpose: 'verify', assertion })),
+        await run((how) =>
+            useAPasskey(passkeyRoutes(), { purpose: 'verify' }, (assertion) => ({ purpose: 'verify', assertion }), how),
+        ),
     );
 }
 
 async function setUpPasskey(name: string) {
     await finish(
-        await makeAPasskey(passkeyRoutes(), { purpose: 'setup' }, (registration) => ({
-            purpose: 'setup',
-            name,
-            registration,
-        })),
+        await run((how) =>
+            makeAPasskey(
+                passkeyRoutes(),
+                { purpose: 'setup' },
+                (registration) => ({ purpose: 'setup', name, registration }),
+                how,
+            ),
+        ),
     );
 }
 </script>
@@ -77,11 +86,13 @@ async function setUpPasskey(name: string) {
         :authenticator-setup="authenticatorSetup"
         :email-code-sent="emailCodeSent"
         :problem="problem"
+        :passkey-waiting="passkeyWaiting"
         @send="(kind) => router.visit(secondFactorChallenge(), { data: { kind } })"
         @verify="(kind, code) => router.visit(secondFactorVerify(), { data: { kind, code } })"
         @setup-begin="beginSetup"
         @setup-confirm="(kind, code) => router.visit(secondFactorSetupConfirm(), { data: { kind, code } })"
         @passkey="usePasskey"
         @passkey-setup="setUpPasskey"
+        @cancel-passkey="cancelPasskey"
     />
 </template>

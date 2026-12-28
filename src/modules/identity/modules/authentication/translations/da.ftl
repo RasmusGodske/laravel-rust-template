@@ -126,3 +126,5 @@ identity-authentication-security-activity-latest-note = Det er de seneste ændri
 identity-authentication-security-actions = Handlinger
 identity-authentication-security-passkey-signs-in = Den kan bruges til at logge ind her uden at skrive en mail. En adgangsnøgle lavet, før det var slået til, bliver måske ikke fundet på den måde: tilføj en ny, hvis log ind ikke tilbyder den.
 identity-authentication-security-passkey-second-step-only = Her er den kun et andet trin: adgangsnøgler er ikke en måde at logge ind på i denne tjeneste.
+identity-authentication-passkey-waiting-waiting-for-your-passkey = Venter på din adgangsnøgle. Hvis vinduet blev lukket, så annuller og prøv igen.
+identity-authentication-passkey-waiting-cancel = Annuller

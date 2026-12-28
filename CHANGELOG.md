@@ -10,6 +10,15 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.27.1
+
+A person who closes the browser's passkey window is not left with a button that loads for ever.
+
+- **One place for the three uses (sign in, making a passkey, the second step):** `factorRequests.ts` asks the browser through `askTheBrowser`. A refusal is caught; the wait ends when a plain Cancel drops the request (an `AbortSignal`, which also drops the browser's own request) and when the time the options state has passed (`timeout`, five minutes from the server), because some browsers and password managers never answer when their window is closed. The answer says why it stopped (`stopped`: `refused`, `cancelled`, `timed_out`). `useWaitingForAPasskey` gives a page `waiting`, `cancel` and `run`.
+- **What the person sees:** while the browser has not answered, the page shows `PasskeyWaiting` (module `identity/authentication`): that it waits, and a plain Cancel. A cancel is not an error: no red text, every way to sign in is back, and a second try works. A refusal or a time that ran out is said as "did not work", as before. On the sign-in page the passkey offered inside the email field comes back after a try that did not sign the person in.
+- Tests: refused, never answers and Cancel, never answers and the time limit, a second try, for each of the three uses; and `tests/browser/passkey-window-flow.spec.ts`, which makes and uses a passkey in a real browser with a virtual authenticator and with a browser call that never settles.
+- *Catch up:* a project that has the passkey pieces takes `factorRequests.ts` (`askTheBrowser`, `useWaitingForAPasskey`, the optional `how` of `makeAPasskey`), the `PasskeyWaiting` component with its two translations, and the `waiting`/`cancel` wiring of the three connected pages and their pure twins (`PasskeySignInPart`, `SecurityPurePage`, `SecondFactorPurePage`).
+
 ## 0.27.0
 
 Email domains on OpenID Connect providers: an address on a domain a provider owns goes straight to it, and the sign-in page asks the address first.
