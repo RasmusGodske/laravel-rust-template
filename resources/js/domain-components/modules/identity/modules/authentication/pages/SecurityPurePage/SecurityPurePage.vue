@@ -50,6 +50,7 @@ import type {
 } from '@/domain-components/modules/identity/modules/authentication/modules/factor/generated/pages';
 import type { IdentityAuthenticationSecurity } from '@/domain-components/modules/identity/modules/authentication/generated/pages';
 
+import { PasskeyWaiting } from '@/domain-components/modules/identity/modules/authentication/modules/factor/modules/passkey/components/PasskeyWaiting';
 import { useTranslate } from '@/domain-components/modules/identity/modules/authentication/generated/translations';
 
 const props = defineProps<
@@ -67,6 +68,8 @@ const props = defineProps<
         paths?: Record<string, string>;
         /** A request of this page is on its way: the dialogs show it and cannot be sent twice. */
         processing?: boolean;
+        /** A passkey request is waiting for the browser's window: it says so, with a Cancel. */
+        passkeyWaiting?: boolean;
     }
 >();
 const t = useTranslate(() => props.componentEnvironment);
@@ -129,6 +132,7 @@ const emit = defineEmits<{
     sendVerification: [kind: FactorKind];
     verify: [kind: FactorKind, code: string];
     verifyWithPasskey: [];
+    cancelPasskey: [];
     dismissProblem: [];
 }>();
 
@@ -524,8 +528,14 @@ function openSetup(kind: FactorKind) {
                 <div v-for="kind in kindsWithFactors" :key="kind" class="flex flex-wrap items-end gap-2">
                     <template v-if="kind">
                         <span class="w-40 text-sm text-foreground">{{ kindLabels[kind] }}</span>
+                        <PasskeyWaiting
+                            v-if="kind === 'passkey' && passkeyWaiting"
+                            class="grow"
+                            :component-environment="componentEnvironment"
+                            @cancel="emit('cancelPasskey')"
+                        />
                         <Button
-                            v-if="kind === 'passkey'"
+                            v-else-if="kind === 'passkey'"
                             variant="outline"
                             :disabled="processing"
                             @click="emit('verifyWithPasskey')"
@@ -1143,6 +1153,11 @@ function openSetup(kind: FactorKind) {
             :cancel-label="t('identity-authentication-security-cancel')"
             @submit="!passkeyNameError && emit('addPasskey', passkeyName.value)"
         >
+            <PasskeyWaiting
+                v-if="passkeyWaiting"
+                :component-environment="componentEnvironment"
+                @cancel="emit('cancelPasskey')"
+            />
             <FormField
                 :label="t('identity-authentication-security-name-this-passkey')"
                 :hint="t('identity-authentication-security-passkey-name-hint')"

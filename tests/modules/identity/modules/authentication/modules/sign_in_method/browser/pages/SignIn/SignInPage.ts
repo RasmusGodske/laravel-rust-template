@@ -30,4 +30,27 @@ export class SignInPage extends PageObject {
         await expect(this.page.locator(`[lang="${language}"]`).first()).toBeVisible();
         await expect(this.page.locator(`[dir="${direction}"]`).first()).toBeVisible();
     }
+
+    async pressPasskey(): Promise<void> {
+        await this.button('Sign in with a passkey').click();
+    }
+
+    /** While the browser's window has not answered the page says it waits and gives a plain Cancel, in place of the passkey button. */
+    async assertWaitingForThePasskey(): Promise<void> {
+        await expect(this.page.getByTestId('passkey-waiting')).toBeVisible();
+        await expect(this.button('Sign in with a passkey')).toHaveCount(0);
+    }
+
+    async cancelThePasskey(): Promise<void> {
+        await this.page.getByTestId('passkey-cancel').click();
+    }
+
+    /** After a Cancel: all the ways to sign in are back, and nothing is said in red, because a cancel is not an error. */
+    async assertAllWaysAreBack(): Promise<void> {
+        await expect(this.page.getByTestId('passkey-waiting')).toHaveCount(0);
+        await expect(this.page.getByTestId('passkey-failed')).toHaveCount(0);
+        await expect(this.button('Sign in with a passkey')).toBeVisible();
+        await expect(this.field('Email')).toBeEditable();
+        await expect(this.button('Sign in')).toBeVisible();
+    }
 }

@@ -44,4 +44,32 @@ export class SecurityPage extends PageObject {
         expect(first!.height, 'a card is a row, not a tall card').toBeLessThan(120);
         expect(second!.y + second!.height).toBeLessThan(this.page.viewportSize()!.height);
     }
+
+    /** Opens the dialog that makes a passkey, names it and presses the button that asks the browser. */
+    async startMakingAPasskey(name: string): Promise<void> {
+        await this.page.getByRole('button', { name: 'Create passkey' }).first().click();
+        const dialog = this.page.getByRole('dialog');
+        await dialog.getByLabel('Name this passkey').fill(name);
+        await dialog.getByRole('button', { name: 'Create passkey' }).click();
+    }
+
+    async assertWaitingForThePasskeyToBeMade(): Promise<void> {
+        await expect(this.page.getByRole('dialog').getByTestId('passkey-waiting')).toBeVisible();
+    }
+
+    /** A plain Cancel: the dialog stays, says nothing in red, and its button makes the passkey on a second try. */
+    async cancelMakingTheAPasskey(): Promise<void> {
+        const dialog = this.page.getByRole('dialog');
+        await dialog.getByTestId('passkey-cancel').click();
+        await expect(dialog.getByTestId('passkey-waiting')).toHaveCount(0);
+        await expect(dialog.getByRole('alert')).toHaveCount(0);
+    }
+
+    async tryMakingTheAPasskeyAgain(): Promise<void> {
+        await this.page.getByRole('dialog').getByRole('button', { name: 'Create passkey' }).click();
+    }
+
+    async assertPasskeyListed(name: string): Promise<void> {
+        await expect(this.page.getByText(name).first()).toBeVisible();
+    }
 }

@@ -22,6 +22,7 @@ import {
 import type { FactorKind } from '@/domain-components/modules/identity/modules/authentication/modules/factor/generated/pages';
 import type { IdentityAuthenticationSignInStepSecondFactor } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_step/generated/pages';
 
+import { PasskeyWaiting } from '@/domain-components/modules/identity/modules/authentication/modules/factor/modules/passkey/components/PasskeyWaiting';
 import { useTranslate } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_step/modules/second_factor/generated/translations';
 
 /** What an authenticator app needs to be set up: the connected twin fetches it when the person asks. */
@@ -36,6 +37,8 @@ const props = defineProps<
         emailCodeSent?: boolean;
         /** Why the last try did not work, when it did not. */
         problem?: 'did_not_work' | 'cannot_set_up' | null;
+        /** A passkey request is waiting for the browser's window: it says so, with a Cancel. */
+        passkeyWaiting?: boolean;
     }
 >();
 const t = useTranslate(() => props.componentEnvironment);
@@ -55,6 +58,7 @@ const emit = defineEmits<{
     setupBegin: [kind: FactorKind];
     setupConfirm: [kind: FactorKind, code: string];
     passkeySetup: [name: string];
+    cancelPasskey: [];
 }>();
 
 const codes = reactive<Record<string, string>>({});
@@ -71,6 +75,11 @@ const passkeyName = reactive({ value: '' });
         "
     >
         <Banner v-if="problemText" intent="destructive">{{ problemText }}</Banner>
+        <PasskeyWaiting
+            v-if="passkeyWaiting"
+            :component-environment="componentEnvironment"
+            @cancel="emit('cancelPasskey')"
+        />
 
         <div v-if="link_token && factors.length > 0" class="flex flex-col gap-2">
             <p class="text-sm text-muted-foreground">
