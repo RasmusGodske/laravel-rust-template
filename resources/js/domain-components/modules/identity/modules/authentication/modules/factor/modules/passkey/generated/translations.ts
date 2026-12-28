@@ -4,15 +4,13 @@ import type { ComponentEnvironment } from '@/stock-components/lib/componentEnvir
 
 /** The Fluent source of each language. */
 export const translationSources: Record<string, string> = {
-    "da": "identity-authentication-factor-passkey-passkey-refusal-reason-only-a-person-has-passkeys = Kun en person har adgangsnøgler.\nidentity-authentication-factor-passkey-passkey-waiting-waiting-for-your-passkey = Venter på din adgangsnøgle. Hvis vinduet blev lukket, så annuller og prøv igen.\nidentity-authentication-factor-passkey-passkey-waiting-cancel = Annuller\n",
-    "en": "identity-authentication-factor-passkey-passkey-refusal-reason-only-a-person-has-passkeys = Only a person has passkeys.\nidentity-authentication-factor-passkey-passkey-waiting-waiting-for-your-passkey = Waiting for your passkey. If its window closed, cancel and try again.\nidentity-authentication-factor-passkey-passkey-waiting-cancel = Cancel\n",
+    "da": "identity-authentication-factor-passkey-passkey-refusal-reason-only-a-person-has-passkeys = Kun en person har adgangsnøgler.\n",
+    "en": "identity-authentication-factor-passkey-passkey-refusal-reason-only-a-person-has-passkeys = Only a person has passkeys.\n",
 };
 
 /** The keys of this module's messages (those of the source language, en). */
 export type IdentityAuthenticationFactorPasskeyTranslationKey =
-    | "identity-authentication-factor-passkey-passkey-refusal-reason-only-a-person-has-passkeys"
-    | "identity-authentication-factor-passkey-passkey-waiting-waiting-for-your-passkey"
-    | "identity-authentication-factor-passkey-passkey-waiting-cancel";
+    | "identity-authentication-factor-passkey-passkey-refusal-reason-only-a-person-has-passkeys";
 
 /** The translate function of an environment given as a prop, typed with this module's keys: a key that does not exist fails the type check. */
 export const useTranslate = (environment: () => ComponentEnvironment) => translatorOf<IdentityAuthenticationFactorPasskeyTranslationKey>(environment);

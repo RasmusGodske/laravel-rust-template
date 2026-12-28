@@ -50,7 +50,7 @@ import type {
 } from '@/domain-components/modules/identity/modules/authentication/modules/factor/generated/pages';
 import type { IdentityAuthenticationSecurity } from '@/domain-components/modules/identity/modules/authentication/generated/pages';
 
-import { PasskeyWaiting } from '@/domain-components/modules/identity/modules/authentication/modules/factor/modules/passkey/components/PasskeyWaiting';
+import { PasskeyWaiting } from '@/domain-components/modules/identity/modules/authentication/components/PasskeyWaiting';
 import { useTranslate } from '@/domain-components/modules/identity/modules/authentication/generated/translations';
 
 const props = defineProps<

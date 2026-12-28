@@ -126,3 +126,5 @@ identity-authentication-security-activity-latest-note = These are the latest cha
 identity-authentication-security-actions = Actions
 identity-authentication-security-passkey-signs-in = It can be used to sign in here with no email typed. A passkey made before passkey sign-in was on may not be found that way: add a new one if sign-in does not offer it.
 identity-authentication-security-passkey-second-step-only = Here it is only a second step: passkeys are not a way to sign in on this service.
+identity-authentication-passkey-waiting-waiting-for-your-passkey = Waiting for your passkey. If its window closed, cancel and try again.
+identity-authentication-passkey-waiting-cancel = Cancel

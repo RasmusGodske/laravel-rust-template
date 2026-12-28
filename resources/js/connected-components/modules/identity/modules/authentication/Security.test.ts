@@ -7,6 +7,7 @@ import { desktopEnvironment } from '@/domain-components/modules/support/modules/
 import {
     securityNoFactorsFixture,
     securityFixture,
+    securityStaleFixture,
 } from '@/domain-components/modules/identity/modules/authentication/pages/SecurityPurePage/SecurityPurePage.fixtures';
 
 const posts: Array<{ ok: boolean }> = [];
@@ -26,7 +27,10 @@ vi.mock('@/connected-components/modules/identity/modules/authentication/factorRe
 }));
 
 import { useToasts } from '@/stock-components/lib/toasts';
-import { makeAPasskey } from '@/connected-components/modules/identity/modules/authentication/factorRequests';
+import {
+    makeAPasskey,
+    useAPasskey,
+} from '@/connected-components/modules/identity/modules/authentication/factorRequests';
 import Security from './Security.vue';
 
 const mount = (attrs: Record<string, unknown> = {}) =>
@@ -92,6 +96,36 @@ describe('Security (the connected page)', () => {
         await vi.waitFor(() => expect(makeAPasskey).toHaveBeenCalledTimes(2));
         // The second try was given its own signal, not the dropped one.
         const signals = vi.mocked(makeAPasskey).mock.calls.map((call) => (call[3] as { signal: AbortSignal }).signal);
+        expect(signals[0]!.aborted).toBe(true);
+        expect(signals[1]!.aborted).toBe(false);
+    });
+
+    it('waits for the passkey that proves it is you with a plain Cancel, says nothing red when it is pressed, and a second try works', async () => {
+        const waitsUntilDropped = (_r: unknown, _b: unknown, _c: unknown, how: { signal?: AbortSignal }) =>
+            new Promise((resolve) =>
+                how.signal?.addEventListener('abort', () =>
+                    resolve({ ok: false, status: 0, data: null, stopped: 'cancelled' }),
+                ),
+            );
+        vi.mocked(useAPasskey).mockReset();
+        vi.mocked(useAPasskey).mockImplementationOnce(waitsUntilDropped as never);
+        render(Security, {
+            props: { ...securityStaleFixture, section: 'factors' },
+            global: {
+                provide: { [ComponentEnvironmentKey as symbol]: { ...desktopEnvironment(), viewport: document.body } },
+            },
+        });
+        await userEvent.click(screen.getByRole('button', { name: 'Use passkey' }));
+        expect(await screen.findByTestId('passkey-waiting')).toBeTruthy();
+        await userEvent.click(screen.getByTestId('passkey-cancel'));
+        await vi.waitFor(() => expect(screen.queryByTestId('passkey-waiting')).toBeNull());
+        expect(document.body.textContent).not.toContain('did not work');
+        expect(screen.getByRole('button', { name: 'Use passkey' })).toBeTruthy();
+
+        vi.mocked(useAPasskey).mockResolvedValueOnce({ ok: true, status: 200, data: null });
+        await userEvent.click(screen.getByRole('button', { name: 'Use passkey' }));
+        await vi.waitFor(() => expect(useAPasskey).toHaveBeenCalledTimes(2));
+        const signals = vi.mocked(useAPasskey).mock.calls.map((call) => (call[3] as { signal: AbortSignal }).signal);
         expect(signals[0]!.aborted).toBe(true);
         expect(signals[1]!.aborted).toBe(false);
     });

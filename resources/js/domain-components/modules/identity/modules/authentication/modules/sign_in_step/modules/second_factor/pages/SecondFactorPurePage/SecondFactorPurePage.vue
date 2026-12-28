@@ -6,6 +6,7 @@ Reasons, in order:
   1. Use a factor they have (a code, a link, a passkey).
   2. Set up a first factor, where they have none.
 Not here: changing their factors afterwards (Sign-in and security).
+UX decisions: action-feedback.failed
 -->
 <script setup lang="ts">
 import { reactive, computed } from 'vue';
@@ -22,7 +23,7 @@ import {
 import type { FactorKind } from '@/domain-components/modules/identity/modules/authentication/modules/factor/generated/pages';
 import type { IdentityAuthenticationSignInStepSecondFactor } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_step/generated/pages';
 
-import { PasskeyWaiting } from '@/domain-components/modules/identity/modules/authentication/modules/factor/modules/passkey/components/PasskeyWaiting';
+import { PasskeyWaiting } from '@/domain-components/modules/identity/modules/authentication/components/PasskeyWaiting';
 import { useTranslate } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_step/modules/second_factor/generated/translations';
 
 /** What an authenticator app needs to be set up: the connected twin fetches it when the person asks. */
