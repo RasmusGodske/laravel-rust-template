@@ -1,13 +1,15 @@
 use laravel::str::Uuid;
 
 use crate::modules::app_setting::AppSettingQueryService;
-use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::role_handlers::web::index;
+use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::role_handlers::web::{
+    fake_choose, index, redirect,
+};
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::{
-    OidcGoStraightDeclarationService, OidcProviderQueryService, OidcSignInDeletionService,
+    OidcFakeProviderService, OidcGoStraightDeclarationService, OidcProviderQueryService, OidcSignInDeletionService,
 };
 use crate::modules::identity::modules::authentication::modules::sign_in_registry::{
-    SignInMethodRegistration, SignInRegistryFuture, SignInRegistryGroup, SignInRegistryPage, SignInRegistrySetting,
-    SignInRegistrySwitch,
+    SignInMethodRegistration, SignInNextStep, SignInRegistryFuture, SignInRegistryGroup, SignInRegistryPage,
+    SignInRegistrySetting, SignInRegistrySwitch,
 };
 use crate::modules::identity::modules::authentication::modules::sign_in_setting::SignInSettingQueryService;
 use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
@@ -47,7 +49,9 @@ impl OidcRegistrationService {
 
     /// On when at least one provider is active (switched on, and complete).
     fn state() -> SignInRegistryFuture<bool> {
-        Box::pin(async move { Ok(!OidcProviderQueryService::active().await?.is_empty()) })
+        Box::pin(async move {
+            Ok(!OidcProviderQueryService::active().await?.is_empty() || OidcFakeProviderService::is_set_up())
+        })
     }
 
     /// The providers' buttons, when there are any.
@@ -82,6 +86,54 @@ impl OidcRegistrationService {
         })
     }
 
+    /// Whether any provider in use (or the development provider) owns an email domain: only then can an address decide anything.
+    fn owns_a_domain() -> SignInRegistryFuture<bool> {
+        Box::pin(async move {
+            Ok(OidcProviderQueryService::active()
+                .await?
+                .iter()
+                .any(|provider| !provider.email_domains.is_empty())
+                || OidcFakeProviderService::owns_any_domain())
+        })
+    }
+
+    /// An address on a domain a provider owns goes straight to that provider. It depends on the domain and the providers' settings only, never on whether the
+    /// address has an account here.
+    fn next_step(email: &str) -> SignInRegistryFuture<Option<SignInNextStep>> {
+        let email = email.trim().to_lowercase();
+        let domain = email.rsplit_once('@').map(|(_, domain)| domain.trim().to_lowercase());
+        Box::pin(async move {
+            let Some(domain) = domain else {
+                return Ok(None);
+            };
+            Ok(match OidcProviderQueryService::owner_of_domain(&domain).await? {
+                Some(provider) => Some(SignInNextStep::Redirect(RoutePathQueryService::of(
+                    redirect,
+                    provider.key,
+                )?)),
+                None if OidcFakeProviderService::owns_domain(&domain) => {
+                    // The stand-in for the provider's own screen starts with the address the person typed (a real provider would take it as a login hint).
+                    let path = RoutePathQueryService::of(fake_choose, ())?;
+                    Some(SignInNextStep::Redirect(format!(
+                        "{path}?email={}",
+                        Self::encoded(&email)
+                    )))
+                }
+                None => None,
+            })
+        })
+    }
+
+    /// A query value: everything but letters, digits and a few marks as `%` and two hex digits.
+    fn encoded(text: &str) -> String {
+        text.bytes()
+            .map(|byte| match byte {
+                b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'.' | b'_' => char::from(byte).to_string(),
+                other => format!("%{other:02X}"),
+            })
+            .collect()
+    }
+
     fn forget(user_id: Uuid) -> SignInRegistryFuture<()> {
         Box::pin(async move { OidcSignInDeletionService::forget(user_id).await })
     }
@@ -92,5 +144,6 @@ inventory::submit! {
         .in_group(SignInRegistryGroup::OnePress)
         .with_page(OidcRegistrationService::page_data)
         .with_go_straight(OidcRegistrationService::go_straight)
+        .with_next_step(OidcRegistrationService::next_step, OidcRegistrationService::owns_a_domain)
         .with_forget(OidcRegistrationService::forget)
 }

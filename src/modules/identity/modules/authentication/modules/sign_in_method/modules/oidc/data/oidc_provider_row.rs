@@ -11,6 +11,8 @@ pub struct OidcProviderRow {
     pub secret_is_set: bool,
     pub groups_claim: String,
     pub admin_group: String,
+    /// The email domains it owns, comma separated.
+    pub email_domains: String,
     /// The flag an admin or the deployment set.
     pub active: bool,
     /// Whether the sign-in page uses it: active, not overridden by the deployment, and with an address, a client id and a secret.

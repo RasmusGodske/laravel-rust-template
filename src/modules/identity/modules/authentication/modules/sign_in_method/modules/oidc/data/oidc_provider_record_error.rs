@@ -48,6 +48,7 @@ impl OidcProviderRecordError {
             (OidcRefusalReason::InvalidKey, "key"),
             (OidcRefusalReason::KeyTaken, "key"),
             (OidcRefusalReason::InvalidIssuer, "issuer"),
+            (OidcRefusalReason::EmailDomainTaken, "email_domains"),
             (OidcRefusalReason::SecretNeeded, "client_secret"),
             (OidcRefusalReason::SecretNeededForNewIssuer, "client_secret"),
         ]

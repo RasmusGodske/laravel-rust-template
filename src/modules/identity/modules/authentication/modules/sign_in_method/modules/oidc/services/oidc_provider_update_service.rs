@@ -23,11 +23,17 @@ impl OidcProviderUpdateService {
         issuer: &str,
         new_secret_given: bool,
         active: bool,
+        domains: &[String],
     ) -> laravel::Result<ActionCheck> {
         let refusal = if OidcProviderQueryService::is_set_by_deployment(key) {
             Some(OidcRefusalReason::ProviderSetByDeployment)
         } else if OidcProviderFields::checked_issuer(issuer).is_err() {
             Some(OidcRefusalReason::InvalidIssuer)
+        } else if OidcProviderQueryService::another_owner_of_any(key, domains)
+            .await?
+            .is_some()
+        {
+            Some(OidcRefusalReason::EmailDomainTaken)
         } else if !new_secret_given
             && OidcProviderFields::origin_of(issuer) != OidcProviderFields::origin_of(stored_issuer)
         {
@@ -49,9 +55,16 @@ impl OidcProviderUpdateService {
         laravel::db::transaction(async |_| {
             let key = row.key.clone();
             let secret_given = fields.client_secret.is_some();
-            if let Some(refusal) = Self::can_change(&key, &row.issuer, &fields.issuer, secret_given, fields.active)
-                .await?
-                .refusal
+            if let Some(refusal) = Self::can_change(
+                &key,
+                &row.issuer,
+                &fields.issuer,
+                secret_given,
+                fields.active,
+                &fields.email_domains,
+            )
+            .await?
+            .refusal
             {
                 return Err(laravel::Error::msg(refusal.message));
             }
@@ -62,8 +75,10 @@ impl OidcProviderUpdateService {
                 client_secret,
                 groups_claim,
                 admin_group,
+                email_domains,
                 active,
             } = fields;
+            let email_domains = email_domains.join(",");
             match client_secret {
                 Some(secret) => {
                     update!(row {
@@ -73,6 +88,7 @@ impl OidcProviderUpdateService {
                         client_secret_encrypted: secret,
                         groups_claim,
                         admin_group,
+                        email_domains,
                         active
                     })
                     .await?;
@@ -84,6 +100,7 @@ impl OidcProviderUpdateService {
                         client_id,
                         groups_claim,
                         admin_group,
+                        email_domains,
                         active
                     })
                     .await?;

@@ -15,6 +15,7 @@ export const oidcShowFixture: IdentityAuthenticationSignInMethodOidcShow = {
         secret_is_set: true,
         groups_claim: 'groups',
         admin_group: '',
+        email_domains: '',
         active: true,
         in_use: true,
         source: 'saved',

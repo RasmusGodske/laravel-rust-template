@@ -13,4 +13,4 @@ Held against the brief (grouping, only what works), the UX decisions it names (`
 - `nothing-works-*`: a guest reads no variable name; the log and Settings name them.
 - `settings-on-not-shown-*` and `settings-refused-*`: the reason stands directly under the email link's own line; a save that leaves no way that works is refused with the reasons.
 
-Not here: the two steps of the email-first page (they need a provider that owns an email domain, in the next pull request).
+- `steps-*-step-1-*` and `steps-*-step-2-*` (pull request of the email domains): the email-first page when a provider owns an email domain, in four cases. Step one: the providers, the passkey, the line, the address and Continue. Step two: the address kept with "Use another email", and the ways that take it. Taken as in production (no development provider).

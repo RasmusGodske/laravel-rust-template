@@ -41,6 +41,13 @@ impl OidcProviderQueryService {
             client_secret: row.client_secret_encrypted.to_string(),
             groups_claim: row.groups_claim.clone(),
             admin_group: row.admin_group.clone(),
+            email_domains: row
+                .email_domains
+                .split(',')
+                .map(str::trim)
+                .filter(|domain| !domain.is_empty())
+                .map(str::to_owned)
+                .collect(),
             active: row.active,
             source: OidcProviderSource::Saved,
             overridden,
@@ -72,6 +79,29 @@ impl OidcProviderQueryService {
             .into_iter()
             .filter(OidcProviderConfig::is_in_use)
             .collect())
+    }
+
+    /// The provider in use that owns this email domain, if any: the deployment's first. One domain belongs to at most one provider, so there is at most one.
+    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn owner_of_domain(
+        domain: &str,
+    ) -> laravel::Result<Option<OidcProviderConfig>> {
+        Ok(Self::active()
+            .await?
+            .into_iter()
+            .find(|provider| provider.email_domains.iter().any(|owned| owned == domain)))
+    }
+
+    /// The key of another provider (any source, in use or not) that already owns one of these domains, if there is one.
+    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn another_owner_of_any(
+        key: &str,
+        domains: &[String],
+    ) -> laravel::Result<Option<String>> {
+        Ok(Self::all()
+            .await?
+            .into_iter()
+            .filter(|provider| provider.key != key && !provider.overridden)
+            .find(|provider| provider.email_domains.iter().any(|owned| domains.contains(owned)))
+            .map(|provider| provider.key))
     }
 
     /// Whether this provider is the last active one and nothing else lets people sign in. Switching it off or removing it would lock everyone out.
@@ -131,7 +161,7 @@ impl OidcProviderQueryService {
         let mut buttons = Self::provider_buttons().await?;
         if OidcFakeProviderService::available() {
             buttons.push(OidcProviderButton {
-                label: "dev".to_owned(),
+                label: OidcFakeProviderService::label(),
                 href: RoutePathQueryService::of(fake_choose, ())?,
             });
         }

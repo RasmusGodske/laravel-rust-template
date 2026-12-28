@@ -577,7 +577,10 @@ async fn a_provider_whose_token_endpoint_is_not_the_issuers_is_not_sent_the_secr
         .with_cookies_from(&admin)
         .form([("methods", "password,oidc")])
         .await;
-    app.get("/auth/sign-in/oidc/odd").await.assert_not_found();
+    app.get("/auth/sign-in/oidc/odd").await.assert_invalid_messages(&[(
+        "provider",
+        "Odd cannot be reached right now. Try again, or use another way.",
+    )]);
     http.assert_not_sent(|request| request.url().contains("elsewhere.example.net"));
     Ok(())
 }
@@ -626,7 +629,10 @@ async fn a_configuration_that_names_another_issuer_is_not_believed_and_the_visit
         }),
     )
     .await;
-    app.get("/auth/sign-in/oidc/odd").await.assert_not_found();
+    app.get("/auth/sign-in/oidc/odd").await.assert_invalid_messages(&[(
+        "provider",
+        "Odd cannot be reached right now. Try again, or use another way.",
+    )]);
     http.assert_not_sent(|request| request.url().contains("/token"));
     Ok(())
 }

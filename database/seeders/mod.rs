@@ -23,6 +23,9 @@ use crate::modules::support::modules::development::modules::fake_data::FakeDataS
 /// The dev login. It exists only in the seed: nothing in production creates it.
 const ADMIN_EMAIL: &str = "admin@example.com";
 const USER_EMAIL: &str = "user@example.com";
+/// A person on the domain the development provider owns on a machine that sets `OIDC_FAKE_EMAIL_DOMAINS=company.example`: typing her address on the sign-in page
+/// takes the whole way through (the provider, then back in as her).
+const COMPANY_USER_EMAIL: &str = "anna@company.example";
 const DEV_PASSWORD: &str = "dev-password-1234";
 /// The seed of the fake data: change it and every name changes, keep it and a fresh database is always the same.
 const FAKE_DATA_SEED: u64 = 2026;
@@ -46,9 +49,24 @@ fn refused(what: &str) -> laravel::Error {
     laravel::Error::msg(format!("the seed could not {what}"))
 }
 
+/// Makes the person on the company domain, once: with a password like the others, so she can also sign in the plain way.
+async fn make_the_company_user(admin: &Actor) -> laravel::Result<()> {
+    if UserIdentityService::find_by_email(COMPANY_USER_EMAIL).await?.is_some() {
+        return Ok(());
+    }
+    let person: UserNewInput = input(serde_json::json!({ "name": "Anna Company", "email": COMPANY_USER_EMAIL }))?;
+    let RegistrationOutcome::Created(id) = RegistrationCreationOnBehalfService::new(admin).invite(person).await? else {
+        return Err(refused("create the person on the company domain"));
+    };
+    PasswordSignInUpdateService::set(id, DEV_PASSWORD).await?;
+    Ok(())
+}
+
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
-    if UserIdentityService::find_by_email(ADMIN_EMAIL).await?.is_some() {
+    if let Some(admin) = UserIdentityService::find_by_email(ADMIN_EMAIL).await? {
+        // A database seeded before she was part of the seed gets her now, and nothing else changes.
+        make_the_company_user(&Actor::user(admin.id)).await?;
         println!("Dev login: {ADMIN_EMAIL} / {DEV_PASSWORD} (admin), {USER_EMAIL} / {DEV_PASSWORD} (normal user)");
         return Ok(());
     }
@@ -68,6 +86,7 @@ pub async fn database() -> laravel::Result<()> {
         return Err(refused("create the user"));
     };
     PasswordSignInUpdateService::set(user_id, DEV_PASSWORD).await?;
+    make_the_company_user(&admin).await?;
 
     let mut people = vec![user_id];
     for number in 1..=PEOPLE {

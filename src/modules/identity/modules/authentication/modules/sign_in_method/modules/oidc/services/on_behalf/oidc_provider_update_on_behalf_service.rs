@@ -29,6 +29,13 @@ impl<'a> OidcProviderUpdateOnBehalfService<'a> {
         if let Some(refusal) = self.update_any_check().await.refusal {
             return Err(OidcProviderRecordError::Refused(refusal));
         }
+        let email_domains =
+            OidcProviderFields::checked_domains(input.email_domains.as_deref()).map_err(|text_key| {
+                OidcProviderRecordError::Invalid {
+                    field: "email_domains",
+                    message: TranslationQueryService::text_now(text_key, &[]),
+                }
+            })?;
         let provider = OidcProviderQueryService::find(key)
             .await?
             .ok_or(OidcProviderRecordError::NotFound)?;
@@ -45,6 +52,7 @@ impl<'a> OidcProviderUpdateOnBehalfService<'a> {
                 &input.issuer,
                 secret.is_some(),
                 input.active.unwrap_or(provider.active),
+                &email_domains,
             )
             .await?,
         ])
@@ -70,6 +78,7 @@ impl<'a> OidcProviderUpdateOnBehalfService<'a> {
                 client_secret: secret,
                 groups_claim: OidcProviderFields::groups_claim_of(input.groups_claim.as_deref()),
                 admin_group: input.admin_group.clone().unwrap_or_default().trim().to_owned(),
+                email_domains,
                 active: input.active.unwrap_or(provider.active),
             },
         )

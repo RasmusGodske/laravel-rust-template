@@ -16,6 +16,8 @@ pub struct OidcProvider {
     pub client_secret_encrypted: Encrypted<String>,
     pub groups_claim: String,
     pub admin_group: String,
+    /// The email domains this provider owns, comma separated and lowercase: an address on one is sent straight to this provider. Empty: none.
+    pub email_domains: String,
     /// Whether the provider is in use: only an active provider has a button on the sign-in page.
     pub active: bool,
     pub created_at: Timestamp,

@@ -23,6 +23,8 @@ pub(in crate::modules::identity::modules::authentication::modules::sign_in_metho
     InvalidIssuer,
     /// A rule about the provider itself: a provider is added with its client secret.
     SecretNeeded,
+    /// A rule about the provider itself: one email domain belongs to at most one provider.
+    EmailDomainTaken,
     /// A rule about the provider itself: the saved client secret is sent to the issuer's own origin, so an issuer on another origin needs the secret typed again.
     SecretNeededForNewIssuer,
 }
@@ -39,6 +41,7 @@ impl RefusalReason for OidcRefusalReason {
             Self::KeyTaken => "oidc.key_taken",
             Self::InvalidIssuer => "oidc.invalid_issuer",
             Self::SecretNeeded => "oidc.secret_needed",
+            Self::EmailDomainTaken => "oidc.email_domain_taken",
             Self::SecretNeededForNewIssuer => "oidc.secret_needed_for_new_issuer",
         }
     }
@@ -78,6 +81,10 @@ impl RefusalReason for OidcRefusalReason {
             ),
             Self::SecretNeeded => TranslationQueryService::text_now(
                 "identity-authentication-sign-in-method-oidc-provider-secret-needed",
+                &[],
+            ),
+            Self::EmailDomainTaken => TranslationQueryService::text_now(
+                "identity-authentication-sign-in-method-oidc-provider-email-domain-taken",
                 &[],
             ),
             Self::SecretNeededForNewIssuer => TranslationQueryService::text_now(

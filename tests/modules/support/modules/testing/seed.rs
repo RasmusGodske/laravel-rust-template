@@ -19,8 +19,8 @@ async fn seeding_an_empty_database_succeeds_and_the_printed_login_works(app: App
         .await
         .assert_ok();
 
-    // An admin, a normal user and twelve more people, three service accounts, twenty cars and their activity.
-    assert_eq!(laravel::db::table("users").count().await?, 14);
+    // An admin, a normal user, a person on the company domain and twelve more people, three service accounts, twenty cars and their activity.
+    assert_eq!(laravel::db::table("users").count().await?, 15);
     assert_eq!(laravel::db::table("service_accounts").count().await?, 3);
     assert_eq!(laravel::db::table("cars").count().await?, 20);
     assert!(laravel::db::table("activity_entries").count().await? >= 40);

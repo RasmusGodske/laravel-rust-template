@@ -26,7 +26,17 @@ import { useTranslate } from '@/domain-components/modules/identity/modules/authe
 const props = defineProps<
     IdentityAuthenticationSignInMethodOidcShow & {
         errors: Partial<
-            Record<'key' | 'label' | 'issuer' | 'client_id' | 'client_secret' | 'groups_claim' | 'admin_group', string>
+            Record<
+                | 'key'
+                | 'label'
+                | 'issuer'
+                | 'client_id'
+                | 'client_secret'
+                | 'groups_claim'
+                | 'admin_group'
+                | 'email_domains',
+                string
+            >
         >;
         processing: boolean;
         componentEnvironment: ComponentEnvironment;

@@ -10,7 +10,8 @@ import type { OidcProviderRow } from '../../generated/pages';
 
 import { useTranslate } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/generated/translations';
 
-type Fields = 'key' | 'label' | 'issuer' | 'client_id' | 'client_secret' | 'groups_claim' | 'admin_group';
+type Fields =
+    'key' | 'label' | 'issuer' | 'client_id' | 'client_secret' | 'groups_claim' | 'admin_group' | 'email_domains';
 type ErrorFields = Fields | 'active';
 type Values = Record<Fields, string> & { active: boolean };
 
@@ -38,6 +39,7 @@ const values = reactive<Omit<Values, 'active'>>({
     client_secret: '',
     groups_claim: props.provider?.groups_claim ?? 'groups',
     admin_group: props.provider?.admin_group ?? '',
+    email_domains: props.provider?.email_domains ?? '',
 });
 
 /** The key is chosen once and never changed: people's links hang on it. */
@@ -92,6 +94,13 @@ const fields = computed<
         key: 'admin_group',
         label: t('identity-authentication-sign-in-method-oidc-provider-admin-group-label'),
         description: t('identity-authentication-sign-in-method-oidc-provider-admin-group-description'),
+        kind: 'text',
+        locked: false,
+    },
+    {
+        key: 'email_domains',
+        label: t('identity-authentication-sign-in-method-oidc-provider-email-domains-label'),
+        description: t('identity-authentication-sign-in-method-oidc-provider-email-domains-description'),
         kind: 'text',
         locked: false,
     },

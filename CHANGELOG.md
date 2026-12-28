@@ -10,6 +10,14 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.27.0
+
+Email domains on OpenID Connect providers: an address on a domain a provider owns goes straight to it, and the sign-in page asks the address first.
+
+- **A provider owns email domains** (`oidc_providers.email_domains`, a field on the provider's page, `OIDC_<KEY>_EMAIL_DOMAINS` for the deployment's providers). An address on one is sent straight to that provider by the method's `next_step` answer. The registration may answer `next_step(address)`; when some way that is on does, the sign-in page is **email first**: `POST /auth/sign-in/next` (limited per address, hashed in the cache, and per client) either sends the address to the provider or shows step two: the address kept in the session, "Use another email", and the ways that take it; otherwise email and ways stand on one page as before. A link that brings an address (`/auth/sign-in?email=...`) starts on step one with it filled in; reload and Back behave. One domain belongs to at most one provider; a page refuses a second owner. The answer depends on the domain and the configuration only, never on whether an account exists; a project that adds a rule of its own to it tells visitors whether an address has an account (the README says so).
+- **A migration of its own** adds the column (`2026_12_26_000020_add_email_domains_to_oidc_providers`): the OpenID Connect method owns it, and deleting the method deletes it with its other files.
+- *Catch up:* take 0.26.0 first. Then the column and its migration, its entry in `personal-data-register.json`, the provider's fields, services and page (`email_domains`), the registration's `next_step` (`with_next_step`) and the family's step (`sign_in_next`, its route, `SignInMethodNextQueryService`), the page's `email_first`, `email` and `email_hint` and the email group's two steps, and the tests; run `npm run types:generate` and `npm run log-events:generate`. A project that never sets a domain changes nothing on the page.
+
 ## 0.26.0
 
 The sign-in page is made of the sign-in methods themselves, and shows only what works.

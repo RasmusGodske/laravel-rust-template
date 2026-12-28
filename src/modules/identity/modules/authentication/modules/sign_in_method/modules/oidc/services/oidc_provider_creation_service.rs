@@ -14,12 +14,13 @@ use crate::modules::support::modules::runtime::modules::action_check::ActionChec
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) struct OidcProviderCreationService;
 
 impl OidcProviderCreationService {
-    /// May a provider be added with this key, issuer and secret? The key is valid and not taken (the deployment's included: people's links hang on it), the
-    /// issuer is a web address, and a secret is given.
+    /// May a provider be added with this key, issuer, secret and email domains? The key is valid and not taken (the deployment's included: people's links hang on it), the
+    /// issuer is a web address, no domain is another provider's, and a secret is given.
     pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn can_create(
         key: &str,
         issuer: &str,
         secret: &str,
+        domains: &[String],
     ) -> laravel::Result<ActionCheck> {
         let refusal = if !OidcProviderConfig::is_valid_key(key) {
             Some(OidcRefusalReason::InvalidKey)
@@ -31,6 +32,11 @@ impl OidcProviderCreationService {
             Some(OidcRefusalReason::KeyTaken)
         } else if OidcProviderFields::checked_issuer(issuer).is_err() {
             Some(OidcRefusalReason::InvalidIssuer)
+        } else if OidcProviderQueryService::another_owner_of_any(key, domains)
+            .await?
+            .is_some()
+        {
+            Some(OidcRefusalReason::EmailDomainTaken)
         } else if secret.trim().is_empty() {
             Some(OidcRefusalReason::SecretNeeded)
         } else {
@@ -48,6 +54,7 @@ impl OidcProviderCreationService {
             &key,
             &fields.issuer,
             fields.client_secret.as_deref().unwrap_or_default(),
+            &fields.email_domains,
         )
         .await?
         .refusal
@@ -63,6 +70,7 @@ impl OidcProviderCreationService {
                 client_secret_encrypted: fields.client_secret.unwrap_or_default(),
                 groups_claim: fields.groups_claim,
                 admin_group: fields.admin_group,
+                email_domains: fields.email_domains.join(","),
                 active: fields.active,
             })
             .await?;

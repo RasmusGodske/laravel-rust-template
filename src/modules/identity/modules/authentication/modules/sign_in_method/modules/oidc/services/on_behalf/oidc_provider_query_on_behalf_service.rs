@@ -34,6 +34,7 @@ impl<'a> OidcProviderQueryOnBehalfService<'a> {
             secret_is_set: !provider.client_secret.is_empty(),
             groups_claim: provider.groups_claim.clone(),
             admin_group: provider.admin_group.clone(),
+            email_domains: provider.email_domains.join(","),
             active: provider.active,
             in_use: provider.is_in_use(),
             source: provider.source.name().to_owned(),

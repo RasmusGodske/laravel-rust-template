@@ -22,7 +22,15 @@ const props = defineProps<
     IdentityAuthenticationSignInMethodOidcNew & {
         errors: Partial<
             Record<
-                'key' | 'label' | 'issuer' | 'client_id' | 'client_secret' | 'groups_claim' | 'admin_group' | 'active',
+                | 'key'
+                | 'label'
+                | 'issuer'
+                | 'client_id'
+                | 'client_secret'
+                | 'groups_claim'
+                | 'admin_group'
+                | 'email_domains'
+                | 'active',
                 string
             >
         >;
