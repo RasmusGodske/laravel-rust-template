@@ -48,11 +48,9 @@ impl OidcRefreshGrantService {
                     }),
             };
         }
-        // The answers that say the person (or the grant they gave) is not let in any more: the standard ones of a token endpoint.
-        let refused = matches!(
-            body["error"].as_str(),
-            Some("invalid_grant" | "access_denied" | "unauthorized_client")
-        );
+        // The answers that say the person (or the grant they gave) is not let in any more. `unauthorized_client` is not one: it says this client may not use
+        // refresh tokens (its setup), which is nothing about the person (RFC 6749 section 5.2).
+        let refused = matches!(body["error"].as_str(), Some("invalid_grant" | "access_denied"));
         if (status.as_u16() == 400 || status.as_u16() == 401 || status.as_u16() == 403) && refused {
             OidcRefreshOutcome::Ended
         } else {
