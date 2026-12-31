@@ -137,3 +137,60 @@ async fn a_redirect_the_client_did_not_register_is_refused_not_followed(app: App
     );
     app.get(&url).with_cookies_from(&session).await.assert_bad_request();
 }
+
+fn app_whose_machine_paths_have_an_address_of_their_own() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("APP_URL", "https://people.example.com"),
+            ("MCP_PUBLIC_URL", "https://machines.example.com/"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = app_whose_machine_paths_have_an_address_of_their_own)]
+async fn the_machine_paths_are_told_at_their_own_address_and_the_page_that_asks_a_person_at_the_peoples(
+    app: Application,
+) {
+    let resource = app.get("/.well-known/oauth-protected-resource").await.json();
+    assert_eq!(resource["resource"], "https://machines.example.com/api/mcp");
+    assert_eq!(
+        resource["authorization_servers"],
+        json!(["https://machines.example.com"])
+    );
+
+    let server = app.get("/.well-known/oauth-authorization-server").await.json();
+    assert_eq!(server["issuer"], "https://machines.example.com");
+    assert_eq!(server["token_endpoint"], "https://machines.example.com/api/oauth/token");
+    assert_eq!(
+        server["registration_endpoint"],
+        "https://machines.example.com/api/oauth/register"
+    );
+    // A person's browser opens the consent page, which is where people are.
+    assert_eq!(
+        server["authorization_endpoint"],
+        "https://people.example.com/app/oauth/authorize"
+    );
+
+    // The refusal that sends an app to discover points at the machine address too.
+    let refused = app.post("/api/mcp").await;
+    assert_eq!(refused.status(), 401);
+    assert!(
+        refused
+            .header("www-authenticate")
+            .unwrap()
+            .contains("https://machines.example.com/.well-known/oauth-protected-resource"),
+        "{:?}",
+        refused.header("www-authenticate")
+    );
+}
+
+#[laravel::test(app = ::app::modules::support::modules::testing::create)]
+async fn with_no_address_of_their_own_the_machine_paths_are_at_the_one_address(app: Application) {
+    let server = app.get("/.well-known/oauth-authorization-server").await.json();
+    let people = server["authorization_endpoint"]
+        .as_str()
+        .unwrap()
+        .trim_end_matches("/app/oauth/authorize");
+    assert_eq!(server["token_endpoint"], format!("{people}/api/oauth/token"));
+    assert_eq!(server["issuer"], people);
+}

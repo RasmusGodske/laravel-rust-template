@@ -4,6 +4,8 @@ level: platform
 depends_on:
   - module: identity/actor
     reason: Every tool call acts as an Actor.
+  - module: mcp/app
+    reason: The `401` challenge names the address machines reach the metadata by, which the OAuth module owns (`OauthAddressQueryService`).
   - crate: laravel_mcp
     reason: The framework's MCP support, with the server, the tools and the streamable HTTP transport.
 ---

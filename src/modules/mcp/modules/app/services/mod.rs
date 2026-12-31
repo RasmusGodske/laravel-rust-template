@@ -3,6 +3,7 @@ mod mcp_app_authorization_service;
 mod mcp_app_creation_service;
 mod mcp_app_query_service;
 mod mcp_app_update_service;
+mod oauth_address_query_service;
 mod oauth_client_creation_service;
 mod oauth_client_query_service;
 mod oauth_code_creation_service;
@@ -17,6 +18,7 @@ pub(in crate::modules::mcp::modules::app) use mcp_app_authorization_service::Mcp
 pub(in crate::modules::mcp::modules::app) use mcp_app_creation_service::McpAppCreationService;
 pub(in crate::modules::mcp::modules::app) use mcp_app_query_service::McpAppQueryService;
 pub(in crate::modules::mcp::modules::app) use mcp_app_update_service::McpAppUpdateService;
+pub use oauth_address_query_service::OauthAddressQueryService;
 pub(in crate::modules::mcp::modules::app) use oauth_client_creation_service::OauthClientCreationService;
 pub(in crate::modules::mcp::modules::app) use oauth_client_query_service::OauthClientQueryService;
 pub(in crate::modules::mcp::modules::app) use oauth_code_creation_service::OauthCodeCreationService;
