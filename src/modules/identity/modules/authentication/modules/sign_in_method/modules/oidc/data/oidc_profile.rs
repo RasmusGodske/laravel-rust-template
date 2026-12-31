@@ -7,4 +7,6 @@ pub(in crate::modules::identity::modules::authentication::modules::sign_in_metho
     pub email: Option<String>,
     pub email_verified: bool,
     pub groups: Vec<String>,
+    /// The refresh token, when the provider gave one (it does when it was asked for `offline_access` and allows it).
+    pub grant: Option<super::OidcGrant>,
 }

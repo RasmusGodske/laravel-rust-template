@@ -14,7 +14,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::data::{
-    OidcProfile, OidcProviderConfig, OidcProviderError,
+    OidcGrant, OidcProfile, OidcProviderConfig, OidcProviderError, OidcRefreshOutcome,
 };
 
 /// Where the pending login is kept in the session: the state, the nonce and the PKCE verifier. It is used once.
@@ -136,7 +136,7 @@ impl OidcAuthorizationCodeFlowService {
             ("response_type", "code"),
             ("client_id", provider.client_id.as_str()),
             ("redirect_uri", &Self::redirect_uri(callback_path)),
-            ("scope", "openid profile email"),
+            ("scope", "openid profile email offline_access"),
             ("state", &pending.state),
             ("nonce", &pending.nonce),
             ("code_challenge", &challenge),
@@ -194,6 +194,12 @@ impl OidcAuthorizationCodeFlowService {
             .map_err(|_| Self::failed("the provider's tokens could not be read"))?;
         let claims = Self::id_token_claims(&tokens, provider, &pending.nonce)?;
         let mut profile = Self::profile_of(&claims, &provider.groups_claim)?;
+        profile.grant = tokens["refresh_token"]
+            .as_str()
+            .filter(|token| !token.is_empty())
+            .map(|token| OidcGrant {
+                refresh_token: token.to_owned(),
+            });
         // The groups (and what is missing) from the user-info endpoint when the ID token does not carry them.
         if (profile.groups.is_empty() || profile.email.is_none())
             && let (Some(endpoint), Some(access)) =
@@ -288,7 +294,58 @@ impl OidcAuthorizationCodeFlowService {
             email_verified: matches!(&claims["email_verified"], Value::Bool(true))
                 || claims["email_verified"].as_str() == Some("true"),
             groups,
+            grant: None,
         })
+    }
+
+    /// Asks the provider, with the refresh token it gave at sign-in, whether the person may still sign in. Only a refusal of the token itself ends anything:
+    /// a provider that cannot be reached, or answers with an error of its own (a client that is set up wrong), says nothing about the person.
+    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn refresh(
+        provider: &OidcProviderConfig,
+        refresh_token: &str,
+    ) -> OidcRefreshOutcome {
+        let Ok(found) = Self::discover(provider).await else {
+            return OidcRefreshOutcome::Unknown;
+        };
+        let Ok(response) = laravel::http::client::post(found.token_endpoint.clone())
+            .accept_json()
+            .redact_url()
+            .configure_transport(|transport| {
+                transport.redirect(laravel::http::client::reqwest::redirect::Policy::none())
+            })
+            .form([
+                ("grant_type", "refresh_token"),
+                ("refresh_token", refresh_token),
+                ("client_id", provider.client_id.as_str()),
+                ("client_secret", provider.client_secret.as_str()),
+            ])
+            .send()
+            .await
+        else {
+            return OidcRefreshOutcome::Unknown;
+        };
+        let status = response.status();
+        let body: Value = response.json().unwrap_or(Value::Null);
+        if status.is_success() {
+            return OidcRefreshOutcome::Still {
+                rotated: body["refresh_token"]
+                    .as_str()
+                    .filter(|token| !token.is_empty())
+                    .map(|token| OidcGrant {
+                        refresh_token: token.to_owned(),
+                    }),
+            };
+        }
+        // The answers that say the person (or the grant they gave) is not let in any more: the standard ones of a token endpoint.
+        let refused = matches!(
+            body["error"].as_str(),
+            Some("invalid_grant" | "access_denied" | "unauthorized_client")
+        );
+        if (status.as_u16() == 400 || status.as_u16() == 401 || status.as_u16() == 403) && refused {
+            OidcRefreshOutcome::Ended
+        } else {
+            OidcRefreshOutcome::Unknown
+        }
     }
 }
 

@@ -44,6 +44,22 @@ impl UserSessionUpdateService {
         Ok(count)
     }
 
+    /// Ends the live sessions a user started with one method (`oidc`): what a provider that no longer lets them in is asked to do, which leaves the sessions they
+    /// started another way as they are.
+    pub async fn revoke_of_user_by_method(user_id: Uuid, method: &str) -> laravel::Result<u64> {
+        let live = UserSession::query()
+            .filter(
+                UserSession::user_id.eq(user_id) & UserSession::method.eq(method) & UserSession::revoked_at.is_null(),
+            )
+            .get()
+            .await?;
+        let count = live.len() as u64;
+        for session in live {
+            Self::revoke(session).await?;
+        }
+        Ok(count)
+    }
+
     /// Retention: blank the IP address and browser info of sessions older than the retention period.
     pub(in crate::modules::identity::modules::authentication) async fn blank_older_than(
         days: i64,

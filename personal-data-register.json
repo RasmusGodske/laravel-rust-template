@@ -52,7 +52,7 @@
         },
         "db.sign_in_methods": {
             "section": "database",
-            "what": "a password hash, the magic-link enrolment, and the provider identity of each person",
+            "what": "a password hash, the magic-link enrolment, and the provider identity of each person; the refresh token an OpenID Connect provider gave at a sign-in (encrypted), kept to ask the provider whether the person may still sign in",
             "purpose": "To let a person sign in with each method they use.",
             "retention": "While the person has the method; deleted on erasure.",
             "end": "deleted"
@@ -1123,6 +1123,50 @@
             "personal": "not_personal",
             "sensitive": false,
             "place": "db.oidc_providers"
+        },
+        "oidc_refresh_tokens.checked_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_methods"
+        },
+        "oidc_refresh_tokens.created_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_methods"
+        },
+        "oidc_refresh_tokens.id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_methods"
+        },
+        "oidc_refresh_tokens.provider": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_methods"
+        },
+        "oidc_refresh_tokens.refresh_token_encrypted": {
+            "personal": "not_personal",
+            "sensitive": true,
+            "place": "db.sign_in_methods",
+            "protection": "encrypted",
+            "why": "a secret that lets the service ask the provider about one person; it holds nothing of the person itself"
+        },
+        "oidc_refresh_tokens.subject": {
+            "personal": "personal",
+            "sensitive": false,
+            "place": "db.sign_in_methods",
+            "why": "the provider's id of the person; looked up in the database to find the user, not a secret"
+        },
+        "oidc_refresh_tokens.updated_at": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_methods"
+        },
+        "oidc_refresh_tokens.user_id": {
+            "personal": "not_personal",
+            "sensitive": false,
+            "place": "db.sign_in_methods",
+            "why": "an id that points at another table; it identifies nobody without that table"
         },
         "oidc_sign_ins.created_at": {
             "personal": "not_personal",

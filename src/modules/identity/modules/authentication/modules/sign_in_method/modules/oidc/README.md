@@ -14,6 +14,12 @@ depends_on:
     reason: "Its one registration: the settings line, the buttons, going straight, and forgetting a user."
   - module: identity/authentication/sign_in_setting
     reason: "Whether OIDC is on is a sign-in setting; the pages' trails pass through the Sign-in page."
+  - module: support/runtime/jobs
+    reason: "The session check is a scheduled job, which carries a job context (no actor)."
+  - module: support/runtime/protected_data
+    reason: "The refresh tokens are an encrypted column that registers itself, so a key rotation moves it."
+  - module: activity
+    reason: "A person the provider no longer lets in is written to the provider's activity, by the schedule."
   - module: support/runtime/web_areas
     reason: "The address the provider sends the visitor back to is found from the callback handler."
   - crate: inventory
@@ -101,4 +107,5 @@ Connect Core 3.1.3.7 allows) is checked for issuer, audience, expiry and nonce; 
   are managed in the app.
 - **Go straight**: with OpenID Connect the only method on, exactly one provider, and the setting on, the sign-in page sends the person there at once (not
   when they come back with a message to read, so a refusal does not loop).
+- **A person the provider stops letting in loses their session here.** The sign-in asks for `offline_access`, and a provider that gives a refresh token has it kept (`oidc_refresh_tokens`, encrypted, one per person and provider). `OidcSessionCheckJob` (every ten minutes, no actor) asks the provider with it for the people not asked for `AUTH_OIDC_RECHECK_MINUTES` (30; 0 turns it off). A token the provider refuses (`invalid_grant`, `access_denied`, `unauthorized_client`) ends the sessions the person started through OpenID Connect (not those of a password), forgets the token and writes `oidc.session_ended` to the activity of the provider. A provider that cannot be reached, or fails on its own account (a client set up wrong), says nothing of the person: they stay, and it is asked again. A new token the provider gives replaces the old. A provider that gives no refresh token is not asked about: the sessions last their `AUTH_SESSION_DAYS`, and disabling the person in the app ends them at once. At the provider, allow the `offline_access` scope and refresh tokens for the client (in Authentik: add the `offline_access` scope mapping to the provider).
 - In development and tests the fake provider (`/dev/oidc`) stands in beside the providers, signing in as a chosen user.

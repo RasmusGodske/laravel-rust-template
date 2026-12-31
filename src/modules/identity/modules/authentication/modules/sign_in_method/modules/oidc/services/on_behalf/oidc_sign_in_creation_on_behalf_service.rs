@@ -8,7 +8,7 @@ use crate::modules::identity::modules::authentication::modules::sign_in_method::
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::role_handlers::web::callback;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::{
     OidcAccountCreationService, OidcAuthorizationCodeFlowService, OidcAuthorizationService, OidcProviderQueryService,
-    OidcSignInQueryService,
+    OidcRefreshTokenCreationService, OidcSignInQueryService,
 };
 use crate::modules::identity::modules::authentication::{AuthenticationSignInMethodKind, SignInDoorService, Visitor};
 use crate::modules::identity::modules::user::UserUpdateOnBehalfService;
@@ -94,6 +94,16 @@ impl<'a> OidcSignInCreationOnBehalfService<'a> {
             )
             .await?;
             if let Some(to) = next.destination() {
+                // So that the provider can be asked later whether the person may still sign in.
+                if let Some(grant) = &profile.grant {
+                    OidcRefreshTokenCreationService::keep(
+                        user_id,
+                        &provider.key,
+                        &profile.subject,
+                        &grant.refresh_token,
+                    )
+                    .await?;
+                }
                 return Ok(OidcCallbackOutcome::SignedIn { to });
             }
         }

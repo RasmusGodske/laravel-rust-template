@@ -15,4 +15,9 @@ pub struct AuthenticationConfig {
     /// How long the rows of the sign-in log, sign-in attempts, factor uses and changes, and spent links are kept, in days.
     #[env("AUTH_RECORD_DAYS", default = 365)]
     pub record_days: i64,
+
+    /// How often, at most, a provider is asked whether a person who signed in through it may still sign in, in minutes; 0 turns it off. A person who is
+    /// taken out of the company's sign-in loses the sessions they started through it within about this time, plus the schedule's ten minutes.
+    #[env("AUTH_OIDC_RECHECK_MINUTES", default = 30)]
+    pub oidc_recheck_minutes: i64,
 }
