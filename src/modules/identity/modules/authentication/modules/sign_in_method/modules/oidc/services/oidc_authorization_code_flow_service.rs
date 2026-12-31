@@ -14,7 +14,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::data::{
-    OidcGrant, OidcProfile, OidcProviderConfig, OidcProviderError,
+    OidcProfile, OidcProviderConfig, OidcProviderError, OidcRefreshTokenValue,
 };
 
 /// Where the pending login is kept in the session: the state, the nonce and the PKCE verifier. It is used once.
@@ -217,11 +217,11 @@ impl OidcAuthorizationCodeFlowService {
         let claims = Self::id_token_claims(&tokens, provider, &pending.nonce)?;
         let mut profile = Self::profile_of(&claims, &provider.groups_claim)?;
         profile.linking_user = pending.link_user.clone();
-        profile.grant = tokens["refresh_token"]
+        profile.refresh_token = tokens["refresh_token"]
             .as_str()
             .filter(|token| !token.is_empty())
-            .map(|token| OidcGrant {
-                refresh_token: token.to_owned(),
+            .map(|token| OidcRefreshTokenValue {
+                value: token.to_owned(),
             });
         // The groups (and what is missing) from the user-info endpoint when the ID token does not carry them.
         if (profile.groups.is_empty() || profile.email.is_none())
@@ -317,7 +317,7 @@ impl OidcAuthorizationCodeFlowService {
             email_verified: matches!(&claims["email_verified"], Value::Bool(true))
                 || claims["email_verified"].as_str() == Some("true"),
             groups,
-            grant: None,
+            refresh_token: None,
             linking_user: None,
         })
     }

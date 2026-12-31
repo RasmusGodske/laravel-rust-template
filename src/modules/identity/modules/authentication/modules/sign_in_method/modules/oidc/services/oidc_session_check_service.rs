@@ -1,5 +1,5 @@
 use crate::modules::activity::ActivityCreationService;
-use crate::modules::identity::modules::authentication::AuthenticationConfig;
+use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::config::OidcSessionCheckConfig;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::data::{
     OidcRefreshOutcome, OidcSessionCheckRun,
 };
@@ -21,9 +21,7 @@ pub struct OidcSessionCheckService;
 
 impl OidcSessionCheckService {
     pub async fn run() -> laravel::Result<OidcSessionCheckRun> {
-        let minutes = laravel::config()
-            .section::<AuthenticationConfig>()
-            .oidc_session_check_minutes;
+        let minutes = laravel::config().section::<OidcSessionCheckConfig>().minutes;
         let mut run = OidcSessionCheckRun::default();
         if minutes <= 0 {
             return Ok(run);
@@ -41,8 +39,8 @@ impl OidcSessionCheckService {
             };
             let token = row.refresh_token_encrypted.to_string();
             match OidcRefreshGrantService::ask(&provider, &token).await {
-                OidcRefreshOutcome::StillLetIn { rotated } => {
-                    OidcRefreshTokenUpdateService::mark_checked(row, rotated.map(|grant| grant.refresh_token)).await?;
+                OidcRefreshOutcome::StillLetIn { new_token } => {
+                    OidcRefreshTokenUpdateService::mark_checked(row, new_token.map(|token| token.value)).await?;
                     run.still_let_in_count += 1;
                 }
                 OidcRefreshOutcome::Ended => {

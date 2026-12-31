@@ -334,3 +334,64 @@ async fn a_saved_provider_secret_and_a_saved_setting_secret_move_to_the_new_key_
     std::fs::remove_file(&file).ok();
     Ok(())
 }
+
+/// A refresh token a provider gave, stored the way the OpenID Connect method stores it, but under `old`.
+async fn a_refresh_token_stored_under_the_old_key(file: &std::path::Path) {
+    let (old, _) = keys();
+    // The database is made, and a person set up, by the first helper; then a token of the provider's, encrypted under the old key.
+    people_set_up_under_the_old_key(file, 1).await;
+    let app = app_on_file(file, old, "");
+    app.scope(async || {
+        let stamp = "2026-12-31T00:00:00+00:00";
+        table("oidc_refresh_tokens")
+            .insert(
+                laravel::db::Values::new()
+                    .set("id", laravel::str::uuid().to_string())
+                    .set("user_id", laravel::str::uuid().to_string())
+                    .set("provider", "staff")
+                    .set("subject", "a-person-at-the-provider")
+                    .set(
+                        "refresh_token_encrypted",
+                        encrypter(old).encrypt_string("the-refresh-token").unwrap(),
+                    )
+                    .set("checked_at", stamp)
+                    .set("created_at", stamp)
+                    .set("updated_at", stamp),
+            )
+            .await
+            .unwrap();
+    })
+    .await;
+}
+
+#[tokio::test]
+async fn the_refresh_tokens_of_a_provider_move_to_the_new_key_with_the_other_values() -> laravel::Result<()> {
+    let file = database_file();
+    a_refresh_token_stored_under_the_old_key(&file).await;
+    rotated_app(&file)
+        .scope(async || -> laravel::Result<()> {
+            let statuses = ProtectedDataQueryService::column_statuses().await?;
+            let tokens = statuses
+                .iter()
+                .find(|column| column.name == "oidc_refresh_tokens.refresh_token_encrypted")
+                .expect("the tokens are a protected column");
+            assert_eq!(
+                tokens.count_on_previous_key, 1,
+                "the check that keeps the old key sees the token"
+            );
+
+            while ProtectedDataUpdateService::reencrypt_batch(10).await? {}
+
+            let (_, new) = keys();
+            let stored: Vec<String> = table("oidc_refresh_tokens").pluck("refresh_token_encrypted").await?;
+            assert_eq!(
+                encrypter(new).decrypt_string(&stored[0]).unwrap(),
+                "the-refresh-token",
+                "it reads with the new key alone, and is the same token"
+            );
+            Ok(())
+        })
+        .await?;
+    std::fs::remove_file(&file).ok();
+    Ok(())
+}

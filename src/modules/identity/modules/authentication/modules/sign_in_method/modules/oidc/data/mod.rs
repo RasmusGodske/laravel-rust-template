@@ -2,10 +2,10 @@ mod oidc_callback_outcome;
 mod oidc_callback_query;
 mod oidc_fake_choice;
 mod oidc_fake_outcome;
-mod oidc_grant;
 mod oidc_profile;
 mod oidc_provider_error;
 mod oidc_refresh_outcome;
+mod oidc_refresh_token_value;
 mod oidc_refusal_reason;
 mod oidc_session_check_run;
 
@@ -37,5 +37,5 @@ pub use oidc_provider_record_error::OidcProviderRecordError;
 pub use oidc_provider_row::OidcProviderRow;
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_provider_source::OidcProviderSource;
 
-pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_grant::OidcGrant;
+pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_refresh_token_value::OidcRefreshTokenValue;
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_refresh_outcome::OidcRefreshOutcome;

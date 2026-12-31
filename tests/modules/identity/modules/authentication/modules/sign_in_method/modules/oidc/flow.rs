@@ -725,7 +725,7 @@ fn app_that_never_checks() -> Application {
             ("OIDC_STAFF_ISSUER", ISSUER),
             ("OIDC_STAFF_CLIENT_ID", CLIENT_ID),
             ("OIDC_STAFF_CLIENT_SECRET", "test-client-secret"),
-            ("AUTH_OIDC_SESSION_CHECK_MINUTES", "0"),
+            ("OIDC_SESSION_CHECK_MINUTES", "0"),
         ])
         .create()
 }
@@ -1095,5 +1095,26 @@ async fn the_security_page_lists_each_provider_with_whether_it_is_connected(app:
                 .unwrap();
             oidc["links"][0]["linked"] == true
         });
+    Ok(())
+}
+
+#[laravel::test(app = app_with_the_provider_and_passwords)]
+async fn a_token_of_a_person_whose_sessions_have_all_lapsed_by_age_is_dropped_without_asking(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::OidcSessionCheckService;
+
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let http = provider_that_can_be_asked_again(&claims, &nonce, &still_let_in());
+    sign_in_through(&app, "staff", &nonce, None).await;
+    // Nobody revoked the session: it lapsed by its age (the project's `AUTH_SESSION_DAYS`).
+    app.travel(60.days());
+
+    let run = OidcSessionCheckService::run().await?;
+
+    assert_eq!(run.forgotten_count, 1);
+    assert_eq!(laravel::db::table("oidc_refresh_tokens").count().await?, 0);
+    nobody_was_asked(&http);
     Ok(())
 }
