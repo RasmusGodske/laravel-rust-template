@@ -8,4 +8,6 @@ pub(in crate::modules::identity::modules::authentication::modules::sign_in_metho
     Denied,
     /// The provider's account is linked to nobody who can sign in.
     Refused,
+    /// The provider did not vouch for the person's address (its `email_verified` is not true), so nobody was found or made.
+    NotVouched,
 }

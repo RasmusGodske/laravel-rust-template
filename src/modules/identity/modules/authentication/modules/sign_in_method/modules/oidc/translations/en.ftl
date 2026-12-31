@@ -76,3 +76,4 @@ identity-authentication-sign-in-method-oidc-provider-email-domain-taken = Anothe
 identity-authentication-sign-in-method-oidc-provider-email-domains-label = Email domains
 identity-authentication-sign-in-method-oidc-provider-email-domains-description = Example: example.com, example.org. An address on one of these domains is sent straight to this provider, before any password. A domain belongs to one provider. Empty: none.
 identity-authentication-sign-in-method-oidc-provider-cannot-be-reached = { $provider } cannot be reached right now. Try again, or use another way.
+identity-authentication-sign-in-method-oidc-callback-email-not-vouched = The sign-in did not vouch for your email address, so no account could be made or linked. Ask whoever runs this service to set the sign-in up to vouch for addresses.

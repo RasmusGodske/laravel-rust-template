@@ -96,7 +96,7 @@ Connect Core 3.1.3.7 allows) is checked for issuer, audience, expiry and nonce; 
   in. If an account with that **verified email** exists already, the provider is linked to it instead, but only where that email is vouched for: a provider
   already vouched for it (the same person through another provider), or nobody got in with a credential of their own, a password (an account an admin invited).
   An account somebody signed up for with a password is not linked by an email alone: somebody could have signed up with a victim's email and kept the password.
-  **An email is never enough without the provider's word that it is verified.**
+  **An email is never enough without the provider's word that it is verified.** When the provider's `email_verified` is not true, no account is made or linked, and that is said: a warning in the log (`oidc.email_not_vouched`), an entry in the provider's activity for the administrator, and the sign-in page tells the person. Some providers' stock mapping always says `false`: either fix the mapping at the provider, or, for a sign-in the company runs, set `OIDC_<KEY>_TRUST_EMAIL=true` on that provider (the provider is then the authority for its people's addresses).
 - **With an admin group set** on the provider, the person's admin flag follows the group at every sign-in (the last active admin keeps it). With none, admins
   are managed in the app.
 - **Go straight**: with OpenID Connect the only method on, exactly one provider, and the setting on, the sign-in page sends the person there at once (not

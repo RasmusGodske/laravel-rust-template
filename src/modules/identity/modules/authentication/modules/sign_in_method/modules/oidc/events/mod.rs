@@ -1,3 +1,4 @@
+mod oidc_email_not_vouched;
 mod oidc_provider_changed;
 mod oidc_provider_created;
 mod oidc_provider_removed;
@@ -10,3 +11,4 @@ pub(in crate::modules::identity::modules::authentication::modules::sign_in_metho
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_provider_removed::OidcProviderRemoved;
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_provider_subject::OIDC_PROVIDER_SUBJECT;
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_sign_in_linked::OidcSignInLinked;
+pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_email_not_vouched::OidcEmailNotVouched;

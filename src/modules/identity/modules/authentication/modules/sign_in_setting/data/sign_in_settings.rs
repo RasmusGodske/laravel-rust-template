@@ -83,13 +83,13 @@ impl SignInSettings {
     /// Whether one method is the only way in. Then nobody signs up, and a method that makes accounts at the first sign-in is the one that does.
     #[must_use]
     pub fn is_the_only_way_in(&self, method: &str) -> bool {
-        self.method_shown(method)
-            && self
-                .methods
-                .iter()
-                .chain(self.methods_on_by_their_own_rule.iter())
-                .filter(|on| self.method_shown(on))
-                .count()
-                == 1
+        // Each method once: one that is named in the list and is also on by its own rule (OpenID Connect, named in `AUTH_METHODS`) is one way in, not two.
+        let on: std::collections::BTreeSet<&String> = self
+            .methods
+            .iter()
+            .chain(self.methods_on_by_their_own_rule.iter())
+            .filter(|on| self.method_shown(on))
+            .collect();
+        self.method_shown(method) && on.len() == 1
     }
 }

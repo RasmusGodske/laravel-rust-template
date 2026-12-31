@@ -15,7 +15,7 @@ CI builds the image on every pull request, starts it against a fresh Postgres an
 builds and pushes it to the registry set by the CI variable `IMAGE_REGISTRY`. Where it runs is up to each
 project.
 
-Set in production: `APP_KEY` (made with `key:generate --show`), `APP_URL` (https, so cookies are `Secure` and
+Set in production: `APP_NAME` (the service's own name: without it pages, emails and the names of passkeys and authenticator entries say "Laravel", and the app says so at start), `APP_KEY` (made with `key:generate --show`), `APP_URL` (https, so cookies are `Secure` and
 HSTS is sent), `DATABASE_URL`, and an error tracker if you use one (see [observability](observability.md)).
 
 Also decide who must prove a second factor: `AUTH_SECOND_FACTOR` is `off` by default so a new project starts simple; set it to `admins`

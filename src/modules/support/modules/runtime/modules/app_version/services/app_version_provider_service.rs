@@ -15,6 +15,14 @@ impl ServiceProvider for AppVersionProviderService {
             app_version = current.version,
             commit = current.commit
         );
+        let name = laravel::config().app.name.clone();
+        if laravel::config().app.env.is_production() && AppVersion::is_the_unset_app_name(&name) {
+            crate::log_event!(
+                warn,
+                "app_version.app_name_not_set",
+                "APP_NAME is not set, so pages, emails and the names of passkeys and authenticator entries call this service \"Laravel\": set APP_NAME to the service's own name"
+            );
+        }
         Ok(())
     }
 }

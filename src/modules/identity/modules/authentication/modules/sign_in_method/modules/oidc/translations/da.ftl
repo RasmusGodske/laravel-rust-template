@@ -76,3 +76,4 @@ identity-authentication-sign-in-method-oidc-provider-email-domain-taken = En and
 identity-authentication-sign-in-method-oidc-provider-email-domains-label = Mail-domæner
 identity-authentication-sign-in-method-oidc-provider-email-domains-description = Eksempel: example.com, example.org. En adresse på et af disse domæner sendes direkte til denne udbyder, før noget kodeord. Et domæne hører til én udbyder. Tom: ingen.
 identity-authentication-sign-in-method-oidc-provider-cannot-be-reached = { $provider } kan ikke nås lige nu. Prøv igen, eller brug en anden måde.
+identity-authentication-sign-in-method-oidc-callback-email-not-vouched = Loginnet har ikke stået inde for din mailadresse, så der kunne ikke oprettes eller knyttes en konto. Bed den, der driver tjenesten, om at sætte loginnet op til at stå inde for adresser.
