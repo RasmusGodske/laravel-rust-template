@@ -42,9 +42,10 @@ impl OidcSessionCheckJob {
             "oidc.session_check_run",
             job = OIDC_SESSION_CHECK_JOB,
             started_by = self.context.started_by(),
-            still_let_in = run.still_let_in,
-            ended = run.ended,
-            unknown = run.unknown,
+            still_let_in_count = run.still_let_in_count,
+            ended_count = run.ended_count,
+            unknown_count = run.unknown_count,
+            forgotten_count = run.forgotten_count,
             "people the provider was asked about"
         );
         Ok(())

@@ -10,6 +10,7 @@ mod oidc_provider_creation_service;
 mod oidc_provider_deletion_service;
 mod oidc_provider_query_service;
 mod oidc_provider_update_service;
+mod oidc_refresh_grant_service;
 mod oidc_refresh_token_column_service;
 mod oidc_refresh_token_creation_service;
 mod oidc_refresh_token_deletion_service;
@@ -37,6 +38,7 @@ pub(in crate::modules::identity::modules::authentication::modules::sign_in_metho
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_provider_deletion_service::OidcProviderDeletionService;
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_provider_query_service::OidcProviderQueryService;
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_provider_update_service::OidcProviderUpdateService;
+pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_refresh_grant_service::OidcRefreshGrantService;
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_refresh_token_creation_service::OidcRefreshTokenCreationService;
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_refresh_token_deletion_service::OidcRefreshTokenDeletionService;
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_refresh_token_query_service::OidcRefreshTokenQueryService;

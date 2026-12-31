@@ -26,4 +26,15 @@ impl OidcRefreshTokenDeletionService {
             .await?;
         Ok(())
     }
+
+    /// Everything kept for a provider: when it is removed, nothing it gave is kept.
+    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn forget_of_provider(
+        provider: &str,
+    ) -> laravel::Result<()> {
+        OidcRefreshToken::query()
+            .filter(OidcRefreshToken::provider.eq(provider.to_owned()))
+            .delete()
+            .await?;
+        Ok(())
+    }
 }

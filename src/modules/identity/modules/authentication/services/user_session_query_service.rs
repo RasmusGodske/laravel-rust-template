@@ -4,7 +4,7 @@ use laravel::str::Uuid;
 use crate::modules::identity::modules::authentication::models::UserSession;
 
 /// Every read of sessions. It does not care who asks.
-pub(in crate::modules::identity::modules::authentication) struct UserSessionQueryService;
+pub struct UserSessionQueryService;
 
 impl UserSessionQueryService {
     /// The session key that holds the id of the signed-in session row.
@@ -45,5 +45,14 @@ impl UserSessionQueryService {
     /// The id of the session row this request holds, if any.
     pub(in crate::modules::identity::modules::authentication) fn current_id(session: &Session) -> Option<Uuid> {
         session.get::<Uuid>(Self::SESSION_ROW_KEY)
+    }
+
+    /// Whether the user has a session that has not been revoked, started with this method.
+    pub async fn has_live_session_by(user_id: Uuid, method: &str) -> laravel::Result<bool> {
+        Ok(UserSession::first_where(
+            UserSession::user_id.eq(user_id) & UserSession::method.eq(method) & UserSession::revoked_at.is_null(),
+        )
+        .await?
+        .is_some())
     }
 }

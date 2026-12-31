@@ -3,7 +3,9 @@ use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::data::OidcRefusalReason;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::events::OidcProviderRemoved;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::models::OidcProvider;
-use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::OidcProviderQueryService;
+use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::{
+    OidcProviderQueryService, OidcRefreshTokenDeletionService,
+};
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
 
 /// The one place a provider row is removed. The links of people to it stay (they hang on the key): adding a provider with that key brings them back.
@@ -35,6 +37,8 @@ impl OidcProviderDeletionService {
                 .filter(OidcProvider::key.eq(key.to_owned()))
                 .delete()
                 .await?;
+            // What the provider gave to ask about people goes with it: nothing is left to be sent to another provider that is later given the same key.
+            OidcRefreshTokenDeletionService::forget_of_provider(key).await?;
             ActivityCreationService::record(actor, &OidcProviderRemoved { key: key.to_owned() }).await?;
             Ok::<_, laravel::Error>(())
         })

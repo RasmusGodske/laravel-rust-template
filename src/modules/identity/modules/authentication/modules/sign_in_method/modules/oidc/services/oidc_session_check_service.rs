@@ -1,15 +1,15 @@
 use crate::modules::activity::ActivityCreationService;
 use crate::modules::identity::modules::authentication::AuthenticationConfig;
-use crate::modules::identity::modules::authentication::UserSessionUpdateService;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::data::{
     OidcRefreshOutcome, OidcSessionCheckRun,
 };
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::events::OidcSessionEnded;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::jobs::OIDC_SESSION_CHECK_JOB;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::{
-    OidcAuthorizationCodeFlowService, OidcProviderQueryService, OidcRefreshTokenDeletionService,
-    OidcRefreshTokenQueryService, OidcRefreshTokenUpdateService,
+    OidcProviderQueryService, OidcRefreshGrantService, OidcRefreshTokenDeletionService, OidcRefreshTokenQueryService,
+    OidcRefreshTokenUpdateService,
 };
+use crate::modules::identity::modules::authentication::{UserSessionQueryService, UserSessionUpdateService};
 
 /// How many people one run asks the provider about: a run that finds more leaves the rest for the next.
 const PEOPLE_PER_RUN: u64 = 50;
@@ -21,25 +21,29 @@ pub struct OidcSessionCheckService;
 
 impl OidcSessionCheckService {
     pub async fn run() -> laravel::Result<OidcSessionCheckRun> {
-        let minutes = laravel::config().section::<AuthenticationConfig>().oidc_recheck_minutes;
-        let mut run = OidcSessionCheckRun {
-            still_let_in: 0,
-            ended: 0,
-            unknown: 0,
-        };
+        let minutes = laravel::config()
+            .section::<AuthenticationConfig>()
+            .oidc_session_check_minutes;
+        let mut run = OidcSessionCheckRun::default();
         if minutes <= 0 {
             return Ok(run);
         }
         for row in OidcRefreshTokenQueryService::due(minutes, PEOPLE_PER_RUN).await? {
+            // A person with no session left through the provider has nothing to end: the token is of no use, and is not kept for ever.
+            if !UserSessionQueryService::has_live_session_by(row.user_id, "oidc").await? {
+                OidcRefreshTokenDeletionService::delete(row).await?;
+                run.forgotten_count += 1;
+                continue;
+            }
             let Some(provider) = OidcProviderQueryService::find_active(&row.provider).await? else {
-                // The provider is gone or switched off: there is no one to ask, and the sign-in itself is refused there.
+                // The provider is switched off: there is no one to ask, and the sign-in itself is refused there.
                 continue;
             };
             let token = row.refresh_token_encrypted.to_string();
-            match OidcAuthorizationCodeFlowService::refresh(&provider, &token).await {
-                OidcRefreshOutcome::Still { rotated } => {
-                    OidcRefreshTokenUpdateService::checked(row, rotated.map(|grant| grant.refresh_token)).await?;
-                    run.still_let_in += 1;
+            match OidcRefreshGrantService::ask(&provider, &token).await {
+                OidcRefreshOutcome::StillLetIn { rotated } => {
+                    OidcRefreshTokenUpdateService::mark_checked(row, rotated.map(|grant| grant.refresh_token)).await?;
+                    run.still_let_in_count += 1;
                 }
                 OidcRefreshOutcome::Ended => {
                     let (user_id, provider_key) = (row.user_id, row.provider.clone());
@@ -64,16 +68,16 @@ impl OidcSessionCheckService {
                         user = %user_id,
                         "the provider no longer lets the person in: their sessions through it ended"
                     );
-                    run.ended += 1;
+                    run.ended_count += 1;
                 }
                 OidcRefreshOutcome::Unknown => {
                     crate::log_event!(
                         warn,
                         "oidc.session_check_unknown",
                         provider = %provider.key,
-                        "the provider gave no answer about a person: asked again at the next run"
+                        "the provider gave no answer that says whether a person may still sign in (it could not be reached, or it answered with an error of its own): nothing was decided, and it is asked again at the next run. If this repeats, check the client's settings at the provider: its secret, and that it allows refresh tokens and the offline_access scope"
                     );
-                    run.unknown += 1;
+                    run.unknown_count += 1;
                 }
             }
         }

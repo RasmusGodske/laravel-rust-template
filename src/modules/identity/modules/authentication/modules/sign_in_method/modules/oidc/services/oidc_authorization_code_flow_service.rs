@@ -14,7 +14,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::data::{
-    OidcGrant, OidcProfile, OidcProviderConfig, OidcProviderError, OidcRefreshOutcome,
+    OidcGrant, OidcProfile, OidcProviderConfig, OidcProviderError,
 };
 
 /// Where the pending login is kept in the session: the state, the nonce and the PKCE verifier. It is used once.
@@ -111,6 +111,13 @@ impl OidcAuthorizationCodeFlowService {
                 .or_insert_with(|| (now, found.clone())) = (now, found.clone());
         }
         Ok(found)
+    }
+
+    /// Where the provider's token endpoint is, which is the issuer's own and found at its configuration.
+    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn token_endpoint_of(
+        provider: &OidcProviderConfig,
+    ) -> Result<String, OidcProviderError> {
+        Ok(Self::discover(provider).await?.token_endpoint)
     }
 
     /// Where to send the visitor: the provider's authorization page, with a state, a nonce and a challenge that the session remembers.
@@ -296,56 +303,6 @@ impl OidcAuthorizationCodeFlowService {
             groups,
             grant: None,
         })
-    }
-
-    /// Asks the provider, with the refresh token it gave at sign-in, whether the person may still sign in. Only a refusal of the token itself ends anything:
-    /// a provider that cannot be reached, or answers with an error of its own (a client that is set up wrong), says nothing about the person.
-    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn refresh(
-        provider: &OidcProviderConfig,
-        refresh_token: &str,
-    ) -> OidcRefreshOutcome {
-        let Ok(found) = Self::discover(provider).await else {
-            return OidcRefreshOutcome::Unknown;
-        };
-        let Ok(response) = laravel::http::client::post(found.token_endpoint.clone())
-            .accept_json()
-            .redact_url()
-            .configure_transport(|transport| {
-                transport.redirect(laravel::http::client::reqwest::redirect::Policy::none())
-            })
-            .form([
-                ("grant_type", "refresh_token"),
-                ("refresh_token", refresh_token),
-                ("client_id", provider.client_id.as_str()),
-                ("client_secret", provider.client_secret.as_str()),
-            ])
-            .send()
-            .await
-        else {
-            return OidcRefreshOutcome::Unknown;
-        };
-        let status = response.status();
-        let body: Value = response.json().unwrap_or(Value::Null);
-        if status.is_success() {
-            return OidcRefreshOutcome::Still {
-                rotated: body["refresh_token"]
-                    .as_str()
-                    .filter(|token| !token.is_empty())
-                    .map(|token| OidcGrant {
-                        refresh_token: token.to_owned(),
-                    }),
-            };
-        }
-        // The answers that say the person (or the grant they gave) is not let in any more: the standard ones of a token endpoint.
-        let refused = matches!(
-            body["error"].as_str(),
-            Some("invalid_grant" | "access_denied" | "unauthorized_client")
-        );
-        if (status.as_u16() == 400 || status.as_u16() == 401 || status.as_u16() == 403) && refused {
-            OidcRefreshOutcome::Ended
-        } else {
-            OidcRefreshOutcome::Unknown
-        }
     }
 }
 

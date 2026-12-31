@@ -46,7 +46,10 @@ impl UserSessionUpdateService {
 
     /// Ends the live sessions a user started with one method (`oidc`): what a provider that no longer lets them in is asked to do, which leaves the sessions they
     /// started another way as they are.
-    pub async fn revoke_of_user_by_method(user_id: Uuid, method: &str) -> laravel::Result<u64> {
+    pub(in crate::modules::identity::modules::authentication) async fn revoke_of_user_by_method(
+        user_id: Uuid,
+        method: &str,
+    ) -> laravel::Result<u64> {
         let live = UserSession::query()
             .filter(
                 UserSession::user_id.eq(user_id) & UserSession::method.eq(method) & UserSession::revoked_at.is_null(),

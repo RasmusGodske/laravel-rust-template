@@ -18,6 +18,6 @@ pub struct AuthenticationConfig {
 
     /// How often, at most, a provider is asked whether a person who signed in through it may still sign in, in minutes; 0 turns it off. A person who is
     /// taken out of the company's sign-in loses the sessions they started through it within about this time, plus the schedule's ten minutes.
-    #[env("AUTH_OIDC_RECHECK_MINUTES", default = 30)]
-    pub oidc_recheck_minutes: i64,
+    #[env("AUTH_OIDC_SESSION_CHECK_MINUTES", default = 30)]
+    pub oidc_session_check_minutes: i64,
 }

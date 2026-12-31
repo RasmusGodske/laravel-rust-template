@@ -101,6 +101,8 @@ async fn sign_in_through(
     assert!(location.starts_with("https://idp.example.com/authorize?"), "{location}");
     for required in [
         "response_type=code",
+        // So that a provider that gives refresh tokens gives one, to ask later whether the person may still sign in.
+        "offline_access",
         "code_challenge_method=S256",
         &format!("client_id={CLIENT_ID}"),
     ] {
@@ -689,19 +691,75 @@ fn still_let_in() -> RefreshAnswer {
     ))))
 }
 
-#[laravel::test(app = app_with_only_the_provider)]
-async fn a_person_the_provider_no_longer_lets_in_loses_the_sessions_they_started_through_it(
+fn the_provider_was_asked(http: &HttpFake, with_token: &str) -> bool {
+    http.sent().iter().any(|request| {
+        let body = String::from_utf8_lossy(request.body());
+        body.contains("grant_type=refresh_token") && body.contains(&format!("refresh_token={with_token}"))
+    })
+}
+
+fn nobody_was_asked(http: &HttpFake) {
+    http.assert_not_sent(|request| String::from_utf8_lossy(request.body()).contains("grant_type=refresh_token"));
+}
+
+/// One provider, and passwords too: a person can have a session of each kind.
+fn app_with_the_provider_and_passwords() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("AUTH_METHODS", "password"),
+            ("OIDC_PROVIDERS", "staff"),
+            ("OIDC_STAFF_NAME", "Staff"),
+            ("OIDC_STAFF_ISSUER", ISSUER),
+            ("OIDC_STAFF_CLIENT_ID", CLIENT_ID),
+            ("OIDC_STAFF_CLIENT_SECRET", "test-client-secret"),
+        ])
+        .create()
+}
+
+fn app_that_never_checks() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("AUTH_METHODS", "none"),
+            ("OIDC_PROVIDERS", "staff"),
+            ("OIDC_STAFF_NAME", "Staff"),
+            ("OIDC_STAFF_ISSUER", ISSUER),
+            ("OIDC_STAFF_CLIENT_ID", CLIENT_ID),
+            ("OIDC_STAFF_CLIENT_SECRET", "test-client-secret"),
+            ("AUTH_OIDC_SESSION_CHECK_MINUTES", "0"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = app_with_the_provider_and_passwords)]
+async fn a_person_the_provider_no_longer_lets_in_loses_the_sessions_they_started_through_it_and_no_others(
     app: Application,
 ) -> laravel::Result<()> {
     use app::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::OidcSessionCheckService;
+    use app::modules::identity::modules::authentication::modules::sign_in_method::modules::password::PasswordSignInUpdateService;
+    use app::modules::identity::modules::testing::sign_in;
 
     let claims = Claims(Arc::new(Mutex::new(ada())));
     let nonce = Arc::new(Mutex::new(String::new()));
     let answer = still_let_in();
     let http = provider_that_can_be_asked_again(&claims, &nonce, &answer);
-    let signed_in = sign_in_through(&app, "staff", &nonce, None).await;
-    signed_in.assert_redirect_to("/app");
-    app.get("/app/cars").with_cookies_from(&signed_in).await.assert_ok();
+    let through_the_provider = sign_in_through(&app, "staff", &nonce, None).await;
+    through_the_provider.assert_redirect_to("/app");
+    app.get("/app/cars")
+        .with_cookies_from(&through_the_provider)
+        .await
+        .assert_ok();
+    // The same person, with a password of their own, has a session started that way too.
+    let user_id: laravel::str::Uuid = laravel::db::table("users")
+        .filter(laravel::db::col("email").eq("ada@example.com"))
+        .pluck::<String>("id")
+        .await?[0]
+        .parse()
+        .unwrap();
+    PasswordSignInUpdateService::set(user_id, "correct horse battery")
+        .await
+        .unwrap();
+    let by_password = sign_in(&app, "ada@example.com").await;
+    app.get("/app/cars").with_cookies_from(&by_password).await.assert_ok();
     // The token was asked for at sign-in (`offline_access`) and is kept, encrypted: never in the clear.
     let kept: Vec<String> = laravel::db::table("oidc_refresh_tokens")
         .pluck("refresh_token_encrypted")
@@ -711,68 +769,191 @@ async fn a_person_the_provider_no_longer_lets_in_loses_the_sessions_they_started
 
     // Not yet due: the provider is not asked.
     let before = OidcSessionCheckService::run().await?;
-    assert_eq!((before.still_let_in, before.ended, before.unknown), (0, 0, 0));
-    http.assert_not_sent(|request| String::from_utf8_lossy(request.body()).contains("grant_type=refresh_token"));
+    assert_eq!(before, Default::default());
+    nobody_was_asked(&http);
 
-    // Due, and the provider still lets the person in: the session stands, and the new token replaces the old.
+    // Due, and the provider still lets the person in: the sessions stand, and the new token replaces the old.
     app.travel(31.minutes());
     let still = OidcSessionCheckService::run().await?;
-    assert_eq!((still.still_let_in, still.ended, still.unknown), (1, 0, 0));
-    http.assert_sent(|request| {
-        let body = String::from_utf8_lossy(request.body());
-        body.contains("grant_type=refresh_token") && body.contains("refresh_token=refresh-1")
-    });
-    app.get("/app/cars").with_cookies_from(&signed_in).await.assert_ok();
+    assert_eq!(
+        (still.still_let_in_count, still.ended_count, still.unknown_count),
+        (1, 0, 0)
+    );
+    assert!(the_provider_was_asked(&http, "refresh-1"));
+    app.get("/app/cars")
+        .with_cookies_from(&through_the_provider)
+        .await
+        .assert_ok();
 
-    // Due again, and the provider cannot be reached or fails on its own account: nothing is decided, the session stands.
+    // Due again: the new token is the one that is sent. The provider cannot be reached or fails on its own account: nothing is decided, the session stands.
     app.travel(31.minutes());
     *answer.0.lock().unwrap() = (500, json!({ "error": "server_error" }));
     let unknown = OidcSessionCheckService::run().await?;
-    assert_eq!((unknown.still_let_in, unknown.ended, unknown.unknown), (0, 0, 1));
-    app.get("/app/cars").with_cookies_from(&signed_in).await.assert_ok();
+    assert_eq!(
+        (unknown.still_let_in_count, unknown.ended_count, unknown.unknown_count),
+        (0, 0, 1)
+    );
+    assert!(
+        the_provider_was_asked(&http, "refresh-2"),
+        "the token the provider rotated to is the one asked with"
+    );
+    app.get("/app/cars")
+        .with_cookies_from(&through_the_provider)
+        .await
+        .assert_ok();
     *answer.0.lock().unwrap() = (400, json!({ "error": "invalid_client" }));
     assert_eq!(
-        OidcSessionCheckService::run().await?.unknown,
+        OidcSessionCheckService::run().await?.unknown_count,
         1,
         "a client set up wrong says nothing of the person"
     );
-    app.get("/app/cars").with_cookies_from(&signed_in).await.assert_ok();
+    app.get("/app/cars")
+        .with_cookies_from(&through_the_provider)
+        .await
+        .assert_ok();
 
-    // The provider refuses the token: the session ends at once, the token is forgotten, and the activity says so by the person's id.
+    // The provider refuses the token: the sessions through it end at once, the token is forgotten, and the activity says so by the person's id.
     *answer.0.lock().unwrap() = (400, json!({ "error": "invalid_grant" }));
     let ended = OidcSessionCheckService::run().await?;
-    assert_eq!((ended.still_let_in, ended.ended, ended.unknown), (0, 1, 0));
+    assert_eq!(
+        (ended.still_let_in_count, ended.ended_count, ended.unknown_count),
+        (0, 1, 0)
+    );
     app.get("/app/cars")
-        .with_cookies_from(&signed_in)
+        .with_cookies_from(&through_the_provider)
         .await
         .assert_redirect_to("/auth/sign-in");
+    app.get("/app/cars").with_cookies_from(&by_password).await.assert_ok();
     assert_eq!(laravel::db::table("oidc_refresh_tokens").count().await?, 0);
     let entries: Vec<String> = laravel::db::table("activity_entries").pluck("event_key").await?;
     assert!(entries.iter().any(|entry| entry == "oidc.session_ended"), "{entries:?}");
 
     // Run again: nothing is left to do.
-    let again = OidcSessionCheckService::run().await?;
-    assert_eq!((again.still_let_in, again.ended, again.unknown), (0, 0, 0));
+    assert_eq!(OidcSessionCheckService::run().await?, Default::default());
     Ok(())
 }
 
-#[laravel::test(app = app_with_only_the_provider)]
-async fn what_the_provider_gave_that_is_not_a_refresh_token_keeps_nothing_and_never_asks(
+#[laravel::test(app = app_with_the_provider_and_passwords)]
+async fn the_scheduled_job_run_twice_leaves_the_same_state_as_run_once(app: Application) -> laravel::Result<()> {
+    use app::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::OidcSessionCheckJob;
+
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let answer = still_let_in();
+    let http = provider_that_can_be_asked_again(&claims, &nonce, &answer);
+    let signed_in = sign_in_through(&app, "staff", &nonce, None).await;
+    app.travel(31.minutes());
+    *answer.0.lock().unwrap() = (400, json!({ "error": "invalid_grant" }));
+
+    OidcSessionCheckJob::scheduled().dispatch().await?;
+    let after_one = laravel::db::table("user_sessions")
+        .filter(laravel::db::col("revoked_at").is_not_null())
+        .count()
+        .await?;
+    OidcSessionCheckJob::scheduled().dispatch().await?;
+    let after_two = laravel::db::table("user_sessions")
+        .filter(laravel::db::col("revoked_at").is_not_null())
+        .count()
+        .await?;
+
+    assert_eq!((after_one, after_two), (1, 1));
+    let questions = http
+        .sent()
+        .iter()
+        .filter(|request| String::from_utf8_lossy(request.body()).contains("grant_type=refresh_token"))
+        .count();
+    assert_eq!(questions, 1, "the second run found nobody due and asked nothing");
+    app.get("/app/cars")
+        .with_cookies_from(&signed_in)
+        .await
+        .assert_redirect_to("/auth/sign-in");
+    Ok(())
+}
+
+#[laravel::test(app = app_that_never_checks)]
+async fn with_the_check_turned_off_the_provider_is_never_asked(app: Application) -> laravel::Result<()> {
+    use app::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::OidcSessionCheckService;
+
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let http = provider_that_can_be_asked_again(&claims, &nonce, &still_let_in());
+    sign_in_through(&app, "staff", &nonce, None).await;
+    app.travel(2.days());
+
+    assert_eq!(OidcSessionCheckService::run().await?, Default::default());
+    nobody_was_asked(&http);
+    Ok(())
+}
+
+#[laravel::test(app = app_with_the_provider_and_passwords)]
+async fn a_token_of_a_person_with_no_session_through_the_provider_left_is_dropped_without_asking(
     app: Application,
 ) -> laravel::Result<()> {
     use app::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::OidcSessionCheckService;
 
     let claims = Claims(Arc::new(Mutex::new(ada())));
     let nonce = Arc::new(Mutex::new(String::new()));
-    // A provider that gives no refresh token (the plain answer of the other tests).
-    let http = provider(&claims, &nonce);
-    sign_in_through(&app, "staff", &nonce, None)
-        .await
-        .assert_redirect_to("/app");
-    assert_eq!(laravel::db::table("oidc_refresh_tokens").count().await?, 0);
-    app.travel(2.days());
+    let http = provider_that_can_be_asked_again(&claims, &nonce, &still_let_in());
+    let signed_in = sign_in_through(&app, "staff", &nonce, None).await;
+    app.post("/app/sign-out").with_cookies_from(&signed_in).await;
+    app.travel(31.minutes());
+
     let run = OidcSessionCheckService::run().await?;
-    assert_eq!((run.still_let_in, run.ended, run.unknown), (0, 0, 0));
-    http.assert_not_sent(|request| String::from_utf8_lossy(request.body()).contains("grant_type=refresh_token"));
+
+    assert_eq!(run.forgotten_count, 1);
+    assert_eq!(laravel::db::table("oidc_refresh_tokens").count().await?, 0);
+    nobody_was_asked(&http);
+    Ok(())
+}
+
+#[laravel::test(app = app_with_the_provider_and_passwords)]
+async fn forgetting_a_person_forgets_their_token(app: Application) -> laravel::Result<()> {
+    use app::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::OidcSignInDeletionService;
+
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider_that_can_be_asked_again(&claims, &nonce, &still_let_in());
+    sign_in_through(&app, "staff", &nonce, None).await;
+    let user_id: laravel::str::Uuid = laravel::db::table("users").pluck::<String>("id").await?[0]
+        .parse()
+        .unwrap();
+    assert_eq!(laravel::db::table("oidc_refresh_tokens").count().await?, 1);
+
+    OidcSignInDeletionService::forget(user_id).await?;
+
+    assert_eq!(laravel::db::table("oidc_refresh_tokens").count().await?, 0);
+    Ok(())
+}
+
+#[laravel::test(app = app_with_only_the_provider)]
+async fn removing_a_provider_removes_the_tokens_it_gave_and_no_others(app: Application) -> laravel::Result<()> {
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider_that_can_be_asked_again(&claims, &nonce, &still_let_in());
+    // The first person in is made an admin by the group, and adds a second provider, as an admin does.
+    let admin = sign_in_through(&app, "staff", &nonce, None).await;
+    app.post("/app/settings/sign-in/oidc")
+        .with_cookies_from(&admin)
+        .form([
+            ("key", "partners"),
+            ("label", "Partners"),
+            ("issuer", ISSUER),
+            ("client_id", CLIENT_ID),
+            ("client_secret", "a-partner-secret-value-kept-safe"),
+            ("groups_claim", "groups"),
+            ("admin_group", ""),
+        ])
+        .await
+        .assert_redirect_to("/app/settings/sign-in/oidc/partners");
+    sign_in_through(&app, "partners", &nonce, None).await;
+    let providers: Vec<String> = laravel::db::table("oidc_refresh_tokens").pluck("provider").await?;
+    assert_eq!(providers.len(), 2, "{providers:?}");
+
+    app.request(laravel::http::Method::DELETE, "/app/settings/sign-in/oidc/partners")
+        .with_cookies_from(&admin)
+        .await;
+
+    let left: Vec<String> = laravel::db::table("oidc_refresh_tokens").pluck("provider").await?;
+    assert_eq!(left, ["staff"]);
     Ok(())
 }

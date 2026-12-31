@@ -20,7 +20,7 @@ pub use crate::modules::identity::modules::authentication::services::on_behalf::
 pub use crate::modules::identity::modules::authentication::services::{
     BearerActorResolutionService, CurrentActorQueryService, CurrentSessionQueryService, LinkTokenConsumeUpdateService,
     LinkTokenCreationService, LinkTokenUsabilityQueryService, SignInAttemptQueryService, SignInDoorService,
-    SignInStepCompletionService, UserSessionUpdateService,
+    SignInStepCompletionService, UserSessionQueryService, UserSessionUpdateService,
 };
 pub use crate::modules::identity::modules::authentication::views::AuthenticationSecurityViewData;
 

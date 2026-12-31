@@ -7,7 +7,7 @@ pub(in crate::modules::identity::modules::authentication::modules::sign_in_metho
 
 impl OidcRefreshTokenUpdateService {
     /// The provider still lets the person in: it was asked now, and a new token it gave replaces the old.
-    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn checked(
+    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn mark_checked(
         mut row: OidcRefreshToken,
         rotated: Option<String>,
     ) -> laravel::Result<()> {
