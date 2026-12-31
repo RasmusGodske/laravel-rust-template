@@ -957,3 +957,143 @@ async fn removing_a_provider_removes_the_tokens_it_gave_and_no_others(app: Appli
     assert_eq!(left, ["staff"]);
     Ok(())
 }
+
+const LINK: &str = "/app/settings/security/oidc/staff/link";
+
+/// A signed-in person presses "Connect": the answer sends them to the provider, and the provider sends them back with a code.
+async fn connect_through_the_provider(
+    app: &Application,
+    session: &laravel::testing::TestResponse,
+    nonce: &Arc<Mutex<String>>,
+) -> laravel::testing::TestResponse {
+    let out = app.post(LINK).with_cookies_from(session).await;
+    let location = out
+        .header("x-inertia-location")
+        .or_else(|| out.header("location"))
+        .expect("sent to the provider")
+        .to_owned();
+    assert!(location.starts_with("https://idp.example.com/authorize?"), "{location}");
+    *nonce.lock().unwrap() = query_of(&location, "nonce");
+    let state = query_of(&location, "state");
+    app.get(format!("/auth/sign-in/oidc/staff/callback?code=the-code&state={state}"))
+        .with_cookies_from(&out)
+        .await
+}
+
+#[laravel::test(app = app_with_the_provider_and_passwords)]
+async fn a_signed_in_person_connects_the_provider_to_their_own_account_and_it_is_never_matched_by_an_address(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::modules::identity::modules::testing::sign_in;
+
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider(&claims, &nonce);
+    // An account made with a password, with the address the provider vouches for: signing in at the provider does not take it over by the address.
+    user_with_password("ada@example.com", false).await;
+    sign_in_through(&app, "staff", &nonce, None)
+        .await
+        .assert_redirect_to("/auth/sign-in");
+    assert_eq!(laravel::db::table("oidc_sign_ins").count().await?, 0);
+
+    // Signed in, the person connects it: they go to the provider and come back to their settings, with the provider's id linked to them.
+    let signed_in = sign_in(&app, "ada@example.com").await;
+    let back = connect_through_the_provider(&app, &signed_in, &nonce).await;
+    back.assert_redirect_to("/app/settings/security/factors");
+    back.assert_session_has(
+        "status",
+        "Your account at Staff is connected to this account. You can sign in with it.",
+    );
+    let linked: Vec<String> = laravel::db::table("oidc_sign_ins").pluck("subject").await?;
+    assert_eq!(linked, ["idp-user-1"]);
+    // Nothing was signed in by it: the session that did it is the one they had.
+    app.get("/app/cars").with_cookies_from(&back).await.assert_ok();
+
+    // Now signing in at the provider is this account.
+    sign_in_through(&app, "staff", &nonce, None)
+        .await
+        .assert_redirect_to("/app");
+    Ok(())
+}
+
+#[laravel::test(app = app_with_the_provider_and_passwords)]
+async fn connecting_needs_a_post_a_signed_in_person_and_a_recent_proof_and_does_not_move_an_account_that_is_another_users(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::modules::identity::modules::testing::sign_in;
+
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider(&claims, &nonce);
+    user_with_password("ada@example.com", false).await;
+    user_with_password("bob@example.com", false).await;
+    let ada_session = sign_in(&app, "ada@example.com").await;
+
+    // A link someone is led to follow does not start it (it is a form with the page's token), and a visitor who is not signed in is sent to sign in.
+    app.get(LINK).with_cookies_from(&ada_session).await.assert_status(405);
+    app.post(LINK).await.assert_redirect_to("/auth/sign-in");
+
+    // Bob connects the provider's account first.
+    let bob_session = sign_in(&app, "bob@example.com").await;
+    connect_through_the_provider(&app, &bob_session, &nonce)
+        .await
+        .assert_redirect_to("/app/settings/security/factors");
+    assert_eq!(laravel::db::table("oidc_sign_ins").count().await?, 1);
+
+    // The same account at the provider cannot be taken by ada: it stays bob's, and ada is told.
+    let refused = connect_through_the_provider(&app, &ada_session, &nonce).await;
+    refused.assert_redirect_to("/app/settings/security/factors");
+    refused.assert_session_has(
+        "problem",
+        "That account at Staff is connected to another user here. Sign in as that user to move it.",
+    );
+    assert_eq!(laravel::db::table("oidc_sign_ins").count().await?, 1);
+
+    // Long after signing in, connecting asks the person to verify it is them first, and does not even go to the provider.
+    app.travel(1.hours());
+    let stale = app.post(LINK).with_cookies_from(&ada_session).await;
+    stale.assert_redirect_to("/app/settings/security/factors");
+    stale.assert_session_has("problem", "Verify it's you first.");
+    Ok(())
+}
+
+#[laravel::test(app = app_with_the_provider_and_passwords)]
+async fn the_security_page_lists_each_provider_with_whether_it_is_connected(app: Application) -> laravel::Result<()> {
+    use app::modules::identity::modules::testing::sign_in;
+
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider(&claims, &nonce);
+    user_with_password("ada@example.com", false).await;
+    let signed_in = sign_in(&app, "ada@example.com").await;
+    app.get("/app/settings/security")
+        .with_cookies_from(&signed_in)
+        .await
+        .assert_inertia()
+        .satisfies::<serde_json::Value>("sign_in_methods", |methods| {
+            let oidc = methods
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|method| method["key"] == "oidc")
+                .unwrap();
+            oidc["links"][0]["key"] == "staff"
+                && oidc["links"][0]["linked"] == false
+                && oidc["links"][0]["path"] == LINK
+        });
+    connect_through_the_provider(&app, &signed_in, &nonce).await;
+    app.get("/app/settings/security")
+        .with_cookies_from(&signed_in)
+        .await
+        .assert_inertia()
+        .satisfies::<serde_json::Value>("sign_in_methods", |methods| {
+            let oidc = methods
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|method| method["key"] == "oidc")
+                .unwrap();
+            oidc["links"][0]["linked"] == true
+        });
+    Ok(())
+}

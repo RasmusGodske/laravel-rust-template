@@ -13,7 +13,7 @@ Sections of the same component, each a page of its own with one job:
 Modal: the secret of the token just made, shown once with a Copy button; create an API token (a name and how long it lasts); rename a passkey (a name); add a passkey (a name); set up an authenticator app (a code); set up email codes (a code): each a short form that opens from the button that names it.
 States: refused (verify it is you first: said in the page and on the disabled buttons), failed (a banner), running (every button and dialog shows it and cannot be sent twice), a token just made (its secret is shown once in the page), an email link opened (confirm it is you).
 Empty: every list says what it is for and the next step (second steps are rows that read Off; sessions and ways to sign in cannot be empty; activity, tokens and apps explain themselves).
-UX decisions: one-time-secret-display.just-made, one-time-secret-display.already-shown, collection-display.can-grow, collection-display.stays-small, row-actions-display.one, row-actions-display.several, form-placement.small, action-confirmation.only-itself, action-feedback.worked, action-feedback.failed, action-confirmation.can-be-undone, column-sorting.slow-or-unused, unavailable-display.blocked-now, empty-display.nothing-yet, empty-display.nothing-to-make, page-actions-placement.main, new-thing-wording.made-now
+UX decisions: one-time-secret-display.just-made, one-time-secret-display.already-shown, collection-display.can-grow, collection-display.stays-small, row-actions-display.one, row-actions-display.several, row-actions-display.one, form-placement.small, action-confirmation.only-itself, action-feedback.worked, action-feedback.failed, action-confirmation.can-be-undone, column-sorting.slow-or-unused, unavailable-display.blocked-now, empty-display.nothing-yet, empty-display.nothing-to-make, page-actions-placement.main, new-thing-wording.made-now
 -->
 <script setup lang="ts">
 import { reactive, ref, computed, watch } from 'vue';
@@ -120,6 +120,8 @@ const emit = defineEmits<{
     /** Something worked and the person is told, in words: the connected page shows it as a toast. */
     say: [message: string];
     revokeSession: [id: string];
+    /** The person presses Connect on a way to sign in that can be connected to their account (a company login): where it goes, a POST. */
+    connectAccount: [path: string];
     createToken: [name: string, expiresInDays: number];
     revokeToken: [id: string];
     revokeMcpApp: [id: string];
@@ -584,6 +586,33 @@ function openSetup(kind: FactorKind) {
                                 t('identity-authentication-security-status-on')
                             }}</Badge></template
                         >
+                        <template v-if="method.links.length > 0" #actions>
+                            <div
+                                v-for="link in method.links"
+                                :key="link.key"
+                                class="flex items-center gap-2"
+                                data-testid="account-link"
+                            >
+                                <span class="text-sm text-foreground">{{ link.label }}</span>
+                                <Badge v-if="link.linked" intent="success" data-testid="account-connected">{{
+                                    t('identity-authentication-security-account-connected')
+                                }}</Badge>
+                                <Button
+                                    v-else
+                                    variant="outline"
+                                    size="sm"
+                                    :disabled="processing || change_factors_check.refusal !== null"
+                                    :aria-label="
+                                        t('identity-authentication-security-connect-account-label', {
+                                            provider: link.label,
+                                        })
+                                    "
+                                    data-testid="connect-account"
+                                    @click="emit('connectAccount', link.path)"
+                                    >{{ t('identity-authentication-security-connect-account') }}</Button
+                                >
+                            </div>
+                        </template>
                     </ListRow>
                 </RowList>
             </section>

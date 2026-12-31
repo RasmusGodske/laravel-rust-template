@@ -15,6 +15,8 @@ Generated from every `log_event!` in `src/`: do not edit. A line is named `<modu
 | `job_monitor.unreachable` | warn | `src/modules/support/modules/runtime/modules/job_monitor/services/monitor_check_in_service.rs` |
 | `jobs.queued` | info | `src/modules/support/modules/runtime/modules/jobs/jobs/dispatch.rs` |
 | `oidc.email_domains_invalid` | warn | `src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/services/oidc_environment_provider_service.rs` |
+| `oidc.link_not_started` | warn | `src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/services/on_behalf/oidc_link_creation_on_behalf_service.rs` |
+| `oidc.link_refused` | warn | `src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/services/on_behalf/oidc_sign_in_creation_on_behalf_service.rs` |
 | `oidc.provider_key_invalid` | warn | `src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/services/oidc_environment_provider_service.rs` |
 | `oidc.secret_file_unreadable` | warn | `src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/services/oidc_environment_provider_service.rs` |
 | `oidc.session_check_run` | info | `src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/jobs/oidc_session_check_job.rs` |

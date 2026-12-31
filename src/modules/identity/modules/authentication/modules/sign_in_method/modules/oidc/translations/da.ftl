@@ -76,3 +76,7 @@ identity-authentication-sign-in-method-oidc-provider-email-domain-taken = En and
 identity-authentication-sign-in-method-oidc-provider-email-domains-label = Mail-domæner
 identity-authentication-sign-in-method-oidc-provider-email-domains-description = Eksempel: example.com, example.org. En adresse på et af disse domæner sendes direkte til denne udbyder, før noget kodeord. Et domæne hører til én udbyder. Tom: ingen.
 identity-authentication-sign-in-method-oidc-provider-cannot-be-reached = { $provider } kan ikke nås lige nu. Prøv igen, eller brug en anden måde.
+identity-authentication-sign-in-method-oidc-link-linked = Din konto hos { $provider } er knyttet til denne konto. Du kan logge ind med den.
+identity-authentication-sign-in-method-oidc-link-taken = Den konto hos { $provider } er knyttet til en anden bruger her. Log ind som den bruger for at flytte den.
+identity-authentication-sign-in-method-oidc-link-not-you = Tilknytningen blev startet af en anden i denne browser. Start igen fra dine indstillinger.
+identity-authentication-sign-in-method-oidc-link-verify-first = Bekræft først, at det er dig, og knyt så kontoen igen.

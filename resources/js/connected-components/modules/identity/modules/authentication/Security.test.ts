@@ -8,6 +8,7 @@ import {
     securityNoFactorsFixture,
     securityFixture,
     securityStaleFixture,
+    securityWithAccountLinksFixture,
 } from '@/domain-components/modules/identity/modules/authentication/pages/SecurityPurePage/SecurityPurePage.fixtures';
 
 const posts: Array<{ ok: boolean }> = [];
@@ -33,6 +34,14 @@ import {
 } from '@/connected-components/modules/identity/modules/authentication/factorRequests';
 import Security from './Security.vue';
 
+const connectedMount = () =>
+    render(Security, {
+        props: { ...securityWithAccountLinksFixture, section: 'factors' },
+        global: {
+            provide: { [ComponentEnvironmentKey as symbol]: { ...desktopEnvironment(), viewport: document.body } },
+        },
+    });
+
 const mount = (attrs: Record<string, unknown> = {}) =>
     render(Security, {
         props: { ...securityNoFactorsFixture, section: 'factors' },
@@ -43,8 +52,18 @@ const mount = (attrs: Record<string, unknown> = {}) =>
     });
 
 describe('Security (the connected page)', () => {
+    it('starts connecting a company login with a POST to the address the server named, so a link in a mail cannot start it', async () => {
+        visit.mockClear();
+        connectedMount();
+        await userEvent.click(screen.getByRole('button', { name: 'Connect Staff' }));
+        expect(visit).toHaveBeenCalledWith(
+            '/app/settings/security/oidc/staff/link',
+            expect.objectContaining({ method: 'post' }),
+        );
+    });
+
     it('asks for a passkey the device can find with no address only where passkeys are a way to sign in', async () => {
-        const asked = async (methods: Array<{ key: string; label: string; description: string }>) => {
+        const asked = async (methods: Array<{ key: string; label: string; description: string; links: [] }>) => {
             vi.mocked(makeAPasskey).mockClear();
             vi.mocked(makeAPasskey).mockResolvedValue({ ok: false, status: 0, data: null });
             const view = render(Security, {
@@ -64,10 +83,10 @@ describe('Security (the connected page)', () => {
             view.unmount();
             return options;
         };
-        expect(await asked([{ key: 'passkey', label: 'Passkey', description: 'A passkey.' }])).toEqual({
+        expect(await asked([{ key: 'passkey', label: 'Passkey', description: 'A passkey.', links: [] }])).toEqual({
             discoverable: true,
         });
-        expect(await asked([{ key: 'password', label: 'Password', description: 'A password.' }])).toEqual({
+        expect(await asked([{ key: 'password', label: 'Password', description: 'A password.', links: [] }])).toEqual({
             discoverable: false,
         });
     });

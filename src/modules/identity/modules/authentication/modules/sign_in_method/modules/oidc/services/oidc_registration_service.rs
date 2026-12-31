@@ -2,14 +2,15 @@ use laravel::str::Uuid;
 
 use crate::modules::app_setting::AppSettingQueryService;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::role_handlers::web::{
-    fake_choose, index, redirect,
+    fake_choose, index, link, redirect,
 };
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::{
     OidcFakeProviderService, OidcGoStraightDeclarationService, OidcProviderQueryService, OidcSignInDeletionService,
+    OidcSignInQueryService,
 };
 use crate::modules::identity::modules::authentication::modules::sign_in_registry::{
-    SignInMethodRegistration, SignInNextStep, SignInRegistryFuture, SignInRegistryGroup, SignInRegistryPage,
-    SignInRegistrySetting, SignInRegistrySwitch,
+    SignInMethodRegistration, SignInNextStep, SignInRegistryAccountLink, SignInRegistryFuture, SignInRegistryGroup,
+    SignInRegistryPage, SignInRegistrySetting, SignInRegistrySwitch,
 };
 use crate::modules::identity::modules::authentication::modules::sign_in_setting::SignInSettingQueryService;
 use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
@@ -134,6 +135,23 @@ impl OidcRegistrationService {
             .collect()
     }
 
+    /// What the person can connect to their account here: each provider in use, and whether it is connected. Where "Connect" goes is a `POST` of the signed-in area.
+    fn account_links(user_id: Uuid) -> SignInRegistryFuture<Vec<SignInRegistryAccountLink>> {
+        Box::pin(async move {
+            let connected = OidcSignInQueryService::linked_provider_keys(user_id).await?;
+            let mut links = Vec::new();
+            for provider in OidcProviderQueryService::active().await? {
+                links.push(SignInRegistryAccountLink {
+                    linked: connected.contains(&provider.key),
+                    path: RoutePathQueryService::of(link, provider.key.clone())?,
+                    key: provider.key,
+                    label: provider.label,
+                });
+            }
+            Ok(links)
+        })
+    }
+
     fn forget(user_id: Uuid) -> SignInRegistryFuture<()> {
         Box::pin(async move { OidcSignInDeletionService::forget(user_id).await })
     }
@@ -146,4 +164,5 @@ inventory::submit! {
         .with_go_straight(OidcRegistrationService::go_straight)
         .with_next_step(OidcRegistrationService::next_step, OidcRegistrationService::owns_a_domain)
         .with_forget(OidcRegistrationService::forget)
+        .with_account_links(OidcRegistrationService::account_links)
 }

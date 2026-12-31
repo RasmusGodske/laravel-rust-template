@@ -21,3 +21,4 @@ on these pictures; a change to a page with none has not been looked at.
 - [Pages on the list of UX decisions, 25 Dec 2026](2026-12-25-pages-on-the-list/README.md): "Actions", dialogs for small forms, "Open", rows on a phone.
 - [Security pages, 25 Dec 2026](2026-12-25-security-pages/README.md): one page per job, guest forms that keep what was typed, a confirmation titled with the thing.
 - [The sign-in page, 26 Dec 2026](2026-12-26-sign-in-page/README.md): made of the sign-in methods themselves; every case at 1280 and 390.
+- [Connecting a company login from Security, 31 Dec 2026](2026-12-31-connect-a-sign-in/README.md): a Connect beside each provider, a message when it cannot be reached or the person must verify first.

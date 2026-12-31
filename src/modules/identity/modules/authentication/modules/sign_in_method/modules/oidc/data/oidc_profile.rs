@@ -9,4 +9,6 @@ pub(in crate::modules::identity::modules::authentication::modules::sign_in_metho
     pub groups: Vec<String>,
     /// The refresh token, when the provider gave one (it does when it was asked for `offline_access` and allows it).
     pub grant: Option<super::OidcGrant>,
+    /// The person who started this as a connection of the provider to their own account, when it was (and not a sign-in).
+    pub linking_user: Option<String>,
 }

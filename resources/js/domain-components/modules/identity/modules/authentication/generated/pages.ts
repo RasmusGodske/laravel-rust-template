@@ -14,9 +14,26 @@ import type { McpAppRow } from '../../../../mcp/modules/app/generated/pages';
 export type AuthenticationSecurityLimits = { token_name_max_length: number, token_days_max: number, passkey_name_max_length: number, };
 
 /**
+ * Something a signed-in person can connect to their account through a way to sign in, as the Security page lists it under that way.
+ */
+export type AuthenticationSecurityLink = { key: string, label: string, 
+/**
+ * Whether it is connected to this account already.
+ */
+linked: boolean, 
+/**
+ * Where "Connect" goes, with a `POST`.
+ */
+path: string, };
+
+/**
  * A way to sign in that is on, as the Security page lists it: what the method says of itself, in a person's words.
  */
-export type AuthenticationSecurityMethod = { key: string, label: string, description: string, };
+export type AuthenticationSecurityMethod = { key: string, label: string, description: string, 
+/**
+ * What the person can connect to their account through this way, and what is connected: empty for a way that has nothing to connect.
+ */
+links: Array<AuthenticationSecurityLink>, };
 
 /**
  * One signed-in device.

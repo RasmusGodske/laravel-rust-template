@@ -8,8 +8,10 @@ use crate::modules::identity::modules::authentication::modules::sign_in_method::
 };
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::on_behalf::OidcSignInCreationOnBehalfService;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::public::handlers::web::sign_in_page;
+use crate::modules::identity::modules::authentication::public::handlers::web::security_factors;
 
 const OIDC_CANCELLED: &str = "identity-authentication-sign-in-method-oidc-callback-sign-in-was-cancelled";
+const OIDC_LINKED: &str = "identity-authentication-sign-in-method-oidc-link-linked";
 const OIDC_REFUSED: &str = "identity-authentication-sign-in-method-oidc-callback-that-account-is-not-linked";
 
 /// Where the provider sends the visitor back.
@@ -32,6 +34,15 @@ pub async fn callback(
             OidcCallbackOutcome::Refused => {
                 Redirect::route(sign_in_page, ()).with("status", TranslationQueryService::text_now(OIDC_REFUSED, &[]))
             }
+            // Back to the settings the person started from: told that it worked, or why it did not.
+            OidcCallbackOutcome::Linked { provider } => Redirect::route(security_factors, ()).with(
+                "status",
+                TranslationQueryService::text_now(OIDC_LINKED, &[("provider", provider.into())]),
+            ),
+            OidcCallbackOutcome::LinkRefused { why, provider } => Redirect::route(security_factors, ()).with(
+                "problem",
+                TranslationQueryService::text_now(why, &[("provider", provider.into())]),
+            ),
         },
     )
 }
