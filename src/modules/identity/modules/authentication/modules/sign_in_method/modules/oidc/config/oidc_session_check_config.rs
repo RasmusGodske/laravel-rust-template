@@ -8,4 +8,8 @@ pub(in crate::modules::identity::modules::authentication::modules::sign_in_metho
     /// out of the company's sign-in loses the sessions they started through it within about this time, plus the schedule's ten minutes.
     #[env("OIDC_SESSION_CHECK_MINUTES", default = 30)]
     pub minutes: i64,
+
+    /// How many people one run asks the provider about: a run that finds more leaves the rest, the longest ago asked first, for the next.
+    #[env("OIDC_SESSION_CHECK_PEOPLE_PER_RUN", default = 50)]
+    pub people_per_run: u64,
 }

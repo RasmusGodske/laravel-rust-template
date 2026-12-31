@@ -82,3 +82,4 @@ identity-authentication-sign-in-method-oidc-link-not-you = Connecting was starte
 identity-authentication-sign-in-method-oidc-link-verify-first = Verify it's you first, then connect the account again.
 identity-authentication-sign-in-method-oidc-oidc-refusal-reason-sign-in-first = Connecting is for the person signed in, to their own account.
 identity-authentication-sign-in-method-oidc-oidc-refusal-reason-account-taken = That account at the provider is connected to another user here. Sign in as that user to move it.
+identity-authentication-sign-in-method-oidc-oidc-refusal-reason-session-check-off = The check of who the provider still lets in is off, so nothing is kept for it.

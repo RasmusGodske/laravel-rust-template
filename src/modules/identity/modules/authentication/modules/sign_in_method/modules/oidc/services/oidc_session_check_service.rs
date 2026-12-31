@@ -11,9 +11,6 @@ use crate::modules::identity::modules::authentication::modules::sign_in_method::
 };
 use crate::modules::identity::modules::authentication::{CurrentSessionQueryService, UserSessionUpdateService};
 
-/// How many people one run asks the provider about: a run that finds more leaves the rest for the next.
-const PEOPLE_PER_RUN: u64 = 50;
-
 /// A person who is taken out of the company's sign-in (the group, the account) is let in by this service for as long as their session lives, which is
 /// weeks. This asks the provider from time to time, with the refresh token it gave at sign-in, whether the person may still sign in, and ends the sessions
 /// they started through it when it says no. Sessions started another way (a password) are not touched. It does the work with base services, for nobody.
@@ -21,12 +18,16 @@ pub struct OidcSessionCheckService;
 
 impl OidcSessionCheckService {
     pub async fn run() -> laravel::Result<OidcSessionCheckRun> {
-        let minutes = laravel::config().section::<OidcSessionCheckConfig>().minutes;
+        let (minutes, people_per_run) = {
+            let settings = laravel::config();
+            let config = settings.section::<OidcSessionCheckConfig>();
+            (config.minutes, config.people_per_run)
+        };
         let mut run = OidcSessionCheckRun::default();
         if minutes <= 0 {
             return Ok(run);
         }
-        for row in OidcRefreshTokenQueryService::due(minutes, PEOPLE_PER_RUN).await? {
+        for row in OidcRefreshTokenQueryService::due(minutes, people_per_run).await? {
             // A person with no session left through the provider has nothing to end: the token is of no use, and is not kept for ever.
             if !CurrentSessionQueryService::has_live_session_started_with(row.user_id, "oidc").await? {
                 OidcRefreshTokenDeletionService::delete(row).await?;
@@ -34,7 +35,9 @@ impl OidcSessionCheckService {
                 continue;
             }
             let Some(provider) = OidcProviderQueryService::find_active(&row.provider).await? else {
-                // The provider is switched off: there is no one to ask, and the sign-in itself is refused there.
+                // The provider is switched off: there is no one to ask, and the sign-in itself is refused there. It counts as looked at, so that these rows do
+                // not fill every run and keep the people behind them from being reached.
+                OidcRefreshTokenUpdateService::mark_checked(row, None).await?;
                 continue;
             };
             let token = row.refresh_token_encrypted.to_string();
@@ -69,6 +72,8 @@ impl OidcSessionCheckService {
                     run.ended_count += 1;
                 }
                 OidcRefreshOutcome::Unknown => {
+                    // Asked, and no answer: it is asked again after the interval, and the people behind it are reached in this run's successors.
+                    OidcRefreshTokenUpdateService::mark_checked(row, None).await?;
                     crate::log_event!(
                         warn,
                         "oidc.session_check_unknown",

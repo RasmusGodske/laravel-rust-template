@@ -82,3 +82,4 @@ identity-authentication-sign-in-method-oidc-link-not-you = Tilknytningen blev st
 identity-authentication-sign-in-method-oidc-link-verify-first = Bekræft først, at det er dig, og knyt så kontoen igen.
 identity-authentication-sign-in-method-oidc-oidc-refusal-reason-sign-in-first = At knytte en konto er for den, der er logget ind, til deres egen konto.
 identity-authentication-sign-in-method-oidc-oidc-refusal-reason-account-taken = Den konto hos udbyderen er knyttet til en anden bruger her. Log ind som den bruger for at flytte den.
+identity-authentication-sign-in-method-oidc-oidc-refusal-reason-session-check-off = Kontrollen af, hvem udbyderen stadig lukker ind, er slået fra, så intet gemmes til den.

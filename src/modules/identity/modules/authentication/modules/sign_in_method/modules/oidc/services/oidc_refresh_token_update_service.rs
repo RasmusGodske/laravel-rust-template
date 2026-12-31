@@ -1,6 +1,7 @@
 use laravel::model::update;
 
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::models::OidcRefreshToken;
+use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::OidcRefreshTokenCreationService;
 
 /// Every change to a refresh token kept.
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) struct OidcRefreshTokenUpdateService;
@@ -12,6 +13,9 @@ impl OidcRefreshTokenUpdateService {
         user_id: laravel::str::Uuid,
         token: &str,
     ) -> laravel::Result<()> {
+        if OidcRefreshTokenCreationService::can_keep().refusal.is_some() {
+            return Ok(());
+        }
         update!(row {
             user_id,
             refresh_token_encrypted: token.to_owned(),

@@ -31,6 +31,8 @@ pub(in crate::modules::identity::modules::authentication::modules::sign_in_metho
     NotThatUser,
     /// A rule about the provider's account: it is connected to another user already, and is never moved.
     AccountTaken,
+    /// A config rule: the check of who a provider still lets in is off, so nothing is kept for it.
+    SessionCheckOff,
 }
 
 impl RefusalReason for OidcRefusalReason {
@@ -49,6 +51,7 @@ impl RefusalReason for OidcRefusalReason {
             Self::SecretNeededForNewIssuer => "oidc.secret_needed_for_new_issuer",
             Self::NotThatUser => "oidc.not_that_user",
             Self::AccountTaken => "oidc.account_taken",
+            Self::SessionCheckOff => "oidc.session_check_off",
         }
     }
 
@@ -103,6 +106,10 @@ impl RefusalReason for OidcRefusalReason {
             ),
             Self::AccountTaken => TranslationQueryService::text_now(
                 "identity-authentication-sign-in-method-oidc-oidc-refusal-reason-account-taken",
+                &[],
+            ),
+            Self::SessionCheckOff => TranslationQueryService::text_now(
+                "identity-authentication-sign-in-method-oidc-oidc-refusal-reason-session-check-off",
                 &[],
             ),
         }
