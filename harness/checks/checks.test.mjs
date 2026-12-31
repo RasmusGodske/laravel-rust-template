@@ -683,6 +683,15 @@ test('dependency-exceptions: no reason, no end date and an ended date fail', () 
                 'RUSTSEC-1 is ignored without an end date',
             ],
         );
+        // The scanner's own name for the date is `effectiveUntil`; its old name `ignoreUntil` is still read, and an ended date fails under either.
+        catches(
+            'dependency-exceptions',
+            { 'osv-scanner.toml': '[[IgnoredVulns]]\nid = "A"\neffectiveUntil = 2026-01-01\nreason = "old"\n' },
+            ['ended on 2026-01-01'],
+        );
+        passes('dependency-exceptions', {
+            'osv-scanner.toml': '[[IgnoredVulns]]\nid = "A"\neffectiveUntil = 2027-01-01\nreason = "dev only"\n',
+        });
         passes('dependency-exceptions', {
             'osv-scanner.toml': '[[IgnoredVulns]]\nid = "A"\nignoreUntil = 2027-01-01\nreason = "dev only"\n',
             'deny.toml':
