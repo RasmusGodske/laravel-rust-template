@@ -82,3 +82,26 @@ async fn an_address_that_is_too_long_to_keep_is_not_kept_and_signing_in_goes_to_
 
     signed_in.assert_redirect_to("/app");
 }
+
+#[laravel::test(app = ::app::modules::support::modules::testing::create)]
+async fn only_a_page_asked_for_with_a_link_inside_the_app_is_kept(app: Application) {
+    user_with_password("ada@example.com", false).await;
+
+    // A form sent while signed out is not a page to go back to: a GET of it would not do what the form did.
+    let posted = app.post("/app/cars").form([("name", "x")]).await;
+    let after_a_post = app
+        .post("/auth/sign-in/password")
+        .with_cookies_from(&posted)
+        .form([("email", "ada@example.com"), ("password", "correct horse battery")])
+        .await;
+    after_a_post.assert_redirect_to("/app");
+
+    // The phone's own area has its own sign-in and is not kept for the web's.
+    let phone = app.get("/mobile/app").await;
+    let after_the_phone = app
+        .post("/auth/sign-in/password")
+        .with_cookies_from(&phone)
+        .form([("email", "ada@example.com"), ("password", "correct horse battery")])
+        .await;
+    after_the_phone.assert_redirect_to("/app");
+}

@@ -25,7 +25,7 @@ pub async fn require_signed_in_on_mobile(request: Request, next: Next) -> larave
 async fn signed_in_or_redirect(
     mut request: Request,
     next: Next,
-    keep_the_way: bool,
+    remember_the_requested_page: bool,
     sign_in: impl FnOnce() -> Redirect,
 ) -> laravel::Result<Response> {
     let session = request.session().ok().cloned();
@@ -34,7 +34,7 @@ async fn signed_in_or_redirect(
             laravel::abort!(401);
         }
         // A page asked for with a link (an authorization page an app opened, a bookmark) is where signing in goes on to, not the front door.
-        if keep_the_way
+        if remember_the_requested_page
             && request.method() == laravel::http::Method::GET
             && let (Some(session), Some(path_and_query)) = (session.as_ref(), request.uri().path_and_query())
         {

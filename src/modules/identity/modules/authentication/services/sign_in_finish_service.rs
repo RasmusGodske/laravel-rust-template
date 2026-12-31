@@ -60,7 +60,7 @@ impl SignInFinishService {
         .await?;
         SignInAttemptUpdateService::finish(attempt).await?;
         Ok(SignInNext::SignedIn {
-            to: SignInIntendedService::take(session),
+            destination: SignInIntendedService::take(session),
         })
     }
 }
