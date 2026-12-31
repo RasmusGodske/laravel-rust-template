@@ -3,6 +3,7 @@ use laravel::str::Uuid;
 
 use super::OidcLinkCreationOnBehalfService;
 use crate::modules::identity::modules::actor::Actor;
+use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::config::OidcSessionCheckConfig;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::data::{
     OidcCallbackOutcome, OidcCallbackQuery, OidcProviderError,
 };
@@ -76,8 +77,10 @@ impl<'a> OidcSignInCreationOnBehalfService<'a> {
                 .await;
         }
         let verified_email = profile.email.as_deref().filter(|_| profile.email_verified);
+        // Signing in: nobody is signed in as anyone yet, whoever else this browser may be signed in as.
+        let signing_in = Actor::anonymous();
         let user_id = Self::find_or_make_account(
-            self.actor,
+            &signing_in,
             &provider.key,
             &profile.subject,
             verified_email,
@@ -87,7 +90,7 @@ impl<'a> OidcSignInCreationOnBehalfService<'a> {
         if let Some(user_id) = user_id {
             // With an admin group set, the provider's word about the group decides whether the person is an admin, at every sign-in.
             if !provider.admin_group.is_empty() {
-                UserUpdateOnBehalfService::new(self.actor)
+                UserUpdateOnBehalfService::new(&signing_in)
                     .follow_provider_admin(user_id, profile.groups.contains(&provider.admin_group))
                     .await
                     .map_err(laravel::Error::from)?;
@@ -102,7 +105,9 @@ impl<'a> OidcSignInCreationOnBehalfService<'a> {
             .await?;
             if let Some(to) = next.destination() {
                 // So that the provider can be asked later whether the person may still sign in.
-                if let Some(token) = &profile.refresh_token {
+                // Only where the check that uses it is on: a long-lived secret nobody uses is not kept.
+                let check_is_on = laravel::config().section::<OidcSessionCheckConfig>().minutes > 0;
+                if let (true, Some(token)) = (check_is_on, &profile.refresh_token) {
                     OidcRefreshTokenKeepingService::keep(user_id, &provider.key, &profile.subject, &token.value)
                         .await?;
                 }

@@ -1,8 +1,11 @@
 use laravel::http::Response;
 use laravel::prelude::*;
 
+use laravel::str::Uuid;
+
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::factor::FactorStepUpQueryOnBehalfService;
+use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::config::OidcSessionCheckConfig;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::data::{
     OidcCallbackOutcome, OidcProfile,
 };
@@ -43,11 +46,11 @@ impl<'a> OidcLinkCreationOnBehalfService<'a> {
         key: &str,
     ) -> laravel::Result<Response> {
         laravel::abort_unless(OidcSignInQueryService::can_sign_in().await?.is_allowed(), 404)?;
+        let user_id = self.actor.user_id().ok_or_else(|| laravel::abort(403))?;
         laravel::abort_unless(
-            OidcAuthorizationService::may_connect_any_oidc_account(self.actor).is_allowed(),
+            OidcAuthorizationService::may_connect_this_oidc_account(self.actor, &user_id).is_allowed(),
             403,
         )?;
-        let user_id = self.actor.user_id().ok_or_else(|| laravel::abort(403))?;
         let provider = OidcProviderQueryService::find_active(key)
             .await?
             .ok_or_else(|| laravel::abort(404))?;
@@ -102,16 +105,16 @@ impl<'a> OidcLinkCreationOnBehalfService<'a> {
             why,
             provider: provider_label.to_owned(),
         };
-        // The actor is the user of the session the request holds: it must be the one who started this.
-        let user_id = match self.actor.user_id() {
-            Some(user_id)
-                if OidcAuthorizationService::may_connect_any_oidc_account(self.actor).is_allowed()
-                    && user_id.to_string() == connecting_user_id =>
-            {
-                user_id
-            }
-            _ => return Ok(refused(LINK_NOT_YOU)),
+        // The actor is whoever is signed in in this browser: it must be the one who started this.
+        let Ok(user_id) = connecting_user_id.parse::<Uuid>() else {
+            return Ok(refused(LINK_NOT_YOU));
         };
+        if OidcAuthorizationService::may_connect_this_oidc_account(self.actor, &user_id)
+            .refusal
+            .is_some()
+        {
+            return Ok(refused(LINK_NOT_YOU));
+        }
         let Some(current) = CurrentSessionQueryService::of(session).await? else {
             return Ok(refused(LINK_NOT_YOU));
         };
@@ -123,9 +126,9 @@ impl<'a> OidcLinkCreationOnBehalfService<'a> {
         {
             return Ok(refused(LINK_VERIFY_FIRST));
         }
-        // Who may connect (a person, to their own account) and the rule about the provider's account (never another user's), the one asked first answering.
+        // Who may connect (the account's own person) and the rule about the provider's account (it is never moved from another user): the first to refuse answers.
         if ActionCheck::first_refusal([
-            OidcAuthorizationService::may_connect_any_oidc_account(self.actor),
+            OidcAuthorizationService::may_connect_this_oidc_account(self.actor, &user_id),
             OidcSignInCreationService::can_connect(user_id, provider_key, &profile.subject).await?,
         ])
         .refusal
@@ -135,7 +138,9 @@ impl<'a> OidcLinkCreationOnBehalfService<'a> {
             return Ok(refused(LINK_TAKEN));
         }
         OidcSignInCreationService::link(self.actor, user_id, provider_key, &profile.subject).await?;
-        if let Some(token) = &profile.refresh_token {
+        // Only where the check that uses it is on: a long-lived secret nobody uses is not kept.
+        let check_is_on = laravel::config().section::<OidcSessionCheckConfig>().minutes > 0;
+        if let (true, Some(token)) = (check_is_on, &profile.refresh_token) {
             OidcRefreshTokenKeepingService::keep(user_id, provider_key, &profile.subject, &token.value).await?;
         }
         Ok(OidcCallbackOutcome::Linked {

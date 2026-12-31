@@ -9,7 +9,7 @@ use crate::modules::identity::modules::authentication::modules::sign_in_method::
     OidcProviderQueryService, OidcRefreshGrantService, OidcRefreshTokenDeletionService, OidcRefreshTokenQueryService,
     OidcRefreshTokenUpdateService,
 };
-use crate::modules::identity::modules::authentication::{UserSessionQueryService, UserSessionUpdateService};
+use crate::modules::identity::modules::authentication::{CurrentSessionQueryService, UserSessionUpdateService};
 
 /// How many people one run asks the provider about: a run that finds more leaves the rest for the next.
 const PEOPLE_PER_RUN: u64 = 50;
@@ -28,7 +28,7 @@ impl OidcSessionCheckService {
         }
         for row in OidcRefreshTokenQueryService::due(minutes, PEOPLE_PER_RUN).await? {
             // A person with no session left through the provider has nothing to end: the token is of no use, and is not kept for ever.
-            if !UserSessionQueryService::has_live_session_started_with(row.user_id, "oidc").await? {
+            if !CurrentSessionQueryService::has_live_session_started_with(row.user_id, "oidc").await? {
                 OidcRefreshTokenDeletionService::delete(row).await?;
                 run.forgotten_count += 1;
                 continue;

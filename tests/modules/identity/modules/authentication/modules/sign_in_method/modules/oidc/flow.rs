@@ -651,6 +651,8 @@ struct RefreshAnswer(Arc<Mutex<(u16, serde_json::Value)>>);
 /// The provider as above, which also hands out a refresh token at sign-in and answers the use of it as `answer` says.
 fn provider_that_can_be_asked_again(claims: &Claims, nonce: &Arc<Mutex<String>>, answer: &RefreshAnswer) -> HttpFake {
     let (claims, nonce, answer) = (claims.clone(), nonce.clone(), answer.clone());
+    // Each sign-in gets a token of its own from the provider: the first is `refresh-1`, a later one `refresh-again-<n>`.
+    let signed_in_times = Arc::new(Mutex::new(0_u32));
     client::fake()
         .with(
             "idp.example.com/.well-known/openid-configuration",
@@ -676,9 +678,16 @@ fn provider_that_can_be_asked_again(claims: &Claims, nonce: &Arc<Mutex<String>>,
             ] {
                 all[name] = value;
             }
+            let mut times = signed_in_times.lock().unwrap();
+            *times += 1;
+            let refresh_token = if *times == 1 {
+                "refresh-1".to_owned()
+            } else {
+                format!("refresh-again-{times}")
+            };
             client::response().json(json!({
                 "access_token": "an-access-token",
-                "refresh_token": "refresh-1",
+                "refresh_token": refresh_token,
                 "id_token": id_token(&all),
             }))
         })
@@ -882,6 +891,11 @@ async fn with_the_check_turned_off_the_provider_is_never_asked(app: Application)
 
     assert_eq!(OidcSessionCheckService::run().await?, Default::default());
     nobody_was_asked(&http);
+    assert_eq!(
+        laravel::db::table("oidc_refresh_tokens").count().await?,
+        0,
+        "a token nothing will use is not kept"
+    );
     Ok(())
 }
 
@@ -1286,5 +1300,103 @@ async fn connecting_keeps_the_refresh_token_so_that_the_provider_can_be_asked_ab
 
     assert_eq!(laravel::db::table("oidc_sign_ins").count().await?, 1);
     assert_eq!(laravel::db::table("oidc_refresh_tokens").count().await?, 1);
+    Ok(())
+}
+
+#[laravel::test(app = app_with_the_provider_and_passwords)]
+async fn signing_in_again_replaces_the_token_so_that_the_provider_is_asked_with_the_newest(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::OidcSessionCheckService;
+
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let http = provider_that_can_be_asked_again(&claims, &nonce, &still_let_in());
+    sign_in_through(&app, "staff", &nonce, None).await;
+    sign_in_through(&app, "staff", &nonce, None).await;
+    assert_eq!(
+        laravel::db::table("oidc_refresh_tokens").count().await?,
+        1,
+        "one token for one person at one provider, the later in place of the earlier"
+    );
+    app.travel(31.minutes());
+
+    let run = OidcSessionCheckService::run().await?;
+
+    assert_eq!(run.still_let_in_count, 1);
+    assert!(
+        the_provider_was_asked(&http, "refresh-again-2"),
+        "the newest token is the one asked with"
+    );
+    assert!(
+        !the_provider_was_asked(&http, "refresh-1"),
+        "and not the one it replaced"
+    );
+    Ok(())
+}
+
+fn app_whose_provider_cannot_be_reached() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("AUTH_METHODS", "password"),
+            ("OIDC_PROVIDERS", "staff"),
+            ("OIDC_STAFF_NAME", "Staff"),
+            ("OIDC_STAFF_ISSUER", "https://down.example.com"),
+            ("OIDC_STAFF_CLIENT_ID", CLIENT_ID),
+            ("OIDC_STAFF_CLIENT_SECRET", "test-client-secret"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = app_whose_provider_cannot_be_reached)]
+async fn connecting_a_provider_that_cannot_be_reached_says_so_on_the_page_the_person_pressed_it_on(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::modules::identity::modules::testing::sign_in;
+
+    let _http = client::fake().with("down.example.com/*", client::failed_connection());
+    user_with_password("ada@example.com", false).await;
+    let signed_in = sign_in(&app, "ada@example.com").await;
+
+    let refused = app.post(LINK).with_cookies_from(&signed_in).await;
+
+    refused.assert_redirect_to("/app/settings/security/factors");
+    refused.assert_session_has(
+        "problem",
+        "Staff cannot be reached right now. Try again, or use another way.",
+    );
+    assert_eq!(laravel::db::table("oidc_sign_ins").count().await?, 0);
+    Ok(())
+}
+
+#[laravel::test(app = app_with_the_provider_and_passwords)]
+async fn connecting_whose_session_ended_before_the_provider_sent_the_person_back_connects_nothing(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::modules::identity::modules::testing::sign_in;
+
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider(&claims, &nonce);
+    user_with_password("ada@example.com", false).await;
+    let signed_in = sign_in(&app, "ada@example.com").await;
+    let (started, state) = press_connect(&app, &signed_in, &nonce).await;
+    // The session that pressed Connect is ended (signed out elsewhere) while the person is at the provider: nobody is signed in when the way back arrives.
+    let session_id: String = laravel::db::table("user_sessions").pluck("id").await?.remove(0);
+    app.post(format!("/app/settings/security/sessions/{session_id}/revoke"))
+        .with_cookies_from(&started)
+        .await;
+
+    let back = app
+        .get(format!("/auth/sign-in/oidc/staff/callback?code=the-code&state={state}"))
+        .with_cookies_from(&started)
+        .await;
+
+    back.assert_redirect_to("/app/settings/security/factors");
+    back.assert_session_has(
+        "problem",
+        "Connecting was started by someone else in this browser. Start again from your settings.",
+    );
+    assert_eq!(laravel::db::table("oidc_sign_ins").count().await?, 0);
     Ok(())
 }

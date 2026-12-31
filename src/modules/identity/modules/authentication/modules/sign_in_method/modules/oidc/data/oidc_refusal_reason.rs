@@ -27,8 +27,8 @@ pub(in crate::modules::identity::modules::authentication::modules::sign_in_metho
     EmailDomainTaken,
     /// A rule about the provider itself: the saved client secret is sent to the issuer's own origin, so an issuer on another origin needs the secret typed again.
     SecretNeededForNewIssuer,
-    /// Authorization: connecting a provider to an account is for a person who is signed in, and for their own account.
-    NotSignedIn,
+    /// Authorization: connecting a provider to an account is for that account's own person.
+    NotThatUser,
     /// A rule about the provider's account: it is connected to another user already, and is never moved.
     AccountTaken,
 }
@@ -47,7 +47,7 @@ impl RefusalReason for OidcRefusalReason {
             Self::SecretNeeded => "oidc.secret_needed",
             Self::EmailDomainTaken => "oidc.email_domain_taken",
             Self::SecretNeededForNewIssuer => "oidc.secret_needed_for_new_issuer",
-            Self::NotSignedIn => "oidc.not_signed_in",
+            Self::NotThatUser => "oidc.not_that_user",
             Self::AccountTaken => "oidc.account_taken",
         }
     }
@@ -97,7 +97,7 @@ impl RefusalReason for OidcRefusalReason {
                 "identity-authentication-sign-in-method-oidc-provider-secret-needed-for-new-issuer",
                 &[],
             ),
-            Self::NotSignedIn => TranslationQueryService::text_now(
+            Self::NotThatUser => TranslationQueryService::text_now(
                 "identity-authentication-sign-in-method-oidc-oidc-refusal-reason-sign-in-first",
                 &[],
             ),

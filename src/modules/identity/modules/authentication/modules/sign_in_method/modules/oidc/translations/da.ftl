@@ -80,5 +80,5 @@ identity-authentication-sign-in-method-oidc-link-linked = Din konto hos { $provi
 identity-authentication-sign-in-method-oidc-link-taken = Den konto hos { $provider } er knyttet til en anden bruger her. Log ind som den bruger for at flytte den.
 identity-authentication-sign-in-method-oidc-link-not-you = Tilknytningen blev startet af en anden i denne browser. Start igen fra dine indstillinger.
 identity-authentication-sign-in-method-oidc-link-verify-first = Bekræft først, at det er dig, og knyt så kontoen igen.
-identity-authentication-sign-in-method-oidc-oidc-refusal-reason-sign-in-first = Log ind først, og knyt så kontoen fra dine indstillinger.
+identity-authentication-sign-in-method-oidc-oidc-refusal-reason-sign-in-first = At knytte en konto er for den, der er logget ind, til deres egen konto.
 identity-authentication-sign-in-method-oidc-oidc-refusal-reason-account-taken = Den konto hos udbyderen er knyttet til en anden bruger her. Log ind som den bruger for at flytte den.

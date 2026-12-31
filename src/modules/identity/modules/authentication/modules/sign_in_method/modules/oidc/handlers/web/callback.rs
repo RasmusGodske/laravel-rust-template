@@ -22,12 +22,11 @@ pub async fn callback(
     Query(query): Query<OidcCallbackQuery>,
 ) -> laravel::Result<Redirect> {
     // Whoever is signed in in this browser acts (a person connecting a provider to their account); nobody signed in is a guest.
-    let guest = match CurrentSessionQueryService::user_of(&session).await? {
-        Some(user_id) => Actor::user(user_id),
-        None => Actor::anonymous(),
-    };
+    let actor = CurrentSessionQueryService::actor_of(&session)
+        .await?
+        .unwrap_or_else(Actor::anonymous);
     Ok(
-        match OidcSignInCreationOnBehalfService::new(&guest)
+        match OidcSignInCreationOnBehalfService::new(&actor)
             .callback(&session, &visitor, &provider, query)
             .await?
         {
