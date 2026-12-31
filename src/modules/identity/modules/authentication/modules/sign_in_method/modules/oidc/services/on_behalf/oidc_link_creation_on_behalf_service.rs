@@ -5,14 +5,13 @@ use laravel::str::Uuid;
 
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::factor::FactorStepUpQueryOnBehalfService;
-use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::config::OidcSessionCheckConfig;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::data::{
     OidcCallbackOutcome, OidcProfile,
 };
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::role_handlers::web::callback;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::{
     OidcAuthorizationCodeFlowService, OidcAuthorizationService, OidcProviderQueryService,
-    OidcRefreshTokenKeepingService, OidcSignInCreationService, OidcSignInQueryService,
+    OidcRefreshTokenCreationService, OidcRefreshTokenKeepingService, OidcSignInCreationService, OidcSignInQueryService,
 };
 use crate::modules::identity::modules::authentication::public::handlers::web::security_factors;
 use crate::modules::identity::modules::authentication::{CurrentSessionQueryService, StepUpAction};
@@ -139,8 +138,8 @@ impl<'a> OidcLinkCreationOnBehalfService<'a> {
         }
         OidcSignInCreationService::link(self.actor, user_id, provider_key, &profile.subject).await?;
         // Only where the check that uses it is on: a long-lived secret nobody uses is not kept.
-        let check_is_on = laravel::config().section::<OidcSessionCheckConfig>().minutes > 0;
-        if let (true, Some(token)) = (check_is_on, &profile.refresh_token) {
+        let may_keep = OidcRefreshTokenCreationService::can_keep().refusal.is_none();
+        if let (true, Some(token)) = (may_keep, &profile.refresh_token) {
             OidcRefreshTokenKeepingService::keep(user_id, provider_key, &profile.subject, &token.value).await?;
         }
         Ok(OidcCallbackOutcome::Linked {
