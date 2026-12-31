@@ -66,3 +66,19 @@ async fn signing_in_goes_on_to_the_page_that_was_asked_for_and_nowhere_else(app:
         .await;
     again.assert_redirect_to("/app");
 }
+
+#[laravel::test(app = ::app::modules::support::modules::testing::create)]
+async fn an_address_that_is_too_long_to_keep_is_not_kept_and_signing_in_goes_to_the_front_door(app: Application) {
+    user_with_password("ada@example.com", false).await;
+    let asked = format!("/app/cars?search={}", "a".repeat(3000));
+
+    let guest = app.get(&asked).await;
+    guest.assert_redirect_to("/auth/sign-in");
+    let signed_in = app
+        .post("/auth/sign-in/password")
+        .with_cookies_from(&guest)
+        .form([("email", "ada@example.com"), ("password", "correct horse battery")])
+        .await;
+
+    signed_in.assert_redirect_to("/app");
+}
