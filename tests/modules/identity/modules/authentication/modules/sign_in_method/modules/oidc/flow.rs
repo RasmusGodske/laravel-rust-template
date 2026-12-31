@@ -1517,3 +1517,40 @@ async fn signing_in_through_the_provider_as_someone_else_is_not_done_as_whoever_
     );
     Ok(())
 }
+
+fn app_with_passwords_and_the_check_turned_off() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("AUTH_METHODS", "password"),
+            ("OIDC_PROVIDERS", "staff"),
+            ("OIDC_STAFF_NAME", "Staff"),
+            ("OIDC_STAFF_ISSUER", ISSUER),
+            ("OIDC_STAFF_CLIENT_ID", CLIENT_ID),
+            ("OIDC_STAFF_CLIENT_SECRET", "test-client-secret"),
+            ("OIDC_SESSION_CHECK_MINUTES", "0"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = app_with_passwords_and_the_check_turned_off)]
+async fn connecting_with_the_check_turned_off_connects_and_keeps_no_token(app: Application) -> laravel::Result<()> {
+    use app::modules::identity::modules::testing::sign_in;
+
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider_that_can_be_asked_again(&claims, &nonce, &still_let_in());
+    user_with_password("ada@example.com", false).await;
+    let signed_in = sign_in(&app, "ada@example.com").await;
+
+    connect_through_the_provider(&app, &signed_in, &nonce)
+        .await
+        .assert_redirect_to("/app/settings/security/factors");
+
+    assert_eq!(laravel::db::table("oidc_sign_ins").count().await?, 1);
+    assert_eq!(
+        laravel::db::table("oidc_refresh_tokens").count().await?,
+        0,
+        "a token nothing will use is not kept"
+    );
+    Ok(())
+}
