@@ -820,6 +820,15 @@ async fn a_person_the_provider_no_longer_lets_in_loses_the_sessions_they_started
         1,
         "a client set up wrong says nothing of the person"
     );
+    // Nor does a provider that says this client may not use refresh tokens: that is its setup too, and nobody loses a session for it.
+    app.travel(6.minutes());
+    *answer.0.lock().unwrap() = (400, json!({ "error": "unauthorized_client" }));
+    let unauthorized = OidcSessionCheckService::run().await?;
+    assert_eq!((unauthorized.ended_count, unauthorized.unknown_count), (0, 1));
+    app.get("/app/cars")
+        .with_cookies_from(&through_the_provider)
+        .await
+        .assert_ok();
     app.get("/app/cars")
         .with_cookies_from(&through_the_provider)
         .await
