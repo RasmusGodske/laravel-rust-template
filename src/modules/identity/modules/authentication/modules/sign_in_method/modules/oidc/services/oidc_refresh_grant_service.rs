@@ -1,7 +1,7 @@
 use serde_json::Value;
 
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::data::{
-    OidcGrant, OidcProviderConfig, OidcRefreshOutcome,
+    OidcProviderConfig, OidcRefreshOutcome, OidcRefreshTokenValue,
 };
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::OidcAuthorizationCodeFlowService;
 
@@ -40,11 +40,11 @@ impl OidcRefreshGrantService {
         let body: Value = response.json().unwrap_or(Value::Null);
         if status.is_success() {
             return OidcRefreshOutcome::StillLetIn {
-                rotated: body["refresh_token"]
+                new_token: body["refresh_token"]
                     .as_str()
                     .filter(|token| !token.is_empty())
-                    .map(|token| OidcGrant {
-                        refresh_token: token.to_owned(),
+                    .map(|token| OidcRefreshTokenValue {
+                        value: token.to_owned(),
                     }),
             };
         }

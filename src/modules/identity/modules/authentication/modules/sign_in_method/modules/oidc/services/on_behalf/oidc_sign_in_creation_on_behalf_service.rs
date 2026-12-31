@@ -95,14 +95,9 @@ impl<'a> OidcSignInCreationOnBehalfService<'a> {
             .await?;
             if let Some(to) = next.destination() {
                 // So that the provider can be asked later whether the person may still sign in.
-                if let Some(grant) = &profile.grant {
-                    OidcRefreshTokenCreationService::keep(
-                        user_id,
-                        &provider.key,
-                        &profile.subject,
-                        &grant.refresh_token,
-                    )
-                    .await?;
+                if let Some(token) = &profile.refresh_token {
+                    OidcRefreshTokenCreationService::keep(user_id, &provider.key, &profile.subject, &token.value)
+                        .await?;
                 }
                 return Ok(OidcCallbackOutcome::SignedIn { to });
             }
