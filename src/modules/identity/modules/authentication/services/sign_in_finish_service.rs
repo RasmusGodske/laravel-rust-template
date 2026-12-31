@@ -1,8 +1,8 @@
 use laravel::prelude::Session;
 
 use super::{
-    SignInAttemptQueryService, SignInAttemptUpdateService, SignInLogCreationService, SignInPipelineService,
-    UserSessionCreationService, UserSessionQueryService,
+    SignInAttemptQueryService, SignInAttemptUpdateService, SignInIntendedService, SignInLogCreationService,
+    SignInPipelineService, UserSessionCreationService, UserSessionQueryService,
 };
 use crate::modules::identity::modules::authentication::data::{SignInNext, Visitor};
 use crate::modules::identity::modules::authentication::models::SignInAttempt;
@@ -59,6 +59,8 @@ impl SignInFinishService {
         )
         .await?;
         SignInAttemptUpdateService::finish(attempt).await?;
-        Ok(SignInNext::SignedIn)
+        Ok(SignInNext::SignedIn {
+            to: SignInIntendedService::take(session),
+        })
     }
 }

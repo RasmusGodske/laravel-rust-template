@@ -42,3 +42,27 @@ async fn a_wrong_password_and_an_unknown_email_get_the_same_answer(app: Applicat
     wrong.assert_invalid_messages(&[("password", "That email and password do not match.")]);
     unknown.assert_invalid_messages(&[("password", "That email and password do not match.")]);
 }
+
+#[laravel::test(app = ::app::modules::support::modules::testing::create)]
+async fn signing_in_goes_on_to_the_page_that_was_asked_for_and_nowhere_else(app: Application) {
+    user_with_password("ada@example.com", false).await;
+    let asked = "/app/oauth/authorize?client_id=abc&state=1";
+
+    // A signed-out visitor is sent to sign in, and the page they asked for is kept in their session.
+    let guest = app.get(asked).await;
+    guest.assert_redirect_to("/auth/sign-in");
+    let signed_in = app
+        .post("/auth/sign-in/password")
+        .with_cookies_from(&guest)
+        .form([("email", "ada@example.com"), ("password", "correct horse battery")])
+        .await;
+    signed_in.assert_redirect_to(asked);
+
+    // It is used once: the next sign-in goes to the front door.
+    let again = app
+        .post("/auth/sign-in/password")
+        .with_cookies_from(&signed_in)
+        .form([("email", "ada@example.com"), ("password", "correct horse battery")])
+        .await;
+    again.assert_redirect_to("/app");
+}

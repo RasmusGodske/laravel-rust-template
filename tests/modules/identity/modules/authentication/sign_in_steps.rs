@@ -130,7 +130,8 @@ async fn an_admin_with_no_factor_sets_one_up_then_proves_it_at_every_sign_in(app
         .with_cookies_from(&second)
         .form([("kind", "email_code"), ("code", code.as_str())])
         .await;
-    passed.assert_redirect_to("/app");
+    // The cars page was asked for before signing in, so that is where the finished sign-in goes.
+    passed.assert_redirect_to("/app/cars");
     app.get("/app/cars").with_cookies_from(&passed).await.assert_ok();
 
     // Both sessions say two factors were proven, and the uses are on record.

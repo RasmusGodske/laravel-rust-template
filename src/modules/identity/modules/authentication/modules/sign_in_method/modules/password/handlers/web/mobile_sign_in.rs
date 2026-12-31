@@ -21,7 +21,7 @@ pub async fn mobile_sign_in(
         .sign_in(&session, &visitor, &input.email, &input.password)
         .await?;
     match next {
-        SignInNext::SignedIn => return Ok(Redirect::to(WebArea::MobileApp.path())),
+        SignInNext::SignedIn { .. } => return Ok(Redirect::to(WebArea::MobileApp.path())),
         SignInNext::StepRequired { path } => return Ok(Redirect::to(&path)),
         SignInNext::Refused => {}
     }

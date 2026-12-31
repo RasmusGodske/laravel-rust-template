@@ -1,12 +1,11 @@
-use crate::modules::support::modules::runtime::modules::web_areas::WebArea;
-
 /// Where a sign-in method's last call left the person.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SignInNext {
     /// The person is disabled or erased: nothing started.
     Refused,
-    /// Every step that applies is done and the session has started.
-    SignedIn,
+    /// Every step that applies is done and the session has started; `to` is where the person was going when they were sent to sign in, or the
+    /// front door of the app.
+    SignedIn { to: String },
     /// A step is waiting; the person goes to its page to do it.
     StepRequired { path: String },
 }
@@ -16,7 +15,7 @@ impl SignInNext {
     pub fn destination(&self) -> Option<String> {
         match self {
             Self::Refused => None,
-            Self::SignedIn => Some(WebArea::App.path().to_owned()),
+            Self::SignedIn { to } => Some(to.clone()),
             Self::StepRequired { path } => Some(path.clone()),
         }
     }

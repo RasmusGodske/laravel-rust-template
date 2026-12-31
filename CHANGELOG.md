@@ -10,6 +10,15 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.27.2
+
+A person sent to sign in from a link (the page an app opens to ask for their consent, a bookmark) goes back to that page after signing in, and not to the front door.
+
+- **Where the person was going is kept:** `require_signed_in` writes the address a signed-out visitor asked for (a GET inside `/app`) into the session before it sends them to sign in (`SignInIntendedService`, module `identity/authentication`). Every way of signing in goes on to it once the last step is done, including a provider's round trip and a second step: `SignInNext::SignedIn` carries it as `to`.
+- **Only an address inside the signed-in area is kept or used** (`/app` or below it, no backslash or control character, at most 2048 characters): a sign-in never sends a person to another site, whatever was asked. It is used once.
+- Test: a visitor asks for `/app/oauth/authorize?...`, is sent to sign in, signs in, and arrives at that address; the next sign-in goes to the front door.
+- *Catch up:* take `sign_in_intended_service.rs`, the `keep_the_way` argument of `signed_in_or_redirect` in `require_signed_in.rs`, `SignInNext::SignedIn { to }` (and `{ .. }` where it is matched) and the one line in `SignInFinishService::advance`.
+
 ## 0.27.1
 
 A person who closes the browser's passkey window is not left with a button that loads for ever.
