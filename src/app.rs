@@ -17,6 +17,7 @@ pub fn configure() -> ApplicationBuilder {
             providers.add(crate::modules::app_setting::AppSettingEnvironmentProviderService);
             providers.add(crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::OidcEnvironmentProviderService);
             providers.add(crate::modules::support::modules::runtime::modules::app_version::AppVersionProviderService);
+            providers.add(crate::modules::support::modules::runtime::modules::app_name::AppNameProviderService);
             providers
                 .add(crate::modules::support::modules::runtime::modules::protected_data::ProtectedKeyProviderService);
         })

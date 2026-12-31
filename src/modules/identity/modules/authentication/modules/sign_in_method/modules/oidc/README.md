@@ -59,6 +59,7 @@ provider that is the only way in (no method ticked, no other provider active) ca
   | `OIDC_<KEY>_ADMIN_GROUP` | the group whose members are admins |
   | `OIDC_<KEY>_EMAIL_DOMAINS` | the email domains this provider owns, comma separated (`company.example, other.example`); an address on one is sent straight to it |
   | `OIDC_<KEY>_ACTIVE` | `false` (or `0`, `no`, `off`) switches the provider off; anything else, or nothing, leaves it on |
+  | `OIDC_<KEY>_TRUST_EMAIL` | `true` makes the provider the authority for its people's addresses: its word that an address is theirs is taken although its `email_verified` claim does not say so (off unless `true`; only for a provider the deployment sets, and for a sign-in the company runs) |
 
   There is no JSON variable. They show greyed on the page, "set by the deployment", and cannot be changed or removed there.
 - **The added ones** are rows in `oidc_providers`, one each, the secret encrypted with the application's key (a protected column) and never shown back.

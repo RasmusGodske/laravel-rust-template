@@ -21,11 +21,3 @@ fn a_build_outside_the_pipeline_says_so() {
         assert_eq!(AppVersion::current().version, "0.0.0-dev");
     }
 }
-
-#[test]
-fn the_name_the_framework_gives_when_none_is_set_is_told_from_one_that_was() {
-    assert!(AppVersion::is_the_unset_app_name("Laravel"));
-    assert!(AppVersion::is_the_unset_app_name(" "));
-    assert!(!AppVersion::is_the_unset_app_name("App"));
-    assert!(!AppVersion::is_the_unset_app_name("Bookings"));
-}

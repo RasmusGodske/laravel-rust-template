@@ -15,7 +15,7 @@ function runEntrypoint(failures, env = {}) {
     fs.writeFileSync(
         path.join(dir, 'server'),
         `#!/bin/sh
-echo "$1" >> "${dir}/calls"
+echo "\${1:-serve}" >> "${dir}/calls"
 if [ "$1" = migrate ]; then
   n=$(cat "${counter}"); n=$((n + 1)); echo $n > "${counter}"
   [ "$n" -le ${failures} ] && exit 1
@@ -49,7 +49,8 @@ test('a database that is not ready at first is waited for, with a word about it,
     const run = runEntrypoint(2);
     assert.equal(run.migrations, 3, 'two failures, then the migration that works');
     assert.match(run.stderr, /database not ready\?\), waiting: try 1 of 30/);
-    assert.ok(run.calls.indexOf('migrate') < run.calls.lastIndexOf(''), 'the server starts after the migration');
+    assert.ok(run.calls.includes('serve'), 'the server starts');
+    assert.ok(run.calls.lastIndexOf('migrate') < run.calls.indexOf('serve'), 'and only after the migration worked');
     assert.equal(run.status, 0);
 });
 
@@ -58,5 +59,8 @@ test('a database that never answers ends the container after the tries it was gi
     assert.equal(run.migrations, 3);
     assert.match(run.stderr, /did not succeed in 3 tries: is the database reachable\? giving up/);
     assert.notEqual(run.status, 0);
-    assert.ok(!run.calls.includes('queue:work'), 'no worker starts without a database');
+    assert.ok(
+        !run.calls.includes('queue:work') && !run.calls.includes('serve'),
+        'no worker and no server start without a database',
+    );
 });

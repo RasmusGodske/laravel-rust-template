@@ -84,12 +84,12 @@ impl SignInSettings {
     #[must_use]
     pub fn is_the_only_way_in(&self, method: &str) -> bool {
         // Each method once: one that is named in the list and is also on by its own rule (OpenID Connect, named in `AUTH_METHODS`) is one way in, not two.
-        let on: std::collections::BTreeSet<&String> = self
+        let methods_on: std::collections::BTreeSet<&String> = self
             .methods
             .iter()
             .chain(self.methods_on_by_their_own_rule.iter())
             .filter(|on| self.method_shown(on))
             .collect();
-        self.method_shown(method) && on.len() == 1
+        self.method_shown(method) && methods_on.len() == 1
     }
 }
