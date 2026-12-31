@@ -16,6 +16,18 @@ impl OidcAuthorizationService {
         ActionCheck::allowed()
     }
 
+    /// Connecting a provider to an account is for a person who is signed in, and only to their own: the actor's user is the one it is for. Whether they proved it is
+    /// them recently is the step-up check, which the action asks of the factor module.
+    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) fn may_connect_any_oidc_account(
+        actor: &Actor,
+    ) -> ActionCheck {
+        if actor.user_id().is_some() {
+            ActionCheck::allowed()
+        } else {
+            ActionCheck::refused(OidcRefusalReason::NotSignedIn)
+        }
+    }
+
     pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) fn may_sign_in_any_fake_oidc(
         _actor: &Actor,
     ) -> ActionCheck {

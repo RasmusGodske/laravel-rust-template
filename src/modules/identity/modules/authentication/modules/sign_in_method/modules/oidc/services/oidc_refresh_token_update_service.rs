@@ -6,6 +6,21 @@ use crate::modules::identity::modules::authentication::modules::sign_in_method::
 pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) struct OidcRefreshTokenUpdateService;
 
 impl OidcRefreshTokenUpdateService {
+    /// The person signed in again through the provider, which gave a new token: it takes the place of the one kept, and the provider counts as just asked.
+    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn replace(
+        mut row: OidcRefreshToken,
+        user_id: laravel::str::Uuid,
+        token: &str,
+    ) -> laravel::Result<()> {
+        update!(row {
+            user_id,
+            refresh_token_encrypted: token.to_owned(),
+            checked_at: laravel::now(),
+        })
+        .await?;
+        Ok(())
+    }
+
     /// The provider still lets the person in: it was asked now, and a new token it gave replaces the old.
     pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn mark_checked(
         mut row: OidcRefreshToken,

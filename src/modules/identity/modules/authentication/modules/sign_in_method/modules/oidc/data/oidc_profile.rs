@@ -10,5 +10,5 @@ pub(in crate::modules::identity::modules::authentication::modules::sign_in_metho
     /// The refresh token, when the provider gave one (it does when it was asked for `offline_access` and allows it).
     pub refresh_token: Option<super::OidcRefreshTokenValue>,
     /// The person who started this as a connection of the provider to their own account, when it was (and not a sign-in).
-    pub linking_user: Option<String>,
+    pub connecting_user_id: Option<String>,
 }

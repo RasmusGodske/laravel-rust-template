@@ -2,13 +2,13 @@ use crate::modules::support::modules::runtime::modules::translation::Translation
 use laravel::prelude::*;
 
 use crate::modules::identity::modules::actor::Actor;
-use crate::modules::identity::modules::authentication::Visitor;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::data::{
     OidcCallbackOutcome, OidcCallbackQuery,
 };
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::on_behalf::OidcSignInCreationOnBehalfService;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::public::handlers::web::sign_in_page;
 use crate::modules::identity::modules::authentication::public::handlers::web::security_factors;
+use crate::modules::identity::modules::authentication::{CurrentSessionQueryService, Visitor};
 
 const OIDC_CANCELLED: &str = "identity-authentication-sign-in-method-oidc-callback-sign-in-was-cancelled";
 const OIDC_LINKED: &str = "identity-authentication-sign-in-method-oidc-link-linked";
@@ -21,7 +21,11 @@ pub async fn callback(
     Params(provider): Params<String>,
     Query(query): Query<OidcCallbackQuery>,
 ) -> laravel::Result<Redirect> {
-    let guest = Actor::anonymous();
+    // Whoever is signed in in this browser acts (a person connecting a provider to their account); nobody signed in is a guest.
+    let guest = match CurrentSessionQueryService::user_of(&session).await? {
+        Some(user_id) => Actor::user(user_id),
+        None => Actor::anonymous(),
+    };
     Ok(
         match OidcSignInCreationOnBehalfService::new(&guest)
             .callback(&session, &visitor, &provider, query)

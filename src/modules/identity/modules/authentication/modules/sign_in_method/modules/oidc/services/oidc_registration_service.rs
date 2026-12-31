@@ -138,11 +138,11 @@ impl OidcRegistrationService {
     /// What the person can connect to their account here: each provider in use, and whether it is connected. Where "Connect" goes is a `POST` of the signed-in area.
     fn account_links(user_id: Uuid) -> SignInRegistryFuture<Vec<SignInRegistryAccountLink>> {
         Box::pin(async move {
-            let connected = OidcSignInQueryService::linked_provider_keys(user_id).await?;
+            let connected_provider_keys = OidcSignInQueryService::linked_provider_keys(user_id).await?;
             let mut links = Vec::new();
             for provider in OidcProviderQueryService::active().await? {
                 links.push(SignInRegistryAccountLink {
-                    linked: connected.contains(&provider.key),
+                    linked: connected_provider_keys.contains(&provider.key),
                     path: RoutePathQueryService::of(link, provider.key.clone())?,
                     key: provider.key,
                     label: provider.label,

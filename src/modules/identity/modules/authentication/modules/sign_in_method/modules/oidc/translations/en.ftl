@@ -80,3 +80,5 @@ identity-authentication-sign-in-method-oidc-link-linked = Your account at { $pro
 identity-authentication-sign-in-method-oidc-link-taken = That account at { $provider } is connected to another user here. Sign in as that user to move it.
 identity-authentication-sign-in-method-oidc-link-not-you = Connecting was started by someone else in this browser. Start again from your settings.
 identity-authentication-sign-in-method-oidc-link-verify-first = Verify it's you first, then connect the account again.
+identity-authentication-sign-in-method-oidc-oidc-refusal-reason-sign-in-first = Sign in first, then connect the account from your settings.
+identity-authentication-sign-in-method-oidc-oidc-refusal-reason-account-taken = That account at the provider is connected to another user here. Sign in as that user to move it.

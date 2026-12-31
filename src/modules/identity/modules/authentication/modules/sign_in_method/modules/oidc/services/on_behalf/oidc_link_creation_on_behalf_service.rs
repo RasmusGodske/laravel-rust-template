@@ -3,14 +3,23 @@ use laravel::prelude::*;
 
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::factor::FactorStepUpQueryOnBehalfService;
+use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::data::{
+    OidcCallbackOutcome, OidcProfile,
+};
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::role_handlers::web::callback;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::{
-    OidcAuthorizationCodeFlowService, OidcProviderQueryService, OidcSignInQueryService,
+    OidcAuthorizationCodeFlowService, OidcAuthorizationService, OidcProviderQueryService,
+    OidcRefreshTokenKeepingService, OidcSignInCreationService, OidcSignInQueryService,
 };
 use crate::modules::identity::modules::authentication::public::handlers::web::security_factors;
 use crate::modules::identity::modules::authentication::{CurrentSessionQueryService, StepUpAction};
+use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
 use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use crate::modules::support::modules::runtime::modules::web_areas::RoutePathQueryService;
+
+const LINK_NOT_YOU: &str = "identity-authentication-sign-in-method-oidc-link-not-you";
+const LINK_VERIFY_FIRST: &str = "identity-authentication-sign-in-method-oidc-link-verify-first";
+const LINK_TAKEN: &str = "identity-authentication-sign-in-method-oidc-link-taken";
 
 /// A signed-in person connecting a provider's account to their own, for the actor: only a person, only a provider in use, only when they proved it is them
 /// recently (as when they change how they sign in). The way back from the provider does the linking, by the provider's id for the person.
@@ -33,8 +42,12 @@ impl<'a> OidcLinkCreationOnBehalfService<'a> {
         session: &Session,
         key: &str,
     ) -> laravel::Result<Response> {
-        let user_id = self.actor.user_id().ok_or_else(|| laravel::abort(403))?;
         laravel::abort_unless(OidcSignInQueryService::can_sign_in().await?.is_allowed(), 404)?;
+        laravel::abort_unless(
+            OidcAuthorizationService::may_connect_any_oidc_account(self.actor).is_allowed(),
+            403,
+        )?;
+        let user_id = self.actor.user_id().ok_or_else(|| laravel::abort(403))?;
         let provider = OidcProviderQueryService::find_active(key)
             .await?
             .ok_or_else(|| laravel::abort(404))?;
@@ -73,5 +86,60 @@ impl<'a> OidcLinkCreationOnBehalfService<'a> {
                     .into_response())
             }
         }
+    }
+
+    /// The way back from the provider for a person who connects it to the account they are signed in to. The provider's id for the person is linked, and only to
+    /// the user who started this in this browser and proved recently that it is them; an id that belongs to another user is not moved.
+    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn finish(
+        &self,
+        session: &Session,
+        provider_key: &str,
+        provider_label: &str,
+        profile: &OidcProfile,
+        connecting_user_id: &str,
+    ) -> laravel::Result<OidcCallbackOutcome> {
+        let refused = |why: &'static str| OidcCallbackOutcome::LinkRefused {
+            why,
+            provider: provider_label.to_owned(),
+        };
+        // The actor is the user of the session the request holds: it must be the one who started this.
+        let user_id = match self.actor.user_id() {
+            Some(user_id)
+                if OidcAuthorizationService::may_connect_any_oidc_account(self.actor).is_allowed()
+                    && user_id.to_string() == connecting_user_id =>
+            {
+                user_id
+            }
+            _ => return Ok(refused(LINK_NOT_YOU)),
+        };
+        let Some(current) = CurrentSessionQueryService::of(session).await? else {
+            return Ok(refused(LINK_NOT_YOU));
+        };
+        if FactorStepUpQueryOnBehalfService::new(self.actor)
+            .check(&current, StepUpAction::ChangeFactors)
+            .await?
+            .refusal
+            .is_some()
+        {
+            return Ok(refused(LINK_VERIFY_FIRST));
+        }
+        // Who may connect (a person, to their own account) and the rule about the provider's account (never another user's), the one asked first answering.
+        if ActionCheck::first_refusal([
+            OidcAuthorizationService::may_connect_any_oidc_account(self.actor),
+            OidcSignInCreationService::can_connect(user_id, provider_key, &profile.subject).await?,
+        ])
+        .refusal
+        .is_some()
+        {
+            crate::log_event!(warn, "oidc.link_refused", provider = %provider_key, "the provider's account is connected to another user");
+            return Ok(refused(LINK_TAKEN));
+        }
+        OidcSignInCreationService::link(self.actor, user_id, provider_key, &profile.subject).await?;
+        if let Some(token) = &profile.refresh_token {
+            OidcRefreshTokenKeepingService::keep(user_id, provider_key, &profile.subject, &token.value).await?;
+        }
+        Ok(OidcCallbackOutcome::Linked {
+            provider: provider_label.to_owned(),
+        })
     }
 }

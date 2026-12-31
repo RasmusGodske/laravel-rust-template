@@ -82,7 +82,10 @@ describe('SecurityPurePage', () => {
                 componentEnvironment: desktopEnvironment(),
             },
         });
-        expect(screen.getByRole('button', { name: 'Connect Staff' }).hasAttribute('disabled')).toBe(true);
+        const connect = screen.getByRole('button', { name: 'Connect Staff' });
+        expect(connect.hasAttribute('disabled')).toBe(true);
+        // As the other blocked buttons of the section do (`unavailable-display.blocked-now`): greyed, with the reason beside it.
+        expect(connect.getAttribute('title')).toBe("Verify it's you first.");
     });
 
     it('shows cards that lead to each job from the page of cards', () => {

@@ -607,6 +607,7 @@ function openSetup(kind: FactorKind) {
                                             provider: link.label,
                                         })
                                     "
+                                    :title="change_factors_check.refusal?.message"
                                     data-testid="connect-account"
                                     @click="emit('connectAccount', link.path)"
                                     >{{ t('identity-authentication-security-connect-account') }}</Button

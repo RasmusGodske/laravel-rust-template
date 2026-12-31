@@ -1,26 +1,20 @@
 use laravel::prelude::Session;
 use laravel::str::Uuid;
 
+use super::OidcLinkCreationOnBehalfService;
 use crate::modules::identity::modules::actor::Actor;
-use crate::modules::identity::modules::authentication::modules::factor::FactorStepUpQueryOnBehalfService;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::data::{
-    OidcCallbackOutcome, OidcCallbackQuery, OidcProfile, OidcProviderError,
+    OidcCallbackOutcome, OidcCallbackQuery, OidcProviderError,
 };
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::role_handlers::web::callback;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::{
     OidcAccountCreationService, OidcAuthorizationCodeFlowService, OidcAuthorizationService, OidcProviderQueryService,
-    OidcRefreshTokenCreationService, OidcSignInCreationService, OidcSignInQueryService,
+    OidcRefreshTokenKeepingService, OidcSignInQueryService,
 };
-use crate::modules::identity::modules::authentication::{
-    AuthenticationSignInMethodKind, CurrentSessionQueryService, SignInDoorService, StepUpAction, Visitor,
-};
+use crate::modules::identity::modules::authentication::{AuthenticationSignInMethodKind, SignInDoorService, Visitor};
 use crate::modules::identity::modules::user::UserUpdateOnBehalfService;
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
 use crate::modules::support::modules::runtime::modules::web_areas::RoutePathQueryService;
-
-const LINK_NOT_YOU: &str = "identity-authentication-sign-in-method-oidc-link-not-you";
-const LINK_VERIFY_FIRST: &str = "identity-authentication-sign-in-method-oidc-link-verify-first";
-const LINK_TAKEN: &str = "identity-authentication-sign-in-method-oidc-link-taken";
 
 /// Signing in with a provider's profile, for an actor: it asks the authorization service and the method's own rule, finds or creates the account, and goes through
 /// the sign-in door.
@@ -76,8 +70,10 @@ impl<'a> OidcSignInCreationOnBehalfService<'a> {
             Err(OidcProviderError::NotConfigured) => return Ok(OidcCallbackOutcome::Refused),
         };
         // A signed-in person connecting the provider to their own account: nothing is signed in, and nothing is matched by an address.
-        if let Some(linking_user) = profile.linking_user.clone() {
-            return Self::connect(session, &provider.key, &provider.label, &profile, &linking_user).await;
+        if let Some(connecting_user_id) = profile.connecting_user_id.clone() {
+            return OidcLinkCreationOnBehalfService::new(self.actor)
+                .finish(session, &provider.key, &provider.label, &profile, &connecting_user_id)
+                .await;
         }
         let verified_email = profile.email.as_deref().filter(|_| profile.email_verified);
         let user_id = Self::find_or_make_account(
@@ -107,7 +103,7 @@ impl<'a> OidcSignInCreationOnBehalfService<'a> {
             if let Some(to) = next.destination() {
                 // So that the provider can be asked later whether the person may still sign in.
                 if let Some(token) = &profile.refresh_token {
-                    OidcRefreshTokenCreationService::keep(user_id, &provider.key, &profile.subject, &token.value)
+                    OidcRefreshTokenKeepingService::keep(user_id, &provider.key, &profile.subject, &token.value)
                         .await?;
                 }
                 return Ok(OidcCallbackOutcome::SignedIn { to });
@@ -115,59 +111,6 @@ impl<'a> OidcSignInCreationOnBehalfService<'a> {
         }
         SignInDoorService::record_failure(AuthenticationSignInMethodKind::named("oidc"), user_id, visitor).await?;
         Ok(OidcCallbackOutcome::Refused)
-    }
-
-    /// The way back from a provider for a person who is connecting it to the account they are signed in to. The provider's id for the person is what is linked, and only
-    /// to the user who started this in this browser and proved recently that it is them; an id that belongs to another user is not moved.
-    async fn connect(
-        session: &Session,
-        provider_key: &str,
-        provider_label: &str,
-        profile: &OidcProfile,
-        linking_user: &str,
-    ) -> laravel::Result<OidcCallbackOutcome> {
-        let signed_in = CurrentSessionQueryService::user_of(session).await?;
-        let Some(user_id) = signed_in.filter(|user_id| user_id.to_string() == linking_user) else {
-            return Ok(OidcCallbackOutcome::LinkRefused {
-                why: LINK_NOT_YOU,
-                provider: provider_label.to_owned(),
-            });
-        };
-        let actor = Actor::user(user_id);
-        let Some(current) = CurrentSessionQueryService::of(session).await? else {
-            return Ok(OidcCallbackOutcome::LinkRefused {
-                why: LINK_NOT_YOU,
-                provider: provider_label.to_owned(),
-            });
-        };
-        if FactorStepUpQueryOnBehalfService::new(&actor)
-            .check(&current, StepUpAction::ChangeFactors)
-            .await?
-            .refusal
-            .is_some()
-        {
-            return Ok(OidcCallbackOutcome::LinkRefused {
-                why: LINK_VERIFY_FIRST,
-                provider: provider_label.to_owned(),
-            });
-        }
-        if let Some(existing) = OidcSignInQueryService::find(provider_key, &profile.subject).await? {
-            if existing.user_id != user_id {
-                crate::log_event!(warn, "oidc.link_refused", provider = %provider_key, "the provider's account is connected to another user");
-                return Ok(OidcCallbackOutcome::LinkRefused {
-                    why: LINK_TAKEN,
-                    provider: provider_label.to_owned(),
-                });
-            }
-        } else {
-            OidcSignInCreationService::link(&actor, user_id, provider_key, &profile.subject).await?;
-        }
-        if let Some(token) = &profile.refresh_token {
-            OidcRefreshTokenCreationService::keep(user_id, provider_key, &profile.subject, &token.value).await?;
-        }
-        Ok(OidcCallbackOutcome::Linked {
-            provider: provider_label.to_owned(),
-        })
     }
 
     /// The account linked to the provider's key and id; else the account with the verified email, now linked; else a new one. A provider makes accounts at the first
