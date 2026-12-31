@@ -50,5 +50,5 @@ pub(in crate::modules::identity::modules::authentication) use sign_in_log_update
 pub(in crate::modules::identity::modules::authentication) use sign_in_pipeline_service::SignInPipelineService;
 pub use sign_in_step_completion_service::SignInStepCompletionService;
 pub(in crate::modules::identity::modules::authentication) use user_session_creation_service::UserSessionCreationService;
-pub use user_session_query_service::UserSessionQueryService;
+pub(in crate::modules::identity::modules::authentication) use user_session_query_service::UserSessionQueryService;
 pub use user_session_update_service::UserSessionUpdateService;

@@ -651,6 +651,8 @@ struct RefreshAnswer(Arc<Mutex<(u16, serde_json::Value)>>);
 /// The provider as above, which also hands out a refresh token at sign-in and answers the use of it as `answer` says.
 fn provider_that_can_be_asked_again(claims: &Claims, nonce: &Arc<Mutex<String>>, answer: &RefreshAnswer) -> HttpFake {
     let (claims, nonce, answer) = (claims.clone(), nonce.clone(), answer.clone());
+    // Each sign-in gets a token of its own from the provider: the first is `refresh-1`, a later one `refresh-again-<n>`.
+    let signed_in_times = Arc::new(Mutex::new(0_u32));
     client::fake()
         .with(
             "idp.example.com/.well-known/openid-configuration",
@@ -676,9 +678,16 @@ fn provider_that_can_be_asked_again(claims: &Claims, nonce: &Arc<Mutex<String>>,
             ] {
                 all[name] = value;
             }
+            let mut times = signed_in_times.lock().unwrap();
+            *times += 1;
+            let refresh_token = if *times == 1 {
+                "refresh-1".to_owned()
+            } else {
+                format!("refresh-again-{times}")
+            };
             client::response().json(json!({
                 "access_token": "an-access-token",
-                "refresh_token": "refresh-1",
+                "refresh_token": refresh_token,
                 "id_token": id_token(&all),
             }))
         })
@@ -882,6 +891,11 @@ async fn with_the_check_turned_off_the_provider_is_never_asked(app: Application)
 
     assert_eq!(OidcSessionCheckService::run().await?, Default::default());
     nobody_was_asked(&http);
+    assert_eq!(
+        laravel::db::table("oidc_refresh_tokens").count().await?,
+        0,
+        "a token nothing will use is not kept"
+    );
     Ok(())
 }
 
@@ -1064,5 +1078,37 @@ async fn changing_the_issuer_of_a_provider_forgets_the_tokens_the_old_issuer_gav
 
     let left: Vec<String> = laravel::db::table("oidc_refresh_tokens").pluck("provider").await?;
     assert_eq!(left, ["staff"], "the old issuer's token is not sent to the new one");
+    Ok(())
+}
+
+#[laravel::test(app = app_with_the_provider_and_passwords)]
+async fn signing_in_again_replaces_the_token_so_that_the_provider_is_asked_with_the_newest(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::OidcSessionCheckService;
+
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let http = provider_that_can_be_asked_again(&claims, &nonce, &still_let_in());
+    sign_in_through(&app, "staff", &nonce, None).await;
+    sign_in_through(&app, "staff", &nonce, None).await;
+    assert_eq!(
+        laravel::db::table("oidc_refresh_tokens").count().await?,
+        1,
+        "one token for one person at one provider, the later in place of the earlier"
+    );
+    app.travel(31.minutes());
+
+    let run = OidcSessionCheckService::run().await?;
+
+    assert_eq!(run.still_let_in_count, 1);
+    assert!(
+        the_provider_was_asked(&http, "refresh-again-2"),
+        "the newest token is the one asked with"
+    );
+    assert!(
+        !the_provider_was_asked(&http, "refresh-1"),
+        "and not the one it replaced"
+    );
     Ok(())
 }

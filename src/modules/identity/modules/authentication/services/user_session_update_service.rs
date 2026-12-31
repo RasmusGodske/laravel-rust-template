@@ -50,14 +50,14 @@ impl UserSessionUpdateService {
         user_id: Uuid,
         method: &str,
     ) -> laravel::Result<u64> {
-        let live = UserSession::query()
+        let live_sessions = UserSession::query()
             .filter(
                 UserSession::user_id.eq(user_id) & UserSession::method.eq(method) & UserSession::revoked_at.is_null(),
             )
             .get()
             .await?;
-        let count = live.len() as u64;
-        for session in live {
+        let count = live_sessions.len() as u64;
+        for session in live_sessions {
             Self::revoke(session).await?;
         }
         Ok(count)

@@ -4,7 +4,7 @@ use laravel::str::Uuid;
 use crate::modules::identity::modules::authentication::models::UserSession;
 
 /// Every read of sessions. It does not care who asks.
-pub struct UserSessionQueryService;
+pub(in crate::modules::identity::modules::authentication) struct UserSessionQueryService;
 
 impl UserSessionQueryService {
     /// The session key that holds the id of the signed-in session row.
