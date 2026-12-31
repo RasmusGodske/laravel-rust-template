@@ -2,7 +2,6 @@ use laravel::prelude::Session;
 use laravel::str::Uuid;
 
 use crate::modules::identity::modules::actor::Actor;
-use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::config::OidcSessionCheckConfig;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::data::{
     OidcCallbackOutcome, OidcCallbackQuery, OidcProviderError,
 };
@@ -97,9 +96,7 @@ impl<'a> OidcSignInCreationOnBehalfService<'a> {
             .await?;
             if let Some(to) = next.destination() {
                 // So that the provider can be asked later whether the person may still sign in.
-                // Only where the check that uses it is on: a long-lived secret nobody uses is not kept.
-                let check_is_on = laravel::config().section::<OidcSessionCheckConfig>().minutes > 0;
-                if let (true, Some(token)) = (check_is_on, &profile.refresh_token) {
+                if let Some(token) = &profile.refresh_token {
                     Self::remember_refresh_token(user_id, &provider.key, &profile.subject, &token.value).await?;
                 }
                 return Ok(OidcCallbackOutcome::SignedIn { to });

@@ -721,6 +721,8 @@ fn app_with_the_provider_and_passwords() -> Application {
             ("OIDC_STAFF_ISSUER", ISSUER),
             ("OIDC_STAFF_CLIENT_ID", CLIENT_ID),
             ("OIDC_STAFF_CLIENT_SECRET", "test-client-secret"),
+            // A person is asked about every five minutes here, so that a test moves time a little and a session nobody uses does not lapse of itself.
+            ("OIDC_SESSION_CHECK_MINUTES", "5"),
         ])
         .create()
 }
@@ -782,7 +784,7 @@ async fn a_person_the_provider_no_longer_lets_in_loses_the_sessions_they_started
     nobody_was_asked(&http);
 
     // Due, and the provider still lets the person in: the sessions stand, and the new token replaces the old.
-    app.travel(31.minutes());
+    app.travel(6.minutes());
     let still = OidcSessionCheckService::run().await?;
     assert_eq!(
         (still.still_let_in_count, still.ended_count, still.unknown_count),
@@ -795,7 +797,7 @@ async fn a_person_the_provider_no_longer_lets_in_loses_the_sessions_they_started
         .assert_ok();
 
     // Due again: the new token is the one that is sent. The provider cannot be reached or fails on its own account: nothing is decided, the session stands.
-    app.travel(31.minutes());
+    app.travel(6.minutes());
     *answer.0.lock().unwrap() = (500, json!({ "error": "server_error" }));
     let unknown = OidcSessionCheckService::run().await?;
     assert_eq!(
@@ -810,6 +812,8 @@ async fn a_person_the_provider_no_longer_lets_in_loses_the_sessions_they_started
         .with_cookies_from(&through_the_provider)
         .await
         .assert_ok();
+    // A person the provider gave no answer about is asked again after the interval, not at the next run.
+    app.travel(6.minutes());
     *answer.0.lock().unwrap() = (400, json!({ "error": "invalid_client" }));
     assert_eq!(
         OidcSessionCheckService::run().await?.unknown_count,
@@ -822,6 +826,9 @@ async fn a_person_the_provider_no_longer_lets_in_loses_the_sessions_they_started
         .assert_ok();
 
     // The provider refuses the token: the sessions through it end at once, the token is forgotten, and the activity says so by the person's id.
+    // (The other session is used meanwhile, as a person does: a session nobody uses for a long time lapses of itself.)
+    app.get("/app/cars").with_cookies_from(&by_password).await.assert_ok();
+    app.travel(6.minutes());
     *answer.0.lock().unwrap() = (400, json!({ "error": "invalid_grant" }));
     let ended = OidcSessionCheckService::run().await?;
     assert_eq!(
@@ -1110,5 +1117,57 @@ async fn signing_in_again_replaces_the_token_so_that_the_provider_is_asked_with_
         !the_provider_was_asked(&http, "refresh-1"),
         "and not the one it replaced"
     );
+    Ok(())
+}
+
+fn app_that_asks_about_one_person_at_a_time() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("AUTH_METHODS", "password"),
+            ("OIDC_PROVIDERS", "staff"),
+            ("OIDC_STAFF_NAME", "Staff"),
+            ("OIDC_STAFF_ISSUER", ISSUER),
+            ("OIDC_STAFF_CLIENT_ID", CLIENT_ID),
+            ("OIDC_STAFF_CLIENT_SECRET", "test-client-secret"),
+            ("OIDC_SESSION_CHECK_PEOPLE_PER_RUN", "1"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = app_that_asks_about_one_person_at_a_time)]
+async fn a_run_asks_about_at_most_its_number_of_people_the_longest_ago_first_and_the_next_run_reaches_the_others_even_when_the_first_got_no_answer(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::OidcSessionCheckService;
+
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let answer = RefreshAnswer(Arc::new(Mutex::new((500, json!({ "error": "server_error" })))));
+    let http = provider_that_can_be_asked_again(&claims, &nonce, &answer);
+    // Ada signs in first (her token is `refresh-1`), Grace after (`refresh-again-2`).
+    sign_in_through(&app, "staff", &nonce, None).await;
+    *claims.0.lock().unwrap() = json!({ "sub": "grace-1", "name": "Grace Hopper", "email": "grace@example.com", "email_verified": true, "groups": [] });
+    sign_in_through(&app, "staff", &nonce, None).await;
+    app.travel(31.minutes());
+
+    // The provider gives no answer: one person is asked, the one who was asked longest ago, and counts as asked.
+    let first = OidcSessionCheckService::run().await?;
+    assert_eq!(
+        (first.unknown_count, first.still_let_in_count, first.ended_count),
+        (1, 0, 0)
+    );
+    assert!(the_provider_was_asked(&http, "refresh-1"));
+    assert!(!the_provider_was_asked(&http, "refresh-again-2"));
+
+    // The next run reaches the other, and does not ask the first again: the people behind one that never answers are not left unreached.
+    let second = OidcSessionCheckService::run().await?;
+    assert_eq!(second.unknown_count, 1);
+    assert!(the_provider_was_asked(&http, "refresh-again-2"));
+    let asked_ada = http
+        .sent()
+        .iter()
+        .filter(|request| String::from_utf8_lossy(request.body()).contains("refresh_token=refresh-1"))
+        .count();
+    assert_eq!(asked_ada, 1, "not asked again before the interval has passed");
     Ok(())
 }
