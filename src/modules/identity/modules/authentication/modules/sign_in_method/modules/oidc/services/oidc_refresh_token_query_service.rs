@@ -20,6 +20,15 @@ impl OidcRefreshTokenQueryService {
             .await
     }
 
+    /// The token kept for a person at a provider, if there is one.
+    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn find(
+        provider: &str,
+        subject: &str,
+    ) -> laravel::Result<Option<OidcRefreshToken>> {
+        OidcRefreshToken::first_where(OidcRefreshToken::provider.eq(provider) & OidcRefreshToken::subject.eq(subject))
+            .await
+    }
+
     /// How many tokens are encrypted with a previous key.
     pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn count_on_previous_key()
     -> laravel::Result<u64> {

@@ -48,7 +48,7 @@ impl UserSessionQueryService {
     }
 
     /// Whether the user has a session that has not been revoked, started with this method.
-    pub(in crate::modules::identity::modules::authentication) async fn has_live_session_by(
+    pub(in crate::modules::identity::modules::authentication) async fn has_live_session_started_with(
         user_id: Uuid,
         method: &str,
     ) -> laravel::Result<bool> {
