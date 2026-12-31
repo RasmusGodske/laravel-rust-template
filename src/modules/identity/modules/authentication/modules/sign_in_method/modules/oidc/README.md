@@ -29,7 +29,7 @@ depends_on:
   - module: web_shell/breadcrumb
     reason: "Its pages carry the breadcrumb trail type."
   - module: activity
-    reason: "Adding, changing and removing a provider write an entry in the same transaction, with the key and never the secret."
+    reason: "Adding, changing and removing a provider write an entry in the same transaction, with the key and never the secret; so does a sign-in refused because the provider did not vouch for the address (an entry about the provider, with no address)."
   - module: support/runtime/protected_data
     reason: "A saved client secret is a protected column: it moves to a new key with the others."
 ---

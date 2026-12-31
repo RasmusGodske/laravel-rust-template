@@ -8,7 +8,7 @@ pub struct AppNameProviderService;
 impl AppNameProviderService {
     /// Whether the app should warn: the name is the framework's default (or empty), and it runs in production.
     #[must_use]
-    pub fn warns(name: &str, is_production: bool) -> bool {
+    pub fn should_warn(name: &str, is_production: bool) -> bool {
         is_production && (name.trim().is_empty() || name == "Laravel")
     }
 }
@@ -16,7 +16,7 @@ impl AppNameProviderService {
 impl ServiceProvider for AppNameProviderService {
     async fn boot(&self, _app: &Container) -> laravel::Result<()> {
         let config = laravel::config();
-        if Self::warns(&config.app.name, config.app.env.is_production()) {
+        if Self::should_warn(&config.app.name, config.app.env.is_production()) {
             crate::log_event!(
                 warn,
                 "app_name.not_set",

@@ -7,7 +7,7 @@ depends_on: []
 # App name
 
 `APP_NAME` is the name pages, emails, a passkey's relying party and an authenticator entry's issuer carry. Left unset the framework's own name, "Laravel",
-stands in. In production the app warns once at start (`app_name.not_set`) so that it is not found by a person reading an email. `AppNameProviderService::warns`
+stands in. In production the app warns once at start (`app_name.not_set`) so that it is not found by a person reading an email. `AppNameProviderService::should_warn`
 is the rule: the name is the framework's default (or empty) and the app runs in production.
 
 ## Public surface
