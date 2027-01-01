@@ -123,8 +123,9 @@ impl<'a> OidcSignInCreationOnBehalfService<'a> {
                 provider = %provider.key,
                 "a person signed in at the provider but it did not vouch for their address (email_verified is not true), so no account was made or linked: set the provider up to say it is verified, or, for a provider the deployment sets in its environment and a sign-in the company runs, OIDC_<KEY>_TRUST_EMAIL=true (a provider added on the page has no such option)"
             );
+            // Nobody is signed in as anyone yet, whoever else this browser may be signed in as: the entry does not name them.
             ActivityCreationService::record(
-                self.actor,
+                &signing_in,
                 &OidcEmailNotVouched {
                     provider: provider.key.clone(),
                 },
