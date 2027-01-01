@@ -26,6 +26,19 @@ impl OidcSignInQueryService {
         Ok(Self::find(provider, subject).await?.map(|row| row.user_id))
     }
 
+    /// The keys of the providers the user is connected to.
+    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn linked_provider_keys(
+        user_id: Uuid,
+    ) -> laravel::Result<Vec<String>> {
+        Ok(OidcSignIn::query()
+            .filter(OidcSignIn::user_id.eq(user_id))
+            .get()
+            .await?
+            .into_iter()
+            .map(|row| row.provider)
+            .collect())
+    }
+
     /// Whether the user has a link to any provider: a provider has vouched for their email.
     pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn has_a_link(
         user_id: Uuid,

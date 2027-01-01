@@ -10,6 +10,15 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.27.4
+
+A person whose account was made with a password can connect the company's sign-in to it from their settings; the page that refused them said they could.
+
+- **Security, Ways to sign in:** a way that can be connected lists what can be (`links` of `AuthenticationSecurityMethod`: a key, a label, whether it is connected, and where "Connect" goes). Each provider in use has a **Connect** button, or **Connected**. A registration gives them with `with_account_links` (`SignInRegistryAccountLink`); the Security page asks every registration and names none.
+- **The way there and back:** `POST /app/settings/security/oidc/{provider}/link` (the page's token, so a link someone is led to follow does not start it) sends the person to the provider; the way back, at the sign-in callback, links the provider's id for them to **the user who started it in this browser** and starts no session. It is refused when the session's user is not the one who started it, when they have not proved it is them recently (the same step-up as changing a factor, `StepUpAction::ChangeFactors`), and when the provider's id is connected to another user: that is never moved. Nothing is matched by an address. The person comes back to Security, told that it worked or why not.
+- Tests: connecting an account made with a password (which signing in at the provider alone does not take over), then signing in at the provider as that account; a GET and a visitor who is not signed in cannot start it; an id that is another user's stays theirs; a stale session is asked to verify first and is not sent to the provider; the page lists each provider with whether it is connected; the pure page offers Connect only where it may, and asks the connected page to POST.
+- *Catch up:* take 0.27.3 first. Then `sign_in_registry_account_link.rs` and `account_links` of the registration, `AuthenticationSecurityLink` and `links` of `AuthenticationSecurityMethod` (and its filling in the Security data view), `CurrentSessionQueryService::user_of`, in the OpenID Connect module the link handler, `OidcLinkCreationOnBehalfService`, `link_user` of the pending login, the connecting half of the callback and its two outcomes, the route in `routes/web/app/security.rs`, the translations (`...oidc-link-*`, `...security-connect-account*`), and in the frontend the Connect buttons of `SecurityPurePage` and its `connectAccount` in `Security.vue`.
+
 ## 0.27.3
 
 A person who is taken out of the company's sign-in no longer keeps working here for the whole life of their session.

@@ -180,6 +180,7 @@ async function verifyWithPasskey() {
         :passkey-waiting="passkeyWaiting"
         @say="(message) => toasts.show(message)"
         @revoke-session="(id) => send(revokeSession(id))"
+        @connect-account="(path) => send(path, { method: 'post' })"
         @revoke-token="(id) => send(revokeToken(id))"
         @revoke-mcp-app="(id) => send(revokeMcpApp(id))"
         @create-token="createApiToken"

@@ -1180,3 +1180,377 @@ async fn a_run_asks_about_at_most_its_number_of_people_the_longest_ago_first_and
     assert_eq!(asked_ada, 1, "not asked again before the interval has passed");
     Ok(())
 }
+
+const LINK: &str = "/app/settings/security/oidc/staff/link";
+
+/// A signed-in person presses "Connect": the answer sends them to the provider, and the provider sends them back with a code.
+async fn connect_through_the_provider(
+    app: &Application,
+    session: &laravel::testing::TestResponse,
+    nonce: &Arc<Mutex<String>>,
+) -> laravel::testing::TestResponse {
+    let out = app.post(LINK).with_cookies_from(session).await;
+    let location = out
+        .header("x-inertia-location")
+        .or_else(|| out.header("location"))
+        .expect("sent to the provider")
+        .to_owned();
+    assert!(location.starts_with("https://idp.example.com/authorize?"), "{location}");
+    *nonce.lock().unwrap() = query_of(&location, "nonce");
+    let state = query_of(&location, "state");
+    app.get(format!("/auth/sign-in/oidc/staff/callback?code=the-code&state={state}"))
+        .with_cookies_from(&out)
+        .await
+}
+
+#[laravel::test(app = app_with_the_provider_and_passwords)]
+async fn a_signed_in_person_connects_the_provider_to_their_own_account_and_it_is_never_matched_by_an_address(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::modules::identity::modules::testing::sign_in;
+
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider(&claims, &nonce);
+    // An account made with a password, with the address the provider vouches for: signing in at the provider does not take it over by the address.
+    user_with_password("ada@example.com", false).await;
+    sign_in_through(&app, "staff", &nonce, None)
+        .await
+        .assert_redirect_to("/auth/sign-in");
+    assert_eq!(laravel::db::table("oidc_sign_ins").count().await?, 0);
+
+    // Signed in, the person connects it: they go to the provider and come back to their settings, with the provider's id linked to them.
+    let signed_in = sign_in(&app, "ada@example.com").await;
+    let back = connect_through_the_provider(&app, &signed_in, &nonce).await;
+    back.assert_redirect_to("/app/settings/security/factors");
+    back.assert_session_has(
+        "status",
+        "Your account at Staff is connected to this account. You can sign in with it.",
+    );
+    let linked: Vec<String> = laravel::db::table("oidc_sign_ins").pluck("subject").await?;
+    assert_eq!(linked, ["idp-user-1"]);
+    // Nothing was signed in by it: the session that did it is the one they had.
+    app.get("/app/cars").with_cookies_from(&back).await.assert_ok();
+
+    // Now signing in at the provider is this account.
+    sign_in_through(&app, "staff", &nonce, None)
+        .await
+        .assert_redirect_to("/app");
+    Ok(())
+}
+
+#[laravel::test(app = app_with_the_provider_and_passwords)]
+async fn connecting_needs_a_post_a_signed_in_person_and_a_recent_proof_and_does_not_move_an_account_that_is_another_users(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::modules::identity::modules::testing::sign_in;
+
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider(&claims, &nonce);
+    user_with_password("ada@example.com", false).await;
+    user_with_password("bob@example.com", false).await;
+    let ada_session = sign_in(&app, "ada@example.com").await;
+
+    // A link someone is led to follow does not start it (it is a form with the page's token), and a visitor who is not signed in is sent to sign in.
+    app.get(LINK).with_cookies_from(&ada_session).await.assert_status(405);
+    app.post(LINK).await.assert_redirect_to("/auth/sign-in");
+
+    // Bob connects the provider's account first.
+    let bob_session = sign_in(&app, "bob@example.com").await;
+    connect_through_the_provider(&app, &bob_session, &nonce)
+        .await
+        .assert_redirect_to("/app/settings/security/factors");
+    assert_eq!(laravel::db::table("oidc_sign_ins").count().await?, 1);
+
+    // The same account at the provider cannot be taken by ada: it stays bob's, and ada is told.
+    let refused = connect_through_the_provider(&app, &ada_session, &nonce).await;
+    refused.assert_redirect_to("/app/settings/security/factors");
+    refused.assert_session_has(
+        "problem",
+        "That account at Staff is connected to another user here. Sign in as that user to move it.",
+    );
+    assert_eq!(laravel::db::table("oidc_sign_ins").count().await?, 1);
+
+    // Long after signing in, connecting asks the person to verify it is them first, and does not even go to the provider.
+    app.travel(1.hours());
+    let stale = app.post(LINK).with_cookies_from(&ada_session).await;
+    stale.assert_redirect_to("/app/settings/security/factors");
+    stale.assert_session_has("problem", "Verify it's you first.");
+    Ok(())
+}
+
+#[laravel::test(app = app_with_the_provider_and_passwords)]
+async fn the_security_page_lists_each_provider_with_whether_it_is_connected(app: Application) -> laravel::Result<()> {
+    use app::modules::identity::modules::testing::sign_in;
+
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider(&claims, &nonce);
+    user_with_password("ada@example.com", false).await;
+    let signed_in = sign_in(&app, "ada@example.com").await;
+    app.get("/app/settings/security")
+        .with_cookies_from(&signed_in)
+        .await
+        .assert_inertia()
+        .satisfies::<serde_json::Value>("sign_in_methods", |methods| {
+            let oidc = methods
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|method| method["key"] == "oidc")
+                .unwrap();
+            oidc["links"][0]["key"] == "staff"
+                && oidc["links"][0]["linked"] == false
+                && oidc["links"][0]["path"] == LINK
+        });
+    connect_through_the_provider(&app, &signed_in, &nonce).await;
+    app.get("/app/settings/security")
+        .with_cookies_from(&signed_in)
+        .await
+        .assert_inertia()
+        .satisfies::<serde_json::Value>("sign_in_methods", |methods| {
+            let oidc = methods
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|method| method["key"] == "oidc")
+                .unwrap();
+            oidc["links"][0]["linked"] == true
+        });
+    Ok(())
+}
+
+/// Presses "Connect" and goes to the provider: the response carrying the session that remembers it, and the state the provider will send back.
+async fn press_connect(
+    app: &Application,
+    session: &laravel::testing::TestResponse,
+    nonce: &Arc<Mutex<String>>,
+) -> (laravel::testing::TestResponse, String) {
+    let out = app.post(LINK).with_cookies_from(session).await;
+    let location = out
+        .header("x-inertia-location")
+        .or_else(|| out.header("location"))
+        .expect("sent to the provider")
+        .to_owned();
+    *nonce.lock().unwrap() = query_of(&location, "nonce");
+    (out, query_of(&location, "state"))
+}
+
+#[laravel::test(app = app_with_the_provider_and_passwords)]
+async fn connecting_started_by_one_user_is_not_finished_for_another_and_not_after_the_proof_went_stale(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::modules::identity::modules::testing::sign_in;
+
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider(&claims, &nonce);
+    user_with_password("ada@example.com", false).await;
+    user_with_password("bob@example.com", false).await;
+
+    // Ada presses Connect; before the provider sends her back, another person signs in in the same browser and the way back arrives: it is not Ada's to finish.
+    let ada_session = sign_in(&app, "ada@example.com").await;
+    let (started, state) = press_connect(&app, &ada_session, &nonce).await;
+    let bob = app
+        .post("/auth/sign-in/password")
+        .with_cookies_from(&started)
+        .form([("email", "bob@example.com"), ("password", "correct horse battery")])
+        .await;
+    let back = app
+        .get(format!("/auth/sign-in/oidc/staff/callback?code=the-code&state={state}"))
+        .with_cookies_from(&bob)
+        .await;
+    back.assert_redirect_to("/app/settings/security/factors");
+    back.assert_session_has(
+        "problem",
+        "Connecting was started by someone else in this browser. Start again from your settings.",
+    );
+    assert_eq!(laravel::db::table("oidc_sign_ins").count().await?, 0);
+
+    // Ada's own proof goes stale between pressing Connect and coming back: it is asked again, and nothing is connected.
+    let fresh = sign_in(&app, "ada@example.com").await;
+    let (started, state) = press_connect(&app, &fresh, &nonce).await;
+    app.travel(1.hours());
+    let late = app
+        .get(format!("/auth/sign-in/oidc/staff/callback?code=the-code&state={state}"))
+        .with_cookies_from(&started)
+        .await;
+    late.assert_redirect_to("/app/settings/security/factors");
+    late.assert_session_has("problem", "Verify it's you first, then connect the account again.");
+    assert_eq!(laravel::db::table("oidc_sign_ins").count().await?, 0);
+    Ok(())
+}
+
+#[laravel::test(app = app_with_the_provider_and_passwords)]
+async fn connecting_keeps_the_refresh_token_so_that_the_provider_can_be_asked_about_the_person_later(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::modules::identity::modules::testing::sign_in;
+
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider_that_can_be_asked_again(&claims, &nonce, &still_let_in());
+    user_with_password("ada@example.com", false).await;
+    let signed_in = sign_in(&app, "ada@example.com").await;
+
+    connect_through_the_provider(&app, &signed_in, &nonce)
+        .await
+        .assert_redirect_to("/app/settings/security/factors");
+
+    assert_eq!(laravel::db::table("oidc_sign_ins").count().await?, 1);
+    assert_eq!(laravel::db::table("oidc_refresh_tokens").count().await?, 1);
+    Ok(())
+}
+
+fn app_whose_provider_cannot_be_reached() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("AUTH_METHODS", "password"),
+            ("OIDC_PROVIDERS", "staff"),
+            ("OIDC_STAFF_NAME", "Staff"),
+            ("OIDC_STAFF_ISSUER", "https://down.example.com"),
+            ("OIDC_STAFF_CLIENT_ID", CLIENT_ID),
+            ("OIDC_STAFF_CLIENT_SECRET", "test-client-secret"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = app_whose_provider_cannot_be_reached)]
+async fn connecting_a_provider_that_cannot_be_reached_says_so_on_the_page_the_person_pressed_it_on(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::modules::identity::modules::testing::sign_in;
+
+    let _http = client::fake().with("down.example.com/*", client::failed_connection());
+    user_with_password("ada@example.com", false).await;
+    let signed_in = sign_in(&app, "ada@example.com").await;
+
+    let refused = app.post(LINK).with_cookies_from(&signed_in).await;
+
+    refused.assert_redirect_to("/app/settings/security/factors");
+    refused.assert_session_has(
+        "problem",
+        "Staff cannot be reached right now. Try again, or use another way.",
+    );
+    assert_eq!(laravel::db::table("oidc_sign_ins").count().await?, 0);
+    Ok(())
+}
+
+#[laravel::test(app = app_with_the_provider_and_passwords)]
+async fn connecting_whose_session_ended_before_the_provider_sent_the_person_back_connects_nothing(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::modules::identity::modules::testing::sign_in;
+
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider(&claims, &nonce);
+    user_with_password("ada@example.com", false).await;
+    let signed_in = sign_in(&app, "ada@example.com").await;
+    let (started, state) = press_connect(&app, &signed_in, &nonce).await;
+    // The session that pressed Connect is ended (signed out elsewhere) while the person is at the provider: nobody is signed in when the way back arrives.
+    let session_id: String = laravel::db::table("user_sessions").pluck("id").await?.remove(0);
+    app.post(format!("/app/settings/security/sessions/{session_id}/revoke"))
+        .with_cookies_from(&started)
+        .await;
+
+    let back = app
+        .get(format!("/auth/sign-in/oidc/staff/callback?code=the-code&state={state}"))
+        .with_cookies_from(&started)
+        .await;
+
+    back.assert_redirect_to("/app/settings/security/factors");
+    back.assert_session_has(
+        "problem",
+        "Connecting was started by someone else in this browser. Start again from your settings.",
+    );
+    assert_eq!(laravel::db::table("oidc_sign_ins").count().await?, 0);
+    Ok(())
+}
+
+#[laravel::test(app = app_with_the_provider_and_passwords)]
+async fn signing_in_through_the_provider_as_someone_else_is_not_done_as_whoever_is_signed_in_in_that_browser(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::modules::identity::modules::testing::sign_in;
+
+    let claims = Claims(Arc::new(Mutex::new(
+        json!({ "sub": "grace-1", "name": "Grace Hopper", "email": "grace@example.com", "email_verified": true, "groups": [] }),
+    )));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider(&claims, &nonce);
+    let ada_id = user_with_password("ada@example.com", false).await;
+    // Ada is signed in in this browser; a person signs in at the provider, as Grace, in the same browser.
+    let ada_session = sign_in(&app, "ada@example.com").await;
+    let out = app
+        .get("/auth/sign-in/oidc/staff")
+        .with_cookies_from(&ada_session)
+        .await;
+    let location = out.header("location").expect("sent to the provider").to_owned();
+    *nonce.lock().unwrap() = query_of(&location, "nonce");
+    let state = query_of(&location, "state");
+    let back = app
+        .get(format!("/auth/sign-in/oidc/staff/callback?code=the-code&state={state}"))
+        .with_cookies_from(&out)
+        .await;
+    back.assert_redirect_to("/app");
+
+    // Grace's account was made, and the entry about it does not name Ada as who did it.
+    assert_eq!(
+        laravel::db::table("users")
+            .filter(laravel::db::col("email").eq("grace@example.com"))
+            .count()
+            .await?,
+        1
+    );
+    let principals: Vec<Option<String>> = laravel::db::table("activity_entries")
+        .filter(laravel::db::col("event_key").eq("oidc.person_linked"))
+        .pluck("principal_id")
+        .await?;
+    assert!(!principals.is_empty());
+    assert!(
+        principals
+            .iter()
+            .all(|principal| principal.as_deref() != Some(ada_id.to_string().as_str())),
+        "{principals:?}"
+    );
+    Ok(())
+}
+
+fn app_with_passwords_and_the_check_turned_off() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("AUTH_METHODS", "password"),
+            ("OIDC_PROVIDERS", "staff"),
+            ("OIDC_STAFF_NAME", "Staff"),
+            ("OIDC_STAFF_ISSUER", ISSUER),
+            ("OIDC_STAFF_CLIENT_ID", CLIENT_ID),
+            ("OIDC_STAFF_CLIENT_SECRET", "test-client-secret"),
+            ("OIDC_SESSION_CHECK_MINUTES", "0"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = app_with_passwords_and_the_check_turned_off)]
+async fn connecting_with_the_check_turned_off_connects_and_keeps_no_token(app: Application) -> laravel::Result<()> {
+    use app::modules::identity::modules::testing::sign_in;
+
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider_that_can_be_asked_again(&claims, &nonce, &still_let_in());
+    user_with_password("ada@example.com", false).await;
+    let signed_in = sign_in(&app, "ada@example.com").await;
+
+    connect_through_the_provider(&app, &signed_in, &nonce)
+        .await
+        .assert_redirect_to("/app/settings/security/factors");
+
+    assert_eq!(laravel::db::table("oidc_sign_ins").count().await?, 1);
+    assert_eq!(
+        laravel::db::table("oidc_refresh_tokens").count().await?,
+        0,
+        "a token nothing will use is not kept"
+    );
+    Ok(())
+}

@@ -128,3 +128,6 @@ identity-authentication-security-passkey-signs-in = It can be used to sign in he
 identity-authentication-security-passkey-second-step-only = Here it is only a second step: passkeys are not a way to sign in on this service.
 identity-authentication-passkey-waiting-waiting-for-your-passkey = Waiting for your passkey. If its window closed, cancel and try again.
 identity-authentication-passkey-waiting-cancel = Cancel
+identity-authentication-security-connect-account = Connect
+identity-authentication-security-account-connected = Connected
+identity-authentication-security-connect-account-label = Connect { $provider }

@@ -38,6 +38,10 @@ struct Pending {
     state: String,
     nonce: String,
     verifier: String,
+    /// Set when a signed-in person is connecting the provider to their own account, and not signing in: the id of that person. The callback then links, and
+    /// starts no session.
+    #[serde(default)]
+    connecting_user_id: Option<String>,
 }
 
 fn discovered() -> &'static Mutex<HashMap<String, (i64, Discovery)>> {
@@ -126,6 +130,16 @@ impl OidcAuthorizationCodeFlowService {
         provider: &OidcProviderConfig,
         callback_path: &str,
     ) -> Result<String, OidcProviderError> {
+        Self::authorize_address_for(session, provider, callback_path, None).await
+    }
+
+    /// The same, for a signed-in person who connects the provider to their own account (`connecting_user_id`): the way back is checked against them.
+    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn authorize_address_for(
+        session: &Session,
+        provider: &OidcProviderConfig,
+        callback_path: &str,
+        connecting_user_id: Option<&str>,
+    ) -> Result<String, OidcProviderError> {
         if !provider.is_complete() {
             return Err(OidcProviderError::NotConfigured);
         }
@@ -135,6 +149,7 @@ impl OidcAuthorizationCodeFlowService {
             state: laravel::str::random(40),
             nonce: laravel::str::random(40),
             verifier: laravel::str::random(64),
+            connecting_user_id: connecting_user_id.map(str::to_owned),
         };
         let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(pending.verifier.as_bytes()));
         let mut address = found.authorization_endpoint.clone();
@@ -201,6 +216,7 @@ impl OidcAuthorizationCodeFlowService {
             .map_err(|_| Self::failed("the provider's tokens could not be read"))?;
         let claims = Self::id_token_claims(&tokens, provider, &pending.nonce)?;
         let mut profile = Self::profile_of(&claims, &provider.groups_claim)?;
+        profile.connecting_user_id = pending.connecting_user_id.clone();
         profile.refresh_token = tokens["refresh_token"]
             .as_str()
             .filter(|token| !token.is_empty())
@@ -302,6 +318,7 @@ impl OidcAuthorizationCodeFlowService {
                 || claims["email_verified"].as_str() == Some("true"),
             groups,
             refresh_token: None,
+            connecting_user_id: None,
         })
     }
 }

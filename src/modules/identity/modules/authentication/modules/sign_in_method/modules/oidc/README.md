@@ -14,6 +14,8 @@ depends_on:
     reason: "Its one registration: the settings line, the buttons, going straight, and forgetting a user."
   - module: identity/authentication/sign_in_setting
     reason: "Whether OIDC is on is a sign-in setting; the pages' trails pass through the Sign-in page."
+  - module: identity/authentication/factor
+    reason: "Connecting a provider to an account asks the same recent proof as changing how one signs in (the step-up check)."
   - module: support/runtime/jobs
     reason: "The session check is a scheduled job, which carries a job context (no actor)."
   - module: support/runtime/web_areas
@@ -97,7 +99,7 @@ Connect Core 3.1.3.7 allows) is checked for issuer, audience, expiry and nonce; 
 - **The account is made at the first sign-in** (a verified email, the name from the provider), whatever the sign-up setting says: the provider decides who comes
   in. If an account with that **verified email** exists already, the provider is linked to it instead, but only where that email is vouched for: a provider
   already vouched for it (the same person through another provider), or nobody got in with a credential of their own, a password (an account an admin invited).
-  An account somebody signed up for with a password is not linked by an email alone: somebody could have signed up with a victim's email and kept the password.
+  An account somebody signed up for with a password is not linked by an email alone: somebody could have signed up with a victim's email and kept the password. The way out is the person's own: **signed in, they connect the provider's account from Security** (the "Connect" beside Single sign-on). `POST /app/settings/security/oidc/{provider}/link` (a form with the page's token, so a link in a mail cannot start it) sends them to the provider with a flag in the pending login saying who started it; the way back, to the same callback, links the provider's id for the person to that user and starts no session. It is refused when the user in the session is not the one who started it, when they have not proved it is them recently (the step-up of changing how one signs in), and when that provider id is connected to another user (it is never moved). Nothing here matches an address.
   **An email is never enough without the provider's word that it is verified.**
 - **With an admin group set** on the provider, the person's admin flag follows the group at every sign-in (the last active admin keeps it). With none, admins
   are managed in the app.

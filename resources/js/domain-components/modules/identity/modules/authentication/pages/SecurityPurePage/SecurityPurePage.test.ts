@@ -11,6 +11,7 @@ import {
     securityNewTokenFixture,
     securityNoFactorsFixture,
     securityStaleFixture,
+    securityWithAccountLinksFixture,
 } from './SecurityPurePage.fixtures';
 
 // A way to sign in has one menu on its row (`row-actions-display.several`): open the first and choose.
@@ -55,6 +56,36 @@ describe('SecurityPurePage', () => {
             props: { ...securityNoFactorsFixture, section: 'sessions', componentEnvironment: desktopEnvironment() },
         });
         expect(none.container.textContent).toContain('Nothing has changed in how you sign in');
+    });
+
+    it('offers to connect a company login that is not connected yet, says which is, and asks the page to start it', async () => {
+        const { emitted } = render(SecurityPurePage, {
+            props: {
+                ...securityWithAccountLinksFixture,
+                section: 'factors',
+                componentEnvironment: desktopEnvironment(),
+            },
+        });
+        expect(screen.getAllByTestId('account-connected')).toHaveLength(1);
+        const connect = screen.getByRole('button', { name: 'Connect Staff' });
+        await fireEvent.click(connect);
+        expect(emitted().connectAccount).toEqual([['/app/settings/security/oidc/staff/link']]);
+    });
+
+    it('does not offer to connect before the person has proved it is them recently', () => {
+        render(SecurityPurePage, {
+            props: {
+                ...securityWithAccountLinksFixture,
+                ...securityStaleFixture,
+                sign_in_methods: securityWithAccountLinksFixture.sign_in_methods,
+                section: 'factors',
+                componentEnvironment: desktopEnvironment(),
+            },
+        });
+        const connect = screen.getByRole('button', { name: 'Connect Staff' });
+        expect(connect.hasAttribute('disabled')).toBe(true);
+        // As the other blocked buttons of the section do (`unavailable-display.blocked-now`): greyed, with the reason beside it.
+        expect(connect.getAttribute('title')).toBe("Verify it's you first.");
     });
 
     it('shows cards that lead to each job from the page of cards', () => {
@@ -228,7 +259,9 @@ describe('SecurityPurePage', () => {
     });
 
     it('says where a passkey is made what it can be used for here: sign in, or only a second step', async () => {
-        const openTheDialog = async (methods: Array<{ key: string; label: string; description: string }>) => {
+        const openTheDialog = async (
+            methods: Array<{ key: string; label: string; description: string; links: [] }>,
+        ) => {
             const view = render(SecurityPurePage, {
                 props: {
                     ...securityNoFactorsFixture,
@@ -242,11 +275,11 @@ describe('SecurityPurePage', () => {
             return view;
         };
         const { unmount } = await openTheDialog([
-            { key: 'passkey', label: 'Passkey', description: 'A passkey you have added.' },
+            { key: 'passkey', label: 'Passkey', description: 'A passkey you have added.', links: [] },
         ]);
         expect(await screen.findByText(/It can be used to sign in here with no email typed/)).toBeTruthy();
         unmount();
-        await openTheDialog([{ key: 'password', label: 'Password', description: 'A password.' }]);
+        await openTheDialog([{ key: 'password', label: 'Password', description: 'A password.', links: [] }]);
         expect(await screen.findByText(/Here it is only a second step/)).toBeTruthy();
     });
 

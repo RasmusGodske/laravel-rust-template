@@ -4,12 +4,15 @@ use std::pin::Pin;
 use laravel::str::Uuid;
 
 use super::{
-    SignInNextStep, SignInRegistryGroup, SignInRegistryNewAccount, SignInRegistrySetting, SignInRegistrySwitch,
-    SignInWorking,
+    SignInNextStep, SignInRegistryAccountLink, SignInRegistryGroup, SignInRegistryNewAccount, SignInRegistrySetting,
+    SignInRegistrySwitch, SignInWorking,
 };
 
 /// What a method answers when asked, which may ask the database.
 pub type SignInRegistryFuture<T> = Pin<Box<dyn Future<Output = laravel::Result<T>> + Send>>;
+
+/// What a method answers when asked what a person can connect to their account through it.
+pub type SignInRegistryAccountLinks = fn(Uuid) -> SignInRegistryFuture<Vec<SignInRegistryAccountLink>>;
 
 /// What a method answers when asked what comes next for an address.
 pub type SignInRegistryNextStep = fn(&str) -> SignInRegistryFuture<Option<SignInNextStep>>;
@@ -57,6 +60,8 @@ pub struct SignInMethodRegistration {
     pub forget: Option<fn(Uuid) -> SignInRegistryFuture<()>>,
     /// Whether the user has a credential of their own that a provider did not vouch for.
     pub has_own_credential: Option<fn(Uuid) -> SignInRegistryFuture<bool>>,
+    /// What a signed-in person can connect to their account through this method, and what is connected already (a company login to an account made another way).
+    pub account_links: Option<SignInRegistryAccountLinks>,
 }
 
 impl SignInMethodRegistration {
@@ -87,6 +92,7 @@ impl SignInMethodRegistration {
             set_up_new_account: None,
             forget: None,
             has_own_credential: None,
+            account_links: None,
         }
     }
 
@@ -182,6 +188,12 @@ impl SignInMethodRegistration {
     #[must_use]
     pub const fn with_has_own_credential(mut self, has_own_credential: fn(Uuid) -> SignInRegistryFuture<bool>) -> Self {
         self.has_own_credential = Some(has_own_credential);
+        self
+    }
+
+    #[must_use]
+    pub const fn with_account_links(mut self, account_links: SignInRegistryAccountLinks) -> Self {
+        self.account_links = Some(account_links);
         self
     }
 }
