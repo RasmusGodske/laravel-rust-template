@@ -1703,3 +1703,42 @@ async fn a_provider_the_deployment_trusts_for_addresses_makes_the_account_althou
     assert_eq!(laravel::db::table("users").count().await?, 1);
     Ok(())
 }
+
+#[laravel::test(app = app_with_the_provider_and_passwords)]
+async fn a_refused_sign_in_in_a_browser_where_someone_else_is_signed_in_does_not_name_them_as_who_did_it(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::modules::identity::modules::testing::sign_in;
+
+    let claims = Claims(Arc::new(Mutex::new(an_unverified_ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider(&claims, &nonce);
+    let grace_id = user_with_password("grace@example.com", false).await;
+    let grace_session = sign_in(&app, "grace@example.com").await;
+    let out = app
+        .get("/auth/sign-in/oidc/staff")
+        .with_cookies_from(&grace_session)
+        .await;
+    let location = out.header("location").expect("sent to the provider").to_owned();
+    assert!(location.starts_with("https://idp.example.com/authorize?"), "{location}");
+    *nonce.lock().unwrap() = query_of(&location, "nonce");
+    let state = query_of(&location, "state");
+    let back = app
+        .get(format!("/auth/sign-in/oidc/staff/callback?code=the-code&state={state}"))
+        .with_cookies_from(&out)
+        .await;
+    back.assert_redirect_to("/auth/sign-in");
+
+    let principals: Vec<Option<String>> = laravel::db::table("activity_entries")
+        .filter(laravel::db::col("event_key").eq("oidc.email_not_vouched"))
+        .pluck("principal_id")
+        .await?;
+    assert!(!principals.is_empty(), "the refusal is recorded");
+    assert!(
+        principals
+            .iter()
+            .all(|principal| principal.as_deref() != Some(grace_id.to_string().as_str())),
+        "{principals:?}"
+    );
+    Ok(())
+}
