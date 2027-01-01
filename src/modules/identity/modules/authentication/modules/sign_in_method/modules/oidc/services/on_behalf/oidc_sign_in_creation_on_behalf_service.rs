@@ -8,6 +8,7 @@ use crate::modules::identity::modules::authentication::modules::sign_in_method::
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::role_handlers::web::callback;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::{
     OidcAccountCreationService, OidcAuthorizationCodeFlowService, OidcAuthorizationService, OidcProviderQueryService,
+    OidcRefreshTokenCreationService, OidcRefreshTokenQueryService, OidcRefreshTokenUpdateService,
     OidcSignInQueryService,
 };
 use crate::modules::identity::modules::authentication::{AuthenticationSignInMethodKind, SignInDoorService, Visitor};
@@ -94,11 +95,23 @@ impl<'a> OidcSignInCreationOnBehalfService<'a> {
             )
             .await?;
             if let Some(to) = next.destination() {
+                // So that the provider can be asked later whether the person may still sign in.
+                if let Some(token) = &profile.refresh_token {
+                    Self::remember_refresh_token(user_id, &provider.key, &profile.subject, &token.value).await?;
+                }
                 return Ok(OidcCallbackOutcome::SignedIn { to });
             }
         }
         SignInDoorService::record_failure(AuthenticationSignInMethodKind::named("oidc"), user_id, visitor).await?;
         Ok(OidcCallbackOutcome::Refused)
+    }
+
+    /// Keeps the token the provider gave, in place of the one kept before for this person at this provider.
+    async fn remember_refresh_token(user_id: Uuid, provider: &str, subject: &str, token: &str) -> laravel::Result<()> {
+        match OidcRefreshTokenQueryService::find(provider, subject).await? {
+            Some(row) => OidcRefreshTokenUpdateService::replace(row, user_id, token).await,
+            None => OidcRefreshTokenCreationService::create(user_id, provider, subject, token).await,
+        }
     }
 
     /// The account linked to the provider's key and id; else the account with the verified email, now linked; else a new one. A provider makes accounts at the first

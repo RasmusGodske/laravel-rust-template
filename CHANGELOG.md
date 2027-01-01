@@ -10,6 +10,15 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.27.3
+
+A person who is taken out of the company's sign-in no longer keeps working here for the whole life of their session.
+
+- **The provider is asked from time to time.** The OpenID Connect sign-in asks for `offline_access` and keeps the refresh token a provider gives (new table `oidc_refresh_tokens`, owned by the OpenID Connect method, the token encrypted and registered as a protected column so a key rotation moves it). `OidcSessionCheckJob`, on the schedule every ten minutes, asks the provider with it about everyone not asked for `OIDC_SESSION_CHECK_MINUTES` (default 30; 0 turns it off). When the provider refuses the token the sessions the person started through OpenID Connect end (`UserSessionUpdateService::revoke_of_user_by_method`; a session started with a password stays), the token is forgotten and `oidc.session_ended` is written to the provider's activity. A provider that cannot be reached, or answers with an error of its own, decides nothing, and is asked again. A token is dropped, without asking, when the person has no session left through the provider, when the person is forgotten, and when the provider is removed.
+- **What a provider must allow:** the `offline_access` scope and refresh tokens for the client. A provider that gives none is not asked about; disabling the person in the app still ends their sessions at once.
+- Tests: a person the provider refuses loses their session, not yet due asks nothing, still let in keeps the session and replaces the token, no answer and a client set up wrong decide nothing; a provider with no refresh token keeps nothing.
+- *Catch up:* take the migration `2026_12_31_000030_create_oidc_refresh_tokens_table`, the model, the services (`oidc_refresh_token_*`, `oidc_session_check_service`), the job and its line in `src/schedule.rs` and `scheduled-jobs.json`, `OidcRefreshGrantService` and the `offline_access` scope in the authorization code flow, `UserSessionQueryService::has_live_session_by`, the one call in the callback, `OIDC_SESSION_CHECK_MINUTES` (the OpenID Connect module's own `OidcSessionCheckConfig`) and `secrets.json`, the register entries in `personal-data-register.json`, and the new expected list in `tests/modules/support/modules/testing/compile_fail/a_job_without_a_context.stderr`.
+
 ## 0.27.2
 
 A person sent to sign in from a link (the page an app opens to ask for their consent, a bookmark) goes back to that page after signing in, and not to the front door.

@@ -14,7 +14,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::data::{
-    OidcProfile, OidcProviderConfig, OidcProviderError,
+    OidcProfile, OidcProviderConfig, OidcProviderError, OidcRefreshTokenValue,
 };
 
 /// Where the pending login is kept in the session: the state, the nonce and the PKCE verifier. It is used once.
@@ -113,6 +113,13 @@ impl OidcAuthorizationCodeFlowService {
         Ok(found)
     }
 
+    /// Where the provider's token endpoint is, which is the issuer's own and found at its configuration.
+    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn token_endpoint_of(
+        provider: &OidcProviderConfig,
+    ) -> Result<String, OidcProviderError> {
+        Ok(Self::discover(provider).await?.token_endpoint)
+    }
+
     /// Where to send the visitor: the provider's authorization page, with a state, a nonce and a challenge that the session remembers.
     pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) async fn authorize_address(
         session: &Session,
@@ -136,7 +143,7 @@ impl OidcAuthorizationCodeFlowService {
             ("response_type", "code"),
             ("client_id", provider.client_id.as_str()),
             ("redirect_uri", &Self::redirect_uri(callback_path)),
-            ("scope", "openid profile email"),
+            ("scope", "openid profile email offline_access"),
             ("state", &pending.state),
             ("nonce", &pending.nonce),
             ("code_challenge", &challenge),
@@ -194,6 +201,12 @@ impl OidcAuthorizationCodeFlowService {
             .map_err(|_| Self::failed("the provider's tokens could not be read"))?;
         let claims = Self::id_token_claims(&tokens, provider, &pending.nonce)?;
         let mut profile = Self::profile_of(&claims, &provider.groups_claim)?;
+        profile.refresh_token = tokens["refresh_token"]
+            .as_str()
+            .filter(|token| !token.is_empty())
+            .map(|token| OidcRefreshTokenValue {
+                value: token.to_owned(),
+            });
         // The groups (and what is missing) from the user-info endpoint when the ID token does not carry them.
         if (profile.groups.is_empty() || profile.email.is_none())
             && let (Some(endpoint), Some(access)) =
@@ -288,6 +301,7 @@ impl OidcAuthorizationCodeFlowService {
             email_verified: matches!(&claims["email_verified"], Value::Bool(true))
                 || claims["email_verified"].as_str() == Some("true"),
             groups,
+            refresh_token: None,
         })
     }
 }

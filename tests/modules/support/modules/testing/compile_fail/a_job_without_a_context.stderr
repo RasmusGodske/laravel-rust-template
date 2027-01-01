@@ -17,6 +17,11 @@ help: the following other types implement trait `ContextJob`
    | impl ContextJob for BackupCheckJob {
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `BackupCheckJob`
    |
+  ::: src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/jobs/oidc_session_check_job.rs
+   |
+   | impl ContextJob for OidcSessionCheckJob {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `OidcSessionCheckJob`
+   |
   ::: src/modules/support/modules/runtime/modules/protected_data/jobs/protected_data_reencrypt_job.rs
    |
    | impl ContextJob for ProtectedDataReencryptJob {
@@ -49,6 +54,11 @@ help: the following other types implement trait `ContextJob`
    | impl ContextJob for BackupCheckJob {
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `BackupCheckJob`
    |
+  ::: src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/jobs/oidc_session_check_job.rs
+   |
+   | impl ContextJob for OidcSessionCheckJob {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `OidcSessionCheckJob`
+   |
   ::: src/modules/support/modules/runtime/modules/protected_data/jobs/protected_data_reencrypt_job.rs
    |
    | impl ContextJob for ProtectedDataReencryptJob {
@@ -80,6 +90,11 @@ help: the following other types implement trait `ContextJob`
    |
    | impl ContextJob for BackupCheckJob {
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `BackupCheckJob`
+   |
+  ::: src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/jobs/oidc_session_check_job.rs
+   |
+   | impl ContextJob for OidcSessionCheckJob {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `OidcSessionCheckJob`
    |
   ::: src/modules/support/modules/runtime/modules/protected_data/jobs/protected_data_reencrypt_job.rs
    |

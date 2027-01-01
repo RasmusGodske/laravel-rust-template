@@ -46,4 +46,24 @@ impl UserSessionQueryService {
     pub(in crate::modules::identity::modules::authentication) fn current_id(session: &Session) -> Option<Uuid> {
         session.get::<Uuid>(Self::SESSION_ROW_KEY)
     }
+
+    /// Whether the user has a session that has not been revoked, started with this method.
+    pub(in crate::modules::identity::modules::authentication) async fn has_live_session_started_with(
+        user_id: Uuid,
+        method: &str,
+    ) -> laravel::Result<bool> {
+        // A session that lapsed by its age is not live either, whether or not anybody revoked it: the project's rule for how long one lasts.
+        let days = crate::modules::identity::modules::authentication::SignInRules::session_days();
+        let query =
+            UserSession::user_id.eq(user_id) & UserSession::method.eq(method) & UserSession::revoked_at.is_null();
+        let query = if days > 0 {
+            query
+                & UserSession::created_at.gt(laravel::time::Timestamp::from(
+                    laravel::now() - laravel::time::ToSpan::days(days),
+                ))
+        } else {
+            query
+        };
+        Ok(UserSession::first_where(query).await?.is_some())
+    }
 }
