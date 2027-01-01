@@ -7,7 +7,7 @@ export const meta = {
     name: 'dependency-exceptions',
     summary:
         'every ignored vulnerability finding states a reason and an end date, and once the date has passed the build fails again',
-    fix: 'say why the finding is accepted and until when (`ignoreUntil` in osv-scanner.toml; `until YYYY-MM-DD` in the reason of a deny.toml entry), or take the fixed version',
+    fix: 'say why the finding is accepted and until when (`effectiveUntil` in osv-scanner.toml; `until YYYY-MM-DD` in the reason of a deny.toml entry), or take the fixed version',
 };
 
 /** Today, as a date: tests set `CHECK_TODAY`. */
@@ -15,7 +15,7 @@ function today() {
     return new Date(process.env.CHECK_TODAY ?? Date.now()).toISOString().slice(0, 10);
 }
 
-/** The `[[IgnoredVulns]]` entries of an osv-scanner.toml: id, reason, ignoreUntil, with the line each starts on. */
+/** The `[[IgnoredVulns]]` entries of an osv-scanner.toml: id, reason, the end date, with the line each starts on. The scanner calls the date `effectiveUntil` (`ignoreUntil` is its old name, still read). */
 export function osvIgnores(text) {
     const entries = [];
     let current = null;
@@ -66,7 +66,13 @@ export function run(root) {
     const osv = join(root, 'osv-scanner.toml');
     if (existsSync(osv))
         for (const entry of osvIgnores(readFileSync(osv, 'utf8')))
-            check('osv-scanner.toml', entry.line, entry.id ?? '(no id)', entry.reason, entry.ignoreUntil);
+            check(
+                'osv-scanner.toml',
+                entry.line,
+                entry.id ?? '(no id)',
+                entry.reason,
+                entry.effectiveUntil ?? entry.ignoreUntil,
+            );
     const deny = join(root, 'deny.toml');
     if (existsSync(deny))
         for (const entry of denyIgnores(readFileSync(deny, 'utf8')))
