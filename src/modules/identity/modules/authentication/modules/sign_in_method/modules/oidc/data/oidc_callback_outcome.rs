@@ -8,4 +8,10 @@ pub(in crate::modules::identity::modules::authentication::modules::sign_in_metho
     Denied,
     /// The provider's account is linked to nobody who can sign in.
     Refused,
+    /// A signed-in person connected the provider's account to their own.
+    Linked { provider: String },
+    /// The connection was not made, and why (a translation key of the module).
+    LinkRefused { why: &'static str, provider: String },
+    /// The provider did not vouch for the person's address (its `email_verified` is not true), so nobody was found or made.
+    NotVouched,
 }

@@ -7,7 +7,9 @@ use crate::modules::identity::modules::authentication::modules::sign_in_method::
 };
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::events::OidcProviderChanged;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::models::OidcProvider;
-use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::OidcProviderQueryService;
+use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::{
+    OidcProviderQueryService, OidcRefreshTokenDeletionService,
+};
 use crate::modules::support::modules::runtime::modules::action_check::ActionCheck;
 
 /// The one place a provider row is changed (its key never is), and where the saved secrets are written again under a new key.
@@ -79,6 +81,7 @@ impl OidcProviderUpdateService {
                 active,
             } = fields;
             let email_domains = email_domains.join(",");
+            let issuer_changed = row.issuer.trim_end_matches('/') != issuer.trim_end_matches('/');
             match client_secret {
                 Some(secret) => {
                     update!(row {
@@ -105,6 +108,10 @@ impl OidcProviderUpdateService {
                     })
                     .await?;
                 }
+            }
+            // A token is the old issuer's: it is not sent to another, and the people it was kept for are asked again at their next sign-in.
+            if issuer_changed {
+                OidcRefreshTokenDeletionService::forget_of_provider(&key).await?;
             }
             ActivityCreationService::record(actor, &OidcProviderChanged { key }).await?;
             Ok::<_, laravel::Error>(())

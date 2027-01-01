@@ -7,7 +7,7 @@ use crate::modules::identity::modules::authentication::modules::sign_in_method::
 };
 
 /// Reads the providers the deployment sets, once, at start. `OIDC_PROVIDERS` is a comma list of short keys the deployment chooses (`staff,partners`); each key
-/// has its own variables: `OIDC_<KEY>_NAME` (the button's label), `_ISSUER`, `_CLIENT_ID`, `_CLIENT_SECRET`, `_GROUPS_CLAIM`, `_ADMIN_GROUP`, `_EMAIL_DOMAINS` (comma list) and `_ACTIVE` (on unless `false`). A secret may
+/// has its own variables: `OIDC_<KEY>_NAME` (the button's label), `_ISSUER`, `_CLIENT_ID`, `_CLIENT_SECRET`, `_GROUPS_CLAIM`, `_ADMIN_GROUP`, `_EMAIL_DOMAINS` (comma list) and `_ACTIVE` (on unless `false`) and `_TRUST_EMAIL` (off unless `true`: the provider's addresses are taken as theirs although its `email_verified` claim does not say so). A secret may
 /// instead end in `_FILE` and name a mounted file. Nothing of them is written to the database. A key is never renamed once people have signed in with it.
 pub struct OidcEnvironmentProviderService;
 
@@ -21,6 +21,14 @@ impl OidcEnvironmentProviderService {
         !matches!(
             Self::text(env, name).to_lowercase().as_str(),
             "false" | "0" | "no" | "off"
+        )
+    }
+
+    /// A switch that is off unless the variable says it is on.
+    fn flag_off_unless_true(env: &Env, name: &str) -> bool {
+        matches!(
+            Self::text(env, name).to_lowercase().as_str(),
+            "true" | "1" | "yes" | "on"
         )
     }
 
@@ -90,6 +98,7 @@ impl ServiceProvider for OidcEnvironmentProviderService {
                             Vec::new()
                         }),
                     active: Self::flag(env, &name("ACTIVE")),
+                    trust_email: Self::flag_off_unless_true(env, &name("TRUST_EMAIL")),
                     source: OidcProviderSource::Deployment,
                     overridden: false,
                 })

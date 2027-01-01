@@ -1,5 +1,6 @@
 mod oidc_fake_choice_query_on_behalf_service;
 mod oidc_fake_link_creation_on_behalf_service;
+mod oidc_link_creation_on_behalf_service;
 mod oidc_provider_creation_on_behalf_service;
 mod oidc_provider_deletion_on_behalf_service;
 mod oidc_provider_query_on_behalf_service;
@@ -16,3 +17,4 @@ pub use oidc_provider_creation_on_behalf_service::OidcProviderCreationOnBehalfSe
 pub use oidc_provider_deletion_on_behalf_service::OidcProviderDeletionOnBehalfService;
 pub use oidc_provider_query_on_behalf_service::OidcProviderQueryOnBehalfService;
 pub use oidc_provider_update_on_behalf_service::OidcProviderUpdateOnBehalfService;
+pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) use oidc_link_creation_on_behalf_service::OidcLinkCreationOnBehalfService;

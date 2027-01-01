@@ -6,6 +6,7 @@ export * from './web/destroy';
 export * from './web/fake_choose';
 export * from './web/fake_sign_in_as';
 export * from './web/index';
+export * from './web/link';
 export * from './web/redirect';
 export * from './web/show';
 export * from './web/store';

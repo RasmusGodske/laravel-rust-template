@@ -4,9 +4,9 @@
 pub use crate::modules::identity::modules::authentication::config::{AuthenticationConfig, SignInRules};
 pub use crate::modules::identity::modules::authentication::data::{
     AuthenticationError, AuthenticationLinkQuery, AuthenticationRefusalReason, AuthenticationSecurityLimits,
-    AuthenticationSecurityMethod, AuthenticationSessionRow, AuthenticationSignInMethodKind, AuthenticationTokenInput,
-    CurrentSession, LinkPurpose, RevocationError, SignInAttemptInfo, SignInNext, SignInStepFuture,
-    SignInStepRegistration, StepUpAction, Visitor,
+    AuthenticationSecurityLink, AuthenticationSecurityMethod, AuthenticationSessionRow, AuthenticationSignInMethodKind,
+    AuthenticationTokenInput, CurrentSession, LinkPurpose, RevocationError, SignInAttemptInfo, SignInNext,
+    SignInStepFuture, SignInStepRegistration, StepUpAction, Visitor,
 };
 pub use crate::modules::identity::modules::authentication::data_views::AuthenticationSecurityDataView;
 pub use crate::modules::identity::modules::authentication::events::RetainedPayload;

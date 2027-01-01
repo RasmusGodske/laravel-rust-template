@@ -2,6 +2,7 @@
 
 use laravel::prelude::*;
 
+use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::public::handlers::web as oidc;
 use crate::modules::identity::modules::authentication::public::handlers::web;
 
 pub fn routes(route: &mut Router) {
@@ -15,4 +16,6 @@ pub fn routes(route: &mut Router) {
     route.post("/settings/security/tokens/create", web::create_token);
     route.post("/settings/security/tokens/{id}/revoke", web::revoke_token);
     route.post("/settings/security/mcp-apps/{id}/revoke", web::revoke_mcp_app);
+    // A signed-in person connects a company login to their account.
+    route.post("/settings/security/oidc/{provider}/link", oidc::link);
 }

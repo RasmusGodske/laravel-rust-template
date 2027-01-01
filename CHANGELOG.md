@@ -10,6 +10,52 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.27.6
+
+Four small faults met when the template ran in a real deployment.
+
+- **A provider that does not vouch for the address is told, and can be trusted for it.** A provider whose `email_verified` claim is not true (some providers' stock mapping always says `false`) made no account and linked none, and nothing said why. Now the log has `oidc.email_not_vouched` (a warning naming the provider), the provider's activity has an entry `oidc.email_not_vouched` (no address in it) for the administrator, and the person is told on the sign-in page that the sign-in did not vouch for their address and whom to ask. `OIDC_<KEY>_TRUST_EMAIL=true` makes a deployment's provider the authority for its people's addresses (a sign-in the company runs): its word is taken although the claim says `false`. Off unless set; an admin-added provider has no such option. An existing account with a password is still never linked by an address alone.
+- **`oidc` named in `AUTH_METHODS` is one way in, not two.** `SignInSettings::is_the_only_way_in` counted a method named in the list and on by its own rule twice, so "go straight" never happened with `AUTH_METHODS=oidc`. Each method is counted once.
+- **The container waits for a database that is not ready.** The entrypoint's `migrate` ran once and gave up, so a new service started with its database exited and was restarted several times. It now tries again (`MIGRATE_TRIES`, 30, every `MIGRATE_RETRY_SECONDS`, 2), says "database not ready, waiting" each time, and ends with a plain message after the last. Tested with a stand-in server.
+- **`APP_NAME` unset is said at start.** Without it pages, emails and the names of passkeys and authenticator entries say "Laravel"; in production the app now logs `app_name.not_set` (a module of its own, `support/runtime/app_name`), and `docs/deploy.md` lists `APP_NAME` first among the settings.
+- *Catch up:* the four edits (`oidc_sign_in_creation_on_behalf_service.rs` and its event, outcome, translation and the `trust_email` of the provider, `is_the_only_way_in`, `harness/docker/entrypoint.sh` and its test, the `app_name` module and its provider in `app.rs`), `secrets.json` and the docs.
+
+## 0.27.5
+
+A service whose people reach it by one address and whose agents reach its machine paths by another can say so.
+
+- **`MCP_PUBLIC_URL`** (optional): the address an app (an agent in the cloud, say) reaches the machine paths by: the MCP endpoint, the OAuth token and registration paths and the metadata under `/.well-known`. Unset, the one address (`APP_URL`) does for both, as before. Set, the OAuth metadata and the `401` challenge name it for the resource, the issuer, the token and the registration endpoints; the **authorization page**, which a person's browser opens, stays at `APP_URL`, where people are.
+- Why: `APP_URL` was the only address the metadata could be built from, so a service people reach only on a private network could not also be reached by agents on the internet. The two addresses are still one service: whatever puts the machine address in front of it (a door that lets only `/api/mcp`, `/api/oauth` and `/.well-known` through) is the deployment's.
+- Test: with both addresses set, the metadata and the challenge name each where they belong; with one, nothing changes.
+- *Catch up:* take `mcp/modules/app/config`, `OauthAddressQueryService` (and its two uses in `OauthMetadataQueryService` and `announce_resource_metadata`), the setting in `secrets.json`, and the README paragraph.
+
+## 0.27.4
+
+A person whose account was made with a password can connect the company's sign-in to it from their settings; the page that refused them said they could.
+
+- **Security, Ways to sign in:** a way that can be connected lists what can be (`links` of `AuthenticationSecurityMethod`: a key, a label, whether it is connected, and where "Connect" goes). Each provider in use has a **Connect** button, or **Connected**. A registration gives them with `with_account_links` (`SignInRegistryAccountLink`); the Security page asks every registration and names none.
+- **The way there and back:** `POST /app/settings/security/oidc/{provider}/link` (the page's token, so a link someone is led to follow does not start it) sends the person to the provider; the way back, at the sign-in callback, links the provider's id for them to **the user who started it in this browser** and starts no session. It is refused when the session's user is not the one who started it, when they have not proved it is them recently (the same step-up as changing a factor, `StepUpAction::ChangeFactors`), and when the provider's id is connected to another user: that is never moved. Nothing is matched by an address. The person comes back to Security, told that it worked or why not.
+- Tests: connecting an account made with a password (which signing in at the provider alone does not take over), then signing in at the provider as that account; a GET and a visitor who is not signed in cannot start it; an id that is another user's stays theirs; a stale session is asked to verify first and is not sent to the provider; the page lists each provider with whether it is connected; the pure page offers Connect only where it may, and asks the connected page to POST.
+- *Catch up:* take 0.27.3 first. Then `sign_in_registry_account_link.rs` and `account_links` of the registration, `AuthenticationSecurityLink` and `links` of `AuthenticationSecurityMethod` (and its filling in the Security data view), `CurrentSessionQueryService::user_of`, in the OpenID Connect module the link handler, `OidcLinkCreationOnBehalfService`, `link_user` of the pending login, the connecting half of the callback and its two outcomes, the route in `routes/web/app/security.rs`, the translations (`...oidc-link-*`, `...security-connect-account*`), and in the frontend the Connect buttons of `SecurityPurePage` and its `connectAccount` in `Security.vue`.
+
+## 0.27.3
+
+A person who is taken out of the company's sign-in no longer keeps working here for the whole life of their session.
+
+- **The provider is asked from time to time.** The OpenID Connect sign-in asks for `offline_access` and keeps the refresh token a provider gives (new table `oidc_refresh_tokens`, owned by the OpenID Connect method, the token encrypted and registered as a protected column so a key rotation moves it). `OidcSessionCheckJob`, on the schedule every ten minutes, asks the provider with it about everyone not asked for `OIDC_SESSION_CHECK_MINUTES` (default 30; 0 turns it off). When the provider refuses the token the sessions the person started through OpenID Connect end (`UserSessionUpdateService::revoke_of_user_by_method`; a session started with a password stays), the token is forgotten and `oidc.session_ended` is written to the provider's activity. A provider that cannot be reached, or answers with an error of its own, decides nothing, and is asked again. A token is dropped, without asking, when the person has no session left through the provider, when the person is forgotten, and when the provider is removed.
+- **What a provider must allow:** the `offline_access` scope and refresh tokens for the client. A provider that gives none is not asked about; disabling the person in the app still ends their sessions at once.
+- Tests: a person the provider refuses loses their session, not yet due asks nothing, still let in keeps the session and replaces the token, no answer and a client set up wrong decide nothing; a provider with no refresh token keeps nothing.
+- *Catch up:* take the migration `2026_12_31_000030_create_oidc_refresh_tokens_table`, the model, the services (`oidc_refresh_token_*`, `oidc_session_check_service`), the job and its line in `src/schedule.rs` and `scheduled-jobs.json`, `OidcRefreshGrantService` and the `offline_access` scope in the authorization code flow, `UserSessionQueryService::has_live_session_by`, the one call in the callback, `OIDC_SESSION_CHECK_MINUTES` (the OpenID Connect module's own `OidcSessionCheckConfig`) and `secrets.json`, the register entries in `personal-data-register.json`, and the new expected list in `tests/modules/support/modules/testing/compile_fail/a_job_without_a_context.stderr`.
+
+## 0.27.2
+
+A person sent to sign in from a link (the page an app opens to ask for their consent, a bookmark) goes back to that page after signing in, and not to the front door.
+
+- **The page the person asked for is kept:** `require_signed_in` writes the address a signed-out visitor asked for (a GET inside `/app`) into the session before it sends them to sign in (`SignInIntendedService`, module `identity/authentication`). Every way of signing in goes on to it once the last step is done, including a provider's round trip and a second step: `SignInNext::SignedIn` carries it as `destination`.
+- **Only an address inside the signed-in area is kept or used** (`/app` or below it, no backslash or control character, at most 2048 characters): a sign-in never sends a person to another site, whatever was asked. It is used once.
+- Test: a visitor asks for `/app/oauth/authorize?...`, is sent to sign in, signs in, and arrives at that address; the next sign-in goes to the front door.
+- *Catch up:* take `sign_in_intended_service.rs`, the `remember_the_requested_page` argument of `signed_in_or_redirect` in `require_signed_in.rs`, `SignInNext::SignedIn { destination }` (and `{ .. }` where it is matched) and the one line in `SignInFinishService::advance`.
+
 ## 0.27.1
 
 A person who closes the browser's passkey window is not left with a button that loads for ever.

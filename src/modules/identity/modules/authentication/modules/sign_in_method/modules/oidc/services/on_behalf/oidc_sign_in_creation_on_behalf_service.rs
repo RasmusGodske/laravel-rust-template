@@ -1,14 +1,17 @@
 use laravel::prelude::Session;
 use laravel::str::Uuid;
 
+use super::OidcLinkCreationOnBehalfService;
+use crate::modules::activity::ActivityCreationService;
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::data::{
     OidcCallbackOutcome, OidcCallbackQuery, OidcProviderError,
 };
+use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::events::OidcEmailNotVouched;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::role_handlers::web::callback;
 use crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::services::{
     OidcAccountCreationService, OidcAuthorizationCodeFlowService, OidcAuthorizationService, OidcProviderQueryService,
-    OidcSignInQueryService,
+    OidcRefreshTokenKeepingService, OidcSignInQueryService,
 };
 use crate::modules::identity::modules::authentication::{AuthenticationSignInMethodKind, SignInDoorService, Visitor};
 use crate::modules::identity::modules::user::UserUpdateOnBehalfService;
@@ -68,9 +71,18 @@ impl<'a> OidcSignInCreationOnBehalfService<'a> {
             }
             Err(OidcProviderError::NotConfigured) => return Ok(OidcCallbackOutcome::Refused),
         };
-        let verified_email = profile.email.as_deref().filter(|_| profile.email_verified);
+        // A signed-in person connecting the provider to their own account: nothing is signed in, and nothing is matched by an address.
+        if let Some(connecting_user_id) = profile.connecting_user_id.clone() {
+            return OidcLinkCreationOnBehalfService::new(self.actor)
+                .finish(session, &provider.key, &provider.label, &profile, &connecting_user_id)
+                .await;
+        }
+        let vouched = profile.email_verified || provider.trust_email;
+        let verified_email = profile.email.as_deref().filter(|_| vouched);
+        // Signing in: nobody is signed in as anyone yet, whoever else this browser may be signed in as.
+        let signing_in = Actor::anonymous();
         let user_id = Self::find_or_make_account(
-            self.actor,
+            &signing_in,
             &provider.key,
             &profile.subject,
             verified_email,
@@ -80,7 +92,7 @@ impl<'a> OidcSignInCreationOnBehalfService<'a> {
         if let Some(user_id) = user_id {
             // With an admin group set, the provider's word about the group decides whether the person is an admin, at every sign-in.
             if !provider.admin_group.is_empty() {
-                UserUpdateOnBehalfService::new(self.actor)
+                UserUpdateOnBehalfService::new(&signing_in)
                     .follow_provider_admin(user_id, profile.groups.contains(&provider.admin_group))
                     .await
                     .map_err(laravel::Error::from)?;
@@ -94,10 +106,33 @@ impl<'a> OidcSignInCreationOnBehalfService<'a> {
             )
             .await?;
             if let Some(to) = next.destination() {
+                // So that the provider can be asked later whether the person may still sign in.
+                if let Some(token) = &profile.refresh_token {
+                    OidcRefreshTokenKeepingService::keep(user_id, &provider.key, &profile.subject, &token.value)
+                        .await?;
+                }
                 return Ok(OidcCallbackOutcome::SignedIn { to });
             }
         }
         SignInDoorService::record_failure(AuthenticationSignInMethodKind::named("oidc"), user_id, visitor).await?;
+        // Nobody was found or made because the provider would not vouch for an address: say so where somebody can act on it, and to the person.
+        if user_id.is_none() && !vouched && profile.email.is_some() {
+            crate::log_event!(
+                warn,
+                "oidc.email_not_vouched",
+                provider = %provider.key,
+                "a person signed in at the provider but it did not vouch for their address (email_verified is not true), so no account was made or linked: set the provider up to say it is verified, or, for a provider the deployment sets in its environment and a sign-in the company runs, OIDC_<KEY>_TRUST_EMAIL=true (a provider added on the page has no such option)"
+            );
+            // Nobody is signed in as anyone yet, whoever else this browser may be signed in as: the entry does not name them.
+            ActivityCreationService::record(
+                &signing_in,
+                &OidcEmailNotVouched {
+                    provider: provider.key.clone(),
+                },
+            )
+            .await?;
+            return Ok(OidcCallbackOutcome::NotVouched);
+        }
         Ok(OidcCallbackOutcome::Refused)
     }
 

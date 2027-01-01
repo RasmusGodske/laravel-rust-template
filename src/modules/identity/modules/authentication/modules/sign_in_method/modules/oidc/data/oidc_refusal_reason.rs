@@ -27,6 +27,12 @@ pub(in crate::modules::identity::modules::authentication::modules::sign_in_metho
     EmailDomainTaken,
     /// A rule about the provider itself: the saved client secret is sent to the issuer's own origin, so an issuer on another origin needs the secret typed again.
     SecretNeededForNewIssuer,
+    /// Authorization: connecting a provider to an account is for that account's own person.
+    NotThatUser,
+    /// A rule about the provider's account: it is connected to another user already, and is never moved.
+    AccountTaken,
+    /// A config rule: the check of who a provider still lets in is off, so nothing is kept for it.
+    SessionCheckOff,
 }
 
 impl RefusalReason for OidcRefusalReason {
@@ -43,6 +49,9 @@ impl RefusalReason for OidcRefusalReason {
             Self::SecretNeeded => "oidc.secret_needed",
             Self::EmailDomainTaken => "oidc.email_domain_taken",
             Self::SecretNeededForNewIssuer => "oidc.secret_needed_for_new_issuer",
+            Self::NotThatUser => "oidc.not_that_user",
+            Self::AccountTaken => "oidc.account_taken",
+            Self::SessionCheckOff => "oidc.session_check_off",
         }
     }
 
@@ -89,6 +98,18 @@ impl RefusalReason for OidcRefusalReason {
             ),
             Self::SecretNeededForNewIssuer => TranslationQueryService::text_now(
                 "identity-authentication-sign-in-method-oidc-provider-secret-needed-for-new-issuer",
+                &[],
+            ),
+            Self::NotThatUser => TranslationQueryService::text_now(
+                "identity-authentication-sign-in-method-oidc-oidc-refusal-reason-sign-in-first",
+                &[],
+            ),
+            Self::AccountTaken => TranslationQueryService::text_now(
+                "identity-authentication-sign-in-method-oidc-oidc-refusal-reason-account-taken",
+                &[],
+            ),
+            Self::SessionCheckOff => TranslationQueryService::text_now(
+                "identity-authentication-sign-in-method-oidc-oidc-refusal-reason-session-check-off",
                 &[],
             ),
         }

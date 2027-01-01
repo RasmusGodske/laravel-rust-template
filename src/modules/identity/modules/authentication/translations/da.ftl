@@ -128,3 +128,6 @@ identity-authentication-security-passkey-signs-in = Den kan bruges til at logge 
 identity-authentication-security-passkey-second-step-only = Her er den kun et andet trin: adgangsnøgler er ikke en måde at logge ind på i denne tjeneste.
 identity-authentication-passkey-waiting-waiting-for-your-passkey = Venter på din adgangsnøgle. Hvis vinduet blev lukket, så annuller og prøv igen.
 identity-authentication-passkey-waiting-cancel = Annuller
+identity-authentication-security-connect-account = Knyt
+identity-authentication-security-account-connected = Knyttet
+identity-authentication-security-connect-account-label = Knyt { $provider }

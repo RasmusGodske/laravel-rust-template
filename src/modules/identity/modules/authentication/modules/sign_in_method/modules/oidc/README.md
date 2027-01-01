@@ -14,6 +14,10 @@ depends_on:
     reason: "Its one registration: the settings line, the buttons, going straight, and forgetting a user."
   - module: identity/authentication/sign_in_setting
     reason: "Whether OIDC is on is a sign-in setting; the pages' trails pass through the Sign-in page."
+  - module: identity/authentication/factor
+    reason: "Connecting a provider to an account asks the same recent proof as changing how one signs in (the step-up check)."
+  - module: support/runtime/jobs
+    reason: "The session check is a scheduled job, which carries a job context (no actor)."
   - module: support/runtime/web_areas
     reason: "The address the provider sends the visitor back to is found from the callback handler."
   - crate: inventory
@@ -29,9 +33,9 @@ depends_on:
   - module: web_shell/breadcrumb
     reason: "Its pages carry the breadcrumb trail type."
   - module: activity
-    reason: "Adding, changing and removing a provider write an entry in the same transaction, with the key and never the secret."
+    reason: "Adding, changing and removing a provider write an entry in the same transaction, with the key and never the secret; so does a person the provider no longer lets in, by the schedule, with the person's id; so does a sign-in refused because the provider did not vouch for the address (an entry about the provider, with no address)."
   - module: support/runtime/protected_data
-    reason: "A saved client secret is a protected column: it moves to a new key with the others."
+    reason: "A saved client secret and a saved refresh token are protected columns: they move to a new key with the others."
 ---
 
 # OIDC
@@ -59,6 +63,7 @@ provider that is the only way in (no method ticked, no other provider active) ca
   | `OIDC_<KEY>_ADMIN_GROUP` | the group whose members are admins |
   | `OIDC_<KEY>_EMAIL_DOMAINS` | the email domains this provider owns, comma separated (`company.example, other.example`); an address on one is sent straight to it |
   | `OIDC_<KEY>_ACTIVE` | `false` (or `0`, `no`, `off`) switches the provider off; anything else, or nothing, leaves it on |
+  | `OIDC_<KEY>_TRUST_EMAIL` | `true` makes the provider the authority for its people's addresses: its word that an address is theirs is taken although its `email_verified` claim does not say so (off unless `true`; only for a provider the deployment sets, and for a sign-in the company runs) |
 
   There is no JSON variable. They show greyed on the page, "set by the deployment", and cannot be changed or removed there.
 - **The added ones** are rows in `oidc_providers`, one each, the secret encrypted with the application's key (a protected column) and never shown back.
@@ -95,10 +100,11 @@ Connect Core 3.1.3.7 allows) is checked for issuer, audience, expiry and nonce; 
 - **The account is made at the first sign-in** (a verified email, the name from the provider), whatever the sign-up setting says: the provider decides who comes
   in. If an account with that **verified email** exists already, the provider is linked to it instead, but only where that email is vouched for: a provider
   already vouched for it (the same person through another provider), or nobody got in with a credential of their own, a password (an account an admin invited).
-  An account somebody signed up for with a password is not linked by an email alone: somebody could have signed up with a victim's email and kept the password.
-  **An email is never enough without the provider's word that it is verified.**
+  An account somebody signed up for with a password is not linked by an email alone: somebody could have signed up with a victim's email and kept the password. The way out is the person's own: **signed in, they connect the provider's account from Security** (the "Connect" beside Single sign-on). `POST /app/settings/security/oidc/{provider}/link` (a form with the page's token, so a link in a mail cannot start it) sends them to the provider with a flag in the pending login saying who started it; the way back, to the same callback, links the provider's id for the person to that user and starts no session. It is refused when the user in the session is not the one who started it, when they have not proved it is them recently (the step-up of changing how one signs in), and when that provider id is connected to another user (it is never moved). Nothing here matches an address.
+  **An email is never enough without the provider's word that it is verified.** When the provider's `email_verified` is not true, no account is made or linked, and that is said: a warning in the log (`oidc.email_not_vouched`), an entry in the provider's activity for the administrator, and the sign-in page tells the person. Some providers' stock mapping always says `false`: either fix the mapping at the provider, or, for a sign-in the company runs, set `OIDC_<KEY>_TRUST_EMAIL=true` on that provider (the provider is then the authority for its people's addresses).
 - **With an admin group set** on the provider, the person's admin flag follows the group at every sign-in (the last active admin keeps it). With none, admins
   are managed in the app.
 - **Go straight**: with OpenID Connect the only method on, exactly one provider, and the setting on, the sign-in page sends the person there at once (not
   when they come back with a message to read, so a refusal does not loop).
+- **A person the provider stops letting in loses their session here.** The sign-in asks for `offline_access`, and a provider that gives a refresh token has it kept (`oidc_refresh_tokens`, encrypted, one per person and provider). `OidcSessionCheckJob` (every ten minutes, no actor) asks the provider with it for the people not asked for `OIDC_SESSION_CHECK_MINUTES` (30; 0 turns it off). A token the provider refuses (`invalid_grant`, `access_denied`) ends the sessions the person started through OpenID Connect (not those of a password), forgets the token and writes `oidc.session_ended` to the activity of the provider. A token is also dropped, without asking, when the person has no session through OpenID Connect left, when the person is forgotten, and when the provider is removed (nothing a provider gave is kept for another with the same key). A provider that cannot be reached, or fails on its own account (a client set up wrong), says nothing of the person: they stay, and it is asked again. A new token the provider gives replaces the old. A provider that gives no refresh token is not asked about: the sessions last their `AUTH_SESSION_DAYS`, and disabling the person in the app ends them at once. At the provider, allow the `offline_access` scope and refresh tokens for the client (in Authentik: add the `offline_access` scope mapping to the provider).
 - In development and tests the fake provider (`/dev/oidc`) stands in beside the providers, signing in as a chosen user.

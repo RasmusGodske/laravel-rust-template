@@ -54,6 +54,7 @@ session. Nothing else reads who is signed in.
   proven) and the sign-in log is written. Sessions are rows: the cookie's session holds the row's id and **every request checks
   the row is live**. See [sign-in steps](modules/sign_in_step/README.md); any module adds a step with
   `SignInStepRegistration`, nothing here changes.
+- **Where the person was going.** A signed-out visitor who asks for a page inside `/app` with a link (the consent page an app opens, a bookmark) is sent to sign in and the address is kept in the session (`SignInIntendedService`, written by `require_signed_in`); when the last step is done, signing in goes on to it, once. Only an address inside `/app` is kept or used, so a sign-in never sends a person to another site.
 - **Project rules in one place.** `config/sign_in_rules.rs` (`SignInRules`, settings `AUTH_SECOND_FACTOR` = `off`, `admins` or
   `everyone`, `AUTH_SESSION_DAYS`, `AUTH_STEP_UP_MINUTES`) holds who must use a second factor, how long a session lasts and
   how fresh a verification must be for which action. The template reads it at two points: the second-factor step and the

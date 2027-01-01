@@ -46,8 +46,8 @@ export const securityFixture: IdentityAuthenticationSecurity = {
     mcp_apps: [{ id: 'm1', name: 'Example client', connected_at: '2026-01-10', last_used_at: null, revoked: false }],
     new_secret: null,
     sign_in_methods: [
-        { key: 'password', label: 'Password', description: 'Your email address and a password.' },
-        { key: 'magic_link', label: 'Email link', description: 'A link we email you each time.' },
+        { key: 'password', label: 'Password', description: 'Your email address and a password.', links: [] },
+        { key: 'magic_link', label: 'Email link', description: 'A link we email you each time.', links: [] },
     ],
     factors: [
         { id: 'f1', kind: 'passkey', name: "Martin's iPhone", added_at: '2026-01-10', last_used_at: '2026-01-14' },
@@ -72,4 +72,21 @@ export const securityNoFactorsFixture: IdentityAuthenticationSecurity = {
 export const securityNewTokenFixture: IdentityAuthenticationSecurity = {
     ...securityFixture,
     new_secret: 'tok_example',
+};
+
+/** A company login that can be connected: one not yet, one already. */
+export const securityWithAccountLinksFixture: IdentityAuthenticationSecurity = {
+    ...securityFixture,
+    sign_in_methods: [
+        ...securityFixture.sign_in_methods,
+        {
+            key: 'oidc',
+            label: 'Single sign-on',
+            description: 'Your account at another service.',
+            links: [
+                { key: 'staff', label: 'Staff', linked: false, path: '/app/settings/security/oidc/staff/link' },
+                { key: 'partners', label: 'Partners', linked: true, path: '/app/settings/security/oidc/partners/link' },
+            ],
+        },
+    ],
 };

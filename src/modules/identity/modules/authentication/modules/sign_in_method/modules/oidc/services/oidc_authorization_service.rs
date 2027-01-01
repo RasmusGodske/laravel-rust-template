@@ -16,6 +16,19 @@ impl OidcAuthorizationService {
         ActionCheck::allowed()
     }
 
+    /// Connecting a provider's account to an account is for that account's own person: the actor is the user it is for. Whether they proved it is them
+    /// recently is the step-up check, which the action asks of the factor module.
+    pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) fn may_connect_this_oidc_account(
+        actor: &Actor,
+        user_id: &laravel::str::Uuid,
+    ) -> ActionCheck {
+        if actor.user_id().as_ref() == Some(user_id) {
+            ActionCheck::allowed()
+        } else {
+            ActionCheck::refused(OidcRefusalReason::NotThatUser)
+        }
+    }
+
     pub(in crate::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc) fn may_sign_in_any_fake_oidc(
         _actor: &Actor,
     ) -> ActionCheck {

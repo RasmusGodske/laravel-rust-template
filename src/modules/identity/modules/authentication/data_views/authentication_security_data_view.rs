@@ -5,7 +5,7 @@ use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::api_token::ApiTokenQueryOnBehalfService;
 use crate::modules::identity::modules::authentication::data::{AuthenticationError, StepUpAction};
 use crate::modules::identity::modules::authentication::data::{
-    AuthenticationSecurityLimits, AuthenticationSecurityMethod,
+    AuthenticationSecurityLimits, AuthenticationSecurityLink, AuthenticationSecurityMethod,
 };
 use crate::modules::identity::modules::authentication::modules::factor::{
     FactorQueryOnBehalfService, FactorRefusalReason, FactorStepUpQueryOnBehalfService,
@@ -77,18 +77,32 @@ impl<'a> AuthenticationSecurityDataView<'a> {
             None => ActionCheck::refused(FactorRefusalReason::VerifyFirst),
         };
         let settings = SignInSettingQueryService::current().await?;
-        let sign_in_methods = SignInRegistryQueryService::all()
+        let mut sign_in_methods = Vec::new();
+        for registration in SignInRegistryQueryService::all()
             .into_iter()
             .filter(|registration| settings.method_shown(registration.key))
-            .map(|registration| {
-                let setting = (registration.setting)();
-                AuthenticationSecurityMethod {
-                    key: registration.key.to_owned(),
-                    label: setting.label,
-                    description: setting.description,
-                }
-            })
-            .collect();
+        {
+            let setting = (registration.setting)();
+            let links = match (registration.account_links, self.actor.user_id()) {
+                (Some(account_links), Some(user_id)) => account_links(user_id)
+                    .await?
+                    .into_iter()
+                    .map(|link| AuthenticationSecurityLink {
+                        key: link.key,
+                        label: link.label,
+                        linked: link.linked,
+                        path: link.path,
+                    })
+                    .collect(),
+                _ => Vec::new(),
+            };
+            sign_in_methods.push(AuthenticationSecurityMethod {
+                key: registration.key.to_owned(),
+                label: setting.label,
+                description: setting.description,
+                links,
+            });
+        }
         let security_breadcrumb = Breadcrumb::link(
             &TranslationQueryService::text_now(
                 "identity-authentication-authentication-security-data-view-security",

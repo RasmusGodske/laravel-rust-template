@@ -38,3 +38,4 @@ checked and logged as them, with the app named.
 - Codes are single-use and live ten minutes; access tokens an hour; refresh tokens thirty days, rotated.
 - Only public clients with PKCE (`S256`) are accepted; redirect URIs must match the registered ones.
 - A service account connects with its API token instead (see `identity/api_token`).
+- **Two addresses.** The metadata an app discovers (the resource, the issuer, the token and registration endpoints) is built from `MCP_PUBLIC_URL` when it is set, and from `APP_URL` when not (`OauthAddressQueryService`); the consent page, which a person's browser opens, is always at `APP_URL`. So a service people reach privately can have its machine paths open on another address.

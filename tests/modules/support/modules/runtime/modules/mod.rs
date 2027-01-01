@@ -1,3 +1,4 @@
+mod app_name;
 mod app_version;
 mod backup_monitor;
 mod error_tracking;
