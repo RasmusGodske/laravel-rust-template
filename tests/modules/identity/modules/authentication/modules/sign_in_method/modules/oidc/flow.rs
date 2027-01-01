@@ -1181,6 +1181,63 @@ async fn a_run_asks_about_at_most_its_number_of_people_the_longest_ago_first_and
     Ok(())
 }
 
+fn app_with_an_admin_group_that_asks_about_one_person_at_a_time() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("AUTH_METHODS", "none"),
+            ("AUTH_SIGN_UP", "open"),
+            ("OIDC_PROVIDERS", "staff"),
+            ("OIDC_STAFF_NAME", "Staff"),
+            ("OIDC_STAFF_ISSUER", ISSUER),
+            ("OIDC_STAFF_CLIENT_ID", CLIENT_ID),
+            ("OIDC_STAFF_CLIENT_SECRET", "test-client-secret"),
+            ("OIDC_STAFF_ADMIN_GROUP", "app-admins"),
+            ("OIDC_SESSION_CHECK_PEOPLE_PER_RUN", "1"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = app_with_an_admin_group_that_asks_about_one_person_at_a_time)]
+async fn the_tokens_of_a_switched_off_provider_do_not_keep_the_next_people_from_being_reached(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::modules::identity::modules::authentication::modules::sign_in_method::modules::oidc::OidcSessionCheckService;
+
+    let claims = Claims(Arc::new(Mutex::new(ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let http = provider_that_can_be_asked_again(&claims, &nonce, &still_let_in());
+    // Ada signs in (`refresh-1`), adds a second provider and signs in through it (`refresh-again-2`), and Grace signs in after (`refresh-again-3`).
+    let admin = sign_in_through(&app, "staff", &nonce, None).await;
+    add_the_partners_provider(&app, &admin).await;
+    sign_in_through(&app, "partners", &nonce, None).await;
+    *claims.0.lock().unwrap() = json!({ "sub": "grace-1", "name": "Grace Hopper", "email": "grace@example.com", "email_verified": true, "groups": [] });
+    sign_in_through(&app, "staff", &nonce, None).await;
+    app.put("/app/settings/sign-in/oidc/partners")
+        .with_cookies_from(&admin)
+        .form([
+            ("label", "Partners"),
+            ("issuer", ISSUER),
+            ("client_id", CLIENT_ID),
+            ("groups_claim", "groups"),
+            ("admin_group", ""),
+            ("active", "false"),
+        ])
+        .await;
+    app.travel(31.minutes());
+
+    // One person a run: the switched-off provider's token counts as looked at, so the runs that follow reach Grace behind it.
+    for _ in 0..3 {
+        OidcSessionCheckService::run().await?;
+    }
+
+    assert!(the_provider_was_asked(&http, "refresh-again-3"), "Grace is reached");
+    assert!(
+        !the_provider_was_asked(&http, "refresh-again-2"),
+        "the switched-off provider is never asked"
+    );
+    Ok(())
+}
+
 const LINK: &str = "/app/settings/security/oidc/staff/link";
 
 /// A signed-in person presses "Connect": the answer sends them to the provider, and the provider sends them back with a code.
