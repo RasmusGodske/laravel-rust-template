@@ -12,7 +12,7 @@ An ignored finding with no end is a vulnerability nobody will look at again. A r
 
 ## How to fix
 
-say why the finding is accepted and until when (`ignoreUntil` in osv-scanner.toml; `until YYYY-MM-DD` in the reason of a deny.toml entry), or take the fixed version.
+say why the finding is accepted and until when (`effectiveUntil` in osv-scanner.toml, the scanner's name for it since it deprecated `ignoreUntil`; `until YYYY-MM-DD` in the reason of a deny.toml entry), or take the fixed version.
 
 ## Where it lives
 
