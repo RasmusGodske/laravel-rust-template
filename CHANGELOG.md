@@ -10,6 +10,16 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.27.6
+
+Four small faults met when the template ran in a real deployment.
+
+- **A provider that does not vouch for the address is told, and can be trusted for it.** A provider whose `email_verified` claim is not true (some providers' stock mapping always says `false`) made no account and linked none, and nothing said why. Now the log has `oidc.email_not_vouched` (a warning naming the provider), the provider's activity has an entry `oidc.email_not_vouched` (no address in it) for the administrator, and the person is told on the sign-in page that the sign-in did not vouch for their address and whom to ask. `OIDC_<KEY>_TRUST_EMAIL=true` makes a deployment's provider the authority for its people's addresses (a sign-in the company runs): its word is taken although the claim says `false`. Off unless set; an admin-added provider has no such option. An existing account with a password is still never linked by an address alone.
+- **`oidc` named in `AUTH_METHODS` is one way in, not two.** `SignInSettings::is_the_only_way_in` counted a method named in the list and on by its own rule twice, so "go straight" never happened with `AUTH_METHODS=oidc`. Each method is counted once.
+- **The container waits for a database that is not ready.** The entrypoint's `migrate` ran once and gave up, so a new service started with its database exited and was restarted several times. It now tries again (`MIGRATE_TRIES`, 30, every `MIGRATE_RETRY_SECONDS`, 2), says "database not ready, waiting" each time, and ends with a plain message after the last. Tested with a stand-in server.
+- **`APP_NAME` unset is said at start.** Without it pages, emails and the names of passkeys and authenticator entries say "Laravel"; in production the app now logs `app_name.not_set` (a module of its own, `support/runtime/app_name`), and `docs/deploy.md` lists `APP_NAME` first among the settings.
+- *Catch up:* the four edits (`oidc_sign_in_creation_on_behalf_service.rs` and its event, outcome, translation and the `trust_email` of the provider, `is_the_only_way_in`, `harness/docker/entrypoint.sh` and its test, the `app_name` module and its provider in `app.rs`), `secrets.json` and the docs.
+
 ## 0.27.5
 
 A service whose people reach it by one address and whose agents reach its machine paths by another can say so.

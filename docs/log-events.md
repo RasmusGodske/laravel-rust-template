@@ -9,12 +9,14 @@ Generated from every `log_event!` in `src/`: do not edit. A line is named `<modu
 
 | Event | Level | Written in |
 | --- | --- | --- |
+| `app_name.not_set` | warn | `src/modules/support/modules/runtime/modules/app_name/services/app_name_provider_service.rs` |
 | `app_version.started` | info | `src/modules/support/modules/runtime/modules/app_version/services/app_version_provider_service.rs` |
 | `backup_monitor.check_started` | info | `src/modules/support/modules/runtime/modules/backup_monitor/jobs/backup_check_job.rs` |
 | `error_tracking.unreachable` | warn | `src/modules/support/modules/runtime/modules/error_tracking/services/error_report_delivery_service.rs` |
 | `job_monitor.unreachable` | warn | `src/modules/support/modules/runtime/modules/job_monitor/services/monitor_check_in_service.rs` |
 | `jobs.queued` | info | `src/modules/support/modules/runtime/modules/jobs/jobs/dispatch.rs` |
 | `oidc.email_domains_invalid` | warn | `src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/services/oidc_environment_provider_service.rs` |
+| `oidc.email_not_vouched` | warn | `src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/services/on_behalf/oidc_sign_in_creation_on_behalf_service.rs` |
 | `oidc.link_not_started` | warn | `src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/services/on_behalf/oidc_link_creation_on_behalf_service.rs` |
 | `oidc.link_refused` | warn | `src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/services/on_behalf/oidc_link_creation_on_behalf_service.rs` |
 | `oidc.provider_key_invalid` | warn | `src/modules/identity/modules/authentication/modules/sign_in_method/modules/oidc/services/oidc_environment_provider_service.rs` |

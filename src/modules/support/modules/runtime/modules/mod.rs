@@ -1,4 +1,5 @@
 pub mod action_check;
+pub mod app_name;
 pub mod app_version;
 pub mod backup_monitor;
 pub mod error_tracking;

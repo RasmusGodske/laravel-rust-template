@@ -1554,3 +1554,95 @@ async fn connecting_with_the_check_turned_off_connects_and_keeps_no_token(app: A
     );
     Ok(())
 }
+
+fn app_that_names_oidc_in_the_methods_and_goes_straight() -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            // OpenID Connect is on by its own rule and is named here too: it is one way in, not two.
+            ("AUTH_METHODS", "oidc"),
+            ("OIDC_PROVIDERS", "staff"),
+            ("OIDC_STAFF_NAME", "Staff"),
+            ("OIDC_STAFF_ISSUER", ISSUER),
+            ("OIDC_STAFF_CLIENT_ID", CLIENT_ID),
+            ("OIDC_STAFF_CLIENT_SECRET", "test-client-secret"),
+            ("OIDC_GO_STRAIGHT", "true"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = app_that_names_oidc_in_the_methods_and_goes_straight)]
+async fn naming_oidc_in_the_methods_counts_it_once_so_the_sign_in_page_still_goes_straight(
+    app: Application,
+) -> laravel::Result<()> {
+    app.get("/auth/sign-in")
+        .await
+        .assert_redirect_to("/auth/sign-in/oidc/staff");
+    Ok(())
+}
+
+fn app_with_a_provider_that_is_trusted_for_addresses(trust: &'static str) -> Application {
+    app::modules::support::modules::testing::configure()
+        .with_envs([
+            ("AUTH_METHODS", "none"),
+            ("OIDC_PROVIDERS", "staff"),
+            ("OIDC_STAFF_NAME", "Staff"),
+            ("OIDC_STAFF_ISSUER", ISSUER),
+            ("OIDC_STAFF_CLIENT_ID", CLIENT_ID),
+            ("OIDC_STAFF_CLIENT_SECRET", "test-client-secret"),
+            ("OIDC_STAFF_TRUST_EMAIL", trust),
+        ])
+        .create()
+}
+
+fn app_that_does_not_trust_the_providers_addresses() -> Application {
+    app_with_a_provider_that_is_trusted_for_addresses("false")
+}
+
+fn app_that_trusts_the_providers_addresses() -> Application {
+    app_with_a_provider_that_is_trusted_for_addresses("true")
+}
+
+fn an_unverified_ada() -> serde_json::Value {
+    json!({ "sub": "idp-user-1", "name": "Ada Lovelace", "email": "ada@example.com", "email_verified": false, "groups": [] })
+}
+
+#[laravel::test(app = app_that_does_not_trust_the_providers_addresses)]
+async fn a_provider_that_does_not_vouch_for_the_address_makes_no_account_and_says_why_to_the_person_and_to_the_administrator(
+    app: Application,
+) -> laravel::Result<()> {
+    let claims = Claims(Arc::new(Mutex::new(an_unverified_ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider(&claims, &nonce);
+
+    let refused = sign_in_through(&app, "staff", &nonce, None).await;
+
+    refused.assert_redirect_to("/auth/sign-in");
+    refused.assert_session_has(
+        "status",
+        "The sign-in did not vouch for your email address, so no account could be made or linked. Ask whoever runs this service to set the sign-in up to vouch for addresses.",
+    );
+    assert_eq!(laravel::db::table("users").count().await?, 0);
+    // The administrator finds why in the provider's activity (the entry holds the provider and no address).
+    let entries: Vec<String> = laravel::db::table("activity_entries").pluck("event_key").await?;
+    assert!(
+        entries.iter().any(|entry| entry == "oidc.email_not_vouched"),
+        "{entries:?}"
+    );
+    Ok(())
+}
+
+#[laravel::test(app = app_that_trusts_the_providers_addresses)]
+async fn a_provider_the_deployment_trusts_for_addresses_makes_the_account_although_its_claim_says_false(
+    app: Application,
+) -> laravel::Result<()> {
+    let claims = Claims(Arc::new(Mutex::new(an_unverified_ada())));
+    let nonce = Arc::new(Mutex::new(String::new()));
+    let _http = provider(&claims, &nonce);
+
+    sign_in_through(&app, "staff", &nonce, None)
+        .await
+        .assert_redirect_to("/app");
+
+    assert_eq!(laravel::db::table("users").count().await?, 1);
+    Ok(())
+}

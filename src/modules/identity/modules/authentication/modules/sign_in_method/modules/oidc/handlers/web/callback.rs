@@ -12,6 +12,7 @@ use crate::modules::identity::modules::authentication::{CurrentSessionQueryServi
 
 const OIDC_CANCELLED: &str = "identity-authentication-sign-in-method-oidc-callback-sign-in-was-cancelled";
 const OIDC_LINKED: &str = "identity-authentication-sign-in-method-oidc-link-linked";
+const OIDC_NOT_VOUCHED: &str = "identity-authentication-sign-in-method-oidc-callback-email-not-vouched";
 const OIDC_REFUSED: &str = "identity-authentication-sign-in-method-oidc-callback-that-account-is-not-linked";
 
 /// Where the provider sends the visitor back.
@@ -34,6 +35,8 @@ pub async fn callback(
             OidcCallbackOutcome::Denied => {
                 Redirect::route(sign_in_page, ()).with("status", TranslationQueryService::text_now(OIDC_CANCELLED, &[]))
             }
+            OidcCallbackOutcome::NotVouched => Redirect::route(sign_in_page, ())
+                .with("status", TranslationQueryService::text_now(OIDC_NOT_VOUCHED, &[])),
             OidcCallbackOutcome::Refused => {
                 Redirect::route(sign_in_page, ()).with("status", TranslationQueryService::text_now(OIDC_REFUSED, &[]))
             }

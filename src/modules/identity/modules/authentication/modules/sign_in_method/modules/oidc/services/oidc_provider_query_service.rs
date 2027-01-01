@@ -49,6 +49,7 @@ impl OidcProviderQueryService {
                 .map(str::to_owned)
                 .collect(),
             active: row.active,
+            trust_email: false,
             source: OidcProviderSource::Saved,
             overridden,
         }

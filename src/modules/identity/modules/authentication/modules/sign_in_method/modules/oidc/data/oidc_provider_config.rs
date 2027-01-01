@@ -21,6 +21,9 @@ pub(in crate::modules::identity::modules::authentication::modules::sign_in_metho
     pub email_domains: Vec<String>,
     /// Whether the provider is switched on: an inactive provider is kept and listed, and has no button.
     pub active: bool,
+    /// Whether the provider is the authority for its people's addresses (a sign-in the company runs): its word that an address is theirs is taken even when its
+    /// `email_verified` claim does not say so (a provider whose stock mapping always says `false`). Off unless the deployment says so.
+    pub trust_email: bool,
     pub source: OidcProviderSource,
     /// A row an administrator added whose key the deployment sets too: the deployment's wins, and this one is shown as overridden.
     pub overridden: bool,

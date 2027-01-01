@@ -83,3 +83,4 @@ identity-authentication-sign-in-method-oidc-link-verify-first = Verify it's you 
 identity-authentication-sign-in-method-oidc-oidc-refusal-reason-sign-in-first = Connecting is for the person signed in, to their own account.
 identity-authentication-sign-in-method-oidc-oidc-refusal-reason-account-taken = That account at the provider is connected to another user here. Sign in as that user to move it.
 identity-authentication-sign-in-method-oidc-oidc-refusal-reason-session-check-off = The check of who the provider still lets in is off, so nothing is kept for it.
+identity-authentication-sign-in-method-oidc-callback-email-not-vouched = The sign-in did not vouch for your email address, so no account could be made or linked. Ask whoever runs this service to set the sign-in up to vouch for addresses.
