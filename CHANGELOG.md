@@ -10,6 +10,15 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.27.5
+
+A service whose people reach it by one address and whose agents reach its machine paths by another can say so.
+
+- **`MCP_PUBLIC_URL`** (optional): the address an app (an agent in the cloud, say) reaches the machine paths by: the MCP endpoint, the OAuth token and registration paths and the metadata under `/.well-known`. Unset, the one address (`APP_URL`) does for both, as before. Set, the OAuth metadata and the `401` challenge name it for the resource, the issuer, the token and the registration endpoints; the **authorization page**, which a person's browser opens, stays at `APP_URL`, where people are.
+- Why: `APP_URL` was the only address the metadata could be built from, so a service people reach only on a private network could not also be reached by agents on the internet. The two addresses are still one service: whatever puts the machine address in front of it (a door that lets only `/api/mcp`, `/api/oauth` and `/.well-known` through) is the deployment's.
+- Test: with both addresses set, the metadata and the challenge name each where they belong; with one, nothing changes.
+- *Catch up:* take `mcp/modules/app/config`, `OauthAddressQueryService` (and its two uses in `OauthMetadataQueryService` and `announce_resource_metadata`), the setting in `secrets.json`, and the README paragraph.
+
 ## 0.27.4
 
 A person whose account was made with a password can connect the company's sign-in to it from their settings; the page that refused them said they could.
