@@ -10,6 +10,15 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.28.0
+
+What saves every new project a day: two commands, each tried on a fresh copy by an agent that did not know them.
+
+- **`npm run rename-sample -- <name>`** turns the sample (the cars) into the project's own first thing, everywhere: the module and every folder and file of it, and in the text of every file each identifier in its own style (`CarRow`, `car_id`, `carIndex`, `CAR_SUBJECT`, `/app/cars`, `car-index-cars`) and each sentence in words ("Create car"), with `a`/`an` right. The plural is guessed (`--plural` for an irregular one), the Danish words are replaced with `--da` and `--da-plural`, the sample's icon with `--icon`. It leaves the history (`CHANGELOG.md`), the checks' own fixtures (`harness/`), the generic component library and generated files alone, then formats, regenerates the TypeScript and the log-event list and rewrites the compile-fail messages where the tools are. `docs/starting-a-project.md` says what is left by hand (the sample's fields, the Danish words, `dev:reset`).
+- **`npm run new-page -- <module> <name>`** adds a page with everything it needs, empty but valid: the handler, the data view and the view data, the route in the app's tree, the translations in both languages, the pure page with its fixtures and test, the connected twin, the browser test (page object and smoke test), the screenshot entry and a test that it opens. `qa` and the browser tests pass on it; the command says what is left (the purpose, the data, a link to the page).
+- The header's action on a phone may drop under a long title (0.27.7): the sample's page object allows for it.
+- *Catch up:* take `harness/rename-sample/` and `harness/new-page/` with their tests, the two lines in `package.json`, `docs/starting-a-project.md`, the rows in `AGENTS.md` and the link in `README.md`. A project that has already renamed the sample has no use for the first; the second works on any module that has web handlers (`handlers/web/mod.rs`) and a `public/mod.rs`.
+
 ## 0.27.8
 
 Small things found by building a service on the template: a new repository starts green, a pipeline that runs on pull requests only can release, and a few guards and guides.

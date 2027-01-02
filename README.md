@@ -26,6 +26,7 @@ the app, and prints the URL and the dev login. Without VS Code, the dev containe
 - [Browser tests](tests/browser/docs/README.md): page objects, the smoke test every page has, and user flows.
 - [Framework gaps](docs/framework-gaps.md): what Laravel for Rust could not do, and the workarounds.
 - The sample module, [Car](src/modules/car/README.md), shows a module end to end.
+- [Starting a project](docs/starting-a-project.md): `npm run rename-sample` turns the sample into the project's first thing; `npm run new-page` adds a page with everything it needs.
 
 ## Setting up a new repository
 

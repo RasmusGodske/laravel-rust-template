@@ -79,6 +79,7 @@ export class CarIndexPage extends PageObject {
         const box = await this.button('Create car').boundingBox();
         const window = this.page.viewportSize()!;
         expect(box!.x + box!.width, 'at the end side of the window').toBeGreaterThan(window.width - 40);
-        expect(box!.y, 'in the page header, not under it').toBeLessThan(120);
+        // The header wraps: on a phone the action may drop under a long title, still in the header and above the list.
+        expect(box!.y, 'in the page header, not under it').toBeLessThan(200);
     }
 }
