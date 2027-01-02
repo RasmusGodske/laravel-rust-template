@@ -8,9 +8,9 @@ const base = namesFor('purchase order');
 const rename = (text, options, names = invoice) => renameText(text, names, options);
 
 test('a name in words, snake, kebab or Pascal case gives the same words, and a bad name is refused', () => {
-    assert.deepEqual(wordsOf('Purchase order'), ['knowledge', 'base']);
-    assert.deepEqual(wordsOf('purchase_order'), ['knowledge', 'base']);
-    assert.deepEqual(wordsOf('PurchaseOrder'), ['knowledge', 'base']);
+    assert.deepEqual(wordsOf('Purchase order'), ['purchase', 'order']);
+    assert.deepEqual(wordsOf('purchase_order'), ['purchase', 'order']);
+    assert.deepEqual(wordsOf('PurchaseOrder'), ['purchase', 'order']);
     assert.throws(() => wordsOf('7up'), /is not a name/);
 });
 
@@ -30,7 +30,7 @@ test('identifiers follow their own style: Pascal, camel, snake, kebab and scream
     );
     assert.equal(
         out,
-        'struct PurchaseOrderRow; fn list_purchase_orders(purchase_order_id: Uuid) {} const KNOWLEDGE_BASE_SUBJECT: &str = "purchase_order"; let visiblePurchaseOrders = purchaseOrderIndexFixture; route("/app/purchase-orders"); data-testid="purchase-order-rows"; use x::ListPurchaseOrders;',
+        'struct PurchaseOrderRow; fn list_purchase_orders(purchase_order_id: Uuid) {} const PURCHASE_ORDER_SUBJECT: &str = "purchase_order"; let visiblePurchaseOrders = purchaseOrderIndexFixture; route("/app/purchase-orders"); data-testid="purchase-order-rows"; use x::ListPurchaseOrders;',
     );
 });
 
