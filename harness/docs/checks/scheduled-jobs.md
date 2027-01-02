@@ -1,10 +1,10 @@
 ---
-description: "The scheduled-jobs check (R32): every scheduled job (src/schedule.rs, a workflow with a schedule) is in scheduled-jobs.json as watched or not worth watching with a reason, and nothing there runs nowhere."
+description: "The scheduled-jobs check (R32): every scheduled job (src/schedule.rs, a workflow with a schedule) is in scheduled-jobs.json as watched or not worth watching with a reason, a job in Rust names the command that runs it by hand, and nothing there runs nowhere."
 ---
 
 # scheduled-jobs (R32)
 
-**The build fails when:** every scheduled job (src/schedule.rs, a workflow with a schedule) is in scheduled-jobs.json as watched or not worth watching with a reason, and nothing there runs nowhere.
+**The build fails when:** every scheduled job (src/schedule.rs, a workflow with a schedule) is in scheduled-jobs.json as watched or not worth watching with a reason, a job in Rust names the command that runs it by hand, and nothing there runs nowhere.
 
 ## Why
 
@@ -12,7 +12,7 @@ A job that never runs raises no error. Each scheduled job is either watched (it 
 
 ## How to fix
 
-add the job to scheduled-jobs.json with `watched` and a `why` (for a watched job, the monitor alerts when its check-in is missing), or remove the entry of a job that no longer exists.
+add the job to scheduled-jobs.json with `watched` and a `why` (for a watched job, the monitor alerts when its check-in is missing) and, for a job in Rust, the `command` that runs it by hand (`#[command("module:name")]`); or remove the entry of a job that no longer exists.
 
 ## Where it lives
 

@@ -39,4 +39,14 @@ describe('ResetPasswordPurePage', () => {
         expect((screen.getByLabelText(/New password/) as HTMLInputElement).value).toBe('');
         expect(screen.getByLabelText(/New password/)).toBeTruthy();
     });
+
+    it('holds the button while the new password is on its way', () => {
+        const { rerender } = render(ResetPasswordPurePage, {
+            props: { ...resetPasswordFixture, componentEnvironment: desktopEnvironment(), processing: true },
+        });
+        expect((screen.getByText('Save password').closest('button') as HTMLButtonElement).disabled).toBe(true);
+        return rerender({ processing: false }).then(() => {
+            expect((screen.getByText('Save password').closest('button') as HTMLButtonElement).disabled).toBe(false);
+        });
+    });
 });

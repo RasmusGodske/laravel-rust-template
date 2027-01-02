@@ -6,8 +6,8 @@ export const meta = {
     rule: 'R25',
     name: 'pinned-dependencies',
     summary:
-        'a dependency is pinned to one exact version: an image by digest, a pipeline step by commit, an npm package by exact version',
-    fix: 'write the digest (`image@sha256:..`) or the commit (`uses: owner/action@<40 hex> # vX.Y.Z`) and let Renovate move it; write `1.2.3` in package.json, not `^1.2.3`',
+        'a dependency is pinned to one exact version: an image by digest, a pipeline step by commit, an npm package by exact version, a downloaded tool by checksum',
+    fix: 'write the digest (`image@sha256:..`) or the commit (`uses: owner/action@<40 hex> # vX.Y.Z`) and let Renovate move it; write `1.2.3` in package.json, not `^1.2.3`; download a tool to a file and check its pinned checksum before using it (`harness/ci/security-tools.sh`)',
 };
 
 const DIGEST = /@sha256:[0-9a-f]{64}/;
@@ -34,6 +34,22 @@ export function run(root) {
         for (const match of text.matchAll(/^[ \t]*image:[ \t]*(\S+)/gm))
             if (!DIGEST.test(match[1]))
                 problems.push(problem(file, lineOf(text, match.index), `${match[1]} is not pinned by digest`));
+    }
+    // A download that is run or unpacked as it arrives (`curl ... | tar`, `curl ... | sh`) is a tool at whatever version the server sends, with no checksum:
+    // download it to a file, check its digest against a pinned one and only then use it (`harness/ci/security-tools.sh` does).
+    for (const file of [
+        ...filesWith(root, '.github/workflows', ['.yml', '.yaml']),
+        ...filesWith(root, 'harness/ci', ['.sh']),
+    ]) {
+        const text = read(root, file);
+        for (const match of text.matchAll(/\b(?:curl|wget)\b[^\n|]*\|\s*(?:sudo\s+)?(?:tar|sh|bash|unzip)\b/g))
+            problems.push(
+                problem(
+                    file,
+                    lineOf(text, match.index),
+                    'a download is run or unpacked as it arrives, with no pinned checksum',
+                ),
+            );
     }
     for (const file of filesWith(root, 'harness', ['.sh'])) {
         const text = read(root, file);

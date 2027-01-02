@@ -33,6 +33,7 @@ The paths of the app form a tree of funnels. Every prefix is a junction where be
 8. **Lowercase, words joined with hyphens** (`/auth/forgot-password`).
 9. **A public API carries its version** (`/api/v1/...`) once there is one; the OAuth endpoints of the MCP server are protocol paths and stay as the protocol names them.
 10. **No path is written out**: the backend finds a path from the handler that handles it (`RoutePathQueryService`, `Redirect::route`), and the frontend uses the generated route helpers (`show(id)`); the `template/no-written-out-paths` lint fails on a path in a page.
+11. **A route that receives a file is a space of its own, with its limit written once.** The framework refuses a request body over 2 MB with a 413 before the handler runs, and nothing else says so: a service that allows 25 MB and answers "too big" itself is wrong above 2 MB. A route that takes more has the stack rate limit + `LimitBody::megabytes(n)`, attached at its prefix in the barrel (`src/routes/api/mod.rs`), with `n` a little above what the service allows so that the service says it is too big and the server does not. Its test sends the service's limit plus one byte and asserts the service's own answer, never only "not a success" (a 413 passes that). The space is listed in `every_other_route_is_in_exactly_one_space_with_its_whole_stack`.
 
 | Area | Prefix | Stack (after the web group) | Shell | Routes |
 | --- | --- | --- | --- | --- |

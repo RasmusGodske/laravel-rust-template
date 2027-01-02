@@ -26,6 +26,8 @@ const props = defineProps<
         parts: SignInParts;
         componentEnvironment: ComponentEnvironment;
         /** Counts the server's answers: each one empties the secrets (a password) and nothing else, so a failed send keeps what was typed. */ answerCount?: number;
+        /** The form is being sent: the button shows it. */
+        processing?: boolean;
         /** What the server refused at each field, by the field's name. */
         errors?: Record<string, string>;
     }
@@ -71,7 +73,9 @@ provide(signUpFormKey, { fields });
                     {{ t('identity-authentication-sign-in-method-sign-in-a-way-could-not-be-shown', { way: way.key }) }}
                 </p>
             </template>
-            <Button type="submit">{{ t('identity-authentication-sign-in-method-sign-up-create-account') }}</Button>
+            <Button type="submit" :loading="processing">{{
+                t('identity-authentication-sign-in-method-sign-up-create-account')
+            }}</Button>
         </form>
     </GuestFrame>
 </template>

@@ -30,6 +30,8 @@
         "test:browser:built": "bash harness/ci/browser-tests.sh",
         "review:run": "node harness/review/run.mjs",
         "screenshot": "node harness/dev/screenshot.mjs",
+        "rename-sample": "node harness/rename-sample/bin.mjs",
+        "new-page": "node harness/new-page/bin.mjs",
         "screenshots": "node harness/dev/screenshots.mjs",
         "smoke:agent": "bash harness/smoke/agent-smoke.sh"
     },

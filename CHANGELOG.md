@@ -10,6 +10,42 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.28.0
+
+What saves every new project a day: two commands, each tried on a fresh copy by an agent that did not know them.
+
+- **`npm run rename-sample -- <name>`** turns the sample (the cars) into the project's own first thing, everywhere: the module and every folder and file of it, and in the text of every file each identifier in its own style (`CarRow`, `car_id`, `carIndex`, `CAR_SUBJECT`, `/app/cars`, `car-index-cars`) and each sentence in words ("Create car"), with `a`/`an` right. The plural is guessed (`--plural` for an irregular one), the Danish words are replaced with `--da` and `--da-plural`, the sample's icon with `--icon`. It leaves the history (`CHANGELOG.md`), the checks' own fixtures (`harness/`), the generic component library and generated files alone, then formats, regenerates the TypeScript and the log-event list and rewrites the compile-fail messages where the tools are. `docs/starting-a-project.md` says what is left by hand (the sample's fields, the Danish words, `dev:reset`).
+- **`npm run new-page -- <module> <name>`** adds a page with everything it needs, empty but valid: the handler, the data view and the view data, the route in the app's tree, the translations in both languages, the pure page with its fixtures and test, the connected twin, the browser test (page object and smoke test), the screenshot entry and a test that it opens. `qa` and the browser tests pass on it; the command says what is left (the purpose, the data, a link to the page).
+- The header's action on a phone may drop under a long title (0.27.7): the sample's page object allows for it.
+- *Catch up:* take `harness/rename-sample/` and `harness/new-page/` with their tests, the two lines in `package.json`, `docs/starting-a-project.md`, the rows in `AGENTS.md` and the link in `README.md`. A project that has already renamed the sample has no use for the first; the second works on any module that has web handlers (`handlers/web/mod.rs`) and a `public/mod.rs`.
+
+## 0.27.8
+
+Small things found by building a service on the template: a new repository starts green, a pipeline that runs on pull requests only can release, and a few guards and guides.
+
+- **One policy for the dependency scan.** `npm audit --audit-level=high` had no ignore list, and with a fix held back by the 14-day release-age gate it contradicted the scan that does (`osv-scanner.toml`), so a new repository could fail `security` on its first run for two weeks. The scan reads the Rust crates and the npm lock files with the one ignore file; `npm audit` is gone from the `security` job. An *unmaintained* (or *notice*) advisory, which is no vulnerability, is told in the log and does not stop the build (`harness/ci/osv-findings.mjs`, with a test); any other kind does. The first-time-setup guide says what to do when `security` is red on a new repository's first run.
+- **A pipeline that runs on pull requests only** is said once, in `.github/repository-settings.json` (`"pipeline": "pull_request_only"`); the secret-scanner check no longer asks for a `push:` trigger and `scheduled-jobs` no longer asks a workflow for its schedule then.
+- **A release accepts a full CI run started by hand.** `release.yml` only took a green run whose event was `push`, so with a pull-request-only pipeline no release could pass. CI has `workflow_dispatch`, and `harness/release/ci-green.mjs` takes the newest full run (push or by hand), with its test.
+- **A scheduled job can be run by hand to see it work.** Each job in Rust in `scheduled-jobs.json` names the command that runs it, and the check fails when it does not exist. The OpenID Connect session check had none: `./server oidc:session-check` runs it and says the counts.
+- **A downloaded tool is pinned by checksum.** `cargo-nextest` came from `latest/linux`, piped into `tar`; `harness/ci/install-nextest.sh` pins the version and the checksum, and `pinned-dependencies` fails on a download that is unpacked or run as it arrives (`curl ... | tar`, `| sh`).
+- **A proof of a check cannot be forged:** a paragraph in `docs/module-layout.md` and a compile-fail case (`PhantomData<()>` in a `pub(in module)` field; `#[non_exhaustive]` only seals against other crates and a `()` field trips `clippy::manual_non_exhaustive`).
+- **The review's `deep-modules` brief** says a type a public service returns is published by necessity (the `module-shape` check requires it), so it is not "published with no caller".
+- **`npm run qa` without `cargo`** says so once and stops, instead of failing every Rust step in no time.
+- *Catch up:* take `harness/ci/osv-findings.mjs`, `install-nextest.sh`, `harness/release/ci-green.mjs` with their tests, the three changes in `.github/workflows` (`ci.yml`, `release.yml`, `scheduled-scan.yml`), `harness/ci/security-tools.sh`, `harness/lib/pipeline.mjs` and the changes in the three checks and their tests, `command` in every Rust job of `scheduled-jobs.json` (write a command for a job that has none), the paragraph and the compile-fail case, the lens line and the guard in `harness/qa.sh`.
+
+## 0.27.7
+
+Seven faults found by building a service on the template, each with a test that fails without the fix.
+
+- **A response keeps its own `Content-Security-Policy`.** `add_security_headers` set the page policy with `with_header`, which replaced what a handler had set, so a route that serves a file (a picture, a download, a page someone else wrote) and sets the strictest policy (`sandbox; default-src 'none'`) got the policy of a page of the app. The headers are now set by `with_security_headers`, which leaves a policy that is already there.
+- **A route that receives a file is a space of its own, with its limit written once** (`docs/paths.md`, rule 11). The framework refuses a body over 2 MB with a 413 before the handler runs; a service that allowed more said so and was silently wrong, and its test passed on the 413. The route-tree test lists the space (`Throttle` + `LimitBody`), its message names where the spaces are, and a test shows the 2 MB cap on a route that did not raise it.
+- **`ListRow` draws a changed slot again.** When only the content of a slot changed (a badge with a level) the row kept showing the old content until the page was reloaded: its inner content was given neither the slots nor the props. The content now gets the row's slots forwarded, and a test replaces a slot's value without touching a prop.
+- **`PageHeader` wraps on a phone.** The actions sat over the title on a narrow screen; the row wraps, with the actions at its end.
+- **`LinkCard` no longer clamps its sentence to one line** in its compact (phone) form; a page that wants a clamp says so.
+- **The rule that only authorization code looks at the actor sees `self.actor`** (`authorization-only`, R11): a data view that kept the actor in a field slipped through. The scanner names `self.actor` as the receiver of `self.actor.x`, the rule fixture breaks it, and the security view takes the person's id from their own row, through the on-behalf service.
+- **The guest pages show that a request is on its way.** Sign-up, reset password and the second step could be pressed twice when the server was slow: `useRequestInFlight` (one composable, in the authentication module) holds the flag; `useGuestSend` and the second step both use it and return `processing`, and the pure pages take `processing`, each with a test. One word, `processing`, says that a request is on its way (as Inertia's forms do).
+- *Catch up:* take `security_headers.rs` (and its unit tests), the rule and the allowed stack in `route_tree.rs` and the paragraph in `docs/paths.md`, the three stock components with their tests, the change in `harness/checks/authorization-only.mjs`, `harness/syn-scan/src/main.rs` and its fixture in `checks.test.mjs` (then fix what the rule now finds: a data view that reads `self.actor`), and the files of the guest pages (`SignUp.vue`, `ResetPassword.vue`, `SecondFactor.vue`, `useGuestSend.ts`, `useRequestInFlight.ts`, the pure pages and their tests).
+
 ## 0.27.6
 
 Four small faults met when the template ran in a real deployment.

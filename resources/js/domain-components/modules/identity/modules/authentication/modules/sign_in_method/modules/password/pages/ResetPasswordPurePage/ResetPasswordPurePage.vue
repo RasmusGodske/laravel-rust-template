@@ -23,6 +23,8 @@ const props = defineProps<
         componentEnvironment: ComponentEnvironment;
         /** Counts the server's answers: each one empties the password and nothing else. */
         answerCount?: number;
+        /** The new password is being sent: the button shows it. */
+        processing?: boolean;
         /** What the server refused at each field, by the field's name. */
         errors?: Record<string, string>;
     }
@@ -49,7 +51,7 @@ watch(
             >
                 <TextInput v-model="password" type="password" autocomplete="new-password" />
             </FormField>
-            <Button type="submit">{{
+            <Button type="submit" :loading="processing">{{
                 t('identity-authentication-sign-in-method-password-reset-password-save-password')
             }}</Button>
         </form>

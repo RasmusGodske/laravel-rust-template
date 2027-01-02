@@ -1,9 +1,10 @@
 {
-    "about": "Every scheduled job of the project, decided: watched (it checks in with the monitor on every run) or not worth watching, with the reason. A check keeps this list and src/schedule.rs and .github/workflows in step. Re-read a reason when the job changes. See docs/errors.md.",
+    "about": "Every scheduled job of the project, decided (a job in Rust also names the command that runs it by hand: a job that cannot be run to see it work cannot be shown or drilled): watched (it checks in with the monitor on every run) or not worth watching, with the reason. A check keeps this list and src/schedule.rs and .github/workflows in step. Re-read a reason when the job changes. See docs/errors.md.",
     "jobs": {
         "retention": {
             "kind": "rust",
             "source": "RetentionJob",
+            "command": "auth:retention",
             "period": "daily",
             "watched": true,
             "why": "It blanks IP addresses and browser info past the retention period: a job that silently stops keeps personal data past its promise. It checks in at the end of every run (MonitorCheckInService); the monitor alerts when a day passes with none."
@@ -25,6 +26,7 @@
         "protected-data-reencrypt": {
             "kind": "rust",
             "source": "ProtectedDataReencryptJob",
+            "command": "protected-data:reencrypt",
             "period": "daily",
             "watched": false,
             "why": "With no value on a previous key it does nothing; during a rotation `protected-data:status` fails until every value is moved, so a stopped job shows up as the status that will not turn green, not as silence. Re-read when the rotation steps change."
@@ -32,6 +34,7 @@
         "oidc-session-check": {
             "kind": "rust",
             "source": "OidcSessionCheckJob",
+            "command": "oidc:session-check",
             "period": "every 10 minutes",
             "watched": false,
             "why": "A run that stops means a person taken out of the company's sign-in keeps their session until it ends by itself (AUTH_SESSION_DAYS) instead of within AUTH_OIDC_RECHECK_MINUTES. It is not silent when it fails to ask: every person it cannot get an answer about is a warning (`oidc.session_check_unknown`), and every run is a log line (`oidc.session_check_run`). Watch it with the monitor only where taking a person out must be proven fast. Re-read when the check changes."
@@ -39,6 +42,7 @@
         "backups-check": {
             "kind": "rust",
             "source": "BackupCheckJob",
+            "command": "backups:check",
             "period": "every 5 minutes",
             "watched": true,
             "why": "A backup that quietly stopped is found on the day a restore is needed. It checks in at the end of every run (MonitorCheckInService); a missing check-in means the job itself stopped, and a stale restore point is reported to the error tracker."

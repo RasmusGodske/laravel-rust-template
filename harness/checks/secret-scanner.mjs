@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { problem, read } from '../lib/files.mjs';
+import { pipelineIsPullRequestOnly } from '../lib/pipeline.mjs';
 
 export const meta = {
     rule: 'R30',
@@ -15,7 +16,11 @@ export function run(root) {
     const ci = '.github/workflows/ci.yml';
     if (!existsSync(join(root, ci))) return [problem(ci, 1, 'is missing: nothing scans for secrets')];
     const text = read(root, ci);
-    if (!/pull_request:/.test(text) || !/push:/.test(text))
+    // A repository whose pipeline runs on pull requests only (`"pipeline": "pull_request_only"` in `.github/repository-settings.json`) scans every change in the pull request that brings it.
+    if (pipelineIsPullRequestOnly(root)) {
+        if (!/pull_request:/.test(text))
+            problems.push(problem(ci, 1, 'must run on `pull_request` so every change is scanned'));
+    } else if (!/pull_request:/.test(text) || !/push:/.test(text))
         problems.push(problem(ci, 1, 'must run on `pull_request` and on `push` so every change is scanned'));
     if (!/security-tools\.sh\s+gitleaks/.test(text))
         problems.push(problem(ci, 1, 'has no step that runs the secret scanner (`security-tools.sh gitleaks`)'));

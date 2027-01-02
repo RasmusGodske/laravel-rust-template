@@ -89,4 +89,31 @@ describe('SecondFactorPurePage', () => {
         expect(danish.container.textContent).not.toContain('That cannot be set up now.');
         expect(danish.container.textContent?.length).toBeGreaterThan(0);
     });
+
+    it('holds the verify buttons while a request is on its way', async () => {
+        const { rerender } = render(SecondFactorPurePage, {
+            props: { ...secondFactorFixture, componentEnvironment: environment(), processing: true },
+        });
+        for (const button of screen.getAllByText('Verify')) {
+            expect((button.closest('button') as HTMLButtonElement).disabled).toBe(true);
+        }
+        await rerender({ processing: false });
+        for (const button of screen.getAllByText('Verify')) {
+            expect((button.closest('button') as HTMLButtonElement).disabled).toBe(false);
+        }
+    });
+
+    it('holds the set-up buttons while a request is on its way', () => {
+        render(SecondFactorPurePage, {
+            props: {
+                ...secondFactorSetupFixture,
+                componentEnvironment: environment(),
+                authenticatorSetup: { otpauth_uri: 'otpauth://totp/x', secret: 'ABCDEF', qr_svg: '<svg></svg>' },
+                processing: true,
+            },
+        });
+        for (const name of ['Finish', 'Create passkey']) {
+            expect((screen.getByText(name).closest('button') as HTMLButtonElement).disabled).toBe(true);
+        }
+    });
 });

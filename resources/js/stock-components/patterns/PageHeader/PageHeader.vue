@@ -38,34 +38,29 @@ defineProps({
 </script>
 
 <template>
-    <!-- Icon, title and the action sit on one row; the description is under them all, at the page's full width (a narrow column beside the button squeezed it on a phone). -->
-    <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2">
+    <!-- Icon and title on one row and the action at their end; when the action does not fit beside them (two buttons on a phone) it drops to its own line under the title, and the description is under them all at the page's full width. -->
+    <div class="flex w-full flex-wrap items-center gap-x-3 gap-y-3">
         <!-- Icon tile (filled via #icon slot). 44px brand tile; the glyph is ~20px. -->
         <div
             v-if="$slots.icon"
-            class="col-start-1 row-start-1 flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-subtle text-brand-subtle-foreground"
+            class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-subtle text-brand-subtle-foreground"
             aria-hidden="true"
         >
             <slot name="icon" />
         </div>
 
-        <h1
-            class="row-start-1 min-w-0 self-center text-2xl font-semibold tracking-tight leading-tight text-foreground"
-            :class="$slots.icon ? 'col-start-2' : 'col-span-2 col-start-1'"
-        >
+        <h1 class="min-w-[10rem] flex-1 text-2xl font-semibold tracking-tight leading-tight text-foreground">
             {{ title }}
         </h1>
 
         <!-- Right: actions zone (e.g. a "Create X" button) -->
-        <div v-if="$slots.actions" class="col-start-3 row-start-1 flex shrink-0 items-center gap-2 self-center">
+        <div v-if="$slots.actions" class="ms-auto flex shrink-0 items-center gap-2">
             <slot name="actions" />
         </div>
 
-        <p
-            v-if="description"
-            class="col-span-3 col-start-1 row-start-2 max-w-prose text-pretty text-sm text-muted-foreground"
-        >
-            {{ description }}
-        </p>
+        <!-- A line of its own: the width is on the wrapper, because a maximum width on the sentence would let it fit beside the action. -->
+        <div v-if="description" class="w-full">
+            <p class="max-w-prose text-pretty text-sm text-muted-foreground">{{ description }}</p>
+        </div>
     </div>
 </template>

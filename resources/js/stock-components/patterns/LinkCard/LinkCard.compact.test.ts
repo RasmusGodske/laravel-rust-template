@@ -16,4 +16,12 @@ describe('LinkCard compact (a phone)', () => {
             expect(container.querySelector('a')!.className).toContain('h-60');
         });
     });
+
+    it('shows the whole sentence on a phone: a description is never clamped to one line', () => {
+        const long = 'Where you are signed in, and which of those places you can sign out of from here';
+        const { container } = render(LinkCard, { props: { ...props, description: long, compact: true } });
+        const sentence = screen.getByText(long);
+        expect(sentence.className).not.toContain('line-clamp');
+        expect(container.querySelector('[class*="line-clamp"]')).toBeNull();
+    });
 });

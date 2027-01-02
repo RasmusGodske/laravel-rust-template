@@ -54,6 +54,8 @@ Rules about the thing itself, whoever asks (a car from before 1900 is protected)
 
 Every refusal reason of a module is one enum, `<Module>RefusalReason` in `data/<module>_refusal_reason.rs`, implementing `RefusalReason`; a module with an authorization service has exactly that one.
 
+A proof that a check was made cannot be forged. When a later step must be able to say "the access check was passed" (a type a function takes to show it), give the type a field only the module that makes the check can write: `pub(in crate::path::to::module) _sealed: std::marker::PhantomData<()>`. `#[non_exhaustive]` only seals a type against other crates, not against other modules, and a `()` field fails `clippy::manual_non_exhaustive`. `tests/modules/support/modules/testing/compile_fail/forge_a_proof_of_a_check.rs` shows the shape and that building one from outside does not compile.
+
 View data carries the answer as `<action>_check: ActionCheck`, never a `can_*: bool`. The frontend hides the control on a refusal of an "any" check and shows it disabled, with the refusal's message as tooltip, on a refusal of a "this" check.
 
 ## Middleware

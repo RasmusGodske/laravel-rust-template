@@ -36,8 +36,16 @@ cargo-deny)
 osv-scanner)
     fetch "https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}/osv-scanner_linux_amd64" "$OSV_SCANNER_SHA256" "$bin/osv-scanner"
     chmod +x "$bin/osv-scanner"
-    # The lock files are the real dependency list; osv-scanner.toml holds the accepted findings, each with a reason and an end date.
-    "$bin/osv-scanner" scan source --config osv-scanner.toml -L Cargo.lock -L harness/syn-scan/Cargo.lock -L package-lock.json
+    # The lock files are the real dependency list; osv-scanner.toml holds the accepted findings, each with a reason and an end date. This is the one policy for the
+    # Rust crates and the npm packages alike (there is no separate `npm audit`, which has no ignore list). The scanner fails on every finding, an "unmaintained" notice
+    # included: its output is read by `osv-findings.mjs`, which tells a notice and stops on the rest.
+    out="$bin/osv-output.json"
+    status=0
+    "$bin/osv-scanner" scan source --config osv-scanner.toml -L Cargo.lock -L harness/syn-scan/Cargo.lock -L package-lock.json --format json >"$out" || status=$?
+    case "$status" in
+        0 | 1) node harness/ci/osv-findings.mjs "$out" ;;
+        *) echo "osv-scanner failed (exit $status) without a result" >&2; exit "$status" ;;
+    esac
     ;;
 *)
     echo "usage: security-tools.sh gitleaks | cargo-deny | osv-scanner" >&2

@@ -12,7 +12,7 @@ const environment = useComponentEnvironment();
 const page = usePage();
 /** What the server refused at each field. */
 const errors = computed(() => (page.props.errors ?? {}) as Record<string, string>);
-const { send, answerCount } = useGuestSend();
+const { send, answerCount, processing } = useGuestSend();
 const props = defineProps<IdentityAuthenticationSignInMethodPasswordResetPassword>();
 defineOptions({ layout: [PublicLayout] });
 </script>
@@ -23,6 +23,7 @@ defineOptions({ layout: [PublicLayout] });
         :errors="errors"
         :component-environment="environment"
         :answer-count="answerCount"
+        :processing="processing"
         @submit="(password) => send(reset(props.token), { password })"
     />
 </template>

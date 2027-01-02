@@ -1,5 +1,6 @@
 use crate::modules::support::modules::runtime::modules::translation::TranslationQueryService;
 use laravel::prelude::Session;
+use laravel::str::Uuid;
 
 use crate::modules::identity::modules::actor::Actor;
 use crate::modules::identity::modules::api_token::ApiTokenQueryOnBehalfService;
@@ -51,17 +52,16 @@ impl<'a> AuthenticationSecurityDataView<'a> {
         link_token: Option<String>,
         section: &str,
     ) -> Result<AuthenticationSecurityViewData, AuthenticationError> {
-        let email = UserQueryOnBehalfService::new(self.actor)
-            .own_row()
-            .await
-            .map(|user| user.email)
-            .unwrap_or_default();
+        let own_user = UserQueryOnBehalfService::new(self.actor).own_row().await.ok();
+        // The person's id comes from their own row, asked through the on-behalf service: the view does not look at the actor.
+        let own_user_id = own_user.as_ref().and_then(|user| Uuid::parse_str(&user.id).ok());
+        let email = own_user.map(|user| user.email).unwrap_or_default();
         let sessions = UserSessionQueryOnBehalfService::new(self.actor).own(session).await?;
         let tokens = ApiTokenQueryOnBehalfService::new(self.actor).own_rows().await?;
         let mcp_apps = McpAppQueryOnBehalfService::new(self.actor).list_own().await?;
         let factor_query = FactorQueryOnBehalfService::new(self.actor);
         let factors = factor_query.own_rows().await.map_err(laravel::Error::from)?;
-        let factor_activity = match self.actor.user_id() {
+        let factor_activity = match own_user_id {
             Some(user_id) => factor_query
                 .activity_of_user(user_id, 5)
                 .await
@@ -83,7 +83,7 @@ impl<'a> AuthenticationSecurityDataView<'a> {
             .filter(|registration| settings.method_shown(registration.key))
         {
             let setting = (registration.setting)();
-            let links = match (registration.account_links, self.actor.user_id()) {
+            let links = match (registration.account_links, own_user_id) {
                 (Some(account_links), Some(user_id)) => account_links(user_id)
                     .await?
                     .into_iter()

@@ -8,6 +8,12 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
+# Without the Rust toolchain every Rust step fails in no time and looks like a broken change: say so once and stop.
+if ! command -v cargo >/dev/null 2>&1; then
+    echo "qa: no \`cargo\` here, so the Rust steps cannot run. Run \`npm run qa\` in the devcontainer (it has the toolchain), or install Rust." >&2
+    exit 2
+fi
+
 MODE="${1:-full}"
 LOG_DIR="target/qa"
 mkdir -p "$LOG_DIR"

@@ -95,3 +95,20 @@ async fn ids_in_urls_are_random_never_sequential(app: Application) -> laravel::R
         .assert_not_found();
     Ok(())
 }
+
+/// The framework refuses a body over 2 MB before any handler runs. A route that receives a file raises that with `LimitBody` (`docs/paths.md`, rule 11); a service
+/// that allows more than 2 MB on a route that did not is wrong, and only this fact, or a test that sends the service's limit plus one byte and asserts the
+/// service's own answer, shows it.
+#[laravel::test(app = ::app::modules::support::modules::testing::create)]
+async fn a_body_over_two_megabytes_is_refused_before_the_handler_on_a_route_that_did_not_raise_the_limit(
+    app: Application,
+) -> laravel::Result<()> {
+    let under = app.post("/auth/sign-in/password").body(vec![b'a'; 1024 * 1024]).await;
+    assert_ne!(under.status(), 413, "a body of 1 MB is the handler's to judge");
+    let over = app
+        .post("/auth/sign-in/password")
+        .body(vec![b'a'; 2 * 1024 * 1024 + 1])
+        .await;
+    assert_eq!(over.status(), 413, "{}", over.text());
+    Ok(())
+}
