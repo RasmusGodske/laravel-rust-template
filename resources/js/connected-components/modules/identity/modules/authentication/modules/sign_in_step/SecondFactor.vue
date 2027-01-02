@@ -9,6 +9,7 @@ import {
     useAPasskey,
     useWaitingForAPasskey,
 } from '@/connected-components/modules/identity/modules/authentication/factorRequests';
+import { useRequestInFlight } from './useRequestInFlight';
 import { SecondFactorPurePage } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_step/modules/second_factor/pages/SecondFactorPurePage';
 import type { AuthenticatorSetupShown } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_step/modules/second_factor/pages/SecondFactorPurePage/SecondFactorPurePage.vue';
 import {
@@ -28,6 +29,7 @@ defineOptions({ layout: [PublicLayout] });
 
 const authenticatorSetup = ref<AuthenticatorSetupShown | null>(null);
 const emailCodeSent = ref(false);
+const { requestInFlight, visitOptions, whileRunning } = useRequestInFlight();
 const problem = ref<'did_not_work' | 'cannot_set_up' | null>(null);
 
 const { waiting: passkeyWaiting, cancel: cancelPasskey, run } = useWaitingForAPasskey();
@@ -42,6 +44,10 @@ async function finish(answer: { ok: boolean; data: { to?: string } | null; stopp
 }
 
 async function beginSetup(kind: FactorKind) {
+    await whileRunning(() => requestSetup(kind));
+}
+
+async function requestSetup(kind: FactorKind) {
     if (kind === 'authenticator_code') {
         const answer = await postJson<AuthenticatorSetupShown>(secondFactorSetup().url, { kind });
         authenticatorSetup.value = answer.data;
@@ -87,10 +93,13 @@ async function setUpPasskey(name: string) {
         :email-code-sent="emailCodeSent"
         :problem="problem"
         :passkey-waiting="passkeyWaiting"
-        @send="(kind) => router.visit(secondFactorChallenge(), { data: { kind } })"
-        @verify="(kind, code) => router.visit(secondFactorVerify(), { data: { kind, code } })"
+        :busy="requestInFlight"
+        @send="(kind) => router.visit(secondFactorChallenge(), { data: { kind }, ...visitOptions })"
+        @verify="(kind, code) => router.visit(secondFactorVerify(), { data: { kind, code }, ...visitOptions })"
         @setup-begin="beginSetup"
-        @setup-confirm="(kind, code) => router.visit(secondFactorSetupConfirm(), { data: { kind, code } })"
+        @setup-confirm="
+            (kind, code) => router.visit(secondFactorSetupConfirm(), { data: { kind, code }, ...visitOptions })
+        "
         @passkey="usePasskey"
         @passkey-setup="setUpPasskey"
         @cancel-passkey="cancelPasskey"

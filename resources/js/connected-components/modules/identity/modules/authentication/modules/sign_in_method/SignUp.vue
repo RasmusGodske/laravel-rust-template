@@ -13,7 +13,7 @@ const environment = useComponentEnvironment();
 const page = usePage();
 /** What the server refused at each field. */
 const errors = computed(() => (page.props.errors ?? {}) as Record<string, string>);
-const { send, answerCount } = useGuestSend();
+const { send, answerCount, sending } = useGuestSend();
 const props = defineProps<IdentityAuthenticationSignInMethodSignUp>();
 defineOptions({ layout: [PublicLayout] });
 </script>
@@ -25,6 +25,7 @@ defineOptions({ layout: [PublicLayout] });
         :component-environment="environment"
         :parts="signUpParts"
         :answer-count="answerCount"
+        :processing="sending"
         @submit="(name, email, fields) => send(signUp(), { name, email, ...fields })"
     />
 </template>

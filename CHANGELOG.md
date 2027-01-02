@@ -10,6 +10,19 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.27.7
+
+Seven faults found by building a service on the template, each with a test that fails without the fix.
+
+- **A response keeps its own `Content-Security-Policy`.** `add_security_headers` set the page policy with `with_header`, which replaced what a handler had set, so a route that serves a file (a picture, a download, a page someone else wrote) and sets the strictest policy (`sandbox; default-src 'none'`) got the policy of a page of the app. The headers are now set by `with_security_headers`, which leaves a policy that is already there.
+- **A route that receives a file is a space of its own, with its limit written once** (`docs/paths.md`, rule 11). The framework refuses a body over 2 MB with a 413 before the handler runs; a service that allowed more said so and was silently wrong, and its test passed on the 413. The route-tree test lists the space (`Throttle` + `LimitBody`), its message names where the spaces are, and a test shows the 2 MB cap on a route that did not raise it.
+- **`ListRow` draws a changed slot again.** When only the content of a slot changed (a badge with a level) the row kept showing the old content until the page was reloaded: its inner content was given neither the slots nor the props. The content now gets the row's slots forwarded, and a test replaces a slot's value without touching a prop.
+- **`PageHeader` wraps on a phone.** The actions sat over the title on a narrow screen; the row wraps, with the actions at its end.
+- **`LinkCard` no longer clamps its sentence to one line** in its compact (phone) form; a page that wants a clamp says so.
+- **The rule that only authorization code looks at the actor sees `self.actor`** (`authorization-only`, R11): a data view that kept the actor in a field slipped through. The scanner names `self.actor` as the receiver of `self.actor.x`, the rule fixture breaks it, and the security view takes the person's id from their own row, through the on-behalf service.
+- **The guest pages show that a request is on its way.** Sign-up, reset password and the second step could be pressed twice when the server was slow: `useGuestSend` returns `sending`, the second step has `useRequestInFlight`, and the pure pages take `processing`, each with a test.
+- *Catch up:* take `security_headers.rs` (and its unit tests), the rule and the allowed stack in `route_tree.rs` and the paragraph in `docs/paths.md`, the three stock components with their tests, the change in `harness/checks/authorization-only.mjs`, `harness/syn-scan/src/main.rs` and its fixture in `checks.test.mjs` (then fix what the rule now finds: a data view that reads `self.actor`), and the files of the guest pages (`SignUp.vue`, `ResetPassword.vue`, `SecondFactor.vue`, `useGuestSend.ts`, `useRequestInFlight.ts`, the pure pages and their tests).
+
 ## 0.27.6
 
 Four small faults met when the template ran in a real deployment.

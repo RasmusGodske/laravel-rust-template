@@ -22,6 +22,10 @@ function mayReadFlag({ rest }) {
     return ['models', 'views'].includes(rest[0]) || (rest[0] === 'services' && rest[1] !== 'on_behalf');
 }
 
+/** `actor` itself, or the one a data view keeps: `self.actor`. */
+const isTheActor = (chain) =>
+    (chain.length === 1 && chain[0] === 'actor') || (chain.length === 2 && chain[0] === 'self' && chain[1] === 'actor');
+
 export function run(root) {
     const problems = [];
     for (const source of moduleSources(root)) {
@@ -55,13 +59,13 @@ export function run(root) {
         }
         if (role === 'data_views') {
             for (const field of facts.fields)
-                if (field.receiver === 'actor')
+                if (field.receiver === 'actor' || field.receiver === 'self.actor')
                     add(
                         field.line,
                         `a data view looks at the actor (\`actor.${field.member}\`): it only passes the actor on to the on-behalf services`,
                     );
             for (const call of facts.calls)
-                if (call.kind === 'method' && call.chain[0] === 'actor' && call.chain.length === 1)
+                if (call.kind === 'method' && isTheActor(call.chain))
                     add(
                         call.line,
                         `a data view looks at the actor (\`actor.${call.name}\`): it only passes the actor on to the on-behalf services`,

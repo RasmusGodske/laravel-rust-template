@@ -37,4 +37,13 @@ describe('PageHeader', () => {
         const h = renderPageHeader('Tasks', { actionsSlot: false });
         expect(h.hasActions()).toBe(false);
     });
+
+    // jsdom has no layout, so this reads the classes that keep the actions off the title on a narrow screen: the row wraps, and the actions stay at its end whether they share
+    // the line or drop to the next.
+    it('wraps, with the actions at the end of the row, so that on a phone they never sit over the title', () => {
+        const h = renderPageHeader('A long name of a page that fills the line', { actionsSlot: true });
+        const row = h.heading().parentElement!;
+        expect(row.className).toContain('flex-wrap');
+        expect(h.container.querySelector('button')!.parentElement!.className).toContain('ms-auto');
+    });
 });

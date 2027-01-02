@@ -120,7 +120,7 @@ struct Use {
 #[derive(Serialize)]
 struct Field {
     line: usize,
-    /// `actor` for `actor.id`, when the receiver is one plain name.
+    /// `actor` for `actor.id`, or `self.actor` for `self.actor.id`, when the receiver is one plain name or a field of one.
     receiver: Option<String>,
     member: String,
     /// Called as a method, `x.member()`, or only read.
@@ -610,6 +610,13 @@ impl<'ast> Visit<'ast> for Scan {
     fn visit_expr_field(&mut self, node: &'ast syn::ExprField) {
         let receiver = match &*node.base {
             syn::Expr::Path(path) if path.path.segments.len() == 1 => Some(text(&path.path)),
+            // `self.actor` for `self.actor.id`: one name kept in a field of one plain name.
+            syn::Expr::Field(inner) => match &*inner.base {
+                syn::Expr::Path(path) if path.path.segments.len() == 1 => {
+                    Some(format!("{}.{}", text(&path.path), member_name(&inner.member)))
+                }
+                _ => None,
+            },
             _ => None,
         };
         self.facts.fields.push(Field {

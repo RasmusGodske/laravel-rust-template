@@ -36,4 +36,18 @@ describe('SignUpPurePage', () => {
         expect((screen.getByLabelText('A secret') as HTMLInputElement).type).toBe('password');
         expect((screen.getByLabelText(/Email/) as HTMLInputElement).type).toBe('email');
     });
+
+    it('holds the button while the form is on its way', async () => {
+        const { rerender } = render(SignUpPurePage, {
+            props: {
+                ...signUpFixture,
+                parts: fakeSignUpParts,
+                componentEnvironment: desktopEnvironment(),
+                processing: true,
+            },
+        });
+        expect((screen.getByText('Create account').closest('button') as HTMLButtonElement).disabled).toBe(true);
+        await rerender({ processing: false });
+        expect((screen.getByText('Create account').closest('button') as HTMLButtonElement).disabled).toBe(false);
+    });
 });

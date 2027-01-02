@@ -92,7 +92,7 @@ const runPageHandlers = (event: MouseEvent): void => runPageClickHandlers(props.
                 </span>
                 <div class="min-w-0 space-y-1" :class="compact ? 'flex-1' : ''">
                     <p class="font-semibold text-body" :class="compact ? 'text-base' : 'text-lg'">{{ title }}</p>
-                    <p v-if="description" class="text-sm text-muted-foreground" :class="compact ? 'line-clamp-1' : ''">
+                    <p v-if="description" class="text-sm text-muted-foreground">
                         {{ description }}
                     </p>
                 </div>

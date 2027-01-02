@@ -1,5 +1,8 @@
+import { render } from '@testing-library/vue';
+import { defineComponent, h } from 'vue';
 import { describe, expect, it } from 'vitest';
 import { renderListRow } from './ListRow.harness';
+import { ListRow } from './index';
 
 describe('ListRow', () => {
     it('renders a list item with the title, the subtitle and both slots', () => {
@@ -50,5 +53,20 @@ describe('ListRow', () => {
         expect(row.actionCheckbox()).not.toBeNull();
         expect(row.link()?.contains(row.actionCheckbox())).toBe(false);
         expect(row.item().contains(row.actionCheckbox())).toBe(true);
+    });
+    // A row whose slot shows something that is not its prop (a badge with a level) once kept showing the old content when only that changed: the inner content was never asked to draw again.
+    it("draws a slot again when what the slot shows changes and the row's own props do not", async () => {
+        const Page = defineComponent({
+            props: { level: { type: String, required: true } },
+            setup: (props) => () => {
+                // The level is read when the row is made and the slot closes over it: nothing inside the slot is reactive, as with props that a page replaces.
+                const level = props.level;
+                return h('ul', [h(ListRow, { title: 'A person', subtitle: 'member' }, { trailing: () => h('span', level) })]);
+            },
+        });
+        const view = render(Page, { props: { level: 'Read' } });
+        expect(view.container.textContent).toContain('Read');
+        await view.rerender({ level: 'Read and write' });
+        expect(view.container.textContent).toContain('Read and write');
     });
 });

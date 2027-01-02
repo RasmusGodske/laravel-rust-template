@@ -383,6 +383,9 @@ async fn every_other_route_is_in_exactly_one_space_with_its_whole_stack(app: App
         let ok = matches!(
             stack.as_slice(),
             ["Throttle"]
+                // A route that receives a file: the framework refuses a body over 2 MB with a 413 before the handler runs, so a route that takes more raises it
+                // with `LimitBody`, once, in its barrel (`docs/paths.md`, rule 11).
+                | ["Throttle", "LimitBody"]
                 | ["Throttle", "resolve_bearer_actor"]
                 | ["Throttle", "ValidateOrigin"]
                 | ["Throttle", "verify_webhook_signature"]
@@ -397,7 +400,7 @@ async fn every_other_route_is_in_exactly_one_space_with_its_whole_stack(app: App
         );
         if !ok {
             problems.push(format!(
-                "{:?} {}: stack {stack:?} is not a space's whole stack",
+                "{:?} {}: stack {stack:?} is not a space's whole stack (the spaces are listed in `every_other_route_is_in_exactly_one_space_with_its_whole_stack`, in tests/modules/support/modules/runtime/modules/web_areas/route_tree.rs; add one there and to docs/paths.md only with a reason)",
                 route.methods, route.uri
             ));
         }

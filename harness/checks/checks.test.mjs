@@ -1384,7 +1384,7 @@ test('authorization-only: base services and data views that ask, may_ questions 
             'src/modules/car/services/car_update_service.rs':
                 'fn x() { CarAuthorizationService::may_update_any_car(actor); }\n',
             'src/modules/car/data_views/car_show_data_view.rs':
-                'fn x(actor: &Actor) { if actor.is_admin() {} let id = actor.id; }\n',
+                'fn x(actor: &Actor) { if actor.is_admin() {} let id = actor.id; }\nimpl V { fn y(&self) { self.actor.user_id(); let n = self.actor.display; } }\n',
             'src/modules/car/handlers/web/show.rs':
                 'pub async fn show() { user.is_admin; CarAuthorizationService::may_list_any_car(a); }\n',
             'src/modules/car/data/car_rules.rs': 'fn may_see() {}\n',
@@ -1393,6 +1393,8 @@ test('authorization-only: base services and data views that ask, may_ questions 
         [
             'a base service asks `CarAuthorizationService`',
             'a data view looks at the actor (`actor.id`)',
+            'a data view looks at the actor (`actor.user_id`)',
+            'a data view looks at the actor (`actor.display`)',
             'reads the admin flag outside an authorization service',
             'is asked outside an on-behalf service',
             'the question `may_see` is defined outside an authorization service',
