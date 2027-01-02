@@ -9,17 +9,17 @@ import { ref } from 'vue';
 export function useGuestSend() {
     const answerCount = ref(0);
     /** A send is on its way: the button shows it, so a slow one is not pressed twice. */
-    const sending = ref(false);
+    const processing = ref(false);
     const send = (route: Parameters<typeof router.visit>[0], data: Record<string, string | undefined>): void => {
         router.visit(route, {
             data,
             preserveState: true,
-            onStart: () => (sending.value = true),
+            onStart: () => (processing.value = true),
             onFinish: () => {
-                sending.value = false;
+                processing.value = false;
                 answerCount.value += 1;
             },
         });
     };
-    return { send, answerCount, sending };
+    return { send, answerCount, processing };
 }

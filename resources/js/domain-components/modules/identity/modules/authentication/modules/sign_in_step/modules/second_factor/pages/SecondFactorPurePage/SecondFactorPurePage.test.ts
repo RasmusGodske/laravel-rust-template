@@ -92,12 +92,12 @@ describe('SecondFactorPurePage', () => {
 
     it('holds the verify buttons while a request is on its way', async () => {
         const { rerender } = render(SecondFactorPurePage, {
-            props: { ...secondFactorFixture, componentEnvironment: environment(), busy: true },
+            props: { ...secondFactorFixture, componentEnvironment: environment(), processing: true },
         });
         for (const button of screen.getAllByText('Verify')) {
             expect((button.closest('button') as HTMLButtonElement).disabled).toBe(true);
         }
-        await rerender({ busy: false });
+        await rerender({ processing: false });
         for (const button of screen.getAllByText('Verify')) {
             expect((button.closest('button') as HTMLButtonElement).disabled).toBe(false);
         }
@@ -109,7 +109,7 @@ describe('SecondFactorPurePage', () => {
                 ...secondFactorSetupFixture,
                 componentEnvironment: environment(),
                 authenticatorSetup: { otpauth_uri: 'otpauth://totp/x', secret: 'ABCDEF', qr_svg: '<svg></svg>' },
-                busy: true,
+                processing: true,
             },
         });
         for (const name of ['Finish', 'Create passkey']) {

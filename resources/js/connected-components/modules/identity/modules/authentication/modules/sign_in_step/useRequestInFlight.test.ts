@@ -3,27 +3,27 @@ import { useRequestInFlight } from './useRequestInFlight';
 
 describe('useRequestInFlight', () => {
     it('holds from the start of a visit to its end', () => {
-        const { requestInFlight, visitOptions } = useRequestInFlight();
+        const { processing, visitOptions } = useRequestInFlight();
         visitOptions.onStart();
-        expect(requestInFlight.value).toBe(true);
+        expect(processing.value).toBe(true);
         visitOptions.onFinish();
-        expect(requestInFlight.value).toBe(false);
+        expect(processing.value).toBe(false);
     });
 
     it('holds while its own request runs, and lets go when it fails', async () => {
-        const { requestInFlight, whileRunning } = useRequestInFlight();
+        const { processing, markProcessingWhile } = useRequestInFlight();
         let seenWhileRunning = false;
-        await whileRunning(async () => {
-            seenWhileRunning = requestInFlight.value;
+        await markProcessingWhile(async () => {
+            seenWhileRunning = processing.value;
         });
         expect(seenWhileRunning).toBe(true);
-        expect(requestInFlight.value).toBe(false);
+        expect(processing.value).toBe(false);
 
         await expect(
-            whileRunning(async () => {
+            markProcessingWhile(async () => {
                 throw new Error('no answer');
             }),
         ).rejects.toThrow('no answer');
-        expect(requestInFlight.value).toBe(false);
+        expect(processing.value).toBe(false);
     });
 });

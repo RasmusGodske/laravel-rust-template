@@ -6,7 +6,7 @@ Reasons, in order:
   1. Use a factor they have (a code, a link, a passkey).
   2. Set up a first factor, where they have none.
 Not here: changing their factors afterwards (Sign-in and security).
-UX decisions: action-feedback.failed, new-thing-wording.made-now
+UX decisions: action-feedback.failed, action-feedback.worked, new-thing-wording.made-now
 -->
 <script setup lang="ts">
 import { reactive, computed } from 'vue';
@@ -41,7 +41,7 @@ const props = defineProps<
         /** A passkey request is waiting for the browser's window: it says so, with a Cancel. */
         passkeyWaiting?: boolean;
         /** A request is on its way (a code, a set-up): the buttons show it, so a slow one is not pressed twice. */
-        busy?: boolean;
+        processing?: boolean;
     }
 >();
 const t = useTranslate(() => props.componentEnvironment);
@@ -129,7 +129,7 @@ const passkeyName = reactive({ value: '' });
                         >
                             <TextInput v-model="codes[factor.id]" />
                         </FormField>
-                        <Button type="submit" :loading="busy">{{
+                        <Button type="submit" :loading="processing">{{
                             t('identity-authentication-sign-in-step-second-factor-second-factor-verify')
                         }}</Button>
                     </form>
@@ -183,7 +183,7 @@ const passkeyName = reactive({ value: '' });
                             >
                                 <TextInput v-model="codes[kind]" />
                             </FormField>
-                            <Button type="submit" :loading="busy">{{
+                            <Button type="submit" :loading="processing">{{
                                 t('identity-authentication-sign-in-step-second-factor-second-factor-finish')
                             }}</Button>
                         </form>
@@ -209,7 +209,7 @@ const passkeyName = reactive({ value: '' });
                         >
                             <TextInput v-model="codes[kind]" />
                         </FormField>
-                        <Button type="submit" :loading="busy">{{
+                        <Button type="submit" :loading="processing">{{
                             t('identity-authentication-sign-in-step-second-factor-second-factor-finish')
                         }}</Button>
                     </form>
@@ -225,7 +225,7 @@ const passkeyName = reactive({ value: '' });
                     >
                         <TextInput v-model="passkeyName.value" />
                     </FormField>
-                    <Button type="submit" :loading="busy">{{
+                    <Button type="submit" :loading="processing">{{
                         t('identity-authentication-sign-in-step-second-factor-second-factor-create-passkey')
                     }}</Button>
                 </form>

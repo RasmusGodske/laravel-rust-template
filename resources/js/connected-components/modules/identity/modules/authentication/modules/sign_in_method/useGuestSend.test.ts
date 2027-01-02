@@ -12,17 +12,17 @@ function lastVisit(): Visit {
 }
 
 describe('useGuestSend', () => {
-    it('says it is sending from the start of the request to its end, and counts the answer', () => {
-        const { send, sending, answerCount } = useGuestSend();
-        expect(sending.value).toBe(false);
+    it('says it is processing from the start of the request to its end, and counts the answer', () => {
+        const { send, processing, answerCount } = useGuestSend();
+        expect(processing.value).toBe(false);
 
         send('/somewhere', { email: 'a@example.com' });
         lastVisit().onStart();
-        expect(sending.value).toBe(true);
+        expect(processing.value).toBe(true);
         expect(answerCount.value).toBe(0);
 
         lastVisit().onFinish();
-        expect(sending.value).toBe(false);
+        expect(processing.value).toBe(false);
         expect(answerCount.value).toBe(1);
     });
 });
