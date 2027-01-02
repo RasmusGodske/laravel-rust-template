@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { filesWith, problem, read } from '../lib/files.mjs';
+import { PIPELINES } from '../lib/pipeline.mjs';
 
 export const meta = {
     rule: 'R28',
@@ -36,6 +37,8 @@ export function run(root) {
     } catch (error) {
         return [problem(FILE, 1, `is not valid JSON: ${error.message}`)];
     }
+    if (settings.pipeline !== undefined && !PIPELINES.includes(settings.pipeline))
+        return [problem(FILE, 1, `pipeline must be one of ${PIPELINES.join(', ')} (it is "${settings.pipeline}")`)];
     const required = settings.ruleset?.required_checks;
     if (!Array.isArray(required) || required.length === 0)
         return [problem(FILE, 1, 'ruleset.required_checks must list the checks the default branch requires')];

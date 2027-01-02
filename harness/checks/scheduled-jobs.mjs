@@ -2,13 +2,14 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { filesWith, problem, read } from '../lib/files.mjs';
+import { pipelineIsPullRequestOnly } from '../lib/pipeline.mjs';
 
 export const meta = {
     rule: 'R32',
     name: 'scheduled-jobs',
     summary:
-        'every scheduled job (src/schedule.rs, a workflow with a schedule) is in scheduled-jobs.json as watched or not worth watching with a reason, and nothing there runs nowhere',
-    fix: 'add the job to scheduled-jobs.json with `watched` and a `why` (for a watched job, the monitor alerts when its check-in is missing), or remove the entry of a job that no longer exists',
+        'every scheduled job (src/schedule.rs, a workflow with a schedule) is in scheduled-jobs.json as watched or not worth watching with a reason, a job in Rust names the command that runs it by hand, and nothing there runs nowhere',
+    fix: 'add the job to scheduled-jobs.json with `watched` and a `why` (for a watched job, the monitor alerts when its check-in is missing) and, for a job in Rust, the `command` that runs it by hand (`#[command("module:name")]`); or remove the entry of a job that no longer exists',
 };
 
 const FILE = 'scheduled-jobs.json';
@@ -17,6 +18,14 @@ const FILE = 'scheduled-jobs.json';
 export function registeredJobs(root) {
     if (!existsSync(join(root, 'src/schedule.rs'))) return [];
     return [...read(root, 'src/schedule.rs').matchAll(/scheduled_job\(\s*(\w+)::/g)].map((match) => match[1]);
+}
+
+/** The commands the application defines: `#[command("auth:retention")]`. */
+export function commandNames(root) {
+    const names = [];
+    for (const file of filesWith(root, 'src', ['.rs']))
+        for (const match of read(root, file).matchAll(/#\[command\("([^"]+)"\)\]/g)) names.push(match[1]);
+    return names;
 }
 
 /** The workflows that run on a timer. */
@@ -46,7 +55,26 @@ export function run(root) {
     }
     const problems = [];
     const entries = Object.entries(jobs);
+    const commands = new Set(commandNames(root));
     for (const [key, job] of entries) {
+        if (job.kind === 'rust') {
+            if (!String(job.command ?? '').trim())
+                problems.push(
+                    problem(
+                        FILE,
+                        1,
+                        `${key}: name the \`command\` that runs ${job.source} by hand (a job nobody can run cannot be shown working)`,
+                    ),
+                );
+            else if (!commands.has(job.command))
+                problems.push(
+                    problem(
+                        FILE,
+                        1,
+                        `${key}: the command \`${job.command}\` does not exist (\`#[command("${job.command}")]\`)`,
+                    ),
+                );
+        }
         if (typeof job.watched !== 'boolean') problems.push(problem(FILE, 1, `${key}: say \`watched\` true or false`));
         if (!String(job.why ?? '').trim())
             problems.push(problem(FILE, 1, `${key}: say why it is watched, or why it is not worth watching`));
@@ -64,7 +92,8 @@ export function run(root) {
     for (const [key, job] of entries) {
         if (job.kind === 'rust' && !registered.has(job.source))
             problems.push(problem(FILE, 1, `${key}: ${job.source} is not scheduled in src/schedule.rs any more`));
-        if (job.kind === 'workflow' && !scheduledFiles.has(job.source))
+        // A pipeline that runs on pull requests only has no schedule: a workflow entry stays a decision, and does not need one.
+        if (job.kind === 'workflow' && !scheduledFiles.has(job.source) && !pipelineIsPullRequestOnly(root))
             problems.push(problem(FILE, 1, `${key}: ${job.source} has no schedule any more`));
     }
     return problems;

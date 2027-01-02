@@ -715,6 +715,36 @@ test('pinned-dependencies: a bot config that does not wait 14 days, rush securit
         }),
     });
 });
+test('pinned-dependencies: a download that is unpacked or run as it arrives fails; one downloaded to a file and checked passes', () => {
+    catches(
+        'pinned-dependencies',
+        {
+            '.github/workflows/a.yml':
+                'jobs:\n  a:\n    steps:\n      - run: curl -LsSf https://example.test/latest/linux | tar -xzf - -C ~/.cargo/bin\n      - run: wget -qO- https://example.test/i | sh\n',
+            'harness/ci/tool.sh': 'curl -fsSL https://example.test/t | sudo bash\n',
+            'renovate.json': JSON.stringify({
+                minimumReleaseAge: '14 days',
+                schedule: ['before 6am on monday'],
+                vulnerabilityAlerts: { minimumReleaseAge: null },
+            }),
+        },
+        [
+            'a download is run or unpacked as it arrives, with no pinned checksum',
+            'a download is run or unpacked as it arrives, with no pinned checksum',
+            'a download is run or unpacked as it arrives, with no pinned checksum',
+        ],
+    );
+    passes('pinned-dependencies', {
+        'renovate.json': JSON.stringify({
+            minimumReleaseAge: '14 days',
+            schedule: ['before 6am on monday'],
+            vulnerabilityAlerts: { minimumReleaseAge: null },
+        }),
+        '.github/workflows/a.yml': 'jobs:\n  a:\n    steps:\n      - run: bash harness/ci/security-tools.sh gitleaks\n',
+        'harness/ci/tool.sh':
+            'curl -fsSL https://example.test/t -o "$tmp/t.tgz"\necho "$SHA  $tmp/t.tgz" | sha256sum --check --status\n',
+    });
+});
 test('pinned-dependencies: a moving image, action and range fail; digests, commits and exact versions pass', () => {
     catches(
         'pinned-dependencies',
@@ -1788,6 +1818,44 @@ test('secret-scanner: a pipeline without the scan step fails, one with it and a 
     );
 });
 
+test('a pipeline the repository says runs on pull requests only is not asked for a push run or a schedule', () => {
+    const settings = JSON.stringify({ pipeline: 'pull_request_only', ruleset: { required_checks: ['s'] } });
+    // The secret scan on pull requests alone passes where the default pipeline fails it.
+    passes('secret-scanner', {
+        '.github/repository-settings.json': settings,
+        '.github/workflows/ci.yml':
+            'on:\n  pull_request:\njobs:\n  s:\n    steps:\n      - run: bash harness/ci/security-tools.sh gitleaks\n',
+        '.gitleaks.toml': '',
+    });
+    // It still needs the scan on pull requests, and the scan step.
+    catches(
+        'secret-scanner',
+        {
+            '.github/repository-settings.json': settings,
+            '.github/workflows/ci.yml':
+                'on:\n  workflow_dispatch:\njobs:\n  s:\n    steps:\n      - run: bash harness/ci/security-tools.sh gitleaks\n',
+            '.gitleaks.toml': '',
+        },
+        ['must run on `pull_request` so every change is scanned'],
+    );
+    // A workflow decided in scheduled-jobs.json that no longer has a schedule is fine without one; without the setting it fails.
+    const jobs = JSON.stringify({
+        jobs: { uptime: { kind: 'workflow', source: 'uptime.yml', watched: false, why: 'the outside check itself' } },
+    });
+    passes('scheduled-jobs', { '.github/repository-settings.json': settings, 'scheduled-jobs.json': jobs });
+    catches('scheduled-jobs', { 'scheduled-jobs.json': jobs }, ['uptime.yml has no schedule any more']);
+    // The setting names one of two pipelines.
+    catches(
+        'repository-settings',
+        {
+            '.github/repository-settings.json': JSON.stringify({
+                pipeline: 'sometimes',
+                ruleset: { required_checks: ['s'] },
+            }),
+        },
+        ['pipeline must be one of full, pull_request_only'],
+    );
+});
 test('secret-scanner: a pipeline that scans only on pull requests fails, and so does a missing workflow', () => {
     catches(
         'secret-scanner',
@@ -1837,16 +1905,40 @@ test('scheduled-jobs: a job nobody decided, an undecided workflow and an entry f
         ['RetentionJob is scheduled but not in', 'scan.yml', 'GoneJob is not scheduled', 'runs on a schedule'],
     );
     passes('scheduled-jobs', {
+        'src/commands.rs': '#[command("auth:retention")]\nasync fn retention() {}\n',
         'src/schedule.rs':
             'fn s(schedule: &mut Schedule) {\n    schedule.scheduled_job(RetentionJob::scheduled()).daily();\n}\n',
         '.github/workflows/scan.yml': workflow,
         'scheduled-jobs.json': JSON.stringify({
             jobs: {
-                retention: { kind: 'rust', source: 'RetentionJob', watched: true, why: 'it keeps a promise' },
+                retention: {
+                    kind: 'rust',
+                    source: 'RetentionJob',
+                    command: 'auth:retention',
+                    watched: true,
+                    why: 'it keeps a promise',
+                },
                 scan: { kind: 'workflow', source: 'scan.yml', watched: false, why: 'red run is the alert' },
             },
         }),
     });
+
+    // A job in Rust is run by hand to be shown working: its entry names the command, and the command exists.
+    catches(
+        'scheduled-jobs',
+        {
+            'src/commands.rs': '#[command("auth:retention")]\nasync fn retention() {}\n',
+            'src/schedule.rs':
+                'fn s(schedule: &mut Schedule) {\n    schedule.scheduled_job(RetentionJob::scheduled()).daily();\n    schedule.scheduled_job(OtherJob::scheduled()).daily();\n}\n',
+            'scheduled-jobs.json': JSON.stringify({
+                jobs: {
+                    retention: { kind: 'rust', source: 'RetentionJob', watched: true, why: 'x' },
+                    other: { kind: 'rust', source: 'OtherJob', command: 'nothing:here', watched: true, why: 'x' },
+                },
+            }),
+        },
+        ['retention: name the `command` that runs RetentionJob by hand', 'the command `nothing:here` does not exist'],
+    );
 });
 
 test('personal-data-register: a place without a step, a step without a place, and a missing field fail', () => {

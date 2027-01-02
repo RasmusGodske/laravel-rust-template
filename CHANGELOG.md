@@ -10,6 +10,20 @@ catch up**, written so it can be applied to a project that has moved on from the
 versions and changelogs (`recipes/<name>/CHANGELOG.md`); this file only says when one moves. The project's `template-origin.json`
 records the version it started from.
 
+## 0.27.8
+
+Small things found by building a service on the template: a new repository starts green, a pipeline that runs on pull requests only can release, and a few guards and guides.
+
+- **One policy for the dependency scan.** `npm audit --audit-level=high` had no ignore list, and with a fix held back by the 14-day release-age gate it contradicted the scan that does (`osv-scanner.toml`), so a new repository could fail `security` on its first run for two weeks. The scan reads the Rust crates and the npm lock files with the one ignore file; `npm audit` is gone from the `security` job. An *unmaintained* (or *notice*) advisory, which is no vulnerability, is told in the log and does not stop the build (`harness/ci/osv-findings.mjs`, with a test); any other kind does. The first-time-setup guide says what to do when `security` is red on a new repository's first run.
+- **A pipeline that runs on pull requests only** is said once, in `.github/repository-settings.json` (`"pipeline": "pull_request_only"`); the secret-scanner check no longer asks for a `push:` trigger and `scheduled-jobs` no longer asks a workflow for its schedule then.
+- **A release accepts a full CI run started by hand.** `release.yml` only took a green run whose event was `push`, so with a pull-request-only pipeline no release could pass. CI has `workflow_dispatch`, and `harness/release/ci-green.mjs` takes the newest full run (push or by hand), with its test.
+- **A scheduled job can be run by hand to see it work.** Each job in Rust in `scheduled-jobs.json` names the command that runs it, and the check fails when it does not exist. The OpenID Connect session check had none: `./server oidc:session-check` runs it and says the counts.
+- **A downloaded tool is pinned by checksum.** `cargo-nextest` came from `latest/linux`, piped into `tar`; `harness/ci/install-nextest.sh` pins the version and the checksum, and `pinned-dependencies` fails on a download that is unpacked or run as it arrives (`curl ... | tar`, `| sh`).
+- **A proof of a check cannot be forged:** a paragraph in `docs/module-layout.md` and a compile-fail case (`PhantomData<()>` in a `pub(in module)` field; `#[non_exhaustive]` only seals against other crates and a `()` field trips `clippy::manual_non_exhaustive`).
+- **The review's `deep-modules` brief** says a type a public service returns is published by necessity (the `module-shape` check requires it), so it is not "published with no caller".
+- **`npm run qa` without `cargo`** says so once and stops, instead of failing every Rust step in no time.
+- *Catch up:* take `harness/ci/osv-findings.mjs`, `install-nextest.sh`, `harness/release/ci-green.mjs` with their tests, the three changes in `.github/workflows` (`ci.yml`, `release.yml`, `scheduled-scan.yml`), `harness/ci/security-tools.sh`, `harness/lib/pipeline.mjs` and the changes in the three checks and their tests, `command` in every Rust job of `scheduled-jobs.json` (write a command for a job that has none), the paragraph and the compile-fail case, the lens line and the guard in `harness/qa.sh`.
+
 ## 0.27.7
 
 Seven faults found by building a service on the template, each with a test that fails without the fix.

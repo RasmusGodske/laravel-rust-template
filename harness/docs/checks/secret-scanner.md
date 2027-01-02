@@ -4,7 +4,7 @@ description: "The secret-scanner check (R30): the pipeline runs a secret scanner
 
 # secret-scanner (R30)
 
-**The build fails when:** `.github/workflows/ci.yml` does not run on pull requests and pushes or has no `security-tools.sh gitleaks` step, or `.gitleaks.toml` has an allowlist entry without a comment above it.
+**The build fails when:** the pipeline runs a secret scanner on every pull request and push, and every allowlist entry of its config says why.
 
 ## Why
 
@@ -12,7 +12,7 @@ A scanner is the safety net for a secret that landed in code anyway. It runs on 
 
 ## How to fix
 
-Restore the step, or write the reason above the allowlist entry.
+restore the scan step in .github/workflows/ci.yml (`security-tools.sh gitleaks`) and give each allowlist entry in .gitleaks.toml a comment line naming its reason.
 
 ## Where it lives
 

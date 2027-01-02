@@ -63,6 +63,14 @@ A release is a person's decision: after the first pull request is merged, Action
 commit with the calendar version and builds the image. **Check it:** `gh release list` or `git ls-remote --tags origin` shows a tag. Only an
 administrator can start it; say so and stop there.
 
+## If `security` is red on the first run
+
+The scan reads the advisories of today, and the template was cut earlier: a package of the development tooling may already be flagged. The one policy for
+the Rust crates and the npm packages is `osv-scanner.toml` (there is no separate `npm audit`). Read each finding in the log. Where a fixed version exists,
+take it (`npm update <name>`, a lock file change) unless Renovate's 14-day wait holds it back; then accept the finding in `osv-scanner.toml` with a reason
+and an end date no more than the wait away, and the build is green until the fix may be taken. An "unmaintained" notice is told in the log and does not stop
+the build (`harness/ci/osv-findings.mjs`); a finding of any other kind stops it. Do not lengthen an end date to make a build pass without a reason.
+
 ## When it is all done
 
 Say what was checked and how, and what is left for whom. Do not record a step as done that you could not check; say "asked, not checked".

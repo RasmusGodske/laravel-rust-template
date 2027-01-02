@@ -30,9 +30,10 @@ jobs:
             - name: Only a commit whose CI was green is released
               env:
                   GH_TOKEN: ${{ github.token }}
+              # A full run counts: one started by a push to main, or by hand (CI has `workflow_dispatch`), so a repository whose pipeline runs on pull requests only can release.
               run: |
-                  conclusion=$(gh run list --workflow CI --commit "$GITHUB_SHA" --json conclusion,event --jq '[.[] | select(.event == "push")][0].conclusion')
-                  test "$conclusion" = "success" || { echo "CI on $GITHUB_SHA is '$conclusion', not success"; exit 1; }
+                  gh run list --workflow CI --commit "$GITHUB_SHA" --json conclusion,event,createdAt > "$RUNNER_TEMP/ci-runs.json"
+                  node harness/release/ci-green.mjs "$RUNNER_TEMP/ci-runs.json"
             - name: Work out the version and the store build number
               id: version
               run: |

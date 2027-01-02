@@ -4,6 +4,8 @@ on:
     push:
         branches: [main]
     pull_request:
+    # A full run by hand, on a commit of the default branch: what a release accepts when the pipeline runs on pull requests only (`harness/release/ci-green.mjs`).
+    workflow_dispatch:
 
 permissions:
     contents: read
@@ -37,7 +39,7 @@ jobs:
             - name: Faster linker
               run: sudo apt-get update -qq && sudo apt-get install -y -qq mold clang
             - name: cargo-nextest
-              run: curl -LsSf https://get.nexte.st/latest/linux | tar -xzf - -C ~/.cargo/bin
+              run: bash harness/ci/install-nextest.sh
             - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
               with:
                   node-version: 22
@@ -102,13 +104,13 @@ jobs:
               run: bash harness/ci/security-tools.sh gitleaks
             - name: Dependency policy and known vulnerabilities in Rust crates
               run: bash harness/ci/security-tools.sh cargo-deny
-            - name: Known vulnerabilities in every lock file
-              run: bash harness/ci/security-tools.sh osv-scanner
             - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
               with:
                   node-version: 22
-            - run: npm ci --no-audit --no-fund
-            - run: npm audit --audit-level=high
+            # The one policy for the Rust crates and the npm packages: `osv-scanner.toml` holds what is accepted, with a reason and an end date. (There is no separate
+            # `npm audit`: it has no ignore list, so with a fix held back by the release-age gate it contradicted this scan for two weeks.)
+            - name: Known vulnerabilities in every lock file
+              run: bash harness/ci/security-tools.sh osv-scanner
 
     image:
         name: image starts healthy

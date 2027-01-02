@@ -66,6 +66,14 @@ the checks. A word in a comment or a string is never code, a call split over lin
 is a finding of its own. The scanner builds itself the first time a check runs. Rules that need type information (what a value
 *is*, not what it is called) would use Dylint; none of today's rules do.
 
+## A pipeline that runs on pull requests only
+
+Some checks assume a pipeline that runs on every push to the default branch and on a schedule (the secret scan wants a `push:` trigger, `scheduled-jobs` wants each
+scheduled workflow to have its schedule). A private repository with few free minutes trims its workflows to pull requests only, and those checks then failed on a
+repository that had changed nothing else. Say so once, in `.github/repository-settings.json`: `"pipeline": "pull_request_only"` (the default is `"full"`). The checks that
+assumed a push run or a schedule stop asking for one; everything else still holds. A release needs a full run of CI on its commit: with no push run there is none, so a person
+starts CI by hand on the default branch (Actions, CI, Run workflow; CI has `workflow_dispatch`), and the release accepts that run (`harness/release/ci-green.mjs`).
+
 ## The release build leaves out the helpers
 
 `support/testing`, `support/development`, a domain's `testing` module and the dev seed (`database/seeders`) sit behind the cargo feature `dev-tools` (on by
