@@ -9,7 +9,7 @@ import {
     useAPasskey,
     useWaitingForAPasskey,
 } from '@/connected-components/modules/identity/modules/authentication/factorRequests';
-import { useRequestInFlight } from './useRequestInFlight';
+import { useRequestInFlight } from '@/connected-components/modules/identity/modules/authentication/useRequestInFlight';
 import { SecondFactorPurePage } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_step/modules/second_factor/pages/SecondFactorPurePage';
 import type { AuthenticatorSetupShown } from '@/domain-components/modules/identity/modules/authentication/modules/sign_in_step/modules/second_factor/pages/SecondFactorPurePage/SecondFactorPurePage.vue';
 import {
