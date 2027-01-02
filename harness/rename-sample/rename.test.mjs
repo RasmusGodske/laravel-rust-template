@@ -4,13 +4,13 @@ import { namesFor, pluralOf, wordsOf } from './forms.mjs';
 import { renamePath, renameText } from './rename.mjs';
 
 const invoice = namesFor('invoice');
-const base = namesFor('knowledge base');
+const base = namesFor('purchase order');
 const rename = (text, options, names = invoice) => renameText(text, names, options);
 
 test('a name in words, snake, kebab or Pascal case gives the same words, and a bad name is refused', () => {
-    assert.deepEqual(wordsOf('Knowledge base'), ['knowledge', 'base']);
-    assert.deepEqual(wordsOf('knowledge_base'), ['knowledge', 'base']);
-    assert.deepEqual(wordsOf('KnowledgeBase'), ['knowledge', 'base']);
+    assert.deepEqual(wordsOf('Purchase order'), ['knowledge', 'base']);
+    assert.deepEqual(wordsOf('purchase_order'), ['knowledge', 'base']);
+    assert.deepEqual(wordsOf('PurchaseOrder'), ['knowledge', 'base']);
     assert.throws(() => wordsOf('7up'), /is not a name/);
 });
 
@@ -19,7 +19,7 @@ test('the plural is regular English, and can be said', () => {
     assert.equal(pluralOf('category'), 'categories');
     assert.equal(pluralOf('box'), 'boxes');
     assert.equal(namesFor('person', 'people').plural.snake, 'people');
-    assert.equal(base.plural.snake, 'knowledge_bases');
+    assert.equal(base.plural.snake, 'purchase_orders');
 });
 
 test('identifiers follow their own style: Pascal, camel, snake, kebab and screaming, singular and plural', () => {
@@ -30,7 +30,7 @@ test('identifiers follow their own style: Pascal, camel, snake, kebab and scream
     );
     assert.equal(
         out,
-        'struct KnowledgeBaseRow; fn list_knowledge_bases(knowledge_base_id: Uuid) {} const KNOWLEDGE_BASE_SUBJECT: &str = "knowledge_base"; let visibleKnowledgeBases = knowledgeBaseIndexFixture; route("/app/knowledge-bases"); data-testid="knowledge-base-rows"; use x::ListKnowledgeBases;',
+        'struct PurchaseOrderRow; fn list_purchase_orders(purchase_order_id: Uuid) {} const KNOWLEDGE_BASE_SUBJECT: &str = "purchase_order"; let visiblePurchaseOrders = purchaseOrderIndexFixture; route("/app/purchase-orders"); data-testid="purchase-order-rows"; use x::ListPurchaseOrders;',
     );
 });
 
@@ -48,7 +48,7 @@ test('prose in a string, a comment or a sentence is said in words, with the righ
     assert.equal(rename('Cars', { kind: 'text' }), 'Invoices');
     assert.equal(rename('A car is a thing. Add a car.', { kind: 'text' }), 'An invoice is a thing. Add an invoice.');
     assert.equal(rename('"a car"', {}, namesFor('sheet')), '"a sheet"');
-    assert.equal(rename('Create car', { kind: 'text' }, base), 'Create knowledge base');
+    assert.equal(rename('Create car', { kind: 'text' }, base), 'Create purchase order');
 });
 
 test('a word in quotes alone is an identifier, and a word in backticks in a document is too', () => {
@@ -81,7 +81,7 @@ test('the path of a file or a folder is renamed by the same rules', () => {
     );
     assert.equal(
         renamePath('database/migrations/2026_12_13_000001_create_cars_table.rs', base),
-        'database/migrations/2026_12_13_000001_create_knowledge_bases_table.rs',
+        'database/migrations/2026_12_13_000001_create_purchase_orders_table.rs',
     );
     assert.equal(renamePath('node_modules/card/index.js', invoice), 'node_modules/card/index.js');
 });

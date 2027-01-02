@@ -2,7 +2,7 @@
 
 const VOWELS = /^[aeiou]/i;
 
-/** The words of a name written in words (`knowledge base`), snake case (`knowledge_base`), kebab case (`knowledge-base`) or Pascal/camel case (`KnowledgeBase`). */
+/** The words of a name written in words (`purchase order`), snake case (`purchase_order`), kebab case (`purchase-order`) or Pascal/camel case (`PurchaseOrder`). */
 export function wordsOf(name) {
     const spaced = String(name)
         .trim()
@@ -13,7 +13,7 @@ export function wordsOf(name) {
         .filter(Boolean)
         .map((word) => word.toLowerCase());
     if (words.length === 0 || words.some((word) => !/^[a-z][a-z0-9]*$/.test(word)))
-        throw new Error(`"${name}" is not a name: use letters and digits in words, like "invoice" or "knowledge base"`);
+        throw new Error(`"${name}" is not a name: use letters and digits in words, like "invoice" or "purchase order"`);
     return words;
 }
 
@@ -35,7 +35,7 @@ function formsOfWords(words) {
         pascal: pascal(words),
         camel: camel(words),
         screaming: words.join('_').toUpperCase(),
-        // What a person reads: `knowledge base`, and `Knowledge base` at the start of a sentence or a label.
+        // What a person reads: `purchase order`, and `Purchase order` at the start of a sentence or a label.
         label: words.join(' '),
         capital: `${words[0][0].toUpperCase()}${words[0].slice(1)}${words.length > 1 ? ` ${words.slice(1).join(' ')}` : ''}`,
     };

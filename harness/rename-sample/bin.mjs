@@ -1,7 +1,7 @@
 // npm run rename-sample -- <name> [--plural <plural>] [--da <singular> --da-plural <plural>] [--dry-run]
 //
 // Renames the sample module (the cars) to the project's own first thing: the module and its folders and files, every type, function, table, route, translation key and
-// sentence, in the backend, the frontend, the tests, the seed and the docs. `<name>` is in words (`invoice`, `knowledge base`); the plural is guessed in English (say
+// sentence, in the backend, the frontend, the tests, the seed and the docs. `<name>` is in words (`invoice`, `purchase order`); the plural is guessed in English (say
 // `--plural` when it is not regular). The sample's icon (a lucide `Car`) becomes `--icon` (default `Box`). The Danish words for the sample (`bil`, `biler`) are replaced with `--da` and `--da-plural`; without them they are listed for you.
 // What it does not know is left alone, and said: the sample's fields (`make`, `model_year`) are yours to change.
 import { spawnSync } from 'node:child_process';

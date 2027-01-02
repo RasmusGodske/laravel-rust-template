@@ -10,7 +10,7 @@ a project is to turn it into its own first thing.
 ## Rename the sample
 
 ```sh
-npm run rename-sample -- invoice                       # or: "knowledge base"; the plural is guessed in English
+npm run rename-sample -- invoice                       # or: "purchase order"; the plural is guessed in English
 npm run rename-sample -- person --plural people        # an irregular plural
 npm run rename-sample -- invoice --da faktura --da-plural fakturaer --icon Receipt
 npm run rename-sample -- invoice --dry-run             # says how many files, changes nothing
