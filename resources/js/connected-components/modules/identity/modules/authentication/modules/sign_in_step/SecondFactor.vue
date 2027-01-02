@@ -29,7 +29,7 @@ defineOptions({ layout: [PublicLayout] });
 
 const authenticatorSetup = ref<AuthenticatorSetupShown | null>(null);
 const emailCodeSent = ref(false);
-const { requestInFlight, visitOptions, whileRunning } = useRequestInFlight();
+const { processing, visitOptions, markProcessingWhile } = useRequestInFlight();
 const problem = ref<'did_not_work' | 'cannot_set_up' | null>(null);
 
 const { waiting: passkeyWaiting, cancel: cancelPasskey, run } = useWaitingForAPasskey();
@@ -44,7 +44,7 @@ async function finish(answer: { ok: boolean; data: { to?: string } | null; stopp
 }
 
 async function beginSetup(kind: FactorKind) {
-    await whileRunning(() => requestSetup(kind));
+    await markProcessingWhile(() => requestSetup(kind));
 }
 
 async function requestSetup(kind: FactorKind) {
@@ -93,7 +93,7 @@ async function setUpPasskey(name: string) {
         :email-code-sent="emailCodeSent"
         :problem="problem"
         :passkey-waiting="passkeyWaiting"
-        :busy="requestInFlight"
+        :processing="processing"
         @send="(kind) => router.visit(secondFactorChallenge(), { data: { kind }, ...visitOptions })"
         @verify="(kind, code) => router.visit(secondFactorVerify(), { data: { kind, code }, ...visitOptions })"
         @setup-begin="beginSetup"
